@@ -41,7 +41,7 @@ jobs:
           fi
           echo "SUPABASE_PROJECT_ID=$REF" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: supabase/setup-cli@v1
         with:
@@ -51,4 +51,4 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
       - name: Nasadit migrace
-        run: supabase db push
+        run: supabase db push --remote --yes
