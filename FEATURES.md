@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.3 – vzhled podle návrhu C** (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.3 – vzhled podle návrhu C, katalog trenérů a QR** (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -41,6 +41,18 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Černá spodní lišta jen s bílými ikonami (název čte čtečka obrazovky), aktivní záložka oranžová; seznamy oddělené linkami místo karet
 - [x] Přehled: datum + pozdrav, řada velkých čísel, oranžový blok „Čeká na tebe“, program po dnech, aktivita klientů s novými rekordy
 - [x] Pokrok: záložky cviků + Váha, obří číslo maxima s oranžovým rozdílem, graf s oranžovým posledním bodem, rekordy se štítkem NOVÝ
+
+### Hledání trenéra a připojení (v0.3)
+- [x] **Seznam trenérů** (záložka Trenéři u klienta) s hledáním jména / posilovny
+- [x] Filtry: město, zaměření, cena za trénink, osobně / online, přijímá nové klienty, zkušební trénink zdarma
+- [x] **Stránka trenéra**: město, posilovna, cena, forma, praxe, zaměření, „O mně“
+- [x] **Zažádat o trénink** se zprávou → trenér žádost **přijme / odmítne**; po přijetí se klient připojí
+- [x] Po přijetí se ostatní čekající žádosti klienta zruší; klient může žádost stáhnout; stav žádosti vidí na přehledu
+- [x] **Veřejný profil trenéra**: zobrazit v seznamu, přijímám klienty, město, posilovna, osobně/online, cena, praxe, zkušební zdarma, zaměření, o mně; náhled
+- [x] Výzva „Ať tě klienti najdou“ na přehledu trenéra, dokud není v seznamu
+- [x] **QR kód trenéra** (Profil a Klienti) + **čtečka QR v aplikaci** (fotoaparát) → klient se připojí hned
+- [x] Ruční zadání kódu na obrazovce čtečky jako záloha
+- [x] Kontakt a kód trenéra se v seznamu nikomu cizímu neukazují (jen přes bezpečné funkce v databázi)
 
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
@@ -86,6 +98,9 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 ## 🗓 Plánováno
 
 ### Další na řadě (v0.4)
+- [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
+- [ ] Hodnocení trenérů od klientů
+- [ ] Fotka trenéra v profilu
 - [ ] Ukazatel splnění cíle (cíl s číslem a termínem, např. dřep 100 kg do 31. 3.) – je v návrhu C
 - [ ] Počet čekajících návrhů na záložce Termíny (v návrhu C oranžové číslo)
 - [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)

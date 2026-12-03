@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { supabase } from './supabase';
-import type { Exercise, Measurement, Profile, Role, Session, SessionStatus, Workout } from './types';
+import type { Exercise, Measurement, Profile, Role, Session, SessionStatus, TrainerFilters, TrainerPublic, TrainerRequest, Workout } from './types';
 
 // ---------- čtení ----------
 
@@ -49,7 +49,11 @@ export async function createProfile(p: { id: string; role: Role; name: string; c
   await unwrap(supabase.from('profiles').insert(p).select().single());
 }
 
-export async function updateMyProfile(id: string, patch: { name?: string; contact?: string | null; goal?: string | null }) {
+export type ProfilePatch = Partial<Pick<Profile,
+  'name' | 'contact' | 'goal' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'listed'>>;
+
+export async function updateMyProfile(id: string, patch: ProfilePatch) {
   await unwrap(supabase.from('profiles').update(patch).eq('id', id).select().single());
 }
 
@@ -77,6 +81,56 @@ export async function proposeSession(s: Omit<Session, 'id' | 'status' | 'created
 
 export const setSessionStatus = (id: string, status: SessionStatus) =>
   unwrap<Session>(supabase.rpc('set_session_status', { p_session: id, p_status: status }));
+
+// ---------- katalog trenérů a žádosti ----------
+
+/** Zaměření trenérů – nabídka pro profil i filtr */
+export const SPECIALIZATIONS = [
+  'Silový trénink', 'Hubnutí', 'Kondice', 'Nabírání svalů', 'Funkční trénink',
+  'Rehabilitace', 'Mobilita a protahování', 'Běh', 'Kruhový trénink', 'Senioři', 'Těhotné a po porodu',
+];
+
+export const searchTrainers = (f: TrainerFilters) =>
+  unwrap<TrainerPublic[]>(supabase.rpc('search_trainers', {
+    p_query: f.query?.trim() || null,
+    p_city: f.city || null,
+    p_specialization: f.specialization || null,
+    p_max_price: f.maxPrice ?? null,
+    p_online: f.online || null,
+    p_in_person: f.inPerson || null,
+    p_accepting: f.accepting || null,
+    p_free_trial: f.freeTrial || null,
+  }));
+
+export async function getTrainer(id: string): Promise<TrainerPublic | null> {
+  const rows = await unwrap<TrainerPublic[]>(supabase.rpc('get_trainer', { p_id: id }));
+  return rows[0] ?? null;
+}
+
+export const trainerCities = () => unwrap<string[]>(supabase.rpc('trainer_cities'));
+
+/** Žádosti, kde jsem klient nebo trenér (nejnovější první) */
+export const getRequests = () =>
+  unwrap<TrainerRequest[]>(supabase.from('trainer_requests').select('*').order('created_at', { ascending: false }));
+
+export const requestTrainer = (trainerId: string, message: string) =>
+  unwrap<TrainerRequest>(supabase.rpc('request_trainer', { p_trainer: trainerId, p_message: message.trim() || null }));
+
+export const respondRequest = (id: string, accept: boolean) =>
+  unwrap<TrainerRequest>(supabase.rpc('respond_trainer_request', { p_request: id, p_accept: accept }));
+
+export const cancelRequest = (id: string) =>
+  unwrap<TrainerRequest>(supabase.rpc('cancel_trainer_request', { p_request: id }));
+
+/** Obsah QR kódu trenéra; čtečka v aplikaci z něj vytáhne kód */
+export const trainerQrValue = (code: string) => `posilka://trener/${code}`;
+
+/** Kód trenéra z naskenovaného textu (QR z Posilky, nebo samotný 6místný kód) */
+export function parseTrainerCode(text: string): string | null {
+  const t = text.trim();
+  const m = t.match(/^posilka:\/\/trener\/([A-Z0-9]{6})$/i) ?? t.match(/^([A-Z0-9]{6})$/i);
+  return m ? m[1].toUpperCase() : null;
+}
 
 // ---------- výpočty ----------
 

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
+import { RequestsPanel } from '@/components/Trainers';
 import { Button, Buttons, Card, Empty, ErrorBox, Flash, H2, Kicker, ListEnd, Loading, P, Screen, Stats } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getClients, getMeasurements, getPeople, getProfile, getSessions, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
+import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
 import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
 import type { Profile, Session, Workout } from '@/lib/types';
@@ -70,9 +71,11 @@ export default function Home() {
 function TrainerHome({ me }: { me: Profile }) {
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [clients, sessions, people] = await Promise.all([getClients(me.id), getSessions(me), getPeople()]);
+    const [clients, sessions, people, requests, profile] = await Promise.all([
+      getClients(me.id), getSessions(me), getPeople(), getRequests(), getProfile(me.id),
+    ]);
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
-    return { clients, sessions, people, workouts };
+    return { clients, sessions, people, workouts, requests, listed: !!profile?.listed };
   }, [me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -94,11 +97,22 @@ function TrainerHome({ me }: { me: Profile }) {
             { value: two(recent.length), label: 'Tréninků / 7 d' },
           ]} />
 
+          <View style={{ height: 12 }} />
+          <RequestsPanel requests={data.requests} onChanged={onChanged} />
+
+          {!data.listed && (
+            <Card panel>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Ať tě klienti najdou</Text>
+              <P small style={{ marginTop: 4 }}>Vyplň veřejný profil – město, zaměření, cenu – a zobraz se v seznamu trenérů.</P>
+              <Buttons><Button kind="primary" title="Vyplnit profil" onPress={() => router.push('/profile-edit')} /></Buttons>
+            </Card>
+          )}
+
           {data.clients.length === 0 && (
             <Card panel style={{ marginTop: 12 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Tvůj kód trenéra</Text>
               <Text style={{ fontFamily: fonts.display, fontSize: 44, letterSpacing: 6, color: colors.ink, marginVertical: 4 }}>{me.trainer_code}</Text>
-              <P small>Pošli ho klientům. Stáhnou si Posilku, založí účet a při registraci kód zadají.</P>
+              <P small>Ukaž klientovi QR kód v Profilu – naskenuje ho v Posilce a je připojený.</P>
             </Card>
           )}
 
@@ -135,10 +149,12 @@ function TrainerHome({ me }: { me: Profile }) {
 function ClientHome({ me }: { me: Profile }) {
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [profile, sessions, people, workouts, measurements] = await Promise.all([
-      getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id),
+    const [profile, sessions, people, workouts, measurements, requests] = await Promise.all([
+      getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id), getRequests(),
     ]);
-    return { profile: profile ?? me, sessions, people, workouts, measurements };
+    const pendingReq = requests.find(r => r.status === 'pending');
+    const pendingTrainer = pendingReq ? await getTrainer(pendingReq.trainer_id) : null;
+    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer };
   }, [me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -166,11 +182,20 @@ function ClientHome({ me }: { me: Profile }) {
             <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{p.goal}</Text>
           </> : null}
 
-          {!p.trainer_id && (
+          {data.pendingTrainer && (
+            <Card panel style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Žádost čeká na schválení</Text>
+              <P small style={{ marginTop: 4 }}>Trenér {data.pendingTrainer.name} tvou žádost o trénink ještě neschválil.</P>
+            </Card>
+          )}
+          {!p.trainer_id && !data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Ještě nemáš trenéra</Text>
-              <P small style={{ marginTop: 4 }}>Zadej kód, který ti dal trenér, a uvidíte navzájem tréninky i termíny.</P>
-              <Buttons><Button kind="primary" title="Zadat kód trenéra" onPress={() => router.push('/settings')} /></Buttons>
+              <P small style={{ marginTop: 4 }}>Najdi si ho v seznamu trenérů, nebo naskenuj QR kód, který ti ukáže.</P>
+              <Buttons>
+                <Button kind="primary" title="Najít trenéra" onPress={() => router.push('/trainers')} />
+                <Button title="Naskenovat QR" onPress={() => router.push('/scan')} />
+              </Buttons>
             </Card>
           )}
 

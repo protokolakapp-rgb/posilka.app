@@ -38,6 +38,8 @@ Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počíta
    Při prvním spuštění se na expo.dev sám založí projekt `posilka` (tým `protokolaks-team`) a jeho ID se uloží do `app.json`.
    Sestavení pak běží v EAS (cca 10–20 min). APK stáhneš na **expo.dev → posilka → Builds** a nainstaluješ.
 
+**Nové APK je potřeba po změně nativní části** – naposledy v0.3 (čtečka QR = fotoaparát). Starší APK aktualizace pro novou verzi nedostane.
+
 **Pak už normálně:** každá změna v `main` se pošle jako **EAS Update** (workflow *Aplikace – nová verze do telefonu*).
 V telefonu stačí aplikaci zavřít a znovu otevřít, nová verze se stáhne sama. Nové APK je potřeba jen při změně
 nativní části (nová knihovna s nativním kódem, ikona, oprávnění). Běžící verzi ukazuje Nastavení dole.
