@@ -43,7 +43,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Posilka – project notes
 
 - UI text is Czech. Keep new strings in Czech (dates as `5. 12. 2026`, decimal comma).
-- Backend is Supabase. The schema, RLS policies and RPC functions live in `supabase/schema.sql` (idempotent – safe to re-run). Changing session status, joining a trainer and editing a client's plan go through RPC functions, not direct updates.
+- Backend is Supabase. The schema, RLS policies and RPC functions live in `supabase/migrations/` (Supabase GitHub integration deploys new migrations on push to main – never edit an applied migration, add a new timestamped file instead). Changing session status, joining a trainer and editing a client's plan go through RPC functions, not direct updates.
 - Data access helpers are in `src/lib/data.ts`; screens load data with `useLoad()` (refetches on focus).
 - `prototype/` is the old v0.1 web prototype (plain HTML/JS) kept for reference – do not mix it into the Expo app.
 - Expo servers are not reachable from Claude's environment: use `EXPO_OFFLINE=1 npx expo install …`; verify bundling with `EXPO_OFFLINE=1 npx expo export --platform android`. EAS Build (`mobile-build.yml`, manual) and EAS Update (`mobile-update.yml`, on push to main) run in GitHub Actions – same setup as protokolak.app.

@@ -1,7 +1,7 @@
 -- =========================================================
--- Posilka – databázové schéma pro Supabase
--- Spusť celé v Supabase: SQL Editor → New query → Run
--- Skript je možné spustit opakovaně (smaže a znovu vytvoří funkce a pravidla).
+-- Posilka – výchozí databázové schéma (migrace)
+-- Spouští ho automaticky integrace Supabase s GitHubem po změně v main.
+-- Ručně: Supabase → SQL Editor → vlož celý soubor → Run (jde spustit opakovaně).
 -- =========================================================
 
 -- ---------- tabulky ----------

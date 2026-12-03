@@ -19,9 +19,12 @@ Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počíta
 
 1. **Supabase:**
    - na [database.new](https://database.new) založ projekt;
-   - v repu otevři [`supabase/schema.sql`](supabase/schema.sql), klepni na **Raw**, označ vše a zkopíruj;
-   - v Supabase: **SQL Editor → New query**, vlož a dej **Run**;
-   - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email**;
+   - **Project Settings → Integrations → GitHub Integration → Authorize GitHub**. GitHub se zeptá na instalaci aplikace Supabase, tak jí povol repo `posilka.app`;
+   - vyber repo `protokolakapp-rgb/posilka.app`, **Working directory** `.`, produkční větev `main`, zapni **Deploy to production**
+     (*Automatic branching* nech vypnuté, to je jen v placeném tarifu) a dej **Enable integration**;
+   - od té chvíle Supabase po každé změně v `main` sám spustí nové migrace ze `supabase/migrations/`.
+     **Integraci zapni před sloučením PR #1**, aby se databáze založila hned po něm;
+   - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email** (nastavení přihlášení se z repa nepřenáší);
    - **Project Settings → API Keys**: zkopíruj **Project URL** a **Publishable key**.
 2. **Expo token:** na expo.dev v nastavení účtu (nebo týmu `protokolaks-team`) otevři **Access tokens** a vytvoř nový token.
    Token z Protokoláku na GitHubu znovu přečíst nejde, takže je potřeba nový.
@@ -43,8 +46,9 @@ nativní části (nová knihovna s nativním kódem, ikona, oprávnění). Běž
 ### 1. Supabase projekt
 
 1. Na [database.new](https://database.new) založ nový projekt (stačí free tarif, region např. Frankfurt).
-2. V projektu otevři **SQL Editor → New query**, vlož celý obsah [`supabase/schema.sql`](supabase/schema.sql) a dej **Run**.
-   Skript založí tabulky, funkce a pravidla přístupu. Můžeš ho spustit znovu, nic se tím nerozbije.
+2. Databázi založí **GitHub integrace** (viz postup z telefonu výše): migrace v [`supabase/migrations/`](supabase/migrations/)
+   se nasadí po každé změně v `main`. Bez integrace: **SQL Editor → New query**, vlož obsah migrace a dej **Run**
+   (jde spustit opakovaně).
 3. **Authentication → Sign In / Providers → Email**:
    - pro testování můžeš vypnout **Confirm email**, pak se dá přihlásit hned po registraci;
    - když potvrzování necháš zapnuté, uživatel klikne na odkaz v e-mailu a pak se přihlásí v aplikaci.
@@ -99,7 +103,8 @@ src/
     (app)/session-new.tsx návrh termínu
   components/             karty, graf, pokrok, UI prvky
   lib/                    Supabase klient, přihlášení, dotazy, formátování
-supabase/schema.sql       databáze + pravidla přístupu
+supabase/migrations/      databáze + pravidla přístupu (nasazuje integrace Supabase ↔ GitHub)
+supabase/config.jsonc     konfigurace Supabase CLI / integrace
 prototype/                webový prototyp v0.1
 ```
 

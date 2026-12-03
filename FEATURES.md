@@ -19,6 +19,7 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Srozumitelné české chybové hlášky (špatné heslo, nepotvrzený e-mail, výpadek sítě…)
 
 ### Bezpečnost dat (v0.2)
+- [x] Databáze se nasazuje sama: integrace Supabase ↔ GitHub spustí nové migrace po každé změně v `main`
 - [x] Pravidla přístupu v databázi (RLS): trenér vidí jen své klienty, klient jen sebe a svého trenéra
 - [x] Klient nemůže sám změnit trenéra bez kódu ani si přepsat plán
 - [x] Změny stavu termínu jen přes kontrolovanou funkci: vlastní návrh nejde potvrdit, potvrzený termín nejde odmítnout
