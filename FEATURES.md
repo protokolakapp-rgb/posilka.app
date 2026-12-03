@@ -24,6 +24,7 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Klient nemůže sám změnit trenéra bez kódu ani si přepsat plán
 - [x] Změny stavu termínu jen přes kontrolovanou funkci: vlastní návrh nejde potvrdit, potvrzený termín nejde odmítnout
 - [x] Schéma otestované automatickými testy pravidel přístupu (cizí trenér, cizí klient, anonym)
+- [x] Výslovná oprávnění (GRANT) pro tabulky – nové projekty Supabase je už nedávají automaticky
 
 ### Aplikace (Expo, v0.2)
 - [x] iOS, Android i web z jednoho kódu (Expo SDK 58, Expo Router)
