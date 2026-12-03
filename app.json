@@ -7,7 +7,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "cz.posilka.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,8 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.posilka",
-      "versionCode": 2
+      "package": "cz.posilka.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -28,6 +28,14 @@
     "plugins": [
       "expo-router"
     ],
-    "scheme": "posilka"
+    "scheme": "posilka",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "checkAutomatically": "NEVER",
+      "fallbackToCacheTimeout": 0
+    },
+    "owner": "protokolaks-team"
   }
 }

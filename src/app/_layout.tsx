@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { supabaseMissing } from '@/lib/supabase';
+import { useStartupUpdate } from '@/lib/updates';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
@@ -19,6 +20,7 @@ export default function RootLayout() {
 
 function Gate() {
   const { initializing, session, profile, profileLoading } = useAuth();
+  const update = useStartupUpdate();
 
   if (supabaseMissing) {
     return (
@@ -32,13 +34,14 @@ function Gate() {
     );
   }
 
-  if (initializing || (session && !profile && profileLoading)) {
+  if (update === 'downloading' || initializing || (session && !profile && profileLoading)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: colors.text, fontSize: 32, fontWeight: '900', marginBottom: 16 }}>
           POSIL<Text style={{ color: colors.accent }}>KA</Text>
         </Text>
         <ActivityIndicator color={colors.accent} />
+        {update === 'downloading' && <Text style={{ color: colors.muted, marginTop: 12 }}>Stahuji novou verzi…</Text>}
       </View>
     );
   }

@@ -1,0 +1,82 @@
+# Sestaví instalační soubor aplikace pro Android (APK) v cloudu EAS – stejně jako v Protokoláku.
+# Spouští se ručně (Actions → Aplikace – sestavit APK → Run workflow), jen když se mění nativní část
+# (nová knihovna s nativním kódem, ikona, oprávnění). Běžné změny jdou přes EAS Update (mobile-update.yml).
+# Při prvním spuštění založí projekt na expo.dev a jeho ID uloží do app.json.
+name: Aplikace – sestavit APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # první spuštění ukládá ID projektu do app.json
+
+env:
+  EXPO_ACCOUNT: protokolaks-team
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Je nastavený EXPO_TOKEN a Supabase?
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Chybí tajný klíč EXPO_TOKEN. Vlož ho v Settings → Secrets and variables → Actions → záložka Secrets → New repository secret (název přesně EXPO_TOKEN)."
+            exit 1
+          fi
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Chybí proměnné EXPO_PUBLIC_SUPABASE_URL a EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Přidej je v Settings → Secrets and variables → Actions → záložka Variables."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Založit projekt na expo.dev (jen poprvé)
+        run: |
+          if node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then
+            echo "Projekt na expo.dev už je propojený."
+            exit 0
+          fi
+          eas init --account "$EXPO_ACCOUNT" --non-interactive --force
+          node -e '
+            const fs = require("fs");
+            const a = JSON.parse(fs.readFileSync("app.json"));
+            const id = a.expo.extra.eas.projectId;
+            a.expo.updates = { ...a.expo.updates, url: "https://u.expo.dev/" + id };
+            fs.writeFileSync("app.json", JSON.stringify(a, null, 2) + "\n");
+            console.log("Projekt:", id);
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.json
+          git commit -m "Propojení aplikace s projektem na expo.dev"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Přístup k Supabase do sestavení
+        # hodnoty jsou veřejné (publishable key), chrání je pravidla RLS v databázi
+        run: |
+          node -e '
+            const fs = require("fs");
+            const e = JSON.parse(fs.readFileSync("eas.json"));
+            e.build.preview.env = {
+              ...e.build.preview.env,
+              EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
+              EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+            };
+            fs.writeFileSync("eas.json", JSON.stringify(e, null, 2));
+          '
+
+      - name: Sestavit APK (preview)
+        run: eas build --profile preview --platform android --non-interactive --no-wait

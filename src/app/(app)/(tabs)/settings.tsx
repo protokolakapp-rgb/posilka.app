@@ -3,6 +3,8 @@ import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from
 import { useAuth, useMe } from '@/lib/auth';
 import { getPeople, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
 import { errorText } from '@/lib/supabase';
+import { versionLabel } from '@/lib/updates';
+import Constants from 'expo-constants';
 
 export default function Settings() {
   const me = useMe();
@@ -78,7 +80,7 @@ export default function Settings() {
       </Card>
 
       <Button kind="bad" title="Odhlásit se" onPress={signOut} block style={{ marginTop: 16 }} />
-      <P muted small style={{ marginTop: 16 }}>Posilka · v0.2</P>
+      <P muted small style={{ marginTop: 16 }}>Posilka {Constants.expoConfig?.version ?? ''} · {versionLabel()}</P>
     </Screen>
   );
 }

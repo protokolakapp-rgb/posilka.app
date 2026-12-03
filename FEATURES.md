@@ -28,8 +28,10 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] iOS, Android i web z jednoho kódu (Expo SDK 58, Expo Router)
 - [x] Tmavý motiv, spodní záložky podle role, stažením dolů se obsah obnoví
 - [x] Data se načtou znovu při každém návratu na obrazovku
-- [x] **Automatické sestavení APK** na GitHubu (GitHub Actions) po každé změně v `main`, ke stažení v Releases
-- [x] Každé APK má vyšší číslo verze, takže se instaluje přes předchozí
+- [x] **APK přes EAS Build** spouštěné z GitHub Actions (ručně, jen při změně nativní části) – stejně jako Protokolák
+- [x] **EAS Update**: každá změna v `main` dorazí do nainstalované aplikace (kanál preview), stačí ji zavřít a otevřít
+- [x] Při spuštění se nová verze stáhne a načte („Stahuji novou verzi…“), verze je vidět v Nastavení
+- [x] První sestavení samo založí projekt na expo.dev (tým protokolaks-team)
 
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní

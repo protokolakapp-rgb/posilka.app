@@ -5,29 +5,36 @@ Mobilní aplikace pro osobní trenéry a jejich klienty: zápis tréninků, sled
 - **Expo SDK 58** (React Native 0.88, Expo Router), TypeScript
 - **Supabase**: přihlášení e-mailem, databáze Postgres s pravidly přístupu (RLS)
 - Běží na iOS, Androidu i na webu
-- **APK pro Android** se sestavuje automaticky na GitHubu (Actions → Releases)
+- **APK** přes EAS Build a **aktualizace do telefonu** přes EAS Update, spouštěné z GitHub Actions
 
 Původní webový prototyp (v0.1, bez serveru) je ve složce [`prototype/`](prototype/).
 
 ---
 
-## 📱 Jen z telefonu → APK pro Android
+## 📱 Jen z telefonu → APK pro Android (stejně jako Protokolák)
 
-Počítač ani účet na Expu nepotřebuješ. APK sestaví GitHub sám a dá ho do **Releases**.
+Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počítač nepotřebuješ.
 
-1. **Supabase** (v prohlížeči v telefonu):
+**Jednou na začátku** (v prohlížeči v telefonu):
+
+1. **Supabase:**
    - na [database.new](https://database.new) založ projekt;
    - v repu otevři [`supabase/schema.sql`](supabase/schema.sql), klepni na **Raw**, označ vše a zkopíruj;
    - v Supabase: **SQL Editor → New query**, vlož a dej **Run**;
    - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email**;
    - **Project Settings → API Keys**: zkopíruj **Project URL** a **Publishable key**.
-2. **GitHub** (v prohlížeči, ne v aplikaci GitHub): repo → **Settings → Secrets and variables → Actions → záložka Variables → New repository variable**. Přidej dvě proměnné:
-   - `EXPO_PUBLIC_SUPABASE_URL` = Project URL
-   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
-3. **Sestavení:** po každé změně v `main` se APK sestaví samo. Ručně ho spustíš přes **Actions → Android APK → Run workflow**. Trvá to zhruba 15–25 minut.
-4. **Instalace:** repo → **Releases** → nejnovější verze → stáhni `posilka-….apk` a otevři ho. Android se zeptá na povolení instalace z neznámých zdrojů (pro prohlížeč). Další verze se nainstalují přes starou a data zůstanou na serveru.
+2. **Expo token:** na expo.dev v nastavení účtu (nebo týmu `protokolaks-team`) otevři **Access tokens** a vytvoř nový token.
+   Token z Protokoláku na GitHubu znovu přečíst nejde, takže je potřeba nový.
+3. **GitHub** (prohlížeč, ne aplikace GitHub): repo → **Settings → Secrets and variables → Actions**
+   - záložka **Secrets**: `EXPO_TOKEN` = token z expo.dev
+   - záložka **Variables**: `EXPO_PUBLIC_SUPABASE_URL` = Project URL, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
+4. **APK:** **Actions → Aplikace – sestavit APK → Run workflow.**
+   Při prvním spuštění se na expo.dev sám založí projekt `posilka` (tým `protokolaks-team`) a jeho ID se uloží do `app.json`.
+   Sestavení pak běží v EAS (cca 10–20 min). APK stáhneš na **expo.dev → posilka → Builds** a nainstaluješ.
 
-> APK je podepsané vývojovým klíčem, tak se dá nainstalovat přímo, ale do Google Play s ním nepůjde. Pro Play se později přejde na EAS Build.
+**Pak už normálně:** každá změna v `main` se pošle jako **EAS Update** (workflow *Aplikace – nová verze do telefonu*).
+V telefonu stačí aplikaci zavřít a znovu otevřít, nová verze se stáhne sama. Nové APK je potřeba jen při změně
+nativní části (nová knihovna s nativním kódem, ikona, oprávnění). Běžící verzi ukazuje Nastavení dole.
 
 ---
 
@@ -105,10 +112,5 @@ npx expo lint      # lint
 
 ## Sestavení do obchodů (později)
 
-Přes EAS (cloudový build, nepotřebuješ Xcode ani Android Studio):
-
-```bash
-npx eas-cli@latest build --platform android   # nebo ios
-```
-
-Viz [docs.expo.dev/eas](https://docs.expo.dev/eas/).
+Profil `production` v `eas.json` je připravený (`autoIncrement`, kanál `production`). Pro Google Play se přidá
+workflow s `eas build --profile production` a `eas submit`. Viz [docs.expo.dev/eas](https://docs.expo.dev/eas/).
