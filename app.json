@@ -2,7 +2,7 @@
   "expo": {
     "name": "Posilka",
     "slug": "posilka",
-    "version": "1.0.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -16,7 +16,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "app.posilka",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",

@@ -5,12 +5,33 @@ Mobilní aplikace pro osobní trenéry a jejich klienty: zápis tréninků, sled
 - **Expo SDK 58** (React Native 0.88, Expo Router), TypeScript
 - **Supabase**: přihlášení e-mailem, databáze Postgres s pravidly přístupu (RLS)
 - Běží na iOS, Androidu i na webu
+- **APK pro Android** se sestavuje automaticky na GitHubu (Actions → Releases)
 
 Původní webový prototyp (v0.1, bez serveru) je ve složce [`prototype/`](prototype/).
 
 ---
 
-## Rozjetí krok za krokem
+## 📱 Jen z telefonu → APK pro Android
+
+Počítač ani účet na Expu nepotřebuješ. APK sestaví GitHub sám a dá ho do **Releases**.
+
+1. **Supabase** (v prohlížeči v telefonu):
+   - na [database.new](https://database.new) založ projekt;
+   - v repu otevři [`supabase/schema.sql`](supabase/schema.sql), klepni na **Raw**, označ vše a zkopíruj;
+   - v Supabase: **SQL Editor → New query**, vlož a dej **Run**;
+   - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email**;
+   - **Project Settings → API Keys**: zkopíruj **Project URL** a **Publishable key**.
+2. **GitHub** (v prohlížeči, ne v aplikaci GitHub): repo → **Settings → Secrets and variables → Actions → záložka Variables → New repository variable**. Přidej dvě proměnné:
+   - `EXPO_PUBLIC_SUPABASE_URL` = Project URL
+   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
+3. **Sestavení:** po každé změně v `main` se APK sestaví samo. Ručně ho spustíš přes **Actions → Android APK → Run workflow**. Trvá to zhruba 15–25 minut.
+4. **Instalace:** repo → **Releases** → nejnovější verze → stáhni `posilka-….apk` a otevři ho. Android se zeptá na povolení instalace z neznámých zdrojů (pro prohlížeč). Další verze se nainstalují přes starou a data zůstanou na serveru.
+
+> APK je podepsané vývojovým klíčem, tak se dá nainstalovat přímo, ale do Google Play s ním nepůjde. Pro Play se později přejde na EAS Build.
+
+---
+
+## Rozjetí na počítači (vývoj)
 
 ### 1. Supabase projekt
 

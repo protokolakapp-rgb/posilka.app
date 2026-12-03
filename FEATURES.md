@@ -28,6 +28,8 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] iOS, Android i web z jednoho kódu (Expo SDK 58, Expo Router)
 - [x] Tmavý motiv, spodní záložky podle role, stažením dolů se obsah obnoví
 - [x] Data se načtou znovu při každém návratu na obrazovku
+- [x] **Automatické sestavení APK** na GitHubu (GitHub Actions) po každé změně v `main`, ke stažení v Releases
+- [x] Každé APK má vyšší číslo verze, takže se instaluje přes předchozí
 
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
@@ -101,4 +103,4 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [ ] Chat trenér ↔ klient
 - [ ] Permanentky a evidence zaplacených tréninků
 - [ ] Více trenérů v jednom studiu
-- [ ] Vydání do App Store a Google Play přes EAS
+- [ ] Vydání do App Store a Google Play přes EAS (vlastní podpisový klíč, AAB)
