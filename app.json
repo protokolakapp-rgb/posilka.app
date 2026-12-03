@@ -34,8 +34,19 @@
     },
     "updates": {
       "checkAutomatically": "NEVER",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/f11b080b-dbe9-45bb-aedc-7e8b0b40f5e7"
     },
-    "owner": "protokolaks-team"
+    "owner": "protokolaks-team",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f11b080b-dbe9-45bb-aedc-7e8b0b40f5e7"
+      }
+    }
   }
 }
