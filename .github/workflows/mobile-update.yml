@@ -1,0 +1,74 @@
+# Po každé změně aplikace pošle novou verzi (EAS Update, kanál „preview“) do nainstalované aplikace v telefonu.
+# Stačí pak aplikaci zavřít a znovu otevřít. Stejně jako v Protokoláku.
+# Potřebuje tajný klíč EXPO_TOKEN a aspoň jedno sestavení APK (mobile-build.yml), které založí projekt na expo.dev.
+name: Aplikace – nová verze do telefonu
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'app.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/mobile-update.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Je všechno nastavené?
+        id: token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "Chybí EXPO_TOKEN, přeskakuji."; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then echo "Chybí proměnné Supabase, přeskakuji."; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - name: Je projekt propojený s expo.dev?
+        id: project
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          if node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "Projekt ještě není na expo.dev – nejdřív spusť „Aplikace – sestavit APK“. Přeskakuji."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.project.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalace
+        if: steps.project.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Kontrola typů a lint
+        if: steps.project.outputs.ok == 'true'
+        run: |
+          npx tsc --noEmit
+          npx expo lint
+
+      - uses: expo/expo-github-action@v8
+        if: steps.project.outputs.ok == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Odeslat novou verzi (EAS Update)
+        if: steps.project.outputs.ok == 'true'
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Ruční spuštění' }}
+        run: eas update --channel preview --platform android --message "$(echo "$MESSAGE" | head -n1)" --non-interactive

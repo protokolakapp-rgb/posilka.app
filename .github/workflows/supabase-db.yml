@@ -1,0 +1,54 @@
+# Nasadí databázi (migrace ze supabase/migrations/) do Supabase.
+# Spouští se po změně migrací v main, nebo ručně: Actions → Databáze – nasadit do Supabase → Run workflow.
+# Potřebuje: Secrets SUPABASE_ACCESS_TOKEN (supabase.com → Account → Access Tokens) a SUPABASE_DB_PASSWORD
+# (heslo databáze zadané při zakládání projektu), Variable EXPO_PUBLIC_SUPABASE_URL (z ní se pozná ID projektu).
+name: Databáze – nasadit do Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/supabase-db.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-db
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+    steps:
+      - name: Je všechno nastavené?
+        run: |
+          missing=""
+          [ -z "$SUPABASE_ACCESS_TOKEN" ] && missing="$missing SUPABASE_ACCESS_TOKEN (Secrets)"
+          [ -z "$SUPABASE_DB_PASSWORD" ] && missing="$missing SUPABASE_DB_PASSWORD (Secrets)"
+          [ -z "$SUPABASE_URL" ] && missing="$missing EXPO_PUBLIC_SUPABASE_URL (Variables)"
+          if [ -n "$missing" ]; then
+            echo "::error::Chybí:$missing. Přidej je v Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          REF=$(echo "$SUPABASE_URL" | sed -E 's#^https?://([a-z0-9]+)\.supabase\.co/?.*$#\1#')
+          if ! echo "$REF" | grep -Eq '^[a-z0-9]{20}$'; then
+            echo "::error::EXPO_PUBLIC_SUPABASE_URL nevypadá jako https://<id-projektu>.supabase.co"
+            exit 1
+          fi
+          echo "SUPABASE_PROJECT_ID=$REF" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Propojit s projektem
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Nasadit migrace
+        run: supabase db push

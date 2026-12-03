@@ -1,26 +1,124 @@
 # Posilka
 
-Webová aplikace pro osobní trenéry a jejich klienty – zápis tréninků, sledování pokroku a domlouvání termínů.
+Mobilní aplikace pro osobní trenéry a jejich klienty: zápis tréninků, sledování pokroku a domlouvání termínů.
 
-Aktuálně **prototyp v0.1**: běží celý v prohlížeči, bez serveru. Data se ukládají do `localStorage`.
+- **Expo SDK 58** (React Native 0.88, Expo Router), TypeScript
+- **Supabase**: přihlášení e-mailem, databáze Postgres s pravidly přístupu (RLS)
+- Běží na iOS, Androidu i na webu
+- **APK** přes EAS Build a **aktualizace do telefonu** přes EAS Update, spouštěné z GitHub Actions
 
-## Spuštění
+Původní webový prototyp (v0.1, bez serveru) je ve složce [`prototype/`](prototype/).
 
-Stačí otevřít `index.html` v prohlížeči. Nic se neinstaluje.
+---
 
-Online přes **GitHub Pages**: v repozitáři *Settings → Pages → Source: Deploy from a branch → `main` / root*.
-Aplikace pak poběží na `https://protokolakapp-rgb.github.io/posilka.app/`.
+## 📱 Jen z telefonu → APK pro Android (stejně jako Protokolák)
 
-## Soubory
+Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počítač nepotřebuješ.
 
-| Soubor | Obsah |
-| --- | --- |
-| `index.html` | kostra stránky |
-| `styles.css` | vzhled (mobilní, tmavý motiv) |
-| `app.js` | celá logika: data, obrazovky, akce |
-| `FEATURES.md` | hotové a plánované funkce |
+**Jednou na začátku** (v prohlížeči v telefonu):
 
-## Demo
+1. **Supabase:**
+   - na [database.new](https://database.new) založ projekt;
+   - **Project Settings → Integrations → GitHub Integration → Authorize GitHub**. GitHub se zeptá na instalaci aplikace Supabase, tak jí povol repo `posilka.app`;
+   - vyber repo `protokolakapp-rgb/posilka.app`, **Working directory** `.`, produkční větev `main`, zapni **Deploy to production**
+     (*Automatic branching* nech vypnuté, to je jen v placeném tarifu) a dej **Enable integration**;
+   - od té chvíle Supabase po každé změně v `main` sám spustí nové migrace ze `supabase/migrations/`.
+     **Integraci zapni před sloučením PR #1**, aby se databáze založila hned po něm;
+   - **když integrace nejde:** databázi nasadí workflow **Actions → Databáze – nasadit do Supabase**.
+     Potřebuje v GitHubu Secrets `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens)
+     a `SUPABASE_DB_PASSWORD` (heslo databáze zadané při zakládání projektu). ID projektu si vezme z `EXPO_PUBLIC_SUPABASE_URL`;
+   - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email** (nastavení přihlášení se z repa nepřenáší);
+   - **Project Settings → API Keys**: zkopíruj **Project URL** a **Publishable key**.
+2. **Expo token:** na expo.dev v nastavení účtu (nebo týmu `protokolaks-team`) otevři **Access tokens** a vytvoř nový token.
+   Token z Protokoláku na GitHubu znovu přečíst nejde, takže je potřeba nový.
+3. **GitHub** (prohlížeč, ne aplikace GitHub): repo → **Settings → Secrets and variables → Actions**
+   - záložka **Secrets**: `EXPO_TOKEN` = token z expo.dev
+   - záložka **Variables**: `EXPO_PUBLIC_SUPABASE_URL` = Project URL, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
+4. **APK:** **Actions → Aplikace – sestavit APK → Run workflow.**
+   Při prvním spuštění se na expo.dev sám založí projekt `posilka` (tým `protokolaks-team`) a jeho ID se uloží do `app.json`.
+   Sestavení pak běží v EAS (cca 10–20 min). APK stáhneš na **expo.dev → posilka → Builds** a nainstaluješ.
 
-Na úvodní obrazovce vyber, za koho se přihlásíš (trenér Petr nebo jeden ze tří klientů).
-Uživatele přepneš v Nastavení, případně klepnutím na své jméno vpravo nahoře.
+**Pak už normálně:** každá změna v `main` se pošle jako **EAS Update** (workflow *Aplikace – nová verze do telefonu*).
+V telefonu stačí aplikaci zavřít a znovu otevřít, nová verze se stáhne sama. Nové APK je potřeba jen při změně
+nativní části (nová knihovna s nativním kódem, ikona, oprávnění). Běžící verzi ukazuje Nastavení dole.
+
+---
+
+## Rozjetí na počítači (vývoj)
+
+### 1. Supabase projekt
+
+1. Na [database.new](https://database.new) založ nový projekt (stačí free tarif, region např. Frankfurt).
+2. Databázi založí **GitHub integrace** (viz postup z telefonu výše): migrace v [`supabase/migrations/`](supabase/migrations/)
+   se nasadí po každé změně v `main`. Bez integrace: **SQL Editor → New query**, vlož obsah migrace a dej **Run**
+   (jde spustit opakovaně).
+3. **Authentication → Sign In / Providers → Email**:
+   - pro testování můžeš vypnout **Confirm email**, pak se dá přihlásit hned po registraci;
+   - když potvrzování necháš zapnuté, uživatel klikne na odkaz v e-mailu a pak se přihlásí v aplikaci.
+
+### 2. Klíče
+
+V Supabase otevři **Project Settings → API Keys** (nebo tlačítko **Connect**) a zkopíruj:
+
+- **Project URL**
+- **Publishable key** (`sb_publishable_…`)
+
+V kořeni repa zkopíruj `.env.example` jako `.env.local` a hodnoty doplň:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
+```
+
+Publishable klíč smí být v aplikaci. Data chrání pravidla RLS v databázi. Soubor `.env.local` se do gitu neukládá.
+
+### 3. Spuštění
+
+Potřebuješ počítač s [Node.js](https://nodejs.org) (LTS).
+
+```bash
+npm install
+npx expo start
+```
+
+- **Telefon:** nainstaluj **Expo Go** (App Store / Google Play) a naskenuj QR kód z terminálu. Telefon musí být ve stejné Wi-Fi.
+- **Web:** v terminálu stiskni `w`, nebo spusť `npx expo start --web`.
+
+### 4. První použití
+
+1. Zaregistruj se jako **trenér**. V Nastavení a v Klientech uvidíš svůj **6místný kód trenéra**.
+2. Klient si založí účet, zvolí **klient** a zadá tvůj kód. Kód jde zadat i později v Nastavení.
+3. Klient se ti objeví v seznamu klientů a můžete si zapisovat tréninky a domlouvat termíny.
+
+---
+
+## Struktura
+
+```
+src/
+  app/                    obrazovky (Expo Router – každý soubor = obrazovka)
+    _layout.tsx           přihlášení → onboarding → aplikace
+    (auth)/index.tsx      přihlášení a registrace
+    onboarding.tsx        založení profilu (trenér / klient, kód trenéra)
+    (app)/(tabs)/         záložky: Přehled, Klienti, Tréninky, Pokrok, Termíny, Nastavení
+    (app)/client/[id].tsx detail klienta (pro trenéra)
+    (app)/workout-new.tsx zápis tréninku
+    (app)/session-new.tsx návrh termínu
+  components/             karty, graf, pokrok, UI prvky
+  lib/                    Supabase klient, přihlášení, dotazy, formátování
+supabase/migrations/      databáze + pravidla přístupu (nasazuje integrace Supabase ↔ GitHub)
+supabase/config.jsonc     konfigurace Supabase CLI / integrace
+prototype/                webový prototyp v0.1
+```
+
+## Kontroly
+
+```bash
+npx tsc --noEmit   # typy
+npx expo lint      # lint
+```
+
+## Sestavení do obchodů (později)
+
+Profil `production` v `eas.json` je připravený (`autoIncrement`, kanál `production`). Pro Google Play se přidá
+workflow s `eas build --profile production` a `eas submit`. Viz [docs.expo.dev/eas](https://docs.expo.dev/eas/).
