@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { Button, Chips, Field, Flash, P, Screen } from '@/components/ui';
+import { Button, Chips, Field, Flash, Kicker, P, Screen } from '@/components/ui';
 import { errorText, supabase } from '@/lib/supabase';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type Mode = 'in' | 'up';
 
@@ -38,10 +38,11 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Text style={{ color: colors.text, fontSize: 42, fontWeight: '900', marginTop: 40 }}>
+      <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 64, lineHeight: 62, marginTop: 40 }}>
         POSIL<Text style={{ color: colors.accent }}>KA</Text>
       </Text>
-      <P muted style={{ marginBottom: 24 }}>Tréninky, pokrok a termíny na jednom místě – pro trenéry i jejich klienty.</P>
+      <Kicker style={{ marginTop: 4 }}>Sportovní deník trenéra a klienta</Kicker>
+      <P muted style={{ marginTop: 10, marginBottom: 24 }}>Tréninky, pokrok a termíny na jednom místě – pro trenéry i jejich klienty.</P>
 
       <Chips
         options={[{ value: 'in' as Mode, label: 'Přihlášení' }, { value: 'up' as Mode, label: 'Nový účet' }]}

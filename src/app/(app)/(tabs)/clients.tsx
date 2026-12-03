@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
-import { Avatar, Card, Empty, ErrorBox, H1, Loading, P, Screen } from '@/components/ui';
+import { Text, View } from 'react-native';
+import { Avatar, Card, Empty, ErrorBox, H1, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getClients, getSessions, getWorkouts, isPast, useLoad } from '@/lib/data';
 import { fmtDateTime, fmtShort } from '@/lib/format';
+import { colors, fonts } from '@/theme';
 
 export default function Clients() {
   const me = useMe();
@@ -16,9 +17,10 @@ export default function Clients() {
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <H1>Klienti</H1>
-      <Card>
-        <P muted small>Tvůj kód trenéra – klient ho zadá při registraci nebo v Nastavení:</P>
-        <P style={{ fontSize: 24, fontWeight: '900', letterSpacing: 4, marginTop: 4 }}>{me.trainer_code}</P>
+      <Card panel>
+        <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Kód trenéra</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 40, letterSpacing: 6, color: colors.ink }}>{me.trainer_code}</Text>
+        <P small>Klient ho zadá při registraci nebo v Nastavení.</P>
       </Card>
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
@@ -30,7 +32,7 @@ export default function Clients() {
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                 <Avatar name={c.name} />
                 <View style={{ flex: 1 }}>
-                  <P style={{ fontWeight: '700' }}>{c.name}</P>
+                  <P bold>{c.name}</P>
                   {c.goal ? <P muted small>{c.goal}</P> : null}
                   <P small>
                     {last ? `Poslední trénink: ${fmtShort(last.date)}` : 'Zatím bez tréninku'}
@@ -41,7 +43,7 @@ export default function Clients() {
             </Card>
           );
         })}
-        {data.clients.length === 0 && <Empty>Zatím se k tobě nepřipojil žádný klient.</Empty>}
+        {data.clients.length > 0 ? <ListEnd /> : <Empty>Zatím se k tobě nepřipojil žádný klient.</Empty>}
       </>}
     </Screen>
   );

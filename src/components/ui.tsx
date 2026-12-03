@@ -4,7 +4,7 @@ import {
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius } from '@/theme';
+import { colors, fonts } from '@/theme';
 import { initials } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 
@@ -21,7 +21,7 @@ export function Screen({ children, onRefresh, refreshing = false, edges = ['top'
       <ScrollView
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} /> : undefined}
       >
         {children}
       </ScrollView>
@@ -29,36 +29,59 @@ export function Screen({ children, onRefresh, refreshing = false, edges = ['top'
   );
 }
 
+/** Velký nadpis obrazovky verzálkami */
 export const H1 = ({ children }: { children: ReactNode }) => <Text style={s.h1}>{children}</Text>;
+/** Nadpis sekce verzálkami */
 export const H2 = ({ children }: { children: ReactNode }) => <Text style={s.h2}>{children}</Text>;
 export const H3 = ({ children }: { children: ReactNode }) => <Text style={s.h3}>{children}</Text>;
-export const P = ({ children, muted, small, style }: { children: ReactNode; muted?: boolean; small?: boolean; style?: StyleProp<TextStyle> }) => (
-  <Text style={[s.p, muted && s.muted, small && s.small, style]}>{children}</Text>
+/** Malý popisek verzálkami s prostrkáním (datum, „Maximální váha“…) */
+export const Kicker = ({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) => (
+  <Text style={[s.kicker, style]}>{children}</Text>
+);
+export const P = ({ children, muted, small, bold, style }: {
+  children: ReactNode; muted?: boolean; small?: boolean; bold?: boolean; style?: StyleProp<TextStyle>;
+}) => (
+  <Text style={[s.p, muted && s.muted, small && s.small, bold && s.bold, style]}>{children}</Text>
 );
 
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
   <View style={[s.row, style]}>{children}</View>
 );
 
-export function Card({ children, onPress, style }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
+/**
+ * Položka seznamu. V návrhu C nejsou karty – položky odděluje černá linka.
+ * `panel` = výrazný oranžový blok (věci, které čekají na reakci).
+ */
+export function Card({ children, onPress, style, panel }: {
+  children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; panel?: boolean;
+}) {
+  const base = panel ? s.panel : s.item;
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { backgroundColor: colors.surface2 }, style]}>
+      <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { backgroundColor: panel ? '#FF7A45' : colors.surface2 }, style]}>
         {children}
       </Pressable>
     );
   }
-  return <View style={[s.card, style]}>{children}</View>;
+  return <View style={[base, style]}>{children}</View>;
 }
 
-export const Stat = ({ value, label }: { value: ReactNode; label: string }) => (
-  <View style={s.stat}>
-    <Text style={s.statNum}>{value}</Text>
-    <Text style={s.statLbl}>{label}</Text>
-  </View>
-);
+/** Konec seznamu – spodní linka pod poslední položkou */
+export const ListEnd = () => <View style={{ height: 1, backgroundColor: colors.line, marginBottom: 10 }} />;
 
-export const Grid2 = ({ children }: { children: ReactNode }) => <View style={s.grid2}>{children}</View>;
+/** Řada velkých čísel oddělená linkami (tučná linka nahoře, tenká dole) */
+export function Stats({ items }: { items: { value: ReactNode; label: string }[] }) {
+  return (
+    <View style={s.stats}>
+      {items.map((it, i) => (
+        <View key={it.label} style={[s.stat, i > 0 && s.statDivider]}>
+          <Text style={s.statNum}>{it.value}</Text>
+          <Text style={s.statLbl}>{it.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export const Empty = ({ children }: { children: ReactNode }) => <Text style={s.empty}>{children}</Text>;
 
@@ -73,7 +96,7 @@ export function Loading() {
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
     <View style={[s.flash, s.flashBad]}>
-      <Text style={{ color: colors.bad }}>{errorText(error)}</Text>
+      <Text style={[s.flashText, { color: colors.bad }]}>{errorText(error)}</Text>
       {onRetry && <Button small title="Zkusit znovu" onPress={onRetry} style={{ marginTop: 8, alignSelf: 'flex-start' }} />}
     </View>
   );
@@ -82,32 +105,38 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 export function Flash({ text, kind = 'ok' }: { text: string | null; kind?: 'ok' | 'warn' | 'bad' }) {
   if (!text) return null;
   const st = kind === 'ok' ? s.flashOk : kind === 'bad' ? s.flashBad : s.flashWarn;
-  const color = kind === 'ok' ? colors.ok : kind === 'bad' ? colors.bad : colors.warn;
-  return <View style={[s.flash, st]}><Text style={{ color }}>{text}</Text></View>;
+  const color = kind === 'ok' ? colors.inverse : kind === 'bad' ? colors.bad : colors.ink;
+  return <View style={[s.flash, st]}><Text style={[s.flashText, { color }]}>{text}</Text></View>;
 }
 
 // ---------- ovládací prvky ----------
 
 type BtnKind = 'default' | 'primary' | 'ok' | 'bad';
 
+/**
+ * Tlačítko: hranaté, úzké písmo verzálkami.
+ * primary/ok = černé plné, default = černý obrys, bad = obrys s červeným textem.
+ */
 export function Button({ title, onPress, kind = 'default', small, block, disabled, loading, style }: {
   title: string; onPress: () => void; kind?: BtnKind; small?: boolean; block?: boolean;
   disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const bg = { default: colors.surface2, primary: colors.accent, ok: colors.okSoft, bad: colors.badSoft }[kind];
-  const fg = { default: colors.text, primary: colors.onAccent, ok: colors.ok, bad: colors.bad }[kind];
+  const filled = kind === 'primary' || kind === 'ok';
+  const fg = filled ? colors.inverse : kind === 'bad' ? colors.bad : colors.ink;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
+      accessibilityLabel={title}
       style={({ pressed }) => [
-        s.btn, { backgroundColor: bg, borderColor: kind === 'default' ? colors.line : bg },
+        s.btn,
+        filled ? { backgroundColor: colors.ink, borderColor: colors.ink } : { backgroundColor: 'transparent', borderColor: colors.ink },
         small && s.btnSmall, block && { alignSelf: 'stretch' },
-        (pressed || disabled) && { opacity: 0.7 }, style,
+        (pressed || disabled) && { opacity: 0.6 }, style,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }, small && { fontSize: 14 }]}>{title}</Text>}
+      {loading ? <ActivityIndicator color={fg} /> : <Text style={[s.btnText, { color: fg }, small && { fontSize: 15 }]}>{title}</Text>}
     </Pressable>
   );
 }
@@ -119,27 +148,50 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
     <View style={[{ marginBottom: 12 }, style]}>
       {label ? <Text style={s.label}>{label}</Text> : null}
       <TextInput
-        placeholderTextColor={colors.muted}
+        placeholderTextColor="#8A8D91"
+        selectionColor={colors.accent}
         {...props}
-        style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }]}
+        style={[s.input, props.multiline && { minHeight: 96, textAlignVertical: 'top' }]}
       />
     </View>
   );
 }
 
-/** Vodorovná řada volitelných „čipů“ */
+/** Vodorovná řada volitelných „čipů“ (výběr dne, času, klienta…) */
 export function Chips<T extends string | number>({ options, value, onChange, label }: {
   options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void; label?: string;
 }) {
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View style={{ marginBottom: 14 }}>
       {label ? <Text style={s.label}>{label}</Text> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {options.map(o => {
           const on = o.value === value;
           return (
-            <Pressable key={String(o.value)} onPress={() => onChange(o.value)} style={[s.chip, on && s.chipOn]}>
-              <Text style={[s.chipText, on && s.chipTextOn]}>{o.label}</Text>
+            <Pressable key={String(o.value)} onPress={() => onChange(o.value)} style={[s.chip, on && s.chipOn]}
+              accessibilityRole="button" accessibilityState={{ selected: on }}>
+              <Text style={s.chipText}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Záložky s podtržením (cviky v pokroku, sekce detailu klienta) */
+export function Tabs<T extends string>({ options, value, onChange }: {
+  options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void;
+}) {
+  return (
+    <View style={s.tabsWrap}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 20 }}>
+        {options.map(o => {
+          const on = o.value === value;
+          return (
+            <Pressable key={o.value} onPress={() => onChange(o.value)} style={[s.tab, on && s.tabOn]}
+              accessibilityRole="tab" accessibilityState={{ selected: on }}>
+              <Text style={[s.tabText, !on && { color: colors.muted, fontFamily: fonts.displayBold }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -150,52 +202,64 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
 
 export function Badge({ kind, children }: { kind: 'proposed' | 'confirmed' | 'declined' | 'cancelled' | 'done' | 'pr'; children: ReactNode }) {
   const map = {
-    proposed: [colors.warnSoft, colors.warn],
-    confirmed: [colors.okSoft, colors.ok],
-    declined: [colors.badSoft, colors.bad],
-    cancelled: [colors.badSoft, colors.bad],
-    done: [colors.surface2, colors.muted],
-    pr: [colors.accentSoft, colors.accent],
+    proposed: [colors.accent, colors.ink, colors.accent],
+    confirmed: [colors.ink, colors.inverse, colors.ink],
+    declined: ['transparent', colors.bad, colors.bad],
+    cancelled: ['transparent', colors.bad, colors.bad],
+    done: [colors.surface2, colors.muted, colors.surface2],
+    pr: [colors.accent, colors.ink, colors.accent],
   } as const;
-  const [bg, fg] = map[kind];
-  return <View style={[s.badge, { backgroundColor: bg }]}><Text style={[s.badgeText, { color: fg }]}>{children}</Text></View>;
+  const [bg, fg, border] = map[kind];
+  return (
+    <View style={[s.badge, { backgroundColor: bg, borderColor: border }]}>
+      <Text style={[s.badgeText, { color: fg }]}>{children}</Text>
+    </View>
+  );
 }
 
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  h1: { color: colors.text, fontSize: 26, fontWeight: '800', marginTop: 4, marginBottom: 16 },
-  h2: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 22, marginBottom: 10 },
-  h3: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  p: { color: colors.text, fontSize: 16, lineHeight: 22 },
+  content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  h1: { color: colors.ink, fontFamily: fonts.display, fontSize: 42, lineHeight: 42, textTransform: 'uppercase', marginTop: 4, marginBottom: 16 },
+  h2: { color: colors.ink, fontFamily: fonts.display, fontSize: 22, lineHeight: 26, textTransform: 'uppercase', marginTop: 24, marginBottom: 6 },
+  h3: { color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21 },
+  kicker: { color: colors.muted, fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1.8, textTransform: 'uppercase' },
+  p: { color: colors.ink, fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
   muted: { color: colors.muted },
   small: { fontSize: 13, lineHeight: 18 },
+  bold: { fontFamily: fonts.bodySemi },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  card: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radius, padding: 14, marginBottom: 10 },
-  grid2: { flexDirection: 'row', gap: 10, marginBottom: 10 },
-  stat: { flex: 1, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radius, padding: 12 },
-  statNum: { color: colors.text, fontSize: 24, fontWeight: '800' },
-  statLbl: { color: colors.muted, fontSize: 12 },
-  empty: { color: colors.muted, textAlign: 'center', paddingVertical: 20 },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.accent, fontWeight: '800' },
-  btn: { minHeight: 46, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btnSmall: { minHeight: 36, paddingHorizontal: 12 },
-  btnText: { fontSize: 16, fontWeight: '700' },
+  item: { borderTopWidth: 1, borderColor: colors.line, paddingVertical: 12 },
+  panel: { backgroundColor: colors.accent, padding: 16, marginBottom: 12 },
+  stats: { flexDirection: 'row', borderTopWidth: 3, borderBottomWidth: 1, borderColor: colors.line, marginBottom: 6 },
+  stat: { flex: 1, paddingVertical: 10 },
+  statDivider: { borderLeftWidth: 1, borderColor: colors.line, paddingLeft: 12 },
+  statNum: { color: colors.ink, fontFamily: fonts.display, fontSize: 44, lineHeight: 46 },
+  statLbl: { color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase' },
+  empty: { color: colors.muted, fontFamily: fonts.body, fontSize: 15, paddingVertical: 16, borderTopWidth: 1, borderColor: colors.lineSoft },
+  avatar: { width: 42, height: 42, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: colors.ink, fontFamily: fonts.display, fontSize: 18 },
+  btn: { minHeight: 46, paddingHorizontal: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  btnSmall: { minHeight: 38, paddingHorizontal: 12 },
+  btnText: { fontFamily: fonts.displayBold, fontSize: 17, letterSpacing: 1, textTransform: 'uppercase' },
   btns: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  label: { color: colors.muted, fontSize: 13, marginBottom: 4 },
+  label: { color: colors.muted, fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 4 },
   input: {
-    minHeight: 46, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1,
-    borderColor: colors.line, backgroundColor: colors.bg, color: colors.text, fontSize: 16,
+    minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 2,
+    borderColor: colors.ink, backgroundColor: colors.surface, color: colors.ink, fontFamily: fonts.bodyMedium, fontSize: 16,
   },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.text, fontSize: 14 },
-  chipTextOn: { color: colors.onAccent, fontWeight: '700' },
-  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  flash: { borderRadius: 12, padding: 12, marginBottom: 12 },
-  flashOk: { backgroundColor: colors.okSoft },
-  flashWarn: { backgroundColor: colors.warnSoft },
-  flashBad: { backgroundColor: colors.badSoft },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderWidth: 2, borderColor: colors.ink, backgroundColor: 'transparent' },
+  chipOn: { backgroundColor: colors.accent },
+  chipText: { color: colors.ink, fontFamily: fonts.displayBold, fontSize: 16, letterSpacing: 0.6, textTransform: 'uppercase' },
+  tabsWrap: { borderBottomWidth: 1, borderColor: colors.line, marginBottom: 14 },
+  tab: { height: 44, justifyContent: 'center', borderBottomWidth: 4, borderColor: 'transparent' },
+  tabOn: { borderColor: colors.accent },
+  tabText: { color: colors.ink, fontFamily: fonts.display, fontSize: 18, letterSpacing: 0.7, textTransform: 'uppercase' },
+  badge: { paddingHorizontal: 7, paddingVertical: 2, borderWidth: 2 },
+  badgeText: { fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 0.6, textTransform: 'uppercase' },
+  flash: { padding: 12, marginBottom: 12 },
+  flashText: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20 },
+  flashOk: { backgroundColor: colors.ink },
+  flashWarn: { backgroundColor: colors.accent },
+  flashBad: { backgroundColor: colors.badSoft, borderLeftWidth: 4, borderColor: colors.bad },
 });

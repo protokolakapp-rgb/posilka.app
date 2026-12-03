@@ -7,7 +7,7 @@ import { createWorkout, DEFAULT_EXERCISES, getClients, getWorkouts, personalReco
 import { dayOffset, fmtShort, isValidDate, parseNum } from '@/lib/format';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type RowState = { name: string; sets: string; reps: string; weight: string };
 const emptyRow = (): RowState => ({ name: '', sets: '', reps: '', weight: '' });
@@ -89,13 +89,13 @@ export default function WorkoutNew() {
 
       <Text style={ui.label}>Cviky</Text>
       {rows.map((r, i) => (
-        <View key={i} style={[ui.card, { padding: 10 }]}>
+        <View key={i} style={[ui.item, { paddingVertical: 10 }]}>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
             <TextInput style={[ui.input, { flex: 1 }]} value={r.name} onChangeText={t => setRow(i, { name: t })}
               placeholder={`Cvik ${i + 1}`} placeholderTextColor={colors.muted} />
             <Pressable onPress={() => removeRow(i)} accessibilityLabel="Odebrat cvik"
-              style={[ui.btn, { backgroundColor: colors.surface2, borderColor: colors.line, paddingHorizontal: 14 }]}>
-              <Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text>
+              style={[ui.btn, { borderColor: colors.ink, paddingHorizontal: 14 }]}>
+              <Text style={{ color: colors.ink, fontSize: 18, fontFamily: fonts.display }}>✕</Text>
             </Pressable>
           </View>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>

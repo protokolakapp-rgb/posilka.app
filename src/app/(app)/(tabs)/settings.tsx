@@ -1,9 +1,11 @@
+import { Text } from 'react-native';
 import { useState } from 'react';
 import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
 import { getPeople, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
 import { errorText } from '@/lib/supabase';
 import { versionLabel } from '@/lib/updates';
+import { colors, fonts } from '@/theme';
 import Constants from 'expo-constants';
 
 export default function Settings() {
@@ -47,10 +49,10 @@ export default function Settings() {
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
       {me.role === 'trainer' ? (
-        <Card>
-          <P muted small>Tvůj kód trenéra</P>
-          <P style={{ fontSize: 28, fontWeight: '900', letterSpacing: 4, marginVertical: 4 }}>{me.trainer_code}</P>
-          <P muted small>Klient ho zadá při registraci nebo v Nastavení a pak se ti objeví v seznamu klientů.</P>
+        <Card panel>
+          <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Tvůj kód trenéra</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 44, letterSpacing: 6, color: colors.ink, marginVertical: 4 }}>{me.trainer_code}</Text>
+          <P small>Klient ho zadá při registraci nebo v Nastavení a pak se ti objeví v seznamu klientů.</P>
         </Card>
       ) : (
         <>
@@ -59,7 +61,7 @@ export default function Settings() {
           {loading && !people ? <Loading /> : (
             <Card>
               {trainer ? <>
-                <P style={{ fontWeight: '700' }}>{trainer.name}</P>
+                <P bold>{trainer.name}</P>
                 {trainer.contact ? <P muted small>{trainer.contact}</P> : null}
                 <P muted small style={{ marginTop: 8 }}>Pro přechod k jinému trenérovi zadej jeho kód:</P>
               </> : <P muted small>Zatím nemáš trenéra. Zadej kód, který ti dal:</P>}

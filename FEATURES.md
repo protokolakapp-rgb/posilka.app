@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.2 – Expo aplikace + Supabase** (skutečné účty, sdílená data)
+Aktuální verze: **v0.3 – vzhled podle návrhu C** (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -34,6 +34,13 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] **EAS Update**: každá změna v `main` dorazí do nainstalované aplikace (kanál preview), stačí ji zavřít a otevřít
 - [x] Při spuštění se nová verze stáhne a načte („Stahuji novou verzi…“), verze je vidět v Nastavení
 - [x] První sestavení samo založí projekt na expo.dev (tým protokolaks-team)
+
+### Vzhled – návrh C „Sportovní deník“ (v0.3)
+- [x] Světle šedé pozadí, černá + signální oranžová `#FF5A1F`, ostré hrany
+- [x] Písma Barlow Condensed (nadpisy, čísla, verzálky) a Barlow (text), načítaná přes EAS Update bez nového APK
+- [x] Černá spodní lišta, aktivní záložka oranžová; seznamy oddělené linkami místo karet
+- [x] Přehled: datum + pozdrav, řada velkých čísel, oranžový blok „Čeká na tebe“, program po dnech, aktivita klientů s novými rekordy
+- [x] Pokrok: záložky cviků + Váha, obří číslo maxima s oranžovým rozdílem, graf s oranžovým posledním bodem, rekordy se štítkem NOVÝ
 
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
@@ -75,8 +82,9 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 
 ## 🗓 Plánováno
 
-### Další na řadě (v0.3)
-- [ ] Odznak s počtem čekajících návrhů na záložce Termíny
+### Další na řadě (v0.4)
+- [ ] Ukazatel splnění cíle (cíl s číslem a termínem, např. dřep 100 kg do 31. 3.) – je v návrhu C
+- [ ] Počet čekajících návrhů na záložce Termíny (v návrhu C oranžové číslo)
 - [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)
 - [ ] Nativní výběr data a času (kalendářový picker)
 - [ ] Push notifikace: nový návrh termínu, potvrzení, připomínka den předem

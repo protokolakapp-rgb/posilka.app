@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { Text } from 'react-native';
 import { SessionCard } from '@/components/Cards';
-import { Button, Empty, ErrorBox, Flash, H1, H2, Loading, Row, Screen, s as ui } from '@/components/ui';
+import { Button, Empty, ErrorBox, Flash, H1, H2, ListEnd, Loading, Row, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getPeople, getProfile, getSessions, isPast, useLoad } from '@/lib/data';
 import { dayLabel, localDay } from '@/lib/format';
@@ -37,14 +36,14 @@ export default function Calendar() {
         return <>
           {upcoming.length === 0 && <Empty>Žádné nadcházející termíny.</Empty>}
           {Object.keys(groups).sort().map(day => [
-            <Text key={`h-${day}`} style={[ui.muted, { fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 14, marginBottom: 8 }]}>
-              {dayLabel(day)}
-            </Text>,
-            ...groups[day].map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />),
+            <H2 key={`h-${day}`}>{dayLabel(day)}</H2>,
+            ...groups[day].map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} showDay={false} onChanged={onChanged} />),
+            <ListEnd key={`e-${day}`} />,
           ])}
           {history.length > 0 && <>
             <H2>Historie</H2>
             {history.map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />)}
+            <ListEnd />
           </>}
         </>;
       })()}

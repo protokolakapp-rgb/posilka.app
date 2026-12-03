@@ -1,22 +1,22 @@
 import { Stack } from 'expo-router';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
-        headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTintColor: colors.ink,
+        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
         headerShadowVisible: false,
         headerBackTitle: 'Zpět',
         contentStyle: { backgroundColor: colors.bg },
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="client/[id]" options={{ title: 'Klient' }} />
-      <Stack.Screen name="workout-new" options={{ title: 'Zapsat trénink', presentation: 'modal' }} />
-      <Stack.Screen name="session-new" options={{ title: 'Termín', presentation: 'modal' }} />
+      <Stack.Screen name="client/[id]" options={{ title: 'KLIENT' }} />
+      <Stack.Screen name="workout-new" options={{ title: 'ZAPSAT TRÉNINK', presentation: 'modal' }} />
+      <Stack.Screen name="session-new" options={{ title: 'TERMÍN', presentation: 'modal' }} />
     </Stack>
   );
 }
