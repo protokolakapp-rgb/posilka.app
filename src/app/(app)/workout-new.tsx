@@ -1,17 +1,30 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Button, Chips, Empty, ErrorBox, Field, Flash, Loading, P, Screen, s as ui } from '@/components/ui';
+import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, ListEnd, Loading, P, Row, Screen, s as ui } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { createWorkout, DEFAULT_EXERCISES, getClients, getWorkouts, personalRecords, useLoad } from '@/lib/data';
-import { dayOffset, fmtShort, isValidDate, parseNum } from '@/lib/format';
+import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
+import type { Exercise } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 
-type RowState = { name: string; sets: string; reps: string; weight: string };
-const emptyRow = (): RowState => ({ name: '', sets: '', reps: '', weight: '' });
+type Entry = { name: string; sets: string; reps: string; weight: string };
+const emptyEntry: Entry = { name: '', sets: '', reps: '', weight: '' };
 
+const toExercise = (e: Entry): Exercise => ({
+  name: e.name.trim(),
+  sets: Math.max(1, Math.round(parseNum(e.sets)) || 1),
+  reps: Math.max(1, Math.round(parseNum(e.reps)) || 1),
+  weight: Math.max(0, parseNum(e.weight)),
+});
+
+/**
+ * Zápis tréninku: jeden formulář na cvik → „Přidat“ ho dá do seznamu → „Uložit trénink“ dole.
+ * Klepnutím na cvik v seznamu se vrátí do formuláře k úpravě.
+ */
 export default function WorkoutNew() {
   const me = useMe();
   const params = useLocalSearchParams<{ client?: string }>();
@@ -20,7 +33,8 @@ export default function WorkoutNew() {
   const [date, setDate] = useState(dayOffset(0));
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
-  const [rows, setRows] = useState<RowState[]>([emptyRow(), emptyRow(), emptyRow()]);
+  const [entry, setEntry] = useState<Entry>(emptyEntry);
+  const [list, setList] = useState<Exercise[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,32 +51,37 @@ export default function WorkoutNew() {
     return [...set].sort((a, b) => a.localeCompare(b, 'cs'));
   }, [data]);
 
-  const setRow = (i: number, patch: Partial<RowState>) => setRows(r => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const removeRow = (i: number) => setRows(r => (r.length > 1 ? r.filter((_, j) => j !== i) : [emptyRow()]));
-  const addSuggestion = (name: string) => setRows(r => {
-    const i = r.findIndex(x => !x.name.trim());
-    return i >= 0 ? r.map((x, j) => (j === i ? { ...x, name } : x)) : [...r, { ...emptyRow(), name }];
-  });
+  const set = (patch: Partial<Entry>) => { setEntry(e => ({ ...e, ...patch })); setError(null); };
+
+  function add() {
+    if (!entry.name.trim()) { setError('Napiš název cviku, nebo ho vyber z nabídky.'); return; }
+    setList(l => [...l, toExercise(entry)]);
+    // série a opakování nechá – další cvik bývá podobný
+    setEntry(e => ({ ...e, name: '', weight: '' }));
+    setError(null);
+  }
+
+  function edit(i: number) {
+    const x = list[i];
+    setEntry({ name: x.name, sets: String(x.sets), reps: String(x.reps), weight: x.weight ? String(x.weight).replace('.', ',') : '' });
+    setList(l => l.filter((_, j) => j !== i));
+  }
 
   async function save() {
     if (!clientId) { setError('Vyber klienta.'); return; }
-    if (!isValidDate(date)) { setError('Datum zadej ve tvaru RRRR-MM-DD.'); return; }
-    const exercises = rows.filter(r => r.name.trim()).map(r => ({
-      name: r.name.trim(),
-      sets: Math.max(1, Math.round(parseNum(r.sets)) || 1),
-      reps: Math.max(1, Math.round(parseNum(r.reps)) || 1),
-      weight: Math.max(0, parseNum(r.weight)),
-    }));
+    // rozepsaný cvik, který ještě nebyl přidaný, se uloží taky
+    const exercises = entry.name.trim() ? [...list, toExercise(entry)] : list;
     if (!exercises.length) { setError('Přidej aspoň jeden cvik.'); return; }
     setSaving(true); setError(null);
     try {
       const before = personalRecords((data?.workouts ?? []).filter(w => w.client_id === clientId));
       await createWorkout({ client_id: clientId, created_by: me.id, date, title: title.trim() || 'Trénink', note: note.trim(), exercises });
       const prs = exercises.filter(e => e.weight > 0 && (!before[e.name] || e.weight > before[e.name].weight)).map(e => e.name);
-      flashNext(prs.length ? `Trénink uložen. 🏆 Nový rekord: ${prs.join(', ')}!` : 'Trénink uložen.');
+      flashNext(prs.length ? `Trénink uložen ✓ Nový rekord: ${prs.join(', ')}!` : 'Trénink uložen ✓');
       router.back();
     } catch (e) {
-      setError(errorText(e)); setSaving(false);
+      setError(`Neuloženo: ${errorText(e)}`);
+      setSaving(false);
     }
   }
 
@@ -70,48 +89,65 @@ export default function WorkoutNew() {
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
   if (trainer && data.clients.length === 0) return <Screen edges={['bottom']}><Empty>Zatím nemáš žádné klienty.</Empty></Screen>;
 
+  const count = list.length + (entry.name.trim() ? 1 : 0);
+
   return (
-    <Screen edges={['bottom']}>
-      <Flash text={error} kind="bad" />
+    <Screen
+      edges={['bottom']}
+      footer={<>
+        {error ? <Flash text={error} kind="bad" /> : null}
+        <Button kind="primary" block loading={saving} onPress={save}
+          title={saving ? 'Ukládám…' : count ? `Uložit trénink (${count} ${count === 1 ? 'cvik' : count < 5 ? 'cviky' : 'cviků'})` : 'Uložit trénink'} />
+      </>}
+    >
       {trainer && (
         <Chips label="Klient" options={data.clients.map(c => ({ value: c.id, label: c.name }))} value={clientId} onChange={setClientId} />
       )}
       <Chips
-        label="Datum"
-        options={[0, -1, -2, -3].map(d => ({ value: dayOffset(d), label: d === 0 ? 'Dnes' : d === -1 ? 'Včera' : fmtShort(dayOffset(d)) }))}
+        label="Kdy"
+        options={[0, -1, -2, -3, -4, -5, -6].map(d => {
+          const iso = dayOffset(d);
+          return { value: iso, label: d === 0 ? 'Dnes' : d === -1 ? 'Včera' : `${dayName(iso)} ${fmtShort(iso)}` };
+        })}
         value={date}
         onChange={setDate}
       />
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Field label="Jiné datum" value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" style={{ flex: 1 }} />
-        <Field label="Název" value={title} onChangeText={setTitle} placeholder="např. Nohy" style={{ flex: 1 }} />
+      <Field label="Název tréninku" value={title} onChangeText={setTitle} placeholder="např. Nohy" />
+
+      <H2>Cvik</H2>
+      <TextInput style={ui.input} value={entry.name} onChangeText={t => set({ name: t })}
+        placeholder="Název cviku" placeholderTextColor="#8A8D91" selectionColor={colors.accent} returnKeyType="next" />
+      <View style={{ height: 8 }} />
+      <Chips options={suggestions.map(n => ({ value: n, label: n }))} value={entry.name || null} onChange={n => set({ name: n })} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Num label="Série" value={entry.sets} onChange={t => set({ sets: t })} placeholder="3" />
+        <Num label="Opak." value={entry.reps} onChange={t => set({ reps: t })} placeholder="10" />
+        <Num label="kg" value={entry.weight} onChange={t => set({ weight: t })} placeholder="0" decimal />
       </View>
+      <Button title="+ Přidat cvik" onPress={add} block style={{ marginTop: 10 }} />
 
-      <Text style={ui.label}>Cviky</Text>
-      {rows.map((r, i) => (
-        <View key={i} style={[ui.item, { paddingVertical: 10 }]}>
-          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-            <TextInput style={[ui.input, { flex: 1 }]} value={r.name} onChangeText={t => setRow(i, { name: t })}
-              placeholder={`Cvik ${i + 1}`} placeholderTextColor={colors.muted} />
-            <Pressable onPress={() => removeRow(i)} accessibilityLabel="Odebrat cvik"
-              style={[ui.btn, { borderColor: colors.ink, paddingHorizontal: 14 }]}>
-              <Text style={{ color: colors.ink, fontSize: 18, fontFamily: fonts.display }}>✕</Text>
-            </Pressable>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
-            <Num label="Série" value={r.sets} onChange={t => setRow(i, { sets: t })} placeholder="3" />
-            <Num label="Opak." value={r.reps} onChange={t => setRow(i, { reps: t })} placeholder="10" />
-            <Num label="kg" value={r.weight} onChange={t => setRow(i, { weight: t })} placeholder="0" decimal />
-          </View>
-        </View>
+      <H2>Zapsané cviky{list.length ? ` · ${list.length}` : ''}</H2>
+      {list.length === 0 && <Empty>Zatím nic. Vyplň cvik nahoře a dej Přidat.</Empty>}
+      {list.map((x, i) => (
+        <Row key={`${x.name}-${i}`} style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8 }}>
+          <Pressable onPress={() => edit(i)} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Upravit ${x.name}`}>
+            <P bold>{x.name}</P>
+            <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>
+              {x.sets}×{x.reps}{x.weight ? ` · ${fmtNum(x.weight)} kg` : ''}
+            </Text>
+          </Pressable>
+          <Pressable onPress={() => setList(l => l.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel={`Odebrat ${x.name}`}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink }}>
+            <Ionicons name="close" size={22} color={colors.ink} />
+          </Pressable>
+        </Row>
       ))}
-      <Button small title="+ Další cvik" onPress={() => setRows(r => [...r, emptyRow()])} style={{ alignSelf: 'flex-start' }} />
-      <View style={{ height: 12 }} />
-      <Chips label="Rychle přidat" options={suggestions.map(n => ({ value: n, label: n }))} value={null} onChange={addSuggestion} />
+      {list.length > 0 && <ListEnd />}
+      {list.length > 0 && <P muted small>Klepnutím na cvik ho upravíš.</P>}
 
+      <View style={{ height: 14 }} />
       <Field label="Poznámka" value={note} onChangeText={setNote} multiline placeholder="Jak se trénink cítil, co příště změnit…" />
-      <Button kind="primary" block title="Uložit trénink" onPress={save} loading={saving} />
-      <P muted small style={{ marginTop: 8 }}>Váhu zadávej v kg, u cviků s vlastní vahou nech 0.</P>
+      <P muted small>Váhu zadávej v kg, u cviků s vlastní vahou nech 0.</P>
     </Screen>
   );
 }
@@ -121,8 +157,9 @@ function Num({ label, value, onChange, placeholder, decimal }: {
 }) {
   return (
     <View style={{ flex: 1 }}>
-      <Text style={[ui.label, { fontSize: 11 }]}>{label}</Text>
-      <TextInput style={ui.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={colors.muted}
+      <Text style={ui.label}>{label}</Text>
+      <TextInput style={[ui.input, { fontFamily: fonts.display, fontSize: 22, textAlign: 'center' }]} value={value} onChangeText={onChange}
+        placeholder={placeholder} placeholderTextColor="#8A8D91" selectionColor={colors.accent}
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />
     </View>
   );

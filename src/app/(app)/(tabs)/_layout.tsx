@@ -1,8 +1,19 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
+import type { ComponentProps } from 'react';
 import { useMe } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
-/** Černá spodní lišta s nápisy verzálkami; aktivní záložka má oranžové pozadí (návrh C). */
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Ikona záložky: bílá, na aktivní (oranžové) záložce černá. Název záložky čte čtečka obrazovky. */
+const icon = (name: IconName) => {
+  const TabIcon = ({ focused }: { focused: boolean }) => <Ionicons name={name} size={27} color={focused ? colors.ink : colors.inverse} />;
+  TabIcon.displayName = `TabIcon(${name})`;
+  return TabIcon;
+};
+
+/** Černá spodní lišta jen s ikonami; aktivní záložka má oranžové pozadí (návrh C). */
 export default function TabsLayout() {
   const me = useMe();
   const trainer = me.role === 'trainer';
@@ -10,23 +21,25 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.inverse,
         tabBarActiveBackgroundColor: colors.accent,
-        tabBarStyle: { backgroundColor: colors.ink, borderTopWidth: 0, height: 64 },
+        tabBarStyle: { backgroundColor: colors.ink, borderTopWidth: 0, height: 60 },
         tabBarItemStyle: { justifyContent: 'center' },
-        tabBarIcon: () => null,
-        tabBarIconStyle: { display: 'none' },
-        tabBarLabelStyle: { fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Přehled' }} />
-      <Tabs.Screen name="clients" options={{ title: 'Klienti', href: trainer ? undefined : null }} />
-      <Tabs.Screen name="workouts" options={{ title: 'Tréninky', href: trainer ? null : undefined }} />
-      <Tabs.Screen name="progress" options={{ title: 'Pokrok', href: trainer ? null : undefined }} />
-      <Tabs.Screen name="calendar" options={{ title: 'Termíny' }} />
-      <Tabs.Screen name="settings" options={{ title: trainer ? 'Profil' : 'Nastavení' }} />
+      <Tabs.Screen name="index" options={{ title: 'Přehled', tabBarAccessibilityLabel: 'Přehled', tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="clients" options={{ title: 'Klienti', tabBarAccessibilityLabel: 'Klienti', tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
+      <Tabs.Screen name="workouts" options={{ title: 'Tréninky', tabBarAccessibilityLabel: 'Tréninky', tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="progress" options={{ title: 'Pokrok', tabBarAccessibilityLabel: 'Pokrok', tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="calendar" options={{ title: 'Termíny', tabBarAccessibilityLabel: 'Termíny', tabBarIcon: icon('calendar') }} />
+      <Tabs.Screen name="settings" options={{
+        title: trainer ? 'Profil' : 'Nastavení',
+        tabBarAccessibilityLabel: trainer ? 'Profil' : 'Nastavení',
+        tabBarIcon: icon(trainer ? 'person' : 'settings-sharp'),
+      }} />
     </Tabs>
   );
 }
