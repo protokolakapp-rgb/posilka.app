@@ -24,6 +24,9 @@ Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počíta
      (*Automatic branching* nech vypnuté, to je jen v placeném tarifu) a dej **Enable integration**;
    - od té chvíle Supabase po každé změně v `main` sám spustí nové migrace ze `supabase/migrations/`.
      **Integraci zapni před sloučením PR #1**, aby se databáze založila hned po něm;
+   - **když integrace nejde:** databázi nasadí workflow **Actions → Databáze – nasadit do Supabase**.
+     Potřebuje v GitHubu Secrets `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens)
+     a `SUPABASE_DB_PASSWORD` (heslo databáze zadané při zakládání projektu). ID projektu si vezme z `EXPO_PUBLIC_SUPABASE_URL`;
    - **Authentication → Sign In / Providers → Email**: pro začátek vypni **Confirm email** (nastavení přihlášení se z repa nepřenáší);
    - **Project Settings → API Keys**: zkopíruj **Project URL** a **Publishable key**.
 2. **Expo token:** na expo.dev v nastavení účtu (nebo týmu `protokolaks-team`) otevři **Access tokens** a vytvoř nový token.
