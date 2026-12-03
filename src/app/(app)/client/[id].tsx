@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
 import { ProgressView } from '@/components/ProgressView';
-import { Avatar, Button, Buttons, Card, Chips, Empty, ErrorBox, Field, Flash, Grid2, H1, H2, Loading, P, Screen, Stat } from '@/components/ui';
+import { Avatar, Button, Buttons, Empty, ErrorBox, Field, Flash, H1, H2, Kicker, ListEnd, Loading, P, Screen, Stats, Tabs } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getMeasurements, getPeople, getProfile, getSessions, getWorkouts, isPast, updateClientPlan, useLoad } from '@/lib/data';
 import { fmtNum } from '@/lib/format';
@@ -50,12 +50,12 @@ export default function ClientDetail() {
 
   return (
     <Screen edges={[]} onRefresh={reload} refreshing={loading}>
-      <Stack.Screen options={{ title: c.name }} />
+      <Stack.Screen options={{ title: '' }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <Avatar name={c.name} />
         <View style={{ flex: 1 }}><H1>{c.name}</H1></View>
       </View>
-      <Chips<Tab>
+      <Tabs<Tab>
         options={[
           { value: 'overview', label: 'Přehled' }, { value: 'workouts', label: 'Tréninky' },
           { value: 'progress', label: 'Pokrok' }, { value: 'sessions', label: 'Termíny' }, { value: 'plan', label: 'Plán' },
@@ -66,20 +66,19 @@ export default function ClientDetail() {
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
 
       {tab === 'overview' && <>
-        <Card>
-          <P muted small>Cíl</P>
-          <P style={{ fontWeight: '700' }}>{c.goal || '–'}</P>
-          <P muted small style={{ marginTop: 8 }}>Kontakt: {c.contact || '–'}</P>
-        </Card>
-        <Grid2>
-          <Stat value={data.workouts.length} label="tréninků" />
-          <Stat value={lastWeight ? fmtNum(Number(lastWeight.weight)) : '–'} label="poslední váha (kg)" />
-        </Grid2>
+        <Stats items={[
+          { value: String(data.workouts.length).padStart(2, '0'), label: 'Tréninků' },
+          { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: 'Váha kg' },
+        ]} />
+        <Kicker style={{ marginTop: 16 }}>Cíl</Kicker>
+        <P bold style={{ fontSize: 18 }}>{c.goal || '–'}</P>
+        <P muted small style={{ marginTop: 6 }}>Kontakt: {c.contact || '–'}</P>
         <H2>Další termín</H2>
-        {next ? <SessionCard session={next} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} /> : <Empty>Nic naplánováno.</Empty>}
+        {next ? <><SessionCard session={next} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} /><ListEnd /></> : <Empty>Nic naplánováno.</Empty>}
         {data.workouts[0] && <>
           <H2>Poslední trénink</H2>
           <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} />
+          <ListEnd />
         </>}
       </>}
 
@@ -87,7 +86,7 @@ export default function ClientDetail() {
         <Buttons><Button kind="primary" title="+ Zapsat trénink" onPress={() => router.push({ pathname: '/workout-new', params: { client: c.id } })} /></Buttons>
         <View style={{ height: 12 }} />
         {data.workouts.map(w => <WorkoutCard key={w.id} workout={w} people={data.people} onDeleted={reload} />)}
-        {data.workouts.length === 0 && <Empty>Zatím žádné tréninky.</Empty>}
+        {data.workouts.length > 0 ? <ListEnd /> : <Empty>Zatím žádné tréninky.</Empty>}
       </>}
 
       {tab === 'progress' && <ProgressView clientId={c.id} me={me} />}
@@ -96,16 +95,16 @@ export default function ClientDetail() {
         <Buttons><Button kind="primary" title="+ Navrhnout termín" onPress={() => router.push({ pathname: '/session-new', params: { client: c.id } })} /></Buttons>
         <View style={{ height: 12 }} />
         {[...mySessions].reverse().map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} />)}
-        {mySessions.length === 0 && <Empty>Žádné termíny.</Empty>}
+        {mySessions.length > 0 ? <ListEnd /> : <Empty>Žádné termíny.</Empty>}
       </>}
 
       {tab === 'plan' && (
-        <Card>
+        <View>
           <Field label="Cíl klienta" value={goal ?? c.goal ?? ''} onChangeText={setGoal} />
           <Field label="Tréninkový plán a poznámky (klient je uvidí na svém přehledu)" value={plan ?? c.plan ?? ''} onChangeText={setPlan}
             multiline numberOfLines={8} />
           <Button kind="primary" title="Uložit plán" onPress={savePlan} loading={saving} block />
-        </Card>
+        </View>
       )}
     </Screen>
   );

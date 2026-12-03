@@ -1,19 +1,31 @@
+/** Návrh C „Sportovní deník“: světle šedá, černá a signální oranžová, ostré hrany, úzké písmo. */
 export const colors = {
-  bg: '#14161a',
-  surface: '#1d2026',
-  surface2: '#262a32',
-  line: '#333844',
-  text: '#eef0f3',
-  muted: '#9aa1ad',
-  accent: '#ff7a1a',
-  accentSoft: 'rgba(255,122,26,0.15)',
-  onAccent: '#1a0d00',
-  ok: '#3ccf8e',
-  okSoft: 'rgba(60,207,142,0.15)',
-  warn: '#f5c542',
-  warnSoft: 'rgba(245,197,66,0.15)',
-  bad: '#ff5d6c',
-  badSoft: 'rgba(255,93,108,0.15)',
+  bg: '#EDEEEF',
+  surface: '#FFFFFF',
+  surface2: '#E1E3E5',
+  ink: '#111111',
+  line: '#111111',
+  lineSoft: 'rgba(17,17,17,0.15)',
+  text: '#111111',
+  muted: '#555555',
+  inverse: '#FFFFFF',
+  accent: '#FF5A1F',
+  onAccent: '#111111',
+  bad: '#C8102E',
+  badSoft: '#FFE1DC',
 };
 
-export const radius = 14;
+/** Ostré hrany – v návrhu C nic nezaobluje */
+export const radius = 0;
+
+/** Rodiny písem (načítají se v src/app/_layout.tsx) */
+export const fonts = {
+  /** úzké nadpisové písmo, verzálky */
+  display: 'BarlowCondensed_800ExtraBold',
+  displayBold: 'BarlowCondensed_700Bold',
+  displaySemi: 'BarlowCondensed_600SemiBold',
+  /** text */
+  body: 'Barlow_400Regular',
+  bodyMedium: 'Barlow_500Medium',
+  bodySemi: 'Barlow_600SemiBold',
+};
