@@ -1,0 +1,91 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Button, ErrorBox, Field, Flash, H2, ListEnd, Loading, MultiChips, P, Row, Screen, Toggle } from '@/components/ui';
+import { useAuth, useMe } from '@/lib/auth';
+import { getProfile, SPECIALIZATIONS, updateMyProfile, useLoad, type ProfilePatch } from '@/lib/data';
+import { flashNext } from '@/lib/flash';
+import { parseNum } from '@/lib/format';
+import { errorText } from '@/lib/supabase';
+import type { Profile } from '@/lib/types';
+
+/** Veřejný profil trenéra – podle něj ho klienti najdou v seznamu trenérů. */
+export default function ProfileEdit() {
+  const me = useMe();
+  const { data, error, loading, reload } = useLoad(() => getProfile(me.id), [me.id]);
+  if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
+  if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
+  return <Form p={data} />;
+}
+
+function Form({ p }: { p: Profile }) {
+  const { refreshProfile } = useAuth();
+  const [bio, setBio] = useState(p.bio ?? '');
+  const [city, setCity] = useState(p.city ?? '');
+  const [gym, setGym] = useState(p.gym ?? '');
+  const [specs, setSpecs] = useState<string[]>(p.specializations ?? []);
+  const [price, setPrice] = useState(p.price_per_session != null ? String(p.price_per_session) : '');
+  const [years, setYears] = useState(p.experience_years != null ? String(p.experience_years) : '');
+  const [inPerson, setInPerson] = useState(p.offers_in_person ?? true);
+  const [online, setOnline] = useState(p.offers_online ?? false);
+  const [accepting, setAccepting] = useState(p.accepting_clients ?? true);
+  const [freeTrial, setFreeTrial] = useState(p.free_trial ?? false);
+  const [listed, setListed] = useState(p.listed ?? false);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const missing = [!city.trim() && 'město', !specs.length && 'zaměření', !bio.trim() && 'pár slov o sobě'].filter(Boolean);
+
+  async function save() {
+    if (listed && missing.length) { setMsg(`Do seznamu trenérů ještě doplň: ${missing.join(', ')}.`); return; }
+    if (!inPerson && !online) { setMsg('Vyber aspoň jedno: osobně, nebo online.'); return; }
+    const patch: ProfilePatch = {
+      bio: bio.trim() || null, city: city.trim() || null, gym: gym.trim() || null, specializations: specs,
+      price_per_session: price.trim() ? Math.round(parseNum(price)) : null,
+      experience_years: years.trim() ? Math.round(parseNum(years)) : null,
+      offers_in_person: inPerson, offers_online: online, accepting_clients: accepting, free_trial: freeTrial, listed,
+    };
+    setSaving(true); setMsg(null);
+    try {
+      await updateMyProfile(p.id, patch);
+      await refreshProfile();
+      flashNext(listed ? 'Profil uložen ✓ Klienti tě najdou v seznamu trenérů.' : 'Profil uložen ✓');
+      router.back();
+    } catch (e) { setMsg(`Neuloženo: ${errorText(e)}`); setSaving(false); }
+  }
+
+  return (
+    <Screen edges={['bottom']} footer={<>
+      {msg ? <Flash text={msg} kind="bad" /> : null}
+      <Button kind="primary" block title={saving ? 'Ukládám…' : 'Uložit profil'} onPress={save} loading={saving} />
+    </>}>
+      <Toggle label="Zobrazit v seznamu trenérů" hint="klienti tě najdou a pošlou žádost o trénink" value={listed} onChange={setListed} />
+      <Toggle label="Přijímám nové klienty" value={accepting} onChange={setAccepting} />
+      <ListEnd />
+
+      <H2>Kde a jak</H2>
+      <Row style={{ alignItems: 'flex-start' }}>
+        <Field label="Město" value={city} onChangeText={setCity} placeholder="např. Brno" style={{ flex: 1 }} />
+        <Field label="Posilovna / místo" value={gym} onChangeText={setGym} placeholder="např. Gym Centrum" style={{ flex: 1 }} />
+      </Row>
+      <Toggle label="Osobně" value={inPerson} onChange={setInPerson} />
+      <Toggle label="Online" value={online} onChange={setOnline} />
+      <ListEnd />
+
+      <H2>Cena a praxe</H2>
+      <Row style={{ alignItems: 'flex-start' }}>
+        <Field label="Cena za trénink (Kč)" value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="např. 600" style={{ flex: 1 }} />
+        <Field label="Praxe (roky)" value={years} onChangeText={setYears} keyboardType="number-pad" placeholder="např. 5" style={{ flex: 1 }} />
+      </Row>
+      <Toggle label="Zkušební trénink zdarma" value={freeTrial} onChange={setFreeTrial} />
+      <ListEnd />
+
+      <H2>Zaměření</H2>
+      <MultiChips options={SPECIALIZATIONS} value={specs} onChange={setSpecs} />
+
+      <H2>O mně</H2>
+      <Field value={bio} onChangeText={setBio} multiline maxLength={2000}
+        placeholder="Co klientům nabízíš, jak trénuješ, s čím máš zkušenosti…" />
+      {listed && missing.length > 0 && <P small muted>Do seznamu ještě chybí: {missing.join(', ')}.</P>}
+    </Screen>
+  );
+}

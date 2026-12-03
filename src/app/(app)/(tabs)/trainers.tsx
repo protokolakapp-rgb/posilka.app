@@ -1,0 +1,86 @@
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { TrainerRow } from '@/components/Trainers';
+import { Button, Chips, Empty, ErrorBox, Field, H1, Kicker, ListEnd, Loading, Row, Screen, Toggle } from '@/components/ui';
+import { SPECIALIZATIONS, searchTrainers, trainerCities, useLoad } from '@/lib/data';
+import { plural } from '@/lib/format';
+import type { TrainerFilters } from '@/lib/types';
+
+const PRICES: { value: number; label: string }[] = [
+  { value: 0, label: 'Jakákoli' }, { value: 400, label: 'do 400 Kč' }, { value: 600, label: 'do 600 Kč' },
+  { value: 800, label: 'do 800 Kč' }, { value: 1000, label: 'do 1 000 Kč' },
+];
+
+/** Seznam trenérů s filtry – klient si tu najde trenéra a otevře jeho stránku. */
+export default function Trainers() {
+  const [text, setText] = useState('');
+  const [query, setQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [city, setCity] = useState('');
+  const [spec, setSpec] = useState('');
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [online, setOnline] = useState(false);
+  const [inPerson, setInPerson] = useState(false);
+  const [accepting, setAccepting] = useState(true);
+  const [freeTrial, setFreeTrial] = useState(false);
+
+  // hledání textem se spustí až chvíli po dopsání
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(text), 400);
+    return () => clearTimeout(t);
+  }, [text]);
+
+  const filters: TrainerFilters = {
+    query, city: city || null, specialization: spec || null, maxPrice: maxPrice || null,
+    online, inPerson, accepting, freeTrial,
+  };
+  const { data, error, loading, reload } = useLoad(async () => {
+    const [trainers, cities] = await Promise.all([searchTrainers(filters), trainerCities()]);
+    return { trainers, cities };
+  }, [JSON.stringify(filters)]);
+
+  const active = [city, spec, maxPrice, online, inPerson, freeTrial, !accepting].filter(Boolean).length;
+
+  function reset() {
+    setCity(''); setSpec(''); setMaxPrice(0); setOnline(false); setInPerson(false); setAccepting(true); setFreeTrial(false);
+  }
+
+  return (
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
+      <H1>Trenéři</H1>
+      <Field value={text} onChangeText={setText} placeholder="Hledat jméno, posilovnu…" returnKeyType="search" autoCorrect={false} />
+      <Row style={{ marginBottom: 12 }}>
+        <Button small kind={showFilters ? 'primary' : 'default'} title={`Filtry${active ? ` · ${active}` : ''}`} onPress={() => setShowFilters(v => !v)} />
+        {active > 0 && <Button small title="Zrušit filtry" onPress={reset} />}
+      </Row>
+
+      {showFilters && <>
+        <Chips label="Město" value={city}
+          options={[{ value: '', label: 'Všude' }, ...(data?.cities ?? []).map(c => ({ value: c, label: c }))]}
+          onChange={setCity} />
+        <Chips label="Zaměření" value={spec}
+          options={[{ value: '', label: 'Vše' }, ...SPECIALIZATIONS.map(s => ({ value: s, label: s }))]}
+          onChange={setSpec} />
+        <Chips label="Cena za trénink" value={maxPrice} options={PRICES} onChange={setMaxPrice} />
+        <Toggle label="Osobně" hint="trénink naživo v posilovně nebo venku" value={inPerson} onChange={setInPerson} />
+        <Toggle label="Online" hint="trénink na dálku přes video" value={online} onChange={setOnline} />
+        <Toggle label="Přijímá nové klienty" value={accepting} onChange={setAccepting} />
+        <Toggle label="Zkušební trénink zdarma" value={freeTrial} onChange={setFreeTrial} />
+        <ListEnd />
+      </>}
+
+      {error ? <ErrorBox error={error} onRetry={reload} /> : null}
+      {!data ? (loading ? <Loading /> : null) : <>
+        <Kicker style={{ marginTop: 6, marginBottom: 4 }}>
+          {data.trainers.length} {plural(data.trainers.length, 'trenér', 'trenéři', 'trenérů')}
+        </Kicker>
+        {data.trainers.map(t => (
+          <TrainerRow key={t.id} t={t} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: t.id } })} />
+        ))}
+        {data.trainers.length > 0
+          ? <ListEnd />
+          : <Empty>{active || query ? 'Nikdo neodpovídá filtrům. Zkus je povolit.' : 'Zatím tu žádný trenér není.'}</Empty>}
+      </>}
+    </Screen>
+  );
+}

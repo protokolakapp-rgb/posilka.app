@@ -2,7 +2,7 @@
   "expo": {
     "name": "Posilka",
     "slug": "posilka",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -26,7 +26,14 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Posilka potřebuje fotoaparát, abys mohl naskenovat QR kód trenéra.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "posilka",
     "runtimeVersion": {

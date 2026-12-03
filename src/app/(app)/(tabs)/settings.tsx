@@ -1,23 +1,30 @@
-import { Text } from 'react-native';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
+import { TrainerQr } from '@/components/Trainers';
+import { Button, Buttons, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
-import { getPeople, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
+import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
+import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { versionLabel } from '@/lib/updates';
-import { colors, fonts } from '@/theme';
-import Constants from 'expo-constants';
 
 export default function Settings() {
   const me = useMe();
   const { session, refreshProfile, signOut } = useAuth();
+  const flash = useFlash();
   const [name, setName] = useState(me.name);
   const [contact, setContact] = useState(me.contact ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'profile' | 'join' | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
-  const { data: people, error, loading, reload } = useLoad(() => getPeople(), [me.id, me.trainer_id]);
-  const trainer = me.trainer_id ? people?.[me.trainer_id] : null;
+  const { data, error, loading, reload } = useLoad(async () => {
+    const [people, requests, fresh] = await Promise.all([getPeople(), getRequests(), getProfile(me.id)]);
+    return { people, requests, fresh };
+  }, [me.id, me.trainer_id]);
+  const trainerId = data?.fresh?.trainer_id ?? me.trainer_id;
+  const trainer = trainerId ? data?.people[trainerId] : null;
+  const pending = data?.requests.filter(r => r.status === 'pending') ?? [];
 
   async function saveProfile() {
     if (!name.trim()) { setMsg({ text: 'Jméno nesmí být prázdné.', kind: 'bad' }); return; }
@@ -25,7 +32,7 @@ export default function Settings() {
     try {
       await updateMyProfile(me.id, { name: name.trim(), contact: contact.trim() || null });
       await refreshProfile();
-      setMsg({ text: 'Profil uložen.', kind: 'ok' });
+      setMsg({ text: 'Profil uložen ✓', kind: 'ok' });
     } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
     finally { setBusy(null); }
   }
@@ -37,7 +44,7 @@ export default function Settings() {
       const trainerName = await joinTrainer(code);
       await refreshProfile();
       setCode('');
-      setMsg({ text: `Připojeno k trenérovi ${trainerName}.`, kind: 'ok' });
+      setMsg({ text: `Připojeno k trenérovi ${trainerName} ✓`, kind: 'ok' });
       reload();
     } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
     finally { setBusy(null); }
@@ -45,41 +52,55 @@ export default function Settings() {
 
   return (
     <Screen>
-      <H1>Nastavení</H1>
+      <H1>{me.role === 'trainer' ? 'Profil' : 'Nastavení'}</H1>
+      <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
-      {me.role === 'trainer' ? (
-        <Card panel>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Tvůj kód trenéra</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 44, letterSpacing: 6, color: colors.ink, marginVertical: 4 }}>{me.trainer_code}</Text>
-          <P small>Klient ho zadá při registraci nebo v Nastavení a pak se ti objeví v seznamu klientů.</P>
-        </Card>
-      ) : (
-        <>
-          <H2>Trenér</H2>
-          {error ? <ErrorBox error={error} onRetry={reload} /> : null}
-          {loading && !people ? <Loading /> : (
-            <Card>
-              {trainer ? <>
-                <P bold>{trainer.name}</P>
-                {trainer.contact ? <P muted small>{trainer.contact}</P> : null}
-                <P muted small style={{ marginTop: 8 }}>Pro přechod k jinému trenérovi zadej jeho kód:</P>
-              </> : <P muted small>Zatím nemáš trenéra. Zadej kód, který ti dal:</P>}
-              <Field value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6}
-                placeholder="např. K7Q2MP" style={{ marginTop: 8 }} />
-              <Button title="Připojit k trenérovi" onPress={join} loading={busy === 'join'} block />
-            </Card>
-          )}
-        </>
-      )}
+      {me.role === 'trainer' ? <>
+        <H2>Veřejný profil</H2>
+        <P small muted>
+          {data?.fresh?.listed ? 'Jsi v seznamu trenérů – klienti tě najdou a pošlou žádost.' : 'Zatím nejsi v seznamu trenérů.'}
+        </P>
+        <Buttons>
+          <Button kind="primary" title="Upravit veřejný profil" onPress={() => router.push('/profile-edit')} />
+          <Button title="Náhled" onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: me.id } })} />
+        </Buttons>
 
-      <H2>Profil</H2>
-      <Card>
-        <Field label="Jméno" value={name} onChangeText={setName} />
-        <Field label="Kontakt" value={contact} onChangeText={setContact} />
-        <P muted small style={{ marginBottom: 10 }}>Přihlášen/a jako {session?.user.email} · {me.role === 'trainer' ? 'trenér' : 'klient'}</P>
-        <Button title="Uložit profil" onPress={saveProfile} loading={busy === 'profile'} block />
-      </Card>
+        {me.trainer_code ? <>
+          <H2>QR kód pro klienty</H2>
+          <P small muted style={{ marginBottom: 12 }}>Klient v Posilce klepne na „Naskenovat QR“ a hned je tvůj klient.</P>
+          <TrainerQr code={me.trainer_code} />
+        </> : null}
+      </> : <>
+        <H2>Trenér</H2>
+        {error ? <ErrorBox error={error} onRetry={reload} /> : null}
+        {loading && !data ? <Loading /> : <>
+          {trainer ? (
+            <Card onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: trainer.id } })}>
+              <P bold style={{ fontSize: 18 }}>{trainer.name}</P>
+              {trainer.contact ? <P muted small>{trainer.contact}</P> : null}
+            </Card>
+          ) : <P muted small>Zatím nemáš trenéra.</P>}
+          {pending.length > 0 && (
+            <P small bold style={{ marginTop: 6 }}>Čekající žádosti: {pending.length} – trenér je ještě neschválil.</P>
+          )}
+          <Buttons>
+            <Button kind="primary" title="Najít trenéra" onPress={() => router.push('/trainers')} />
+            <Button title="Naskenovat QR" onPress={() => router.push('/scan')} />
+          </Buttons>
+          <Field label={trainer ? 'Přejít k jinému trenérovi kódem' : 'Nebo zadej kód trenéra'} value={code}
+            onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6}
+            placeholder="např. K7Q2MP" style={{ marginTop: 14 }} />
+          <Button title="Připojit kódem" onPress={join} loading={busy === 'join'} block />
+        </>}
+      </>}
+
+      <H2>Účet</H2>
+      <Field label="Jméno" value={name} onChangeText={setName} />
+      <Field label="Kontakt" value={contact} onChangeText={setContact} />
+      <P muted small style={{ marginBottom: 10 }}>Přihlášen/a jako {session?.user.email} · {me.role === 'trainer' ? 'trenér' : 'klient'}</P>
+      <Button title="Uložit" onPress={saveProfile} loading={busy === 'profile'} block />
+      <ListEnd />
 
       <Button kind="bad" title="Odhlásit se" onPress={signOut} block style={{ marginTop: 16 }} />
       <P muted small style={{ marginTop: 16 }}>Posilka {Constants.expoConfig?.version ?? ''} · {versionLabel()}</P>

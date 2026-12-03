@@ -1,27 +1,26 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
-import { Avatar, Card, Empty, ErrorBox, H1, ListEnd, Loading, P, Screen } from '@/components/ui';
+import { View } from 'react-native';
+import { Avatar, Card, Empty, ErrorBox, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getClients, getSessions, getWorkouts, isPast, useLoad } from '@/lib/data';
+import { getClients, getRequests, getSessions, getWorkouts, isPast, useLoad } from '@/lib/data';
+import { RequestsPanel, TrainerQr } from '@/components/Trainers';
+import { useFlash } from '@/lib/flash';
 import { fmtDateTime, fmtShort } from '@/lib/format';
-import { colors, fonts } from '@/theme';
 
 export default function Clients() {
   const me = useMe();
+  const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [clients, sessions] = await Promise.all([getClients(me.id), getSessions(me)]);
+    const [clients, sessions, requests] = await Promise.all([getClients(me.id), getSessions(me), getRequests()]);
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
-    return { clients, sessions, workouts };
+    return { clients, sessions, workouts, requests };
   }, [me.id]);
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <H1>Klienti</H1>
-      <Card panel>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Kód trenéra</Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 40, letterSpacing: 6, color: colors.ink }}>{me.trainer_code}</Text>
-        <P small>Klient ho zadá při registraci nebo v Nastavení.</P>
-      </Card>
+      <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
+      {data ? <RequestsPanel requests={data.requests} onChanged={(m, k) => { flash.show(m, k); reload(); }} /> : null}
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
         {data.clients.map(c => {
@@ -44,6 +43,11 @@ export default function Clients() {
           );
         })}
         {data.clients.length > 0 ? <ListEnd /> : <Empty>Zatím se k tobě nepřipojil žádný klient.</Empty>}
+        {me.trainer_code ? <>
+          <H2>Připojit klienta</H2>
+          <P small muted style={{ marginBottom: 12 }}>Klient v Posilce klepne na „Naskenovat QR“ a namíří na tenhle kód.</P>
+          <TrainerQr code={me.trainer_code} />
+        </> : null}
       </>}
     </Screen>
   );

@@ -10,6 +10,48 @@ export type Profile = {
   trainer_id: string | null;
   trainer_code: string | null;
   created_at: string;
+  // veřejný profil trenéra
+  bio: string | null;
+  city: string | null;
+  gym: string | null;
+  specializations: string[];
+  price_per_session: number | null;
+  experience_years: number | null;
+  offers_online: boolean;
+  offers_in_person: boolean;
+  accepting_clients: boolean;
+  free_trial: boolean;
+  listed: boolean;
+};
+
+/** Veřejné údaje trenéra (z hledání a stránky trenéra) */
+export type TrainerPublic = Pick<Profile,
+  'id' | 'name' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial'> & { listed?: boolean };
+
+export type TrainerFilters = {
+  query?: string;
+  city?: string | null;
+  specialization?: string | null;
+  maxPrice?: number | null;
+  online?: boolean;
+  inPerson?: boolean;
+  accepting?: boolean;
+  freeTrial?: boolean;
+};
+
+export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
+
+export type TrainerRequest = {
+  id: string;
+  client_id: string;
+  trainer_id: string;
+  client_name: string;
+  client_goal: string | null;
+  message: string | null;
+  status: RequestStatus;
+  created_at: string;
+  decided_at: string | null;
 };
 
 export type Exercise = {

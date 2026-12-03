@@ -182,6 +182,53 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
   );
 }
 
+/** Více volitelných čipů najednou (zaměření trenéra), zalomené do řádků */
+export function MultiChips({ options, value, onChange, label }: {
+  options: string[]; value: string[]; onChange: (v: string[]) => void; label?: string;
+}) {
+  return (
+    <View style={{ marginBottom: 14 }}>
+      {label ? <Text style={s.label}>{label}</Text> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {options.map(o => {
+          const on = value.includes(o);
+          return (
+            <Pressable key={o} onPress={() => onChange(on ? value.filter(x => x !== o) : [...value, o])}
+              style={[s.chip, on && s.chipOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+              <Text style={s.chipText}>{on ? '✓ ' : ''}{o}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Přepínač ano/ne jako řádek: popis vlevo, čtverec se ✓ vpravo */
+export function Toggle({ label, hint, value, onChange }: {
+  label: string; hint?: string; value: boolean; onChange: (v: boolean) => void;
+}) {
+  return (
+    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }}>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.p, s.bold]}>{label}</Text>
+        {hint ? <Text style={[s.p, s.small, s.muted]}>{hint}</Text> : null}
+      </View>
+      <View style={{ width: 30, height: 30, borderWidth: 2, borderColor: colors.ink, backgroundColor: value ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        {value ? <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>✓</Text> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Štítek (zaměření, online…) */
+export const Tag = ({ children, strong }: { children: ReactNode; strong?: boolean }) => (
+  <View style={{ borderWidth: 1.5, borderColor: colors.ink, backgroundColor: strong ? colors.accent : 'transparent', paddingHorizontal: 6, paddingVertical: 1 }}>
+    <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 0.5, color: colors.ink, textTransform: 'uppercase' }}>{children}</Text>
+  </View>
+);
+
 /** Záložky s podtržením (cviky v pokroku, sekce detailu klienta) */
 export function Tabs<T extends string>({ options, value, onChange }: {
   options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void;
