@@ -2,86 +2,103 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Verze: **v0.1 – klikatelný prototyp** (jen frontend, data v prohlížeči)
+Aktuální verze: **v0.2 – Expo aplikace + Supabase** (skutečné účty, sdílená data)
+Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
 
-## ✅ Hotovo (v0.1)
+## ✅ Hotovo
 
-### Obecné
-- [x] Dvě role: **trenér** a **klient**, každá má vlastní přehled a navigaci
-- [x] Demo přihlášení výběrem uživatele + přepínání uživatelů
-- [x] Ukázková data (1 trenér, 3 klienti, tréninky, měření, termíny)
-- [x] Ukládání do `localStorage` (data přežijí obnovení stránky)
-- [x] Záloha: export do JSON a import zpět, obnovení ukázkových dat
-- [x] Mobilní rozhraní (tmavý motiv, spodní navigace, velká tlačítka)
-- [x] Čeština v celém rozhraní, česká data a desetinná čárka
+### Účty a propojení (v0.2)
+- [x] Registrace a přihlášení e-mailem a heslem (Supabase Auth)
+- [x] Přihlášení vydrží i po zavření aplikace
+- [x] Onboarding: volba role trenér / klient, jméno, kontakt, cíl
+- [x] Trenér dostane automaticky **6místný kód** (bez záměnných znaků 0/O, 1/I)
+- [x] Klient se připojí k trenérovi kódem při registraci nebo později v Nastavení, může i změnit trenéra
+- [x] Úprava vlastního profilu (jméno, kontakt), odhlášení
+- [x] Srozumitelné české chybové hlášky (špatné heslo, nepotvrzený e-mail, výpadek sítě…)
+
+### Bezpečnost dat (v0.2)
+- [x] Pravidla přístupu v databázi (RLS): trenér vidí jen své klienty, klient jen sebe a svého trenéra
+- [x] Klient nemůže sám změnit trenéra bez kódu ani si přepsat plán
+- [x] Změny stavu termínu jen přes kontrolovanou funkci: vlastní návrh nejde potvrdit, potvrzený termín nejde odmítnout
+- [x] Schéma otestované automatickými testy pravidel přístupu (cizí trenér, cizí klient, anonym)
+
+### Aplikace (Expo, v0.2)
+- [x] iOS, Android i web z jednoho kódu (Expo SDK 58, Expo Router)
+- [x] Tmavý motiv, spodní záložky podle role, stažením dolů se obsah obnoví
+- [x] Data se načtou znovu při každém návratu na obrazovku
 
 ### Trenér
-- [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky za posledních 7 dní
-- [x] Seznam klientů (cíl, poslední trénink, další termín)
-- [x] Přidání nového klienta (jméno, cíl, kontakt)
+- [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
+- [x] Seznam klientů (cíl, poslední trénink, další termín) + vlastní kód trenéra
 - [x] Detail klienta se záložkami: Přehled / Tréninky / Pokrok / Termíny / Plán
-- [x] Psaní tréninkového plánu a úprava cíle klienta (klient ho vidí na svém přehledu)
+- [x] Psaní tréninkového plánu a cíle klienta (klient ho vidí na svém přehledu)
 - [x] Zápis tréninku za klienta
 
 ### Klient
 - [x] Přehled: cíl, příští trénink, návrhy termínů, plán od trenéra, poslední trénink
-- [x] Vlastní zápis tréninků
-- [x] Stránka „Můj pokrok“
+- [x] Vlastní zápis tréninků, stránka „Můj pokrok“
+- [x] Výzva k připojení k trenérovi, dokud žádného nemá
 
 ### Tréninky
-- [x] Zápis tréninku: datum, název, cviky (série × opakování × kg), poznámka
-- [x] Našeptávání názvů cviků
-- [x] Přidávání a odebírání řádků cviků
+- [x] Zápis: datum (rychlá volba Dnes / Včera… nebo vlastní), název, cviky (série × opakování × kg), poznámka
+- [x] Rychlé přidání cviků z nabídky (výchozí cviky + všechny dříve použité)
+- [x] Přidávání a odebírání řádků cviků, desetinná čárka ve vahách
 - [x] Upozornění na **nový osobní rekord** po uložení
-- [x] Mazání tréninku (s potvrzením druhým klepnutím)
-- [x] U každého tréninku je vidět, kdo ho zapsal (trenér/klient)
+- [x] Mazání tréninku (potvrzení druhým klepnutím), u tréninku je vidět, kdo ho zapsal
 
 ### Pokrok
-- [x] Graf vývoje maximální váhy ve zvoleném cviku
-- [x] Tabulka osobních rekordů po cvicích
+- [x] Graf vývoje maximální váhy ve zvoleném cviku (přizpůsobí se šířce displeje)
+- [x] Osobní rekordy po cvicích
 - [x] Měření tělesné váhy + graf
 
 ### Termíny
 - [x] Trenér navrhuje termín klientovi, klient žádá o termín trenéra
-- [x] Druhá strana termín **potvrdí / odmítne**
-- [x] Stažení vlastního návrhu, zrušení potvrzeného termínu
+- [x] Rychlý výběr dne (3 týdny dopředu), času a délky, vlastní čas, místo, zpráva
+- [x] Druhá strana termín potvrdí / odmítne; stažení vlastního návrhu; zrušení potvrzeného termínu
 - [x] Stavy: čeká na potvrzení / potvrzeno / odmítnuto / zrušeno / proběhlo
-- [x] Upozornění na **kolizi** s jiným potvrzeným tréninkem trenéra
-- [x] Kalendář nadcházejících termínů po dnech (Dnes, Zítra, …) + historie
-- [x] Počítadlo čekajících návrhů ve spodní navigaci
+- [x] Upozornění trenéra na **kolizi** s jiným potvrzeným tréninkem
+- [x] Kalendář po dnech (Dnes, Zítra, …) + historie
+- [x] Časy se ukládají s časovou zónou
+
+### Webový prototyp (v0.1, složka `prototype/`)
+- [x] Celá původní funkčnost s ukázkovými daty v prohlížeči, export/import zálohy
 
 ---
 
 ## 🗓 Plánováno
 
-### Další verze (v0.2 – skutečné účty)
-- [ ] Backend a databáze (např. Supabase / Firebase), skutečná registrace a přihlášení
-- [ ] Pozvání klienta trenérem přes odkaz nebo e-mail
-- [ ] Data sdílená mezi trenérem a klientem v reálném čase
+### Další na řadě (v0.3)
+- [ ] Odznak s počtem čekajících návrhů na záložce Termíny
 - [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)
+- [ ] Nativní výběr data a času (kalendářový picker)
+- [ ] Push notifikace: nový návrh termínu, potvrzení, připomínka den předem
+- [ ] Obnova zapomenutého hesla
+- [ ] Ikona a úvodní obrazovka (splash) Posilky
+- [ ] Odebrání klienta trenérem
 
 ### Tréninky a plány
 - [ ] Šablony tréninků a opakované tréninkové plány (týdenní rozpis)
 - [ ] Různé váhy v jednotlivých sériích
 - [ ] Knihovna cviků s popisem a videem
-- [ ] Odhad 1RM a objem tréninku (série × opakování × kg)
+- [ ] Odhad 1RM a objem tréninku
 - [ ] Komentáře trenéra k tréninku klienta
 
 ### Pokrok
-- [ ] Další měření: obvody, % tuku, fotky pokroku
+- [ ] Další měření: obvody, % tuku, fotky pokroku (Supabase Storage)
 - [ ] Porovnání období, cíle s termínem a ukazatel splnění
 
 ### Termíny
 - [ ] Dostupnost trenéra (volné sloty) a rezervace klientem jedním klepnutím
 - [ ] Opakované termíny (každé úterý 17:00)
 - [ ] Týdenní kalendářní pohled
-- [ ] Připomínky (push / e-mail / SMS)
-- [ ] Export do Google / Apple kalendáře (.ics)
+- [ ] Export do Google / Apple kalendáře
+- [ ] Živé aktualizace přes Supabase Realtime
 
 ### Ostatní
-- [ ] PWA – instalace na plochu telefonu, offline režim
+- [ ] Přihlášení přes Google / Apple
 - [ ] Chat trenér ↔ klient
 - [ ] Permanentky a evidence zaplacených tréninků
 - [ ] Více trenérů v jednom studiu
+- [ ] Vydání do App Store a Google Play přes EAS
