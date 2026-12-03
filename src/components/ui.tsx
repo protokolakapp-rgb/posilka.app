@@ -10,11 +10,13 @@ import { errorText } from '@/lib/supabase';
 
 // ---------- rozvržení ----------
 
-export function Screen({ children, onRefresh, refreshing = false, edges = ['top'] }: {
+export function Screen({ children, onRefresh, refreshing = false, edges = ['top'], footer }: {
   children: ReactNode;
   onRefresh?: () => void;
   refreshing?: boolean;
   edges?: ('top' | 'bottom')[];
+  /** pevná patička pod obsahem (např. tlačítko Uložit), neposouvá se s obsahem */
+  footer?: ReactNode;
 }) {
   return (
     <SafeAreaView style={s.safe} edges={edges}>
@@ -25,6 +27,7 @@ export function Screen({ children, onRefresh, refreshing = false, edges = ['top'
       >
         {children}
       </ScrollView>
+      {footer ? <View style={s.footer}>{footer}</View> : null}
     </SafeAreaView>
   );
 }
@@ -220,6 +223,7 @@ export function Badge({ kind, children }: { kind: 'proposed' | 'confirmed' | 'de
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  footer: { borderTopWidth: 3, borderColor: colors.line, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
   h1: { color: colors.ink, fontFamily: fonts.display, fontSize: 42, lineHeight: 42, textTransform: 'uppercase', marginTop: 4, marginBottom: 16 },
   h2: { color: colors.ink, fontFamily: fonts.display, fontSize: 22, lineHeight: 26, textTransform: 'uppercase', marginTop: 24, marginBottom: 6 },
   h3: { color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 21 },

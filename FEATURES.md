@@ -38,7 +38,7 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 ### Vzhled – návrh C „Sportovní deník“ (v0.3)
 - [x] Světle šedé pozadí, černá + signální oranžová `#FF5A1F`, ostré hrany
 - [x] Písma Barlow Condensed (nadpisy, čísla, verzálky) a Barlow (text), načítaná přes EAS Update bez nového APK
-- [x] Černá spodní lišta, aktivní záložka oranžová; seznamy oddělené linkami místo karet
+- [x] Černá spodní lišta jen s bílými ikonami (název čte čtečka obrazovky), aktivní záložka oranžová; seznamy oddělené linkami místo karet
 - [x] Přehled: datum + pozdrav, řada velkých čísel, oranžový blok „Čeká na tebe“, program po dnech, aktivita klientů s novými rekordy
 - [x] Pokrok: záložky cviků + Váha, obří číslo maxima s oranžovým rozdílem, graf s oranžovým posledním bodem, rekordy se štítkem NOVÝ
 
@@ -55,9 +55,12 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Výzva k připojení k trenérovi, dokud žádného nemá
 
 ### Tréninky
-- [x] Zápis: datum (rychlá volba Dnes / Včera… nebo vlastní), název, cviky (série × opakování × kg), poznámka
-- [x] Rychlé přidání cviků z nabídky (výchozí cviky + všechny dříve použité)
-- [x] Přidávání a odebírání řádků cviků, desetinná čárka ve vahách
+- [x] Zápis: jeden formulář na cvik (název, série, opakování, kg) → „Přidat cvik“ → seznam zapsaných cviků
+- [x] Výběr cviku z nabídky (výchozí cviky + všechny dříve použité), série a opakování zůstanou pro další cvik
+- [x] Klepnutím na zapsaný cvik se vrátí k úpravě, křížkem se odebere; rozepsaný cvik se při uložení přidá sám
+- [x] Tlačítko Uložit je pořád dole na očích, ukazuje počet cviků a stav „Ukládám…“; chyba se ukáže přímo u něj
+- [x] Den tréninku: Dnes, Včera a dalších 5 dní zpět jedním klepnutím
+- [x] Časový limit spojení 20 s – při špatném signálu aplikace řekne, že se nepovedlo, místo nekonečného čekání
 - [x] Upozornění na **nový osobní rekord** po uložení
 - [x] Mazání tréninku (potvrzení druhým klepnutím), u tréninku je vidět, kdo ho zapsal
 
