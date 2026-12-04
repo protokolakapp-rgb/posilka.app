@@ -2,7 +2,7 @@ import type { Session as AuthSession } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getMyProfile } from './data';
 import { unregisterToken } from './notifications';
-import { supabase } from './supabase';
+import { errorText, supabase } from './supabase';
 import type { Profile } from './types';
 
 type AuthState = {
@@ -12,6 +12,12 @@ type AuthState = {
   profile: Profile | null;
   /** true, dokud se načítá profil přihlášeného uživatele */
   profileLoading: boolean;
+  /** co se právě načítá (pro obrazovku „načítání trvá dlouho“) */
+  stage: 'session' | 'profile' | null;
+  /** proč se nepodařilo načíst přihlášení nebo profil */
+  loadError: string | null;
+  /** odhlásit jen v tomto telefonu, bez spojení se serverem (záchrana, když se nic nenačte) */
+  resetLocal: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -23,27 +29,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [stage, setStage] = useState<'session' | 'profile' | null>('session');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadProfile = useCallback(async (s: AuthSession | null) => {
-    if (!s) { setProfile(null); return; }
+    if (!s) { setProfile(null); setStage(null); return; }
     setProfileLoading(true);
+    setStage('profile');
     try {
-      setProfile(await getMyProfile(s.user.id));
-    } catch {
-      setProfile(null);
+      setProfile(await withTimeout(getMyProfile(s.user.id), 25_000, 'Profil se nenačetl (server neodpovídá).'));
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(describe(e));
+      // profil necháváme, jak byl: při chybě sítě nesmí přihlášený člověk skončit v onboardingu
     } finally {
       setProfileLoading(false);
+      setStage(null);
     }
   }, []);
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      await loadProfile(data.session);
-      if (active) setInitializing(false);
-    });
+    withTimeout(supabase.auth.getSession(), 25_000, 'Přihlášení se nenačetlo (server neodpovídá).')
+      .then(async ({ data }) => {
+        if (!active) return;
+        setSession(data.session);
+        await loadProfile(data.session);
+      })
+      .catch(e => { if (active) { setLoadError(describe(e)); setStage(null); } })
+      .finally(() => { if (active) setInitializing(false); });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       if (s) setProfileLoading(true);
@@ -59,7 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     profileLoading,
     refreshProfile: () => loadProfile(session),
+    stage,
+    loadError,
     signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); setProfile(null); },
+    resetLocal: async () => {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      setSession(null); setProfile(null); setLoadError(null); setStage(null); setInitializing(false);
+    },
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -76,4 +96,19 @@ export function useMe(): Profile {
   const { profile } = useAuth();
   if (!profile) throw new Error('Chybí profil');
   return profile;
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(message)), ms);
+    p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+
+/** česky + technický text (podle něj se dá dohledat příčina) */
+function describe(e: unknown) {
+  const raw = e instanceof Error ? `${e.name}: ${e.message}`
+    : e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : String(e);
+  const cz = errorText(e);
+  return raw.includes(cz) ? raw : `${cz} (${raw})`;
 }
