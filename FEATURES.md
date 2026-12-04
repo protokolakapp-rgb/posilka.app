@@ -145,6 +145,11 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 
 ## 🗓 Plánováno
 
+### Chytré hodinky (s novým APK, až budou testovací hodinky)
+- [ ] Propojení přes **Health Connect** (Android): kroky, tep, spánek, tréninky a kalorie z aplikace hodinek (Garmin Connect, Samsung Health, Fitbit, Mi Fitness, Zepp…) – bez párování v Posilce, data dorazí po synchronizaci hodinek
+- [ ] Rozhodnuto 4. 12. 2026: Health Connect, ne přímé Bluetooth (většina hodinek cizí aplikaci data přes Bluetooth nedá); živý tep přes Bluetooth případně později
+- [ ] Technika: `react-native-health-connect` (config plugin je součástí balíčku), minSdk 26 → nové APK
+
 ### Gamifikace – fáze 3 (návrh v `claude/posilka-achievementy.md`)
 - [ ] Push upozornění (nový odznak, konec série se blíží, pochvala, výzva) – potřebuje nové APK a Firebase
 - [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
