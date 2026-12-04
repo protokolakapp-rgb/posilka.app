@@ -18,6 +18,8 @@ type AuthState = {
   loadError: string | null;
   /** odhlásit jen v tomto telefonu, bez spojení se serverem (záchrana, když se nic nenačte) */
   resetLocal: () => Promise<void>;
+  /** znovu načíst přihlášení a profil (bez restartu aplikace) */
+  retry: () => void;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -76,6 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     stage,
     loadError,
     signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); setProfile(null); },
+    retry: () => {
+      setLoadError(null); setStage('session');
+      withTimeout(supabase.auth.getSession(), 25_000, 'Přihlášení se nenačetlo (server neodpovídá).')
+        .then(({ data }) => { setSession(data.session); return loadProfile(data.session); })
+        .catch(e => { setLoadError(describe(e)); setStage(null); });
+    },
     resetLocal: async () => {
       await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
       setSession(null); setProfile(null); setLoadError(null); setStage(null); setInitializing(false);

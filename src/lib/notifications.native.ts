@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import { reportError } from '../crashlog';
+import { guarded } from './nativeGuard';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 import type { PermState, StreakInput } from './notifications.types';
@@ -38,13 +39,15 @@ function toState(p: Notifications.NotificationPermissionsStatus): PermState {
 }
 
 export async function permissionState(): Promise<PermState> {
-  try { return toState(await Notifications.getPermissionsAsync()); } catch { return 'unsupported'; }
+  return guarded('notify-permission', async () => toState(await Notifications.getPermissionsAsync()), 'unsupported');
 }
 
 /** Zeptá se na povolení (Android 13+ ukáže systémový dotaz) a zaregistruje telefon pro push. */
 export async function askPermission(): Promise<PermState> {
-  await ensureChannel();
-  const st = toState(await Notifications.requestPermissionsAsync());
+  const st = await guarded('notify-ask', async () => {
+    await ensureChannel();
+    return toState(await Notifications.requestPermissionsAsync());
+  }, 'unsupported' as PermState);
   if (st === 'granted') await registerToken();
   return st;
 }
@@ -54,7 +57,11 @@ export function openPhoneSettings() {
 }
 
 /** Zaregistruje push token přihlášeného uživatele (volá se po přihlášení i při každém spuštění). */
-export async function registerToken(): Promise<string | null> {
+export function registerToken(): Promise<string | null> {
+  return guarded('push-token', registerTokenRaw, null);
+}
+
+async function registerTokenRaw(): Promise<string | null> {
   try {
     await ensureChannel();
     if (!Device.isDevice) return null;
@@ -102,7 +109,11 @@ function plural(n: number, one: string, few: string, many: string) {
  * Připomínka konce série: v neděli v 17:00, když má klient tento týden méně než 2 tréninky.
  * Plánuje přímo telefon (bez serveru); po každém uložení tréninku se přeplánuje.
  */
-export async function scheduleStreakReminder({ enabled, workoutsThisWeek, streakWeeks }: StreakInput) {
+export function scheduleStreakReminder(input: StreakInput) {
+  return guarded('notify-schedule', () => scheduleStreakRaw(input), undefined);
+}
+
+async function scheduleStreakRaw({ enabled, workoutsThisWeek, streakWeeks }: StreakInput) {
   try {
     await Notifications.cancelScheduledNotificationAsync('streak');
     if (!enabled || workoutsThisWeek >= 2 || streakWeeks < 1) return;
