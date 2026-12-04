@@ -12,7 +12,6 @@ import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
 import { checkPreviousRun } from '@/lib/nativeGuard';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { supabaseMissing } from '@/lib/supabase';
@@ -33,7 +32,6 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="dark" />
@@ -41,7 +39,6 @@ export default function RootLayout() {
         {fontsLoaded || fontError ? <Gate /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
       </AuthProvider>
     </SafeAreaProvider>
-    </GestureHandlerRootView>
   );
 }
 
