@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { Button, Buttons, Card, Flash, P, Row } from '@/components/ui';
 import { fmtInt, fmtMinutes, weekSummary } from '@/lib/activity';
 import { useLoad } from '@/lib/data';
@@ -57,7 +57,9 @@ export function WatchPanel({ clientId, onSynced }: { clientId: string; onSynced?
   if (!data) return null;
   const st = data.state;
   return <>
-    {st === 'unsupported' && <P small muted>Hodinky se propojují v aplikaci Posilka v telefonu s Androidem (přes Health Connect).</P>}
+    {st === 'unsupported' && <P small muted>{Platform.OS === 'android'
+      ? 'Propojení s hodinkami je v této verzi aplikace dočasně vypnuté. Brzy ho vrátíme.'
+      : 'Hodinky se propojují v aplikaci Posilka v telefonu s Androidem (přes Health Connect).'}</P>}
     {st === 'unavailable' && <P small>Tenhle telefon Health Connect nepodporuje (potřeba Android 9 nebo novější).</P>}
     {st === 'update_required' && <>
       <P small>Pro propojení hodinek je potřeba aplikace <Text style={{ fontFamily: fonts.bodySemi }}>Health Connect</Text> od Googlu. Nainstaluj ji nebo aktualizuj a vrať se sem.</P>
