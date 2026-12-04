@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, P } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import {
-  ACHIEVEMENTS, getTiers, markSeen, progressText, refreshAchievements, tierStyle, tierTitle,
-  type AchKey, type BadgeState, type Earned, type Tier,
+  ACHIEVEMENTS, achIcon, achName, badgeXp, getTiers, isSpecial, markSeen, progressText, refreshAchievements, SPECIAL, specialTier,
+  tierStyle, type AchKey, type AnyKey, type BadgeState, type Earned, type Tier,
 } from '@/lib/achievements';
 import { colors, fonts } from '@/theme';
 
@@ -20,8 +20,7 @@ const TIER_COLORS: Record<Tier, { bg: string; fg: string }> = {
 };
 
 /** Čtverec s tlustým rámem a ikonou. Nezískaný = přerušovaný obrys, šedá ikona. */
-export function BadgeIcon({ badgeKey, tier, size = 64 }: { badgeKey: AchKey; tier: Tier | null; size?: number }) {
-  const def = ACHIEVEMENTS[badgeKey];
+export function BadgeIcon({ badgeKey, tier, size = 64 }: { badgeKey: AnyKey; tier: Tier | null; size?: number }) {
   const c = tier ? TIER_COLORS[tier] : null;
   return (
     <View style={{
@@ -29,7 +28,7 @@ export function BadgeIcon({ badgeKey, tier, size = 64 }: { badgeKey: AchKey; tie
       borderWidth: Math.max(2, Math.round(size / 20)), borderColor: tier ? colors.ink : colors.lineSoft,
       borderStyle: tier ? 'solid' : 'dashed', backgroundColor: c?.bg ?? 'transparent',
     }}>
-      <Ionicons name={def.icon} size={Math.round(size * 0.5)} color={c?.fg ?? 'rgba(17,17,17,0.3)'} />
+      <Ionicons name={achIcon(badgeKey)} size={Math.round(size * 0.5)} color={c?.fg ?? 'rgba(17,17,17,0.3)'} />
     </View>
   );
 }
@@ -165,36 +164,43 @@ export function AchievementsProvider({ children }: { children: ReactNode }) {
       {children}
       <Modal visible={!!current} animationType="fade" statusBarTranslucent onRequestClose={next}>
         {current && (
-          <Celebration earned={current} thresholds={tiers[current.key] ?? []} rest={rest} onNext={next} onAll={showAll} />
+          <Celebration earned={current} thresholds={isSpecial(current.key) ? [] : tiers[current.key] ?? []}
+            xp={badgeXp(current, tiers)} rest={rest} onNext={next} onAll={showAll} />
         )}
       </Modal>
     </AchContext.Provider>
   );
 }
 
-function Celebration({ earned, thresholds, rest, onNext, onAll }: {
-  earned: Earned; thresholds: number[]; rest: number; onNext: () => void; onAll: () => void;
+function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
+  earned: Earned; thresholds: number[]; xp: number; rest: number; onNext: () => void; onAll: () => void;
 }) {
-  const def = ACHIEVEMENTS[earned.key];
-  const count = Math.max(thresholds.length, earned.tier);
-  const tier = tierStyle(earned.tier, count);
-  const title = tierTitle(earned.key, earned.tier, thresholds);
-  const level = thresholds.length > 1 ? def.amount(thresholds[earned.tier - 1] ?? 0) : null;
+  const special = isSpecial(earned.key);
+  const tier: Tier = isSpecial(earned.key) ? specialTier(earned.key) : tierStyle(earned.tier, Math.max(thresholds.length, earned.tier));
+  const def = isSpecial(earned.key) ? null : ACHIEVEMENTS[earned.key];
+  const kicker = special ? achName(earned.key) : `Nový odznak · ${tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}`;
+  const title = special ? (earned.label || achName(earned.key)) : achName(earned.key);
+  const level = def && thresholds.length > 1 ? def.amount(thresholds[earned.tier - 1] ?? 0) : null;
+  const text = special ? (earned.note || (isSpecial(earned.key) ? SPECIAL[earned.key].rule : '')) : def?.rule;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.accent }}>
       <View style={{ flex: 1, padding: 24, justifyContent: 'center' }}>
         <Text style={{ fontFamily: fonts.displaySemi, fontSize: 16, letterSpacing: 3, textTransform: 'uppercase', color: colors.ink }}>
-          Nový odznak · {tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}
+          {kicker}
         </Text>
         <View style={{ marginVertical: 24, alignSelf: 'flex-start', backgroundColor: colors.surface, padding: 10, borderWidth: 3, borderColor: colors.ink }}>
           <BadgeIcon badgeKey={earned.key} tier={tier} size={120} />
         </View>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 56, lineHeight: 54, textTransform: 'uppercase', color: colors.ink }}>
-          {def.name}
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: special ? 44 : 56, lineHeight: special ? 44 : 54, textTransform: 'uppercase', color: colors.ink }}>
+          {title}
         </Text>
         {level && <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, textTransform: 'uppercase', color: colors.ink }}>{level}</Text>}
-        <Text style={{ fontFamily: fonts.body, fontSize: 17, color: colors.ink, marginTop: 12 }}>{def.rule}</Text>
-        {title !== def.name && <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.ink, marginTop: 4, opacity: 0.7 }}>{title}</Text>}
+        {text ? <Text style={{ fontFamily: special && earned.note ? fonts.bodySemi : fonts.body, fontSize: 17, color: colors.ink, marginTop: 12 }}>
+          {special && earned.note ? `„${earned.note}“` : text}
+        </Text> : null}
+        {xp > 0 && (
+          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink, marginTop: 14 }}>+{xp} XP</Text>
+        )}
       </View>
       <View style={{ padding: 24, gap: 10 }}>
         <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="Pokračovat"

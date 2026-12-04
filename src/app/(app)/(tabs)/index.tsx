@@ -1,11 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
+import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
 import { RequestsPanel } from '@/components/Trainers';
 import { Button, Buttons, Card, Empty, ErrorBox, Flash, H2, Kicker, ListEnd, Loading, P, Screen, Stats } from '@/components/ui';
-import { badgeStates, getProgress, nextBadge } from '@/lib/achievements';
+import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, nextBadge, tierTitle } from '@/lib/achievements';
+import { clientChallenges, joinChallenge, leaveChallenge, recentBadges } from '@/lib/challenges';
+import { errorText } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
 import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
 import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
@@ -74,11 +77,13 @@ export default function Home() {
 function TrainerHome({ me }: { me: Profile }) {
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [clients, sessions, people, requests, profile] = await Promise.all([
+    const [clients, sessions, people, requests, profile, badges, tiers] = await Promise.all([
       getClients(me.id), getSessions(me), getPeople(), getRequests(), getProfile(me.id),
+      recentBadges(new Date(Date.now() - 7 * 86400000).toISOString()).catch(() => []), getTiers().catch((): Partial<Record<AchKey, number[]>> => ({})),
     ]);
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
-    return { clients, sessions, people, workouts, requests, listed: !!profile?.listed };
+    // pochvaly posílá trenér sám – v aktivitě je neukazujeme
+    return { clients, sessions, people, workouts, requests, listed: !!profile?.listed, badges: badges.filter(b => b.key !== 'kudos'), tiers };
   }, [me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -143,6 +148,15 @@ function TrainerHome({ me }: { me: Profile }) {
             );
           })}
           {recent.length === 0 && <P muted small>Tento týden zatím nikdo nic nezapsal.</P>}
+          {data.badges.slice(0, 8).map(b => (
+            <P key={b.id} style={{ fontSize: 15, marginBottom: 6 }}>
+              <Text style={{ fontFamily: fonts.bodySemi }}>{shortName(data.people[b.client_id]?.name)}</Text>
+              {' · '}{isSpecial(b.key) ? achName(b.key).toLowerCase() : 'odznak'}{' '}
+              <Text style={{ fontFamily: fonts.bodySemi }}>
+                {isSpecial(b.key) ? (b.label ?? '') : tierTitle(b.key, b.tier, data.tiers[b.key] ?? [])}
+              </Text>
+            </P>
+          ))}
         </>;
       })()}
     </Screen>
@@ -159,10 +173,30 @@ function ClientHome({ me }: { me: Profile }) {
       getProgress(me.id).catch(() => null), // odznaky nesmí zablokovat přehled
     ]);
     const pendingReq = requests.find(r => r.status === 'pending');
-    const pendingTrainer = pendingReq ? await getTrainer(pendingReq.trainer_id) : null;
+    const [pendingTrainer, challenges] = await Promise.all([
+      pendingReq ? getTrainer(pendingReq.trainer_id) : Promise.resolve(null),
+      clientChallenges().catch(() => []),
+    ]);
     const badge = progress ? nextBadge(badgeStates(progress)) : null;
-    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge };
+    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges };
   }, [me.id]);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function join(id: string) {
+    setBusy(id);
+    try {
+      const won = await joinChallenge(id);
+      flash.show('Výzva přijata ✓ Počítá se všechno, co zapíšeš v jejím termínu.');
+      if (won.length) check();
+      reload();
+    } catch (e) { flash.show(errorText(e), 'bad'); }
+    finally { setBusy(null); }
+  }
+
+  async function leave(id: string) {
+    try { await leaveChallenge(id); flash.show('Z výzvy jsi odstoupil/a.', 'warn'); reload(); }
+    catch (e) { flash.show(errorText(e), 'bad'); }
+  }
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
 
@@ -183,6 +217,8 @@ function ClientHome({ me }: { me: Profile }) {
             { value: two(Object.keys(personalRecords(data.workouts)).length), label: 'Rekordů' },
             { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: 'Váha kg' },
           ]} />
+
+          {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
 
           {p.goal ? <>
             <Kicker style={{ marginTop: 16 }}>Tvůj cíl</Kicker>
@@ -209,6 +245,15 @@ function ClientHome({ me }: { me: Profile }) {
           <View style={{ height: 12 }} />
           <PendingPanel sessions={pending} me={me} people={data.people} onChanged={onChanged} />
 
+          {data.challenges.length > 0 && <>
+            <H2>Výzvy</H2>
+            {data.challenges.map(c => (
+              <ClientChallengeCard key={c.id} c={c} optedIn={!!data.profile.leaderboard_opt_in} busy={busy === c.id}
+                onJoin={() => join(c.id)} onLeave={() => leave(c.id)} />
+            ))}
+            <ListEnd />
+          </>}
+
           <Upcoming sessions={upcoming} me={me} people={data.people} onChanged={onChanged} limit={3} />
           {upcoming.length === 0 && <><H2>Příští trénink</H2><Empty>Zatím nemáš potvrzený termín.</Empty></>}
           <Buttons>
@@ -221,6 +266,12 @@ function ClientHome({ me }: { me: Profile }) {
             <NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} />
             <ListEnd />
           </>}
+          {p.trainer_id && (
+            <Buttons>
+              <Button title="Všechny odznaky" onPress={() => router.push('/badges')} />
+              <Button title="Žebříček" onPress={() => router.push('/leaderboard')} />
+            </Buttons>
+          )}
 
           {p.plan ? <>
             <H2>Plán od trenéra</H2>

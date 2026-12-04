@@ -2,11 +2,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
+import { KudosForm, LevelBlock } from '@/components/Gamification';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { ProgressView } from '@/components/ProgressView';
 import { Avatar, Button, Buttons, Empty, ErrorBox, Field, Flash, H1, H2, Kicker, ListEnd, Loading, P, Row, Screen, Stats, Tabs } from '@/components/ui';
-import { ACHIEVEMENTS, getProgress, tierStyle, tierTitle, type AchKey, type Progress } from '@/lib/achievements';
+import { getProgress, isSpecial, specialTier, tierStyle, tierTitle, type AnyKey, type Progress } from '@/lib/achievements';
+import { markGoalDone } from '@/lib/challenges';
 import { useMe } from '@/lib/auth';
 import { getMeasurements, getPeople, getProfile, getSessions, getWorkouts, isPast, updateClientPlan, useLoad } from '@/lib/data';
 import { dayOffset, fmtNum } from '@/lib/format';
@@ -24,6 +26,9 @@ export default function ClientDetail() {
   const [goal, setGoal] = useState<string | null>(null);
   const [plan, setPlan] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [kudos, setKudos] = useState(false);
+  const [goalConfirm, setGoalConfirm] = useState(false);
+  const [goalBusy, setGoalBusy] = useState(false);
 
   const { data, error, loading, reload } = useLoad(async () => {
     const [client, workouts, sessions, measurements, people, progress] = await Promise.all([
@@ -43,6 +48,17 @@ export default function ClientDetail() {
   const mySessions = data.sessions.filter(x => x.client_id === c.id);
   const next = mySessions.find(x => x.status === 'confirmed' && !isPast(x));
   const lastWeight = data.measurements[data.measurements.length - 1];
+
+  async function goalDone() {
+    if (!goalConfirm) { setGoalConfirm(true); return; }
+    setGoalBusy(true);
+    try {
+      await markGoalDone(c!.id);
+      flash.show(`Cíl „${c!.goal}“ splněn ✓ Klient dostane odznak. Nový cíl zapiš v Plánu.`);
+      setGoalConfirm(false); reload();
+    } catch (e) { flash.show(errorText(e), 'bad'); }
+    finally { setGoalBusy(false); }
+  }
 
   async function savePlan() {
     setSaving(true);
@@ -75,8 +91,17 @@ export default function ClientDetail() {
           { value: String(data.workouts.length).padStart(2, '0'), label: 'Tréninků' },
           { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: 'Váha kg' },
         ]} />
+        {data.progress && <LevelBlock xp={data.progress.xp} compact />}
         <Kicker style={{ marginTop: 16 }}>Cíl</Kicker>
         <P bold style={{ fontSize: 18 }}>{c.goal || '–'}</P>
+        <Buttons>
+          {c.goal && !data.progress?.earned.some(e => e.key === 'goal_done' && e.label === c.goal?.trim())
+            ? <Button small kind={goalConfirm ? 'primary' : 'default'} title={goalConfirm ? 'Opravdu splněn?' : 'Cíl splněn'}
+                onPress={goalDone} loading={goalBusy} /> : null}
+          <Button small title="Pochválit" onPress={() => setKudos(k => !k)} />
+        </Buttons>
+        {kudos && <KudosForm clientId={c.id} onCancel={() => setKudos(false)}
+          onSent={() => { setKudos(false); flash.show('Pochvala odeslána ✓ Klient ji uvidí při dalším otevření aplikace.'); reload(); }} />}
         <P muted small style={{ marginTop: 6 }}>Kontakt: {c.contact || '–'}</P>
         <H2>Odznaky</H2>
         <ClientBadges progress={data.progress} onAll={() => router.push({ pathname: '/badges', params: { client: c.id } })} />
@@ -123,24 +148,29 @@ export default function ClientDetail() {
   );
 }
 
-/** Nejvyšší získané úrovně klienta, nejnovější první */
+/** Nejvyšší získané úrovně klienta a zvláštní odznaky (pochvaly, cíle, výzvy), nejnovější první */
 function ClientBadges({ progress, onAll }: { progress: Progress | null; onAll: () => void }) {
   if (!progress) return <P muted small>Odznaky se nepodařilo načíst.</P>;
-  const best = new Map<AchKey, number>();
+  const items: { id: string; key: AnyKey; tier: number; title: string; at: string }[] = [];
+  const seen = new Set<string>();
   for (const e of [...progress.earned].sort((a, b) => b.earned_at.localeCompare(a.earned_at))) {
-    if (!best.has(e.key)) best.set(e.key, Math.max(...progress.earned.filter(x => x.key === e.key).map(x => x.tier)));
+    if (isSpecial(e.key)) {
+      items.push({ id: e.id, key: e.key, tier: e.tier, title: tierTitle(e.key, e.tier, [], e.label), at: e.earned_at });
+    } else if (!seen.has(e.key)) {
+      seen.add(e.key);
+      const th = progress.tiers[e.key] ?? [];
+      const top = Math.max(...progress.earned.filter(x => x.key === e.key).map(x => x.tier));
+      items.push({ id: e.id, key: e.key, tier: top, title: tierTitle(e.key, top, th), at: e.earned_at });
+    }
   }
-  const list = [...best.entries()].slice(0, 6);
+  const styleOf = (k: AnyKey, tier: number) => (isSpecial(k) ? specialTier(k) : tierStyle(tier, (progress.tiers[k] ?? []).length));
   return <>
-    {list.length === 0 ? <Empty>Zatím žádný odznak.</Empty> : list.map(([key, tier]) => {
-      const th = progress.tiers[key] ?? [];
-      return (
-        <Row key={key} style={{ gap: 10, paddingVertical: 6 }}>
-          <BadgeIcon badgeKey={key} tier={tierStyle(tier, th.length)} size={36} />
-          <P style={{ flex: 1 }}>{tierTitle(key, tier, th) || ACHIEVEMENTS[key].name}</P>
-        </Row>
-      );
-    })}
-    <Buttons><Button title={`Všechny odznaky (${best.size})`} onPress={onAll} /></Buttons>
+    {items.length === 0 ? <Empty>Zatím žádný odznak.</Empty> : items.slice(0, 6).map(it => (
+      <Row key={it.id} style={{ gap: 10, paddingVertical: 6 }}>
+        <BadgeIcon badgeKey={it.key} tier={styleOf(it.key, it.tier)} size={36} />
+        <P style={{ flex: 1 }}>{it.title}</P>
+      </Row>
+    ))}
+    <Buttons><Button title={`Všechny odznaky (${items.length})`} onPress={onAll} /></Buttons>
   </>;
 }

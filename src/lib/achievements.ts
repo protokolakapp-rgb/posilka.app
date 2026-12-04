@@ -75,6 +75,21 @@ export const ACHIEVEMENTS: Record<AchKey, AchDef> = {
 
 export const ALL_KEYS = SECTIONS.flatMap(s => s.keys);
 
+/** Zvláštní odznaky bez prahů (fáze 2): každý zisk je další „úroveň“ 1, 2, 3… s vlastním názvem (label). */
+export type SpecialKey = 'kudos' | 'goal_done' | 'challenge';
+export type AnyKey = AchKey | SpecialKey;
+
+export const SPECIAL: Record<SpecialKey, { name: string; icon: IconName; rule: string }> = {
+  kudos: { name: 'Pochvala od trenéra', icon: 'thumbs-up', rule: 'Trenér tě pochválil.' },
+  goal_done: { name: 'Cíl splněn', icon: 'flag', rule: 'Trenér potvrdil, že jsi splnil/a svůj cíl.' },
+  challenge: { name: 'Výzva splněna', icon: 'ribbon', rule: 'Dokončil/a jsi výzvu od trenéra.' },
+};
+
+export const isSpecial = (k: string): k is SpecialKey => k in SPECIAL;
+export const isKnown = (k: string): k is AnyKey => k in ACHIEVEMENTS || k in SPECIAL;
+export const achName = (k: AnyKey) => (isSpecial(k) ? SPECIAL[k].name : ACHIEVEMENTS[k].name);
+export const achIcon = (k: AnyKey): IconName => (isSpecial(k) ? SPECIAL[k].icon : ACHIEVEMENTS[k].icon);
+
 // ---------- úrovně ----------
 
 export type Tier = 'bronze' | 'silver' | 'gold';
@@ -88,13 +103,50 @@ export function tierStyle(tier: number, count: number): Tier {
 
 export const TIER_NAME: Record<Tier, string> = { bronze: 'Bronz', silver: 'Stříbro', gold: 'Zlato' };
 
-export type Earned = { id: string; key: AchKey; tier: number; earned_at: string; seen: boolean };
+export type Earned = {
+  id: string; key: AnyKey; tier: number; earned_at: string; seen: boolean;
+  /** název u zvláštních odznaků (název pochvaly, cíl, název výzvy) */
+  label?: string | null;
+  /** zpráva od trenéra u pochvaly */
+  note?: string | null;
+};
+
+export type Xp = { total: number; month: number };
 
 export type Progress = {
   metrics: Partial<Record<AchKey, number>>;
   tiers: Partial<Record<AchKey, number[]>>;
   earned: Earned[];
+  xp: Xp;
 };
+
+/** XP za odznak – stejné pravidlo jako v databázi (xp_events) */
+export function badgeXp(e: Pick<Earned, 'key' | 'tier'>, tiers: Partial<Record<AchKey, number[]>>) {
+  if (e.key === 'kudos') return 0;
+  if (e.key === 'challenge' || e.key === 'goal_done') return 100;
+  return e.tier >= (tiers[e.key]?.length ?? 1) ? 100 : 50;
+}
+
+/** Styl zvláštního odznaku: cíl a výzva zlato, pochvala stříbro */
+export const specialTier = (k: SpecialKey): Tier => (k === 'kudos' ? 'silver' : 'gold');
+
+// ---------- úrovně podle XP ----------
+
+export const LEVELS = [
+  { name: 'Nováček', min: 0 }, { name: 'Pravidelný', min: 300 }, { name: 'Bojovník', min: 1000 },
+  { name: 'Železo', min: 2500 }, { name: 'Ocel', min: 5000 }, { name: 'Titan', min: 10000 }, { name: 'Legenda', min: 20000 },
+];
+
+export function levelFor(xp: number) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1].min) i++;
+  const next = LEVELS[i + 1] ?? null;
+  const ratio = next ? (xp - LEVELS[i].min) / (next.min - LEVELS[i].min) : 1;
+  return { index: i + 1, name: LEVELS[i].name, min: LEVELS[i].min, next: next?.min ?? null, nextName: next?.name ?? null, ratio };
+}
+
+/** „1 250“ – tisíce oddělené mezerou */
+export const thousands = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** Stav jednoho odznaku: nejvyšší získaná úroveň, další práh, hodnota. */
 export type BadgeState = {
@@ -137,7 +189,8 @@ export function progressText(s: BadgeState) {
 }
 
 /** „Série · 4 týdny“ – název získané úrovně */
-export function tierTitle(key: AchKey, tier: number, thresholds: number[]) {
+export function tierTitle(key: AnyKey, tier: number, thresholds: number[], label?: string | null) {
+  if (isSpecial(key)) return label ? `${SPECIAL[key].name} · ${label}` : SPECIAL[key].name;
   const def = ACHIEVEMENTS[key];
   if (!def) return key;
   if (thresholds.length <= 1) return def.name;
@@ -150,14 +203,17 @@ export async function getProgress(clientId: string): Promise<Progress> {
   const { data, error } = await supabase.rpc('achievement_progress', { p_client: clientId });
   if (error) throw error;
   const p = data as Progress;
-  return { metrics: p.metrics ?? {}, tiers: p.tiers ?? {}, earned: (p.earned ?? []).filter(e => e.key in ACHIEVEMENTS) };
+  return {
+    metrics: p.metrics ?? {}, tiers: p.tiers ?? {}, earned: (p.earned ?? []).filter(e => isKnown(e.key)),
+    xp: { total: Number(p.xp?.total ?? 0), month: Number(p.xp?.month ?? 0) },
+  };
 }
 
 /** Přepočítá odznaky přihlášeného klienta a vrátí ty, jejichž oslavu ještě neviděl. */
 export async function refreshAchievements(): Promise<Earned[]> {
   const { data, error } = await supabase.rpc('refresh_achievements');
   if (error) throw error;
-  return ((data ?? []) as Earned[]).filter(e => e.key in ACHIEVEMENTS);
+  return ((data ?? []) as Earned[]).filter(e => isKnown(e.key));
 }
 
 export async function markSeen(ids: string[]) {

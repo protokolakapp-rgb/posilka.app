@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.5 – odznaky** (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.6 – výzvy, XP a žebříček** (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -87,6 +87,21 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] SQL testy: série na hraně týdnů, žolíky, rekordy, vlastní váha, zrušení klientem vs. trenérem, klient nemůže zapsat odznak ani volat výpočet, cizí trenér a anonym nic nevidí
 - [x] Bez nového APK (jen EAS Update)
 
+### Gamifikace, fáze 2 – výzvy, XP, žebříček (v0.6)
+- [x] **XP a úrovně** Nováček → Pravidelný → Bojovník → Železo → Ocel → Titan → Legenda; trénink +20, rekord +15, absolvovaný termín +25, den s jídlem +5, splněná voda +3, splněné bílkoviny +5, měření +5, odznak +50 (nejvyšší úroveň +100), výzva a cíl splněn +100
+- [x] Úroveň s pruhem k další úrovni a XP za měsíc na přehledu klienta, na obrazovce Odznaky a u trenéra v detailu klienta; „+50 XP“ v oslavě
+- [x] **Výzvy od trenéra** (nová záložka Výzvy u trenéra): šablony (12 tréninků, jídlo 14 dní, voda týden, 10 tun), co se počítá (tréninky, termíny, dny s jídlem, dny se splněnou vodou / bílkovinami, tuny), cíl, začátek a délka, pro všechny nebo vybrané klienty
+- [x] Klient vidí výzvu sám na přehledu, přijme ji jedním klepnutím, postup „7 / 12 · zbývá 9 dní“, může odstoupit; po splnění odznak **Výzva splněna** s názvem výzvy
+- [x] Trenér vidí, kdo výzvu přijal a kolik má, a kdo ji splnil; výzvu může smazat (druhým klepnutím)
+- [x] **Dobrovolný žebříček** (ve výchozím stavu vypnutý): přepínač přímo na obrazovce Žebříček, jen klienti stejného trenéra, pořadí podle XP za aktuální měsíc, jen jméno s prvním písmenem příjmení; klient ho uvidí, až se sám přidá; trenér vidí celé pořadí přihlášených
+- [x] Pořadí ve výzvě jen mezi účastníky se zapnutým žebříčkem
+- [x] **Pochvala od trenéra** (Pochválit v detailu klienta): předvolby nebo vlastní název + zpráva; klient ji dostane jako odznak s oslavou; pochvala nedává XP (férový žebříček)
+- [x] **Cíl splněn**: trenér potvrdí (dvěma klepnutími) splnění klientova cíle → velký odznak; stejný cíl nejde splnit dvakrát
+- [x] Odznaky klientů v **aktivitě na přehledu trenéra** (bez pochval, které posílá sám)
+- [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
+- [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
+- [x] Bez nového APK (jen EAS Update)
+
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
 - [x] Seznam klientů (cíl, poslední trénink, další termín) + vlastní kód trenéra
@@ -130,11 +145,7 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 
 ## 🗓 Plánováno
 
-### Odznaky – fáze 2 a 3 (návrh v `claude/posilka-achievementy.md`)
-- [ ] Výzvy od trenéra (název, co se počítá, cíl, od–do, pro koho) s odznakem Výzva splněna
-- [ ] XP a úrovně Nováček → Legenda
-- [ ] Dobrovolný žebříček klientů stejného trenéra (XP za měsíc)
-- [ ] Pochvala od trenéra, odznak Cíl splněn, odznaky v aktivitě na přehledu trenéra
+### Gamifikace – fáze 3 (návrh v `claude/posilka-achievementy.md`)
 - [ ] Push upozornění (nový odznak, konec série se blíží, pochvala, výzva) – potřebuje nové APK a Firebase
 - [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
 
