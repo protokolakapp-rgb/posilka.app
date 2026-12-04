@@ -51,7 +51,7 @@ export async function createProfile(p: { id: string; role: Role; name: string; c
 
 export type ProfilePatch = Partial<Pick<Profile,
   'name' | 'contact' | 'goal' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
-  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'listed' | 'leaderboard_opt_in'>>;
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'listed' | 'leaderboard_opt_in' | 'notify_prefs'>>;
 
 export async function updateMyProfile(id: string, patch: ProfilePatch) {
   await unwrap(supabase.from('profiles').update(patch).eq('id', id).select().single());

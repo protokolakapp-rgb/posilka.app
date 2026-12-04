@@ -38,7 +38,28 @@ Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počíta
    Při prvním spuštění se na expo.dev sám založí projekt `posilka` (tým `protokolaks-team`) a jeho ID se uloží do `app.json`.
    Sestavení pak běží v EAS (cca 10–20 min). APK stáhneš na **expo.dev → posilka → Builds** a nainstaluješ.
 
-**Nové APK je potřeba po změně nativní části** – naposledy v0.3 (čtečka QR = fotoaparát). Starší APK aktualizace pro novou verzi nedostane.
+**Nové APK je potřeba po změně nativní části** – naposledy **0.4.0** (upozornění a hodinky přes Health Connect). Starší APK aktualizace pro novou verzi nedostane.
+
+### 🔔 Upozornění (push) – jednou nastavit Firebase
+
+Upozornění posílá databáze přes Expo Push Service; Android je doručuje přes Firebase (FCM). V prohlížeči v telefonu:
+
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Vytvořit projekt** (např. `posilka`, Google Analytics není potřeba).
+2. V projektu **Přidat aplikaci → Android**, název balíčku přesně `cz.posilka.app` → **Zaregistrovat** → stáhni **google-services.json**.
+3. Soubor dej do kořene tohoto repozitáře (GitHub v prohlížeči → **Add file → Upload files**, nebo ho pošli Claudovi do chatu).
+   `google-services.json` obsahuje jen veřejné identifikátory, do repozitáře smí.
+4. Firebase → ⚙ **Nastavení projektu → Účty služeb → Vygenerovat nový soukromý klíč** → stáhne se JSON.
+   **Ten do repozitáře nedávej** (je tajný).
+5. [expo.dev](https://expo.dev) → projekt **posilka → Credentials → Android → cz.posilka.app → FCM V1 service account key → Add**
+   a nahraj JSON z kroku 4.
+6. Teprve potom sestav APK (**Actions → Aplikace – sestavit APK**). Bez kroků 1–5 se APK sestaví také, jen push nepřijdou
+   (místní připomínka série funguje). Když `google-services.json` přidáš později, je potřeba sestavit APK znovu.
+
+### ⌚ Hodinky (Health Connect)
+
+Nic se nenastavuje. V telefonu: aplikace hodinek (Garmin Connect, Samsung Health, Fitbit, Mi Fitness, Zepp…) → zapnout sdílení do
+**Health Connect**; v Posilce Profil → **Hodinky → Propojit hodinky**. Na Androidu 13 a starším je potřeba aplikace Health Connect
+z Google Play (Posilka ji nabídne). Pro vydání v Google Play bude potřeba žádost o přístup ke zdravotním datům v Play Console.
 
 **Pak už normálně:** každá změna v `main` se pošle jako **EAS Update** (workflow *Aplikace – nová verze do telefonu*).
 V telefonu stačí aplikaci zavřít a znovu otevřít, nová verze se stáhne sama. Nové APK je potřeba jen při změně

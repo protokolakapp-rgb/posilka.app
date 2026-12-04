@@ -2,6 +2,8 @@
 # Spouští se ručně (Actions → Aplikace – sestavit APK → Run workflow), jen když se mění nativní část
 # (nová knihovna s nativním kódem, ikona, oprávnění). Běžné změny jdou přes EAS Update (mobile-update.yml).
 # Při prvním spuštění založí projekt na expo.dev a jeho ID uloží do app.json.
+# Push upozornění potřebují v kořeni repozitáře google-services.json z Firebase (viz README → Upozornění);
+# bez něj se APK sestaví, jen push z databáze nedorazí.
 name: Aplikace – sestavit APK
 
 on:

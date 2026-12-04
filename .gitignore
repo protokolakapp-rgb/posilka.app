@@ -42,3 +42,7 @@ yarn-error.*
 
 # env
 .env
+
+# Firebase: soukromý klíč služebního účtu nikdy do repozitáře (google-services.json je veřejný a smí sem)
+*firebase-adminsdk*.json
+service-account*.json

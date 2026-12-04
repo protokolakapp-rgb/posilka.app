@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
 import { KudosForm, LevelBlock } from '@/components/Gamification';
+import { ActivitySummary } from '@/components/Watch';
+import { getActivity } from '@/lib/activity';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { ProgressView } from '@/components/ProgressView';
@@ -35,7 +37,8 @@ export default function ClientDetail() {
       getProfile(id), getWorkouts([id]), getSessions(me), getMeasurements(id), getPeople(),
       getProgress(id).catch(() => null),
     ]);
-    return { client, workouts, sessions, measurements, people, progress };
+    const activity = await getActivity(id, 14).catch(() => []);
+    return { client, workouts, sessions, measurements, people, progress, activity };
   }, [id, me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -103,6 +106,10 @@ export default function ClientDetail() {
         {kudos && <KudosForm clientId={c.id} onCancel={() => setKudos(false)}
           onSent={() => { setKudos(false); flash.show('Pochvala odeslána ✓ Klient ji uvidí při dalším otevření aplikace.'); reload(); }} />}
         <P muted small style={{ marginTop: 6 }}>Kontakt: {c.contact || '–'}</P>
+        <H2>Z hodinek</H2>
+        {data.activity.length
+          ? <ActivitySummary list={data.activity} onPress={() => router.push({ pathname: '/activity', params: { client: c.id } })} />
+          : <P small muted>Klient zatím nepropojil hodinky (Profil → Hodinky v jeho aplikaci).</P>}
         <H2>Odznaky</H2>
         <ClientBadges progress={data.progress} onAll={() => router.push({ pathname: '/badges', params: { client: c.id } })} />
         <H2>Další termín</H2>

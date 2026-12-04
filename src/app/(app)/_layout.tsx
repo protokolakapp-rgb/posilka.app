@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 import { AchievementsProvider } from '@/components/Badges';
+import { NotificationsBridge } from '@/components/Notifications';
 import { colors, fonts } from '@/theme';
 
 export default function AppLayout() {
   return (
     <AchievementsProvider>
+    <NotificationsBridge />
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
@@ -26,6 +28,7 @@ export default function AppLayout() {
       <Stack.Screen name="scan" options={{ title: 'QR KÓD TRENÉRA', presentation: 'modal' }} />
       <Stack.Screen name="badges" options={{ title: 'ODZNAKY' }} />
       <Stack.Screen name="leaderboard" options={{ title: 'ŽEBŘÍČEK' }} />
+      <Stack.Screen name="activity" options={{ title: 'AKTIVITA' }} />
       <Stack.Screen name="challenge-new" options={{ title: 'NOVÁ VÝZVA', presentation: 'modal' }} />
     </Stack>
     </AchievementsProvider>

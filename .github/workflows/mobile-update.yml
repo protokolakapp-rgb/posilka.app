@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'assets/**'
       - 'app.json'
+      - 'app.config.js'
+      - 'google-services.json'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/mobile-update.yml'
