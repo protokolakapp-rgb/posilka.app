@@ -1,5 +1,5 @@
 import type { AggregateResultRecordType, Permission } from 'react-native-health-connect';
-import { Linking } from 'react-native';
+import { Linking, TurboModuleRegistry } from 'react-native';
 import { isoDate } from './format';
 import type { ActivityDay, HealthState } from './health.types';
 import { getLocal, setLocal } from './local';
@@ -14,6 +14,9 @@ function hc(): HC | null {
   if (!HEALTH_ENABLED) return null;
   if (lib === undefined) {
     try {
+      // Bez nativní části (Expo Go, vypnutý autolinking) knihovnu vůbec nenačítat: chybu při require
+      // Metro hlásí jako fatální pád a try/catch ji nezachytí.
+      if (!TurboModuleRegistry.get('HealthConnect')) { lib = null; return lib; }
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       lib = require('react-native-health-connect') as HC;
     } catch (e) {

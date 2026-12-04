@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.7 – upozornění a hodinky** (nové APK 0.4.0) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.7 – upozornění** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -102,6 +102,11 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Ladění (v0.7)
+- [x] Hlášení chyb z aplikace do Supabase (`client_errors`): JS chyby, chyby vykreslení, pády nativních částí (pojistka `nativeGuard`)
+- [x] Ruční workflow **Databáze – chyby z aplikace** vypíše posledních 30 chyb
+- [x] Spuštění s časovými limity a záchrannými tlačítky; aktualizace se po startu jen stáhne (bez restartu), použije se při dalším spuštění
+
 ### Upozornění v telefonu (v0.7, nové APK)
 - [x] **Push upozornění** posílá databáze (Supabase, rozšíření pg_net → Expo Push Service) hned po události:
   - termíny: nový návrh, potvrzení, odmítnutí, zrušení (druhé straně, s časem a místem)
@@ -116,7 +121,11 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Přehled odeslaných upozornění v databázi (push_log, 30 dní) kvůli ladění
 - [ ] Potřebuje nastavit Firebase (google-services.json v repozitáři + klíč FCM V1 na expo.dev) – návod v README
 
-### Chytré hodinky přes Health Connect (v0.7, nové APK)
+### Chytré hodinky přes Health Connect (v0.7) – ⚠️ v APK 0.4.2 dočasně vypnuté
+APK 0.4.0 a 0.4.1 s Health Connect se na testovacím telefonu (Android 13, Xiaomi) nedala nainstalovat – instalace
+se zasekla bez hlášky; 0.4.2 bez Health Connect se nainstaluje. Kód zůstává (`src/lib/health.android.ts`, `HEALTH_ENABLED`),
+knihovna je vyřazená z nativní části. Před vrácením: zjistit, co instalaci blokuje (oprávnění ke zdravotním datům,
+alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – Metro pak hlásí pád).
 - [x] Propojení v Profilu → **Hodinky** nebo z nabídky „Máš chytré hodinky?“ na přehledu (Android s Health Connect, dokud nepropojeno)
 - [x] Čte z Health Connect: kroky, aktivní kalorie, tep (průměr), klidový tep, spánek, cvičení (druh, délka) – data, která tam zapisuje aplikace hodinek (Garmin Connect, Samsung Health, Fitbit, Mi Fitness, Zepp, Polar…)
 - [x] Když chybí Health Connect, panel nabídne instalaci; odpojení v aplikaci, oprávnění v Health Connect
