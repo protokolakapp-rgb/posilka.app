@@ -9,6 +9,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import * as Updates from 'expo-updates';
+import Constants from 'expo-constants';
+import { checkPreviousRun } from '@/lib/nativeGuard';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -134,12 +136,12 @@ function SlowStart({ update }: { update: 'idle' | 'downloading' }) {
 }
 
 function RescueButtons() {
-  const { resetLocal } = useAuth();
+  const { resetLocal, retry } = useAuth();
   const btn = { borderWidth: 2, borderColor: colors.ink, paddingVertical: 12, alignItems: 'center' as const };
   const label = { fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase' as const, color: colors.ink };
   return (
     <View style={{ gap: 8, marginTop: 4 }}>
-      <Pressable style={btn} accessibilityRole="button" onPress={() => { Updates.reloadAsync().catch(() => {}); }}>
+      <Pressable style={btn} accessibilityRole="button" onPress={retry}>
         <Text style={label}>Zkusit znovu</Text>
       </Pressable>
       <Pressable style={btn} accessibilityRole="button" onPress={() => { resetLocal(); }}>
@@ -148,6 +150,9 @@ function RescueButtons() {
     </View>
   );
 }
+
+// pojistka nativních částí: pád z minulého spuštění nahlásit a tu část v telefonu vypnout
+checkPreviousRun(`${Constants.expoConfig?.version ?? '?'}-${Updates.updateId ?? 'embedded'}`);
 
 /** Chyba při vykreslení kdekoli v aplikaci: ukázat ji (a nahlásit) místo prázdné obrazovky */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {

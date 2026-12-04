@@ -5,6 +5,7 @@ import type { ActivityDay, HealthState } from './health.types';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 import { reportError } from '../crashlog';
+import { guarded } from './nativeGuard';
 
 type HC = typeof import('react-native-health-connect');
 let lib: HC | null | undefined;
@@ -42,7 +43,11 @@ const LAST_SYNC = 'health-last-sync';
 let ready: Promise<boolean> | null = null;
 const init = () => (ready ??= (hc()?.initialize() ?? Promise.resolve(false)).catch(() => false));
 
-export async function healthState(): Promise<HealthState> {
+export function healthState(): Promise<HealthState> {
+  return guarded('health-state', healthStateRaw, 'unavailable' as HealthState);
+}
+
+async function healthStateRaw(): Promise<HealthState> {
   try {
     const h = hc();
     if (!h) return 'unavailable';
@@ -62,7 +67,7 @@ export async function healthState(): Promise<HealthState> {
 export async function connectHealth(): Promise<HealthState> {
   if (!(await init())) return 'unavailable';
   await setLocal(DISCONNECTED, null);
-  await hc()?.requestPermission(READ);
+  await guarded('health-request', async () => { await hc()?.requestPermission(READ); }, undefined);
   return healthState();
 }
 
@@ -130,7 +135,11 @@ async function allRecords<T extends 'SleepSession' | 'ExerciseSession'>(recordTy
  * Načte posledních `days` dní z Health Connect a uloží je. Bez `force` nejvýš jednou za 15 minut.
  * Vrátí počet uložených dní, nebo null, když se nesynchronizovalo.
  */
-export async function syncActivity(clientId: string, opts: { days?: number; force?: boolean } = {}): Promise<number | null> {
+export function syncActivity(clientId: string, opts: { days?: number; force?: boolean } = {}): Promise<number | null> {
+  return guarded('health-sync', () => syncActivityRaw(clientId, opts), null);
+}
+
+async function syncActivityRaw(clientId: string, opts: { days?: number; force?: boolean }): Promise<number | null> {
   if ((await healthState()) !== 'connected') return null;
   const last = await getLocal(LAST_SYNC);
   if (!opts.force && last && Date.now() - Date.parse(last) < 15 * 60_000) return null;
