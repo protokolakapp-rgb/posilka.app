@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.3 – vzhled podle návrhu C, katalog trenérů a QR** (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.4 – kalorické tabulky** (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -54,6 +54,22 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Ruční zadání kódu na obrazovce čtečky jako záloha
 - [x] Kontakt a kód trenéra se v seznamu nikomu cizímu neukazují (jen přes bezpečné funkce v databázi)
 
+### Jídlo – kalorické tabulky (v0.4)
+- [x] Záložka **Jídlo** u klienta: den s přepínáním ‹ Dnes ›, do budoucnosti nejde
+- [x] Velké číslo kalorií „1 450 / 2 200 KCAL“, „Zbývá …“ / „Přes cíl o …“ a dílkový ukazatel (návrh C)
+- [x] **Makra**: bílkoviny, sacharidy, z toho cukry (jako maximum), tuky, vláknina – hodnota / cíl + lišta
+- [x] **Voda**: + 250 ml, + 500 ml, Zpět; litry / cíl a dílkový ukazatel
+- [x] Jídla po chodech: snídaně, oběd, večeře, svačiny; součet kcal u každého; mazání dvěma klepnutími
+- [x] **Přidání jídla**: hledání v **Open Food Facts** (české názvy, od 3 znaků, s prodlevou kvůli limitům) + vlastní potraviny + naposledy snězené
+- [x] **Skenování čárového kódu** na obalu (fotoaparát z APK v0.3) → výrobek z Open Food Facts nebo vlastní potravina se stejným kódem
+- [x] Výrobek, který v databázi není → opsat hodnoty z obalu, uloží se jako **vlastní potravina** i s kódem na příště
+- [x] **Porce**: gramy, rychlá volba (obvyklá porce, 50–250 g), živý přepočet kcal a maker
+- [x] Kalorie dopočítané z kJ, když v databázi chybí; opravené názvy značek
+- [x] **Denní cíle** (kcal, B/S/T, vláknina, cukry max, voda): nastavuje **trenér** v detailu klienta; klient bez trenéra sám
+- [x] Kontrola „Z maker vychází X kcal“ při zadávání cílů
+- [x] Trenér vidí jídelníček klienta v detailu klienta → záložka Jídlo (jen čtení)
+- [x] Pravidla v databázi: jídelníček vidí jen klient a jeho trenér, vlastní potraviny jen autor, cíle mění jen trenér (nebo klient bez trenéra)
+
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
 - [x] Seznam klientů (cíl, poslední trénink, další termín) + vlastní kód trenéra
@@ -97,7 +113,10 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 
 ## 🗓 Plánováno
 
-### Další na řadě (v0.4)
+### Další na řadě (v0.5)
+- [ ] Jídlo: oblíbené potraviny a celé uložené jídlo (recept) jedním klepnutím
+- [ ] Jídlo: týdenní přehled a graf kalorií
+- [ ] Jídlo: kopírovat včerejší snídani
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu

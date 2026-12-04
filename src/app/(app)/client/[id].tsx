@@ -2,21 +2,23 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
+import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { ProgressView } from '@/components/ProgressView';
 import { Avatar, Button, Buttons, Empty, ErrorBox, Field, Flash, H1, H2, Kicker, ListEnd, Loading, P, Screen, Stats, Tabs } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getMeasurements, getPeople, getProfile, getSessions, getWorkouts, isPast, updateClientPlan, useLoad } from '@/lib/data';
-import { fmtNum } from '@/lib/format';
+import { dayOffset, fmtNum } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 
-type Tab = 'overview' | 'workouts' | 'progress' | 'sessions' | 'plan';
+type Tab = 'overview' | 'workouts' | 'progress' | 'food' | 'sessions' | 'plan';
 
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useMe();
   const flash = useFlash();
   const [tab, setTab] = useState<Tab>('overview');
+  const [foodDate, setFoodDate] = useState(dayOffset(0));
   const [goal, setGoal] = useState<string | null>(null);
   const [plan, setPlan] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -58,7 +60,7 @@ export default function ClientDetail() {
       <Tabs<Tab>
         options={[
           { value: 'overview', label: 'Přehled' }, { value: 'workouts', label: 'Tréninky' },
-          { value: 'progress', label: 'Pokrok' }, { value: 'sessions', label: 'Termíny' }, { value: 'plan', label: 'Plán' },
+          { value: 'progress', label: 'Pokrok' }, { value: 'food', label: 'Jídlo' }, { value: 'sessions', label: 'Termíny' }, { value: 'plan', label: 'Plán' },
         ]}
         value={tab}
         onChange={setTab}
@@ -90,6 +92,12 @@ export default function ClientDetail() {
       </>}
 
       {tab === 'progress' && <ProgressView clientId={c.id} me={me} />}
+
+      {tab === 'food' && <>
+        <DaySwitcher date={foodDate} onChange={setFoodDate} />
+        <NutritionDay key={foodDate} clientId={c.id} me={me} date={foodDate} editable={false}
+          onGoals={() => router.push({ pathname: '/nutrition-goals', params: { client: c.id } })} />
+      </>}
 
       {tab === 'sessions' && <>
         <Buttons><Button kind="primary" title="+ Navrhnout termín" onPress={() => router.push({ pathname: '/session-new', params: { client: c.id } })} /></Buttons>

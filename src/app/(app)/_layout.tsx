@@ -19,6 +19,8 @@ export default function AppLayout() {
       <Stack.Screen name="session-new" options={{ title: 'TERMÍN', presentation: 'modal' }} />
       <Stack.Screen name="trainer/[id]" options={{ title: '' }} />
       <Stack.Screen name="profile-edit" options={{ title: 'VEŘEJNÝ PROFIL' }} />
+      <Stack.Screen name="food-add" options={{ title: 'PŘIDAT JÍDLO', presentation: 'modal' }} />
+      <Stack.Screen name="nutrition-goals" options={{ title: 'DENNÍ CÍLE', presentation: 'modal' }} />
       <Stack.Screen name="scan" options={{ title: 'QR KÓD TRENÉRA', presentation: 'modal' }} />
     </Stack>
   );
