@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, P } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import {
-  ACHIEVEMENTS, achIcon, achName, badgeXp, getTiers, isSpecial, markSeen, progressText, refreshAchievements, SPECIAL, specialTier,
+  ACHIEVEMENTS, achIcon, achName, badgeXp, getTiers, isSpecial, markSeen, progressText, refreshAchievements, shareText, SPECIAL, specialTier,
   tierStyle, type AchKey, type AnyKey, type BadgeState, type Earned, type Tier,
 } from '@/lib/achievements';
 import { colors, fonts } from '@/theme';
@@ -81,6 +81,13 @@ export function BadgeDetail({ state, own }: { state: BadgeState; own: boolean })
         })}
       </View>
       {state.next !== null && <P small muted style={{ marginTop: 8 }}>Teď: {def.amount(value)}</P>}
+      {own && level > 0 && (
+        <Pressable onPress={() => share(shareText({ key: def.key, tier: level }, thresholds))} accessibilityRole="button" accessibilityLabel="Sdílet odznak"
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 10, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
+          <Ionicons name="share-social" size={18} color={colors.ink} />
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, textTransform: 'uppercase', color: colors.ink }}>Sdílet</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -122,7 +129,7 @@ export const useAchievements = () => useContext(AchContext);
 
 export function AchievementsProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
-  const isClient = profile?.role === 'client';
+  const isClient = profile?.role === 'client' || profile?.role === 'trainer';   // oslava i pro trenérské odznaky
   const [queue, setQueue] = useState<Earned[]>([]);
   const [tiers, setTiers] = useState<Partial<Record<AchKey, number[]>>>({});
   const running = useRef(false);
@@ -165,7 +172,7 @@ export function AchievementsProvider({ children }: { children: ReactNode }) {
       <Modal visible={!!current} animationType="fade" statusBarTranslucent onRequestClose={next}>
         {current && (
           <Celebration earned={current} thresholds={isSpecial(current.key) ? [] : tiers[current.key] ?? []}
-            xp={badgeXp(current, tiers)} rest={rest} onNext={next} onAll={showAll} />
+            xp={profile?.role === 'trainer' ? 0 : badgeXp(current, tiers)} rest={rest} onNext={next} onAll={showAll} />
         )}
       </Modal>
     </AchContext.Provider>
@@ -209,6 +216,11 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
             {rest > 0 ? `Další (${rest})` : 'Pokračovat'}
           </Text>
         </Pressable>
+        <Pressable onPress={() => share(shareText(earned, thresholds))} accessibilityRole="button" accessibilityLabel="Sdílet odznak"
+          style={({ pressed }) => [{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, paddingVertical: 13 }, pressed && { opacity: 0.7 }]}>
+          <Ionicons name="share-social" size={20} color={colors.ink} />
+          <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Sdílet</Text>
+        </Pressable>
         {rest > 0 && (
           <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel="Zobrazit všechny odznaky"
             style={({ pressed }) => [{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
@@ -218,4 +230,9 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
       </View>
     </SafeAreaView>
   );
+}
+
+/** Systémové sdílení (WhatsApp, Instagram, SMS…); na webu sdílení nebo kopie do schránky */
+function share(message: string) {
+  Share.share({ message }).catch(() => {});
 }

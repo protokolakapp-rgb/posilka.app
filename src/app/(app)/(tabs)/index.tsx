@@ -12,7 +12,7 @@ import { scheduleStreakReminder } from '@/lib/notifications';
 import { prefOn } from '@/lib/notifications.types';
 import { RequestsPanel } from '@/components/Trainers';
 import { Button, Buttons, Card, Empty, ErrorBox, Flash, H2, Kicker, ListEnd, Loading, P, Screen, Stats } from '@/components/ui';
-import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, nextBadge, tierTitle } from '@/lib/achievements';
+import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, nextBadge, tierTitle, TRAINER_KEYS } from '@/lib/achievements';
 import { clientChallenges, joinChallenge, leaveChallenge, recentBadges } from '@/lib/challenges';
 import { errorText } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
@@ -82,14 +82,22 @@ export default function Home() {
 
 function TrainerHome({ me }: { me: Profile }) {
   const flash = useFlash();
+  const { check } = useAchievements();
+  useFocusEffect(useCallback(() => { check(); }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
-    const [clients, sessions, people, requests, profile, badges, tiers] = await Promise.all([
+    const [clients, sessions, people, requests, profile, badges, tiers, progress] = await Promise.all([
       getClients(me.id), getSessions(me), getPeople(), getRequests(), getProfile(me.id),
       recentBadges(new Date(Date.now() - 7 * 86400000).toISOString()).catch(() => []), getTiers().catch((): Partial<Record<AchKey, number[]>> => ({})),
+      getProgress(me.id).catch(() => null),
     ]);
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
     // pochvaly posílá trenér sám – v aktivitě je neukazujeme
-    return { clients, sessions, people, workouts, requests, listed: !!profile?.listed, badges: badges.filter(b => b.key !== 'kudos'), tiers };
+    return {
+      clients, sessions, people, workouts, requests, listed: !!profile?.listed, tiers,
+      // aktivita klientů: bez pochval (posílá je trenér sám) a bez vlastních trenérských odznaků
+      badges: badges.filter(b => b.key !== 'kudos' && b.client_id !== me.id),
+      nextBadge: progress ? nextBadge(badgeStates(progress, TRAINER_KEYS)) : null,
+    };
   }, [me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -135,7 +143,13 @@ function TrainerHome({ me }: { me: Profile }) {
           <PendingPanel sessions={pending} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />
 
           <Upcoming sessions={upcoming} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />
-          {upcoming.length === 0 && <><H2>Nejbližší tréninky</H2><Empty>Žádné potvrzené termíny.</Empty></>}
+          {upcoming.length === 0 && <>{data.nextBadge && <>
+            <H2>Odznaky</H2>
+            <NextBadgeCard state={data.nextBadge} onPress={() => router.push('/badges')} />
+            <ListEnd />
+          </>}
+
+          <H2>Nejbližší tréninky</H2><Empty>Žádné potvrzené termíny.</Empty></>}
           {data.clients.length > 0 && (
             <Buttons><Button kind="primary" title="+ Navrhnout termín" onPress={() => router.push('/session-new')} /></Buttons>
           )}

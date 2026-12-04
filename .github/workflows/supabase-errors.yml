@@ -1,4 +1,5 @@
-# Vypíše poslední chyby, které nahlásila aplikace (tabulka client_errors) – kvůli ladění.
+# Vypíše poslední chyby, které nahlásila aplikace (tabulka client_errors), naplánované úlohy (připomínky)
+# a počty odeslaných upozornění – kvůli ladění.
 # Ručně: Actions → Databáze – chyby z aplikace → Run workflow. Repozitář je veřejný, proto se vypisuje
 # jen čas, místo, verze, zkrácená zpráva a první řádky stacku (žádné ID uživatelů).
 name: Databáze – chyby z aplikace
@@ -35,3 +36,14 @@ jobs:
                    fatal, place, version, left(message, 300) as zprava,
                    array_to_string((string_to_array(coalesce(stack, ''), E'\n'))[1:3], ' | ') as stack
             from public.client_errors order by created_at desc limit 30;"
+
+      - name: Naplánované úlohy a odeslaná upozornění
+        run: |
+          URL=$(cat supabase/.temp/pooler-url)
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$URL" -X -P pager=off -c "
+            select jobname, schedule, active from cron.job;" || echo "pg_cron není zapnutý"
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$URL" -X -P pager=off -c "
+            select status, count(*) from cron.job_run_details where start_time > now() - interval '1 day' group by 1;" || true
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$URL" -X -P pager=off -c "
+            select kind, count(*) as pocet, max(to_char(created_at at time zone 'Europe/Prague', 'DD.MM. HH24:MI')) as posledni
+            from public.push_log where created_at > now() - interval '7 days' group by kind order by 1;"

@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { router, Tabs, useSegments } from 'expo-router';
+import { useCallback, useMemo, type ComponentProps } from 'react';
+import { View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useMe } from '@/lib/auth';
 import { colors } from '@/theme';
 
@@ -13,14 +15,47 @@ const icon = (name: IconName) => {
   return TabIcon;
 };
 
-/** Černá spodní lišta jen s ikonami; aktivní záložka má oranžové pozadí (návrh C). */
+/** Pořadí viditelných záložek (stejné jako na liště) – pro posouvání prstem */
+const ORDER = {
+  trainer: ['index', 'clients', 'challenges', 'calendar', 'settings'],
+  client: ['index', 'workouts', 'progress', 'food', 'calendar', 'trainers', 'settings'],
+} as const;
+
+/**
+ * Černá spodní lišta jen s ikonami; aktivní záložka má oranžové pozadí (návrh C).
+ * Mezi záložkami jde přecházet i tažením prstem doleva / doprava (svislé posouvání obsahu má přednost).
+ */
 export default function TabsLayout() {
   const me = useMe();
   const trainer = me.role === 'trainer';
+  const segments = useSegments();
+  const last = segments[segments.length - 1] as string | undefined;
+  const current = !last || last === '(tabs)' ? 'index' : last;
+
+  const go = useCallback((dir: 1 | -1) => {
+    const order: readonly string[] = ORDER[trainer ? 'trainer' : 'client'];
+    const i = order.indexOf(current);
+    const next = i < 0 ? undefined : order[i + dir];
+    if (!next) return;
+    router.navigate((next === 'index' ? '/' : `/${next}`) as never);
+  }, [current, trainer]);
+
+  const swipe = useMemo(() => Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-30, 30])   // vodorovně až po 30 px…
+    .failOffsetY([-15, 15])     // …a svislý pohyb gesto zruší (posouvání seznamu)
+    .onEnd(e => {
+      if (Math.abs(e.translationX) < 70 && Math.abs(e.velocityX) < 500) return;
+      go(e.translationX < 0 ? 1 : -1);
+    }), [go]);
+
   return (
+    <GestureDetector gesture={swipe}>
+    <View style={{ flex: 1 }} collapsable={false}>
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
         tabBarShowLabel: false,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.inverse,
@@ -44,5 +79,7 @@ export default function TabsLayout() {
         tabBarIcon: icon(trainer ? 'person' : 'settings-sharp'),
       }} />
     </Tabs>
+    </View>
+    </GestureDetector>
   );
 }
