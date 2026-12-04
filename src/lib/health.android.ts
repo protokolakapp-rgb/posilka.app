@@ -11,6 +11,7 @@ type HC = typeof import('react-native-health-connect');
 let lib: HC | null | undefined;
 /** Knihovna se načte až při prvním použití; když nativní část selže, hodinky se tváří jako nedostupné. */
 function hc(): HC | null {
+  if (!HEALTH_ENABLED) return null;
   if (lib === undefined) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -31,7 +32,15 @@ export type { HealthState } from './health.types';
  * do activity_days, aby je viděl i trenér. Jen čtení – do Health Connect nic nezapisujeme.
  */
 
-export const healthSupported = true;
+/**
+ * Dočasně vypnuto (APK 0.4.2): APK 0.4.x s Health Connect se na testovacím telefonu nedalo nainstalovat,
+ * zkoušíme, jestli to způsobuje právě Health Connect. Knihovna je vyřazená z nativní části
+ * (package.json → expo.autolinking.exclude, react-native.config.js) a z app.json (plugin, oprávnění).
+ * Zapnutí: vrátit tyto tři věci a HEALTH_ENABLED = true.
+ */
+const HEALTH_ENABLED = false;
+
+export const healthSupported = HEALTH_ENABLED;
 
 const READ: Permission[] = (['Steps', 'ActiveCaloriesBurned', 'HeartRate', 'RestingHeartRate', 'SleepSession', 'ExerciseSession'] as const)
   .map(recordType => ({ accessType: 'read', recordType }));
@@ -48,6 +57,7 @@ export function healthState(): Promise<HealthState> {
 }
 
 async function healthStateRaw(): Promise<HealthState> {
+  if (!HEALTH_ENABLED) return 'unsupported';
   try {
     const h = hc();
     if (!h) return 'unavailable';

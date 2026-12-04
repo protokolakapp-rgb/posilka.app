@@ -1,0 +1,37 @@
+# Vypíše poslední chyby, které nahlásila aplikace (tabulka client_errors) – kvůli ladění.
+# Ručně: Actions → Databáze – chyby z aplikace → Run workflow. Repozitář je veřejný, proto se vypisuje
+# jen čas, místo, verze, zkrácená zpráva a první řádky stacku (žádné ID uživatelů).
+name: Databáze – chyby z aplikace
+
+on:
+  workflow_dispatch:
+
+jobs:
+  errors:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Propojit s projektem
+        run: |
+          REF=$(echo "$SUPABASE_URL" | sed -E 's#^https?://([a-z0-9]+)\.supabase\.co/?.*$#\1#')
+          supabase link --project-ref "$REF"
+
+      - name: Posledních 30 chyb
+        run: |
+          URL=$(cat supabase/.temp/pooler-url 2>/dev/null || true)
+          if [ -z "$URL" ]; then echo "::error::Chybí supabase/.temp/pooler-url"; ls -la supabase/.temp || true; exit 1; fi
+          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$URL" -X -P pager=off -c "
+            select to_char(created_at at time zone 'Europe/Prague', 'DD.MM. HH24:MI:SS') as kdy,
+                   fatal, place, version, left(message, 300) as zprava,
+                   array_to_string((string_to_array(coalesce(stack, ''), E'\n'))[1:3], ' | ') as stack
+            from public.client_errors order by created_at desc limit 30;"
