@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.7 – upozornění** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.8 – připomínky termínů, odznaky trenérů, posouvání záložek** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -102,6 +102,13 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Fáze 3 dokončená, připomínky, posouvání (v0.8, bez nového APK)
+- [x] **Připomínky termínů**: push oběma stranám den předem (24 h) a hodinu před potvrzeným termínem („Zítra v 18:00 trénink“, „Trénink za chvíli“); posílá databáze (pg_cron každých 5 minut); přesunutý termín se připomene znovu; v Profilu → Upozornění jde vypnout („Připomínky termínů“)
+- [x] **Odznaky pro trenéry**: Mentor (3 / 10 / 25 klientů), Plný kalendář (20 absolvovaných termínů v jednom měsíci), Vizitka (vyplněný veřejný profil), Hybatel (klienti splnili 10 / 50 výzev); oslava, obrazovka Odznaky (Profil → Moje odznaky), karta Další odznak na přehledu trenéra, push „Nový odznak“ když ho způsobí klient
+- [x] **Sdílení odznaku**: tlačítko Sdílet v oslavě a v podrobnostech získaného odznaku (systémové sdílení – WhatsApp, Instagram, SMS…)
+- [x] **Posouvání mezi záložkami prstem** doleva / doprava (s animací posunu); svislé posouvání obsahu má přednost
+- [ ] Sdílení odznaku jako obrázek (potřebuje nativní knihovnu → nové APK)
+
 ### Ladění (v0.7)
 - [x] Hlášení chyb z aplikace do Supabase (`client_errors`): JS chyby, chyby vykreslení, pády nativních částí (pojistka `nativeGuard`)
 - [x] Ruční workflow **Databáze – chyby z aplikace** vypíše posledních 30 chyb
@@ -181,6 +188,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 
 ### Gamifikace – fáze 3 (návrh v `claude/posilka-achievementy.md`)
 - [x] Push upozornění: nový odznak, pochvala, výzva, konec série se blíží (viz Upozornění v telefonu)
+- [x] Odznaky pro trenéry a sdílení odznaku (v0.8)
 - [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
 
 ### Další na řadě
@@ -194,7 +202,6 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Počet čekajících návrhů na záložce Termíny (v návrhu C oranžové číslo)
 - [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)
 - [ ] Nativní výběr data a času (kalendářový picker)
-- [ ] Připomínka termínu den předem (upozornění na nový návrh a potvrzení už jsou)
 - [ ] Obnova zapomenutého hesla
 - [ ] Ikona a úvodní obrazovka (splash) Posilky
 - [ ] Odebrání klienta trenérem

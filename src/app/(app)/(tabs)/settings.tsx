@@ -105,6 +105,11 @@ export default function Settings() {
           <Button title={me.leaderboard_opt_in ? 'Žebříček' : 'Žebříček (vypnutý)'} onPress={() => router.push('/leaderboard')} />
         </Buttons>
       </>}
+      {me.role === 'trainer' && <>
+        <H2>Odznaky</H2>
+        <P small muted>Trenérské odznaky: Mentor, Plný kalendář, Vizitka, Hybatel.</P>
+        <Buttons><Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} /></Buttons>
+      </>}
 
       <H2>Upozornění</H2>
       <NotifySettings me={me} />

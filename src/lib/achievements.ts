@@ -12,7 +12,8 @@ export type AchKey =
   | 'first_workout' | 'streak_weeks' | 'tonnage' | 'records' | 'variety' | 'bodyweight'
   | 'sessions_done' | 'no_excuses'
   | 'food_streak' | 'protein_days' | 'water_streak' | 'kcal_weeks' | 'scanner'
-  | 'measure_weeks';
+  | 'measure_weeks'
+  | 'mentor' | 'full_calendar' | 'profile_card' | 'mover';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -71,9 +72,23 @@ export const ACHIEVEMENTS: Record<AchKey, AchDef> = {
     amount: v => `${v} ${plural(v, 'výrobek', 'výrobky', 'výrobků')}` },
   measure_weeks: { key: 'measure_weeks', name: 'Měřím se', icon: 'analytics', rule: 'Týdny po sobě s aspoň jedním zápisem váhy.',
     amount: weeks },
+  mentor: { key: 'mentor', name: 'Mentor', icon: 'people', rule: 'Klienti, kteří s tebou trénují.',
+    amount: v => `${v} ${plural(v, 'klient', 'klienti', 'klientů')}` },
+  full_calendar: { key: 'full_calendar', name: 'Plný kalendář', icon: 'calendar-number', rule: 'Aspoň 20 absolvovaných termínů v jednom měsíci.',
+    amount: v => `${v} ${plural(v, 'termín', 'termíny', 'termínů')} za měsíc` },
+  profile_card: { key: 'profile_card', name: 'Vizitka', icon: 'id-card', rule: 'Vyplněný veřejný profil: zobrazit v seznamu, o mně, město, zaměření a cena.',
+    amount: () => 'vyplněný profil', needs: 'Vyplň veřejný profil v Profilu → Upravit veřejný profil.' },
+  mover: { key: 'mover', name: 'Hybatel', icon: 'rocket', rule: 'Výzvy, které tví klienti splnili.',
+    amount: v => `${v} ${plural(v, 'splněná výzva', 'splněné výzvy', 'splněných výzev')}` },
 };
 
 export const ALL_KEYS = SECTIONS.flatMap(s => s.keys);
+
+/** Odznaky trenéra (fáze 3) */
+export const TRAINER_SECTIONS: { title: string; keys: AchKey[] }[] = [
+  { title: 'Trenér', keys: ['mentor', 'full_calendar', 'profile_card', 'mover'] },
+];
+export const TRAINER_KEYS = TRAINER_SECTIONS.flatMap(s => s.keys);
 
 /** Zvláštní odznaky bez prahů (fáze 2): každý zisk je další „úroveň“ 1, 2, 3… s vlastním názvem (label). */
 export type SpecialKey = 'kudos' | 'goal_done' | 'challenge';
@@ -161,8 +176,8 @@ export type BadgeState = {
   ratio: number;
 };
 
-export function badgeStates(p: Progress): BadgeState[] {
-  return ALL_KEYS.map(key => {
+export function badgeStates(p: Progress, keys: AchKey[] = ALL_KEYS): BadgeState[] {
+  return keys.map(key => {
     const def = ACHIEVEMENTS[key];
     const thresholds = p.tiers[key] ?? [];
     const value = Number(p.metrics[key] ?? 0);
@@ -231,4 +246,10 @@ export async function getTiers(): Promise<Partial<Record<AchKey, number[]>>> {
     (out[r.key] ??= []).push(Number(r.threshold));
   }
   return out;
+}
+
+/** Text ke sdílení odznaku (Sdílet → WhatsApp, Instagram…) */
+export function shareText(e: Pick<Earned, 'key' | 'tier' | 'label'>, thresholds: number[]) {
+  const title = isSpecial(e.key) ? (e.label ? `${SPECIAL[e.key].name}: ${e.label}` : SPECIAL[e.key].name) : tierTitle(e.key, e.tier, thresholds);
+  return `Mám nový odznak v Posilce 🏅 ${title} 💪`;
 }
