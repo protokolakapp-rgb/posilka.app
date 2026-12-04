@@ -47,4 +47,5 @@ Docs: https://docs.expo.dev/eas/index.md
 - Data access helpers are in `src/lib/data.ts`; screens load data with `useLoad()` (refetches on focus).
 - `prototype/` is the old v0.1 web prototype (plain HTML/JS) kept for reference – do not mix it into the Expo app.
 - Expo servers are not reachable from Claude's environment: use `EXPO_OFFLINE=1 npx expo install …`; verify bundling with `EXPO_OFFLINE=1 npx expo export --platform android`. EAS Build (`mobile-build.yml`, manual) and EAS Update (`mobile-update.yml`, on push to main) run in GitHub Actions – same setup as protokolak.app.
+- Nutrition: `src/lib/nutrition.ts` talks to Open Food Facts directly from the app (search.openfoodfacts.org + world.openfoodfacts.org, custom User-Agent, debounced). These hosts are blocked in Claude's environment – browser tests mock them.
 - Keep `FEATURES.md` up to date (implemented + planned) with every change.
