@@ -1,8 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Tabs, useSegments } from 'expo-router';
-import { useCallback, useMemo, type ComponentProps } from 'react';
-import { View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useMemo, type ComponentProps } from 'react';
+import { PanResponder, View } from 'react-native';
 import { useMe } from '@/lib/auth';
 import { colors } from '@/theme';
 
@@ -24,6 +23,7 @@ const ORDER = {
 /**
  * Černá spodní lišta jen s ikonami; aktivní záložka má oranžové pozadí (návrh C).
  * Mezi záložkami jde přecházet i tažením prstem doleva / doprava (svislé posouvání obsahu má přednost).
+ * Gesto je přes PanResponder z React Native (bez nativní knihovny) – funguje v APK i v Expo Go.
  */
 export default function TabsLayout() {
   const me = useMe();
@@ -32,26 +32,27 @@ export default function TabsLayout() {
   const last = segments[segments.length - 1] as string | undefined;
   const current = !last || last === '(tabs)' ? 'index' : last;
 
-  const go = useCallback((dir: 1 | -1) => {
+  // gesto se vytvoří znovu při změně záložky (pořadí a aktuální záložka jsou v něm „zapečené“)
+  const swipe = useMemo(() => {
     const order: readonly string[] = ORDER[trainer ? 'trainer' : 'client'];
-    const i = order.indexOf(current);
-    const next = i < 0 ? undefined : order[i + dir];
-    if (!next) return;
-    router.navigate((next === 'index' ? '/' : `/${next}`) as never);
+    const go = (dir: 1 | -1) => {
+      const i = order.indexOf(current);
+      const next = i < 0 ? undefined : order[i + dir];
+      if (next) router.navigate((next === 'index' ? '/' : `/${next}`) as never);
+    };
+    return PanResponder.create({
+      // jen zřetelně vodorovný tah (svislý pohyb nechá posouvání seznamu); zachytí se dřív než vnořené prvky
+      onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) > 35 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+      onPanResponderTerminationRequest: () => true,
+      onPanResponderRelease: (_e, g) => {
+        if (Math.abs(g.dx) < 70 && Math.abs(g.vx) < 0.5) return;
+        go(g.dx < 0 ? 1 : -1);
+      },
+    });
   }, [current, trainer]);
 
-  const swipe = useMemo(() => Gesture.Pan()
-    .runOnJS(true)
-    .activeOffsetX([-30, 30])   // vodorovně až po 30 px…
-    .failOffsetY([-15, 15])     // …a svislý pohyb gesto zruší (posouvání seznamu)
-    .onEnd(e => {
-      if (Math.abs(e.translationX) < 70 && Math.abs(e.velocityX) < 500) return;
-      go(e.translationX < 0 ? 1 : -1);
-    }), [go]);
-
   return (
-    <GestureDetector gesture={swipe}>
-    <View style={{ flex: 1 }} collapsable={false}>
+    <View style={{ flex: 1 }} collapsable={false} {...swipe.panHandlers}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -80,6 +81,5 @@ export default function TabsLayout() {
       }} />
     </Tabs>
     </View>
-    </GestureDetector>
   );
 }
