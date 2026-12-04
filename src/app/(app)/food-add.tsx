@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Button, Chips, Empty, Field, Flash, H2, Kicker, ListEnd, P, Row, Screen, Tag } from '@/components/ui';
+import { useAchievements } from '@/components/Badges';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
@@ -20,6 +21,7 @@ type Mode = 'search' | 'scan' | 'custom' | 'portion';
 /** Přidání jídla: hledání (vlastní + Open Food Facts), čárový kód, vlastní potravina → porce → uložit. */
 export default function FoodAdd() {
   const me = useMe();
+  const achievements = useAchievements();
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
   const [meal, setMeal] = useState<Meal>((MEALS.some(m => m.key === params.meal) ? params.meal : 'snidane') as Meal);
   const date = params.date ?? dayOffset(0);
@@ -37,10 +39,10 @@ export default function FoodAdd() {
 
   async function onBarcode(code: string) {
     const own = local.data?.mine.find(f => f.barcode === code);
-    if (own) { pick(own); return; }
+    if (own) { pick({ ...own, scanned: true }); return; }
     try {
       const item = await productByBarcode(code);
-      if (item) { pick(item); return; }
+      if (item) { pick({ ...item, scanned: true }); return; }
       setNote('Tenhle výrobek v databázi není (nebo nemá kalorie). Opiš hodnoty z obalu – uloží se ti na příště.');
     } catch (e) {
       setNote(`Databázi výrobků se nepodařilo zeptat: ${errorText(e)} Můžeš hodnoty opsat z obalu.`);
@@ -57,10 +59,11 @@ export default function FoodAdd() {
       {mode === 'search' && <Search local={local.data} onPick={pick} onScan={() => { setNote(null); setMode('scan'); }}
         onCustom={() => { setCustomBarcode(null); setMode('custom'); }} />}
       {mode === 'scan' && <Scanner onCode={onBarcode} onCancel={back} />}
-      {mode === 'custom' && <CustomForm barcode={customBarcode} onSaved={item => { local.reload(); pick(item); }} onCancel={back} />}
+      {mode === 'custom' && <CustomForm barcode={customBarcode} onSaved={item => { local.reload(); pick(customBarcode ? { ...item, scanned: true } : item); }} onCancel={back} />}
       {mode === 'portion' && picked && (
         <Portion item={picked} meal={meal} onCancel={back} onAdd={async grams => {
           await addEntry({ client_id: me.id, created_by: me.id, date, meal, item: picked, grams });
+          achievements.check();
           flashNext(`${picked.name} přidáno do ${mealGenitive(meal)} ✓`);
           router.back();
         }} />

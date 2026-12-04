@@ -95,6 +95,12 @@ export default function Settings() {
         </>}
       </>}
 
+      {me.role === 'client' && <>
+        <H2>Odznaky</H2>
+        <P small muted>Odznaky za pravidelný trénink, termíny, jídlo a vodu.</P>
+        <Buttons><Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} /></Buttons>
+      </>}
+
       <H2>Účet</H2>
       <Field label="Jméno" value={name} onChangeText={setName} />
       <Field label="Kontakt" value={contact} onChangeText={setContact} />

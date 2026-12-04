@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
+import { AchievementsProvider } from '@/components/Badges';
 import { colors, fonts } from '@/theme';
 
 export default function AppLayout() {
   return (
+    <AchievementsProvider>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
@@ -22,6 +24,8 @@ export default function AppLayout() {
       <Stack.Screen name="food-add" options={{ title: 'PŘIDAT JÍDLO', presentation: 'modal' }} />
       <Stack.Screen name="nutrition-goals" options={{ title: 'DENNÍ CÍLE', presentation: 'modal' }} />
       <Stack.Screen name="scan" options={{ title: 'QR KÓD TRENÉRA', presentation: 'modal' }} />
+      <Stack.Screen name="badges" options={{ title: 'ODZNAKY' }} />
     </Stack>
+    </AchievementsProvider>
   );
 }
