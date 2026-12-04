@@ -1,13 +1,26 @@
-import {
-  aggregateGroupByPeriod, getGrantedPermissions, getSdkStatus, initialize, openHealthConnectSettings,
-  readRecords, requestPermission, SdkAvailabilityStatus,
-  type AggregateResultRecordType, type Permission,
-} from 'react-native-health-connect';
+import type { AggregateResultRecordType, Permission } from 'react-native-health-connect';
 import { Linking } from 'react-native';
 import { isoDate } from './format';
 import type { ActivityDay, HealthState } from './health.types';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
+import { reportError } from '../crashlog';
+
+type HC = typeof import('react-native-health-connect');
+let lib: HC | null | undefined;
+/** Knihovna se načte až při prvním použití; když nativní část selže, hodinky se tváří jako nedostupné. */
+function hc(): HC | null {
+  if (lib === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      lib = require('react-native-health-connect') as HC;
+    } catch (e) {
+      reportError(e, false, 'health-connect-load');
+      lib = null;
+    }
+  }
+  return lib;
+}
 
 export type { HealthState } from './health.types';
 
@@ -27,16 +40,18 @@ const DISCONNECTED = 'health-disconnected';
 const LAST_SYNC = 'health-last-sync';
 
 let ready: Promise<boolean> | null = null;
-const init = () => (ready ??= initialize().catch(() => false));
+const init = () => (ready ??= (hc()?.initialize() ?? Promise.resolve(false)).catch(() => false));
 
 export async function healthState(): Promise<HealthState> {
   try {
-    const status = await getSdkStatus();
-    if (status === SdkAvailabilityStatus.SDK_UNAVAILABLE) return 'unavailable';
-    if (status === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return 'update_required';
+    const h = hc();
+    if (!h) return 'unavailable';
+    const status = await h.getSdkStatus();
+    if (status === h.SdkAvailabilityStatus.SDK_UNAVAILABLE) return 'unavailable';
+    if (status === h.SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return 'update_required';
     if (!(await init())) return 'unavailable';
     if ((await getLocal(DISCONNECTED)) === '1') return 'not_connected';
-    const granted = await getGrantedPermissions();
+    const granted = await h.getGrantedPermissions();
     return granted.some(p => p.recordType === 'Steps' || p.recordType === 'ExerciseSession') ? 'connected' : 'not_connected';
   } catch {
     return 'unavailable';
@@ -47,7 +62,7 @@ export async function healthState(): Promise<HealthState> {
 export async function connectHealth(): Promise<HealthState> {
   if (!(await init())) return 'unavailable';
   await setLocal(DISCONNECTED, null);
-  await requestPermission(READ);
+  await hc()?.requestPermission(READ);
   return healthState();
 }
 
@@ -58,7 +73,7 @@ export async function disconnectHealth() {
 }
 
 export function openHealthSettings() {
-  try { openHealthConnectSettings(); } catch { /* nevadí */ }
+  try { hc()?.openHealthConnectSettings(); } catch { /* nevadí */ }
 }
 
 export function installHealthConnect() {
@@ -86,7 +101,9 @@ const bucketDate = (s: string) => s.slice(0, 10);
 
 async function byDay<T extends AggregateResultRecordType>(recordType: T, startTime: string, endTime: string) {
   try {
-    return await aggregateGroupByPeriod({
+    const h = hc();
+    if (!h) return [];
+    return await h.aggregateGroupByPeriod({
       recordType, timeRangeFilter: { operator: 'between', startTime, endTime }, timeRangeSlicer: { period: 'DAYS', length: 1 },
     });
   } catch {
@@ -99,7 +116,9 @@ async function allRecords<T extends 'SleepSession' | 'ExerciseSession'>(recordTy
   let pageToken: string | undefined;
   try {
     do {
-      const r = await readRecords(recordType, { timeRangeFilter: { operator: 'between', startTime, endTime }, pageSize: 500, pageToken });
+      const h = hc();
+      if (!h) break;
+      const r = await h.readRecords(recordType, { timeRangeFilter: { operator: 'between', startTime, endTime }, pageSize: 500, pageToken });
       out.push(...r.records);
       pageToken = r.pageToken || undefined;
     } while (pageToken);

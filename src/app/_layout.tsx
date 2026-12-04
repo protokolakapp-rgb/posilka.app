@@ -14,6 +14,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { supabaseMissing } from '@/lib/supabase';
 import { useStartupUpdate, versionLabel } from '@/lib/updates';
+import { reportError } from '@/crashlog';
+import type { ErrorBoundaryProps } from 'expo-router';
 import { colors, fonts } from '@/theme';
 
 export default function RootLayout() {
@@ -142,6 +144,21 @@ function RescueButtons() {
       </Pressable>
       <Pressable style={btn} accessibilityRole="button" onPress={() => { resetLocal(); }}>
         <Text style={label}>Odhlásit se a přihlásit znovu</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Chyba při vykreslení kdekoli v aplikaci: ukázat ji (a nahlásit) místo prázdné obrazovky */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { reportError(error, true, 'render'); }, [error]);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 24, gap: 12 }}>
+      <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '800' }}>Něco se pokazilo</Text>
+      <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>{error.name}: {error.message}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13 }}>Chyba se odeslala k opravě. Verze: {versionLabel()}</Text>
+      <Pressable onPress={retry} accessibilityRole="button" style={{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 12, alignItems: 'center' }}>
+        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700' }}>ZKUSIT ZNOVU</Text>
       </Pressable>
     </View>
   );
