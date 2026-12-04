@@ -1,9 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
+import { NotifyPrompt } from '@/components/Notifications';
+import { ActivitySummary, ConnectWatchCard } from '@/components/Watch';
+import { getActivity } from '@/lib/activity';
+import { syncActivity } from '@/lib/health';
+import { scheduleStreakReminder } from '@/lib/notifications';
+import { prefOn } from '@/lib/notifications.types';
 import { RequestsPanel } from '@/components/Trainers';
 import { Button, Buttons, Card, Empty, ErrorBox, Flash, H2, Kicker, ListEnd, Loading, P, Screen, Stats } from '@/components/ui';
 import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, nextBadge, tierTitle } from '@/lib/achievements';
@@ -11,7 +17,7 @@ import { clientChallenges, joinChallenge, leaveChallenge, recentBadges } from '@
 import { errorText } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
 import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
-import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
+import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, isoDate, localDay } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
 import type { Profile, Session, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
@@ -105,6 +111,7 @@ function TrainerHome({ me }: { me: Profile }) {
             { value: two(recent.length), label: 'Tréninků / 7 d' },
           ]} />
 
+          <NotifyPrompt role="trainer" />
           <View style={{ height: 12 }} />
           <RequestsPanel requests={data.requests} onChanged={onChanged} />
 
@@ -168,9 +175,11 @@ function ClientHome({ me }: { me: Profile }) {
   const { check } = useAchievements();
   useFocusEffect(useCallback(() => { check(); }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
-    const [profile, sessions, people, workouts, measurements, requests, progress] = await Promise.all([
+    const [profile, sessions, people, workouts, measurements, requests, progress, activity] = await Promise.all([
       getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id), getRequests(),
       getProgress(me.id).catch(() => null), // odznaky nesmí zablokovat přehled
+      // hodinky: synchronizace nejvýš jednou za 15 minut, chyba nevadí
+      syncActivity(me.id).catch(() => null).then(() => getActivity(me.id, 14)).catch(() => []),
     ]);
     const pendingReq = requests.find(r => r.status === 'pending');
     const [pendingTrainer, challenges] = await Promise.all([
@@ -178,9 +187,24 @@ function ClientHome({ me }: { me: Profile }) {
       clientChallenges().catch(() => []),
     ]);
     const badge = progress ? nextBadge(badgeStates(progress)) : null;
-    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges };
+    return {
+      profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
+      activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
+    };
   }, [me.id]);
   const [busy, setBusy] = useState<string | null>(null);
+
+  // připomínka série na neděli 17:00 – přeplánuje se po každém načtení přehledu (i po uložení tréninku)
+  useEffect(() => {
+    if (!data) return;
+    const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const from = isoDate(monday);
+    scheduleStreakReminder({
+      enabled: prefOn(data.profile.notify_prefs, 'streak'),
+      workoutsThisWeek: data.workouts.filter(w => w.date >= from).length,
+      streakWeeks: data.streakWeeks,
+    });
+  }, [data]);
 
   async function join(id: string) {
     setBusy(id);
@@ -219,6 +243,7 @@ function ClientHome({ me }: { me: Profile }) {
           ]} />
 
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
+          <NotifyPrompt role="client" />
 
           {p.goal ? <>
             <Kicker style={{ marginTop: 16 }}>Tvůj cíl</Kicker>
@@ -244,6 +269,10 @@ function ClientHome({ me }: { me: Profile }) {
 
           <View style={{ height: 12 }} />
           <PendingPanel sessions={pending} me={me} people={data.people} onChanged={onChanged} />
+
+          {data.activity.length > 0
+            ? <ActivitySummary list={data.activity} onPress={() => router.push('/activity')} />
+            : <ConnectWatchCard clientId={me.id} onConnected={reload} />}
 
           {data.challenges.length > 0 && <>
             <H2>Výzvy</H2>

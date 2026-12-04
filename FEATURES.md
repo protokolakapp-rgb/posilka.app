@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.6 – výzvy, XP a žebříček** (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.7 – upozornění a hodinky** (nové APK 0.4.0) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -102,6 +102,31 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Upozornění v telefonu (v0.7, nové APK)
+- [x] **Push upozornění** posílá databáze (Supabase, rozšíření pg_net → Expo Push Service) hned po události:
+  - termíny: nový návrh, potvrzení, odmítnutí, zrušení (druhé straně, s časem a místem)
+  - žádosti o trénink: nová žádost (trenérovi), přijetí / odmítnutí (klientovi)
+  - klientovi: pochvala od trenéra (i se zprávou), cíl splněn, nová výzva, nový odznak a splněná výzva – jen když je způsobil někdo jiný (vlastní odznak klient vidí jako oslavu v aplikaci)
+  - trenérovi: klient splnil výzvu nebo získal zlatý odznak (ne o vlastních akcích)
+- [x] **Připomínka série**: v neděli v 17:00, když má klient v týdnu méně než 2 tréninky („Ještě 1 trénink a série 6 týdnů pokračuje“); plánuje přímo telefon
+- [x] Klepnutí na upozornění otevře správnou obrazovku (Kalendář, Odznaky, Přehled, detail klienta, zápis tréninku)
+- [x] Nabídka „Zapni upozornění“ na přehledu, dokud se uživatel nerozhodne (Teď ne → zmizí)
+- [x] Profil → **Upozornění**: povolení v telefonu (zapnout / otevřít nastavení telefonu) a vypínání jednotlivých druhů
+- [x] Po odhlášení telefon přestane dostávat upozornění pro daný účet
+- [x] Přehled odeslaných upozornění v databázi (push_log, 30 dní) kvůli ladění
+- [ ] Potřebuje nastavit Firebase (google-services.json v repozitáři + klíč FCM V1 na expo.dev) – návod v README
+
+### Chytré hodinky přes Health Connect (v0.7, nové APK)
+- [x] Propojení v Profilu → **Hodinky** nebo z nabídky „Máš chytré hodinky?“ na přehledu (Android s Health Connect, dokud nepropojeno)
+- [x] Čte z Health Connect: kroky, aktivní kalorie, tep (průměr), klidový tep, spánek, cvičení (druh, délka) – data, která tam zapisuje aplikace hodinek (Garmin Connect, Samsung Health, Fitbit, Mi Fitness, Zepp, Polar…)
+- [x] Když chybí Health Connect, panel nabídne instalaci; odpojení v aplikaci, oprávnění v Health Connect
+- [x] Synchronizace při otevření přehledu (nejvýš jednou za 15 minut) a tlačítkem; poprvé 30 dní zpět
+- [x] Karta **Z hodinek** na přehledu klienta (poslední den + průměr 7 dní), obrazovka **Aktivita** (graf kroků, dny se cvičením a zdrojem)
+- [x] Trenér vidí aktivitu klienta v detailu klienta (Z hodinek → Aktivita)
+- [x] Pravidla v databázi: aktivitu zapisuje jen klient sám, čte klient a jeho trenér
+- [ ] Živý tep přes Bluetooth během tréninku (hrudní pás / hodinky s vysíláním tepu)
+- [ ] Na iPhonu Apple Health (HealthKit)
+
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
 - [x] Seznam klientů (cíl, poslední trénink, další termín) + vlastní kód trenéra
@@ -145,13 +170,8 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 
 ## 🗓 Plánováno
 
-### Chytré hodinky (s novým APK, až budou testovací hodinky)
-- [ ] Propojení přes **Health Connect** (Android): kroky, tep, spánek, tréninky a kalorie z aplikace hodinek (Garmin Connect, Samsung Health, Fitbit, Mi Fitness, Zepp…) – bez párování v Posilce, data dorazí po synchronizaci hodinek
-- [ ] Rozhodnuto 4. 12. 2026: Health Connect, ne přímé Bluetooth (většina hodinek cizí aplikaci data přes Bluetooth nedá); živý tep přes Bluetooth případně později
-- [ ] Technika: `react-native-health-connect` (config plugin je součástí balíčku), minSdk 26 → nové APK
-
 ### Gamifikace – fáze 3 (návrh v `claude/posilka-achievementy.md`)
-- [ ] Push upozornění (nový odznak, konec série se blíží, pochvala, výzva) – potřebuje nové APK a Firebase
+- [x] Push upozornění: nový odznak, pochvala, výzva, konec série se blíží (viz Upozornění v telefonu)
 - [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
 
 ### Další na řadě
@@ -165,7 +185,7 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [ ] Počet čekajících návrhů na záložce Termíny (v návrhu C oranžové číslo)
 - [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)
 - [ ] Nativní výběr data a času (kalendářový picker)
-- [ ] Push notifikace: nový návrh termínu, potvrzení, připomínka den předem
+- [ ] Připomínka termínu den předem (upozornění na nový návrh a potvrzení už jsou)
 - [ ] Obnova zapomenutého hesla
 - [ ] Ikona a úvodní obrazovka (splash) Posilky
 - [ ] Odebrání klienta trenérem

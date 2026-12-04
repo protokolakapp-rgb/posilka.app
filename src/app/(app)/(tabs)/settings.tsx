@@ -1,7 +1,9 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { NotifySettings } from '@/components/Notifications';
 import { TrainerQr } from '@/components/Trainers';
+import { WatchPanel } from '@/components/Watch';
 import { Button, Buttons, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
 import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
@@ -102,6 +104,15 @@ export default function Settings() {
           <Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} />
           <Button title={me.leaderboard_opt_in ? 'Žebříček' : 'Žebříček (vypnutý)'} onPress={() => router.push('/leaderboard')} />
         </Buttons>
+      </>}
+
+      <H2>Upozornění</H2>
+      <NotifySettings me={me} />
+
+      {me.role === 'client' && <>
+        <H2>Hodinky</H2>
+        <WatchPanel clientId={me.id} />
+        <Buttons><Button title="Aktivita z hodinek" onPress={() => router.push('/activity')} /></Buttons>
       </>}
 
       <H2>Účet</H2>

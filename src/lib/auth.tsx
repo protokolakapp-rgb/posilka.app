@@ -1,6 +1,7 @@
 import type { Session as AuthSession } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getMyProfile } from './data';
+import { unregisterToken } from './notifications';
 import { supabase } from './supabase';
 import type { Profile } from './types';
 
@@ -58,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     profileLoading,
     refreshProfile: () => loadProfile(session),
-    signOut: async () => { await supabase.auth.signOut(); setProfile(null); },
+    signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); setProfile(null); },
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
