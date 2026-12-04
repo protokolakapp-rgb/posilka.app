@@ -2,7 +2,7 @@
   "expo": {
     "name": "Posilka",
     "slug": "posilka",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -65,7 +65,7 @@
       "policy": "fingerprint"
     },
     "updates": {
-      "checkAutomatically": "NEVER",
+      "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0,
       "url": "https://u.expo.dev/f11b080b-dbe9-45bb-aedc-7e8b0b40f5e7"
     },

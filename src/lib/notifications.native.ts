@@ -3,6 +3,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
+import { reportError } from '../crashlog';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 import type { PermState, StreakInput } from './notifications.types';
@@ -14,9 +15,13 @@ export type { PermState, StreakInput } from './notifications.types';
 export const notificationsSupported = true;
 
 // upozornění se ukáže, i když je aplikace zrovna otevřená
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  });
+} catch (e) {
+  reportError(e, false, 'notifications-init');
+}
 
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
