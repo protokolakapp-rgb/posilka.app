@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "612569666241",
+    "project_id": "posilka-8592d",
+    "storage_bucket": "posilka-8592d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:612569666241:android:07b6d1a0f5193d2268fa40",
+        "android_client_info": {
+          "package_name": "cz.posilka.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsuPYA4i8rh7CNafotlQpSV9Df6-8G4ro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
