@@ -189,7 +189,6 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 ### Gamifikace – fáze 3 (návrh v `claude/posilka-achievementy.md`)
 - [x] Push upozornění: nový odznak, pochvala, výzva, konec série se blíží (viz Upozornění v telefonu)
 - [x] Odznaky pro trenéry a sdílení odznaku (v0.8)
-- [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
 
 ### Další na řadě
 - [ ] Jídlo: oblíbené potraviny a celé uložené jídlo (recept) jedním klepnutím
