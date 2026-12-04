@@ -22,6 +22,8 @@ export type Profile = {
   accepting_clients: boolean;
   free_trial: boolean;
   listed: boolean;
+  /** klient se ukazuje v žebříčku (dobrovolné) */
+  leaderboard_opt_in?: boolean;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

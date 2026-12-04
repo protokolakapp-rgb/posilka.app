@@ -35,6 +35,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="workouts" options={{ title: 'Tréninky', tabBarAccessibilityLabel: 'Tréninky', tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="progress" options={{ title: 'Pokrok', tabBarAccessibilityLabel: 'Pokrok', tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: 'Jídlo', tabBarAccessibilityLabel: 'Jídlo', tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="challenges" options={{ title: 'Výzvy', tabBarAccessibilityLabel: 'Výzvy', tabBarIcon: icon('trophy'), href: trainer ? undefined : null }} />
       <Tabs.Screen name="calendar" options={{ title: 'Termíny', tabBarAccessibilityLabel: 'Termíny', tabBarIcon: icon('calendar') }} />
       <Tabs.Screen name="trainers" options={{ title: 'Trenéři', tabBarAccessibilityLabel: 'Trenéři', tabBarIcon: icon('search'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="settings" options={{

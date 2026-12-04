@@ -25,6 +25,8 @@ export default function AppLayout() {
       <Stack.Screen name="nutrition-goals" options={{ title: 'DENNÍ CÍLE', presentation: 'modal' }} />
       <Stack.Screen name="scan" options={{ title: 'QR KÓD TRENÉRA', presentation: 'modal' }} />
       <Stack.Screen name="badges" options={{ title: 'ODZNAKY' }} />
+      <Stack.Screen name="leaderboard" options={{ title: 'ŽEBŘÍČEK' }} />
+      <Stack.Screen name="challenge-new" options={{ title: 'NOVÁ VÝZVA', presentation: 'modal' }} />
     </Stack>
     </AchievementsProvider>
   );

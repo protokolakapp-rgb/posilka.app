@@ -98,7 +98,10 @@ export default function Settings() {
       {me.role === 'client' && <>
         <H2>Odznaky</H2>
         <P small muted>Odznaky za pravidelný trénink, termíny, jídlo a vodu.</P>
-        <Buttons><Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} /></Buttons>
+        <Buttons>
+          <Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} />
+          <Button title={me.leaderboard_opt_in ? 'Žebříček' : 'Žebříček (vypnutý)'} onPress={() => router.push('/leaderboard')} />
+        </Buttons>
       </>}
 
       <H2>Účet</H2>
