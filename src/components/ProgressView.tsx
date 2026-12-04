@@ -5,6 +5,7 @@ import { createMeasurement, exerciseSeries, getMeasurements, getWorkouts, person
 import { dayOffset, fmtNum, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
+import { useAchievements } from './Badges';
 import { LineChart } from './LineChart';
 import { Button, Empty, ErrorBox, Field, Flash, H2, Kicker, ListEnd, Loading, P, Row, Tabs } from './ui';
 
@@ -16,6 +17,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
     const [workouts, measurements] = await Promise.all([getWorkouts([clientId]), getMeasurements(clientId)]);
     return { workouts, measurements };
   }, [clientId]);
+  const achievements = useAchievements();
   const [picked, setPicked] = useState<string | null>(null);
   const [date, setDate] = useState(dayOffset(0));
   const [weight, setWeight] = useState('');
@@ -45,6 +47,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
     setSaving(true);
     try {
       await createMeasurement({ client_id: clientId, created_by: me.id, date, weight: w });
+      achievements.check();
       setWeight(''); setMsg({ text: 'Měření uloženo.', kind: 'ok' });
       setPicked(BODY);
       reload();

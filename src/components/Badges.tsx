@@ -1,0 +1,215 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { Modal, Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Card, P } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import {
+  ACHIEVEMENTS, getTiers, markSeen, progressText, refreshAchievements, tierStyle, tierTitle,
+  type AchKey, type BadgeState, type Earned, type Tier,
+} from '@/lib/achievements';
+import { colors, fonts } from '@/theme';
+
+// ---------- odznak ----------
+
+const TIER_COLORS: Record<Tier, { bg: string; fg: string }> = {
+  bronze: { bg: colors.surface, fg: colors.ink },
+  silver: { bg: colors.ink, fg: colors.inverse },
+  gold: { bg: colors.accent, fg: colors.ink },
+};
+
+/** Čtverec s tlustým rámem a ikonou. Nezískaný = přerušovaný obrys, šedá ikona. */
+export function BadgeIcon({ badgeKey, tier, size = 64 }: { badgeKey: AchKey; tier: Tier | null; size?: number }) {
+  const def = ACHIEVEMENTS[badgeKey];
+  const c = tier ? TIER_COLORS[tier] : null;
+  return (
+    <View style={{
+      width: size, height: size, alignItems: 'center', justifyContent: 'center',
+      borderWidth: Math.max(2, Math.round(size / 20)), borderColor: tier ? colors.ink : colors.lineSoft,
+      borderStyle: tier ? 'solid' : 'dashed', backgroundColor: c?.bg ?? 'transparent',
+    }}>
+      <Ionicons name={def.icon} size={Math.round(size * 0.5)} color={c?.fg ?? 'rgba(17,17,17,0.3)'} />
+    </View>
+  );
+}
+
+/** Dlaždice v mřížce: odznak, název, získaná úroveň a postup k další */
+export function BadgeTile({ state, onPress, selected }: { state: BadgeState; onPress?: () => void; selected?: boolean }) {
+  const { def, level, thresholds } = state;
+  const tier = level > 0 ? tierStyle(level, thresholds.length) : null;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={def.name}
+      style={({ pressed }) => [{ width: '33.33%', padding: 6, alignItems: 'center' }, (pressed || selected) && { backgroundColor: colors.surface2 }]}>
+      <BadgeIcon badgeKey={def.key} tier={tier} />
+      <Text numberOfLines={2} style={{ fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 16, textTransform: 'uppercase', color: colors.ink, textAlign: 'center', marginTop: 6 }}>
+        {def.name}
+      </Text>
+      {level > 0 && thresholds.length > 1 && (
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.ink, textAlign: 'center' }}>{def.amount(thresholds[level - 1])}</Text>
+      )}
+      {state.next !== null && (
+        <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center' }}>{progressText(state)}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+/** Podrobnosti odznaku: pravidlo a všechny úrovně */
+export function BadgeDetail({ state, own }: { state: BadgeState; own: boolean }) {
+  const { def, thresholds, level, value } = state;
+  return (
+    <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, padding: 12, marginVertical: 8 }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink }}>{def.name}</Text>
+      <P small style={{ marginTop: 2 }}>{def.rule}</P>
+      {value === 0 && def.needs && own ? <P small bold style={{ marginTop: 6 }}>{def.needs}</P> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+        {thresholds.map((t, i) => {
+          const done = i < level;
+          const st = tierStyle(i + 1, thresholds.length);
+          return (
+            <View key={t} style={{
+              flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4,
+              borderWidth: 1.5, borderColor: done ? colors.ink : colors.lineSoft,
+              backgroundColor: done ? TIER_COLORS[st].bg : 'transparent',
+            }}>
+              {done && <Ionicons name="checkmark" size={14} color={TIER_COLORS[st].fg} />}
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? TIER_COLORS[st].fg : colors.muted }}>
+                {thresholds.length > 1 ? def.amount(t) : 'splněno'}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      {state.next !== null && <P small muted style={{ marginTop: 8 }}>Teď: {def.amount(value)}</P>}
+    </View>
+  );
+}
+
+/** Karta „Další odznak“ na přehledu klienta */
+export function NextBadgeCard({ state, onPress }: { state: BadgeState; onPress: () => void }) {
+  const { def, next, value, thresholds, level } = state;
+  if (next === null) return null;
+  const tier = tierStyle(level + 1, thresholds.length);
+  const left = Math.max(0, next - value);
+  const title = thresholds.length > 1 ? `${def.name} · ${def.amount(next)}` : def.name;
+  return (
+    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <BadgeIcon badgeKey={def.key} tier={null} size={52} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>
+          Další odznak · {tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}
+        </Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 22, textTransform: 'uppercase', color: colors.ink }}>{title}</Text>
+        <View style={{ height: 6, backgroundColor: colors.surface2, marginTop: 6 }}>
+          <View style={{ height: 6, width: `${Math.round(state.ratio * 100)}%`, backgroundColor: colors.accent }} />
+        </View>
+        <P small muted style={{ marginTop: 4 }}>
+          {next === 1 && def.key === 'first_workout' ? def.rule : `${progressText(state)} · zbývá ${def.amount(left)}`}
+        </P>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+    </Card>
+  );
+}
+
+// ---------- oslava ----------
+
+type Ctx = { check: () => void };
+const AchContext = createContext<Ctx>({ check: () => {} });
+
+/** check() přepočítá odznaky a ukáže oslavu nově získaných. Volá se po uložení a na přehledu. */
+export const useAchievements = () => useContext(AchContext);
+
+export function AchievementsProvider({ children }: { children: ReactNode }) {
+  const { profile } = useAuth();
+  const isClient = profile?.role === 'client';
+  const [queue, setQueue] = useState<Earned[]>([]);
+  const [tiers, setTiers] = useState<Partial<Record<AchKey, number[]>>>({});
+  const running = useRef(false);
+
+  const check = useCallback(() => {
+    if (!isClient || running.current) return;
+    running.current = true;
+    (async () => {
+      try {
+        const fresh = await refreshAchievements();
+        if (!fresh.length) return;
+        setTiers(await getTiers());
+        setQueue(q => [...q, ...fresh.filter(f => !q.some(x => x.id === f.id))]);
+      } catch {
+        // odznaky nesmí rozbít aplikaci – zkusí se příště
+      } finally {
+        running.current = false;
+      }
+    })();
+  }, [isClient]);
+
+  const current = queue[0];
+  const rest = queue.length - 1;
+
+  function next() {
+    if (!current) return;
+    markSeen([current.id]).catch(() => {});
+    setQueue(q => q.slice(1));
+  }
+
+  function showAll() {
+    markSeen(queue.map(q => q.id)).catch(() => {});
+    setQueue([]);
+    router.push('/badges');
+  }
+
+  return (
+    <AchContext.Provider value={{ check }}>
+      {children}
+      <Modal visible={!!current} animationType="fade" statusBarTranslucent onRequestClose={next}>
+        {current && (
+          <Celebration earned={current} thresholds={tiers[current.key] ?? []} rest={rest} onNext={next} onAll={showAll} />
+        )}
+      </Modal>
+    </AchContext.Provider>
+  );
+}
+
+function Celebration({ earned, thresholds, rest, onNext, onAll }: {
+  earned: Earned; thresholds: number[]; rest: number; onNext: () => void; onAll: () => void;
+}) {
+  const def = ACHIEVEMENTS[earned.key];
+  const count = Math.max(thresholds.length, earned.tier);
+  const tier = tierStyle(earned.tier, count);
+  const title = tierTitle(earned.key, earned.tier, thresholds);
+  const level = thresholds.length > 1 ? def.amount(thresholds[earned.tier - 1] ?? 0) : null;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.accent }}>
+      <View style={{ flex: 1, padding: 24, justifyContent: 'center' }}>
+        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 16, letterSpacing: 3, textTransform: 'uppercase', color: colors.ink }}>
+          Nový odznak · {tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}
+        </Text>
+        <View style={{ marginVertical: 24, alignSelf: 'flex-start', backgroundColor: colors.surface, padding: 10, borderWidth: 3, borderColor: colors.ink }}>
+          <BadgeIcon badgeKey={earned.key} tier={tier} size={120} />
+        </View>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 56, lineHeight: 54, textTransform: 'uppercase', color: colors.ink }}>
+          {def.name}
+        </Text>
+        {level && <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, textTransform: 'uppercase', color: colors.ink }}>{level}</Text>}
+        <Text style={{ fontFamily: fonts.body, fontSize: 17, color: colors.ink, marginTop: 12 }}>{def.rule}</Text>
+        {title !== def.name && <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.ink, marginTop: 4, opacity: 0.7 }}>{title}</Text>}
+      </View>
+      <View style={{ padding: 24, gap: 10 }}>
+        <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="Pokračovat"
+          style={({ pressed }) => [{ backgroundColor: colors.ink, paddingVertical: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.inverse }}>
+            {rest > 0 ? `Další (${rest})` : 'Pokračovat'}
+          </Text>
+        </Pressable>
+        {rest > 0 && (
+          <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel="Zobrazit všechny odznaky"
+            style={({ pressed }) => [{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Zobrazit všechny</Text>
+          </Pressable>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}

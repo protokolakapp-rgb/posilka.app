@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.4 – kalorické tabulky** (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.5 – odznaky** (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -70,6 +70,23 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] Trenér vidí jídelníček klienta v detailu klienta → záložka Jídlo (jen čtení)
 - [x] Pravidla v databázi: jídelníček vidí jen klient a jeho trenér, vlastní potraviny jen autor, cíle mění jen trenér (nebo klient bez trenéra)
 
+### Odznaky – gamifikace, fáze 1 (v0.5)
+Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
+- [x] **14 odznaků** s úrovněmi bronz (obrys) / stříbro (černá) / zlato (oranžová):
+  - Trénink: První krok, Série (týdny po sobě s ≥ 2 tréninky), Tunový klub, Rekordman, Všestranný, Vlastní váha
+  - Termíny: Spolehlivý (absolvované termíny), Bez výmluv (v řadě bez zrušení klientem)
+  - Jídlo a voda: Zapisovatel, Proteinová mašina, Pitný režim, V cíli (kalorie ±10 % cíle), Skener
+  - Tělo: Měřím se (týdny po sobě s měřením váhy)
+- [x] Odměňuje se pravidelnost, ne extrémy: série po týdnech, u jídla a vody 1 odpuštěný den za týden, kalorie jen v pásmu cíle
+- [x] **Počítá databáze**, ne aplikace: po uložení tréninku, jídla, vody, měření a po změně termínu (trigger) a při otevření přehledu; klient si odznak zapsat nemůže
+- [x] **Oslava** přes celou obrazovku hned po získání (oranžové pozadí, velký odznak, Další / Zobrazit všechny); ukáže se jen jednou
+- [x] Karta **Další odznak** na přehledu klienta s postupem („9,3 / 10 t · zbývá 700 kg“)
+- [x] Obrazovka **Odznaky** (z přehledu a Nastavení): mřížka po oblastech, postup „7 / 10“, klepnutím pravidlo a všechny úrovně; když chybí cíl od trenéra, řekne to
+- [x] Trenér vidí odznaky klienta v detailu klienta (Přehled) a celou mřížku přes „Všechny odznaky“
+- [x] U termínu se ukládá, kdo ho zrušil; u jídla, jestli bylo naskenované
+- [x] SQL testy: série na hraně týdnů, žolíky, rekordy, vlastní váha, zrušení klientem vs. trenérem, klient nemůže zapsat odznak ani volat výpočet, cizí trenér a anonym nic nevidí
+- [x] Bez nového APK (jen EAS Update)
+
 ### Trenér
 - [x] Přehled: počet klientů, potvrzené termíny, návrhy čekající na reakci, tréninky klientů za 7 dní
 - [x] Seznam klientů (cíl, poslední trénink, další termín) + vlastní kód trenéra
@@ -113,7 +130,15 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 
 ## 🗓 Plánováno
 
-### Další na řadě (v0.5)
+### Odznaky – fáze 2 a 3 (návrh v `claude/posilka-achievementy.md`)
+- [ ] Výzvy od trenéra (název, co se počítá, cíl, od–do, pro koho) s odznakem Výzva splněna
+- [ ] XP a úrovně Nováček → Legenda
+- [ ] Dobrovolný žebříček klientů stejného trenéra (XP za měsíc)
+- [ ] Pochvala od trenéra, odznak Cíl splněn, odznaky v aktivitě na přehledu trenéra
+- [ ] Push upozornění (nový odznak, konec série se blíží, pochvala, výzva) – potřebuje nové APK a Firebase
+- [ ] Odznaky pro trenéry (Mentor, Plný kalendář, Vizitka, Hybatel), sdílení odznaku
+
+### Další na řadě
 - [ ] Jídlo: oblíbené potraviny a celé uložené jídlo (recept) jedním klepnutím
 - [ ] Jídlo: týdenní přehled a graf kalorií
 - [ ] Jídlo: kopírovat včerejší snídani

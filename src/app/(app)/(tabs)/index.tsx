@@ -1,8 +1,11 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Text, View } from 'react-native';
+import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
 import { RequestsPanel } from '@/components/Trainers';
 import { Button, Buttons, Card, Empty, ErrorBox, Flash, H2, Kicker, ListEnd, Loading, P, Screen, Stats } from '@/components/ui';
+import { badgeStates, getProgress, nextBadge } from '@/lib/achievements';
 import { useMe } from '@/lib/auth';
 import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
 import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
@@ -148,13 +151,17 @@ function TrainerHome({ me }: { me: Profile }) {
 
 function ClientHome({ me }: { me: Profile }) {
   const flash = useFlash();
+  const { check } = useAchievements();
+  useFocusEffect(useCallback(() => { check(); }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
-    const [profile, sessions, people, workouts, measurements, requests] = await Promise.all([
+    const [profile, sessions, people, workouts, measurements, requests, progress] = await Promise.all([
       getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id), getRequests(),
+      getProgress(me.id).catch(() => null), // odznaky nesmí zablokovat přehled
     ]);
     const pendingReq = requests.find(r => r.status === 'pending');
     const pendingTrainer = pendingReq ? await getTrainer(pendingReq.trainer_id) : null;
-    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer };
+    const badge = progress ? nextBadge(badgeStates(progress)) : null;
+    return { profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge };
   }, [me.id]);
 
   const onChanged = (t: string, k: 'ok' | 'warn' = 'ok') => { flash.show(t, k); reload(); };
@@ -208,6 +215,12 @@ function ClientHome({ me }: { me: Profile }) {
             {p.trainer_id && <Button kind="primary" title="+ Požádat o termín" onPress={() => router.push('/session-new')} />}
             <Button title="+ Zapsat trénink" onPress={() => router.push('/workout-new')} />
           </Buttons>
+
+          {data.badge && <>
+            <H2>Odznaky</H2>
+            <NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} />
+            <ListEnd />
+          </>}
 
           {p.plan ? <>
             <H2>Plán od trenéra</H2>

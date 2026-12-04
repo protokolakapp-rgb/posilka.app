@@ -8,6 +8,7 @@ import { addWater, deleteEntry, deleteWater, getDay, getGoals, MEALS, sum, type 
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { colors, fonts } from '@/theme';
+import { useAchievements } from './Badges';
 import { Button, Empty, ErrorBox, Flash, Kicker, ListEnd, Loading, P, Row, s } from './ui';
 
 /** litry na setiny: 750 ml → „0,75“ */
@@ -83,6 +84,7 @@ export function NutritionDay({ clientId, me, date, editable, onGoals }: {
   /** tlačítko „Nastavit cíle“ (když ho tahle obrazovka smí ukázat) */
   onGoals?: () => void;
 }) {
+  const achievements = useAchievements();
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
@@ -100,7 +102,7 @@ export function NutritionDay({ clientId, me, date, editable, onGoals }: {
 
   async function act(key: string, fn: () => Promise<void>) {
     setBusy(key); setMsg(null);
-    try { await fn(); reload(); } catch (e) { setMsg(errorText(e)); } finally { setBusy(null); }
+    try { await fn(); reload(); achievements.check(); } catch (e) { setMsg(errorText(e)); } finally { setBusy(null); }
   }
 
   return (

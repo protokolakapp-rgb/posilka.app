@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, ListEnd, Loading, P, Row, Screen, s as ui } from '@/components/ui';
+import { useAchievements } from '@/components/Badges';
 import { useMe } from '@/lib/auth';
 import { createWorkout, DEFAULT_EXERCISES, getClients, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
@@ -27,6 +28,7 @@ const toExercise = (e: Entry): Exercise => ({
  */
 export default function WorkoutNew() {
   const me = useMe();
+  const achievements = useAchievements();
   const params = useLocalSearchParams<{ client?: string }>();
   const trainer = me.role === 'trainer';
   const [clientId, setClientId] = useState<string | null>(trainer ? params.client ?? null : me.id);
@@ -76,6 +78,7 @@ export default function WorkoutNew() {
     try {
       const before = personalRecords((data?.workouts ?? []).filter(w => w.client_id === clientId));
       await createWorkout({ client_id: clientId, created_by: me.id, date, title: title.trim() || 'Trénink', note: note.trim(), exercises });
+      achievements.check();
       const prs = exercises.filter(e => e.weight > 0 && (!before[e.name] || e.weight > before[e.name].weight)).map(e => e.name);
       flashNext(prs.length ? `Trénink uložen ✓ Nový rekord: ${prs.join(', ')}!` : 'Trénink uložen ✓');
       router.back();

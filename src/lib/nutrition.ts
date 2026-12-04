@@ -28,6 +28,8 @@ export type FoodItem = {
   source: 'off' | 'custom';
   per100: Nutrients;
   serving_g: number | null;
+  /** načteno naskenováním čárového kódu (odznak Skener) */
+  scanned?: boolean;
 };
 
 export type FoodEntry = Nutrients & {
@@ -180,6 +182,7 @@ export async function addEntry(e: { client_id: string; created_by: string; date:
   await unwrap(supabase.from('food_entries').insert({
     client_id: e.client_id, created_by: e.created_by, date: e.date, meal: e.meal,
     name: e.item.name, brand: e.item.brand, barcode: e.item.barcode, source: e.item.source, grams: e.grams, ...p,
+    ...(e.item.scanned && e.item.barcode ? { scanned: true } : {}),
   }).select().single());
 }
 
