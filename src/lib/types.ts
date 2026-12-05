@@ -30,6 +30,14 @@ export type Profile = {
   session_durations?: number[] | null;
   /** kolik klientů trenér zvládne; null = bez omezení */
   max_clients?: number | null;
+  // tělo a cíl klienta (výpočet denní potřeby v Jídle)
+  sex?: 'm' | 'f' | null;
+  birth_year?: number | null;
+  height_cm?: number | null;
+  activity?: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active' | null;
+  start_weight?: number | null;
+  target_weight?: number | null;
+  body_goal?: 'lose' | 'maintain' | 'gain' | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

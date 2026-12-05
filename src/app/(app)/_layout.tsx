@@ -25,6 +25,7 @@ export default function AppLayout() {
       <Stack.Screen name="profile-edit" options={{ title: 'VEŘEJNÝ PROFIL' }} />
       <Stack.Screen name="food-add" options={{ title: 'PŘIDAT JÍDLO', presentation: 'modal' }} />
       <Stack.Screen name="nutrition-goals" options={{ title: 'DENNÍ CÍLE', presentation: 'modal' }} />
+      <Stack.Screen name="body" options={{ title: 'TĚLO A CÍL' }} />
       <Stack.Screen name="scan" options={{ title: 'QR KÓD TRENÉRA', presentation: 'modal' }} />
       <Stack.Screen name="badges" options={{ title: 'ODZNAKY' }} />
       <Stack.Screen name="leaderboard" options={{ title: 'ŽEBŘÍČEK' }} />

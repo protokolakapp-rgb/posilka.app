@@ -6,6 +6,7 @@ import { TrainerQr } from '@/components/Trainers';
 import { WatchPanel } from '@/components/Watch';
 import { Button, Buttons, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
+import { BODY_GOALS } from '@/lib/needs';
 import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
@@ -98,6 +99,15 @@ export default function Settings() {
       </>}
 
       {me.role === 'client' && <>
+        <H2>Tělo a cíl</H2>
+        <P small muted>
+          {data?.fresh?.height_cm && data.fresh.body_goal
+            ? [`${data.fresh.height_cm} cm`, BODY_GOALS.find(g => g.key === data.fresh?.body_goal)?.label,
+              data.fresh.target_weight != null && `cílová váha ${String(data.fresh.target_weight).replace('.', ',')} kg`].filter(Boolean).join(' · ')
+            : 'Výška, váha a cíl – podle nich spočítáme, kolik čeho máš denně sníst.'}
+        </P>
+        <Buttons><Button title="Tělo a cíl" onPress={() => router.push('/body')} /></Buttons>
+
         <H2>Odznaky</H2>
         <P small muted>Odznaky za pravidelný trénink, termíny, jídlo a vodu.</P>
         <Buttons>

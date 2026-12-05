@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Button, ErrorBox, Field, Flash, Kicker, Loading, P, Row, Screen } from '@/components/ui';
+import { needsLine } from '@/components/Needs';
+import { Button, Buttons, Card, ErrorBox, Field, Flash, Kicker, Loading, P, Row, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getProfile, useLoad } from '@/lib/data';
+import { getBody, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { fmtNum, parseNum } from '@/lib/format';
+import { dailyNeeds, missingForNeeds, type Needs } from '@/lib/needs';
 import { getGoals, kcalFromMacros, setGoals, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 
@@ -14,15 +16,23 @@ export default function NutritionGoals() {
   const { client } = useLocalSearchParams<{ client?: string }>();
   const clientId = client ?? me.id;
   const { data, error, loading, reload } = useLoad(async () => {
-    const [goals, profile] = await Promise.all([getGoals(clientId), getProfile(clientId)]);
-    return { goals, profile };
+    const [goals, body] = await Promise.all([getGoals(clientId), getBody(clientId)]);
+    const p = body.profile;
+    const input = p ? {
+      sex: p.sex, birth_year: p.birth_year, height_cm: p.height_cm, activity: p.activity,
+      body_goal: p.body_goal, target_weight: p.target_weight != null ? Number(p.target_weight) : null, weight: body.weight,
+    } : {};
+    return { goals, profile: p, needs: dailyNeeds(input), missing: missingForNeeds(input) };
   }, [clientId]);
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
-  return <Form clientId={clientId} name={clientId === me.id ? null : data.profile?.name ?? null} g={data.goals} />;
+  return <Form key={data.goals?.updated_at ?? 'new'} clientId={clientId} name={clientId === me.id ? null : data.profile?.name ?? null}
+    g={data.goals} needs={data.needs} missing={data.missing} />;
 }
 
-function Form({ clientId, name, g }: { clientId: string; name: string | null; g: Goals | null }) {
+function Form({ clientId, name, g, needs, missing }: {
+  clientId: string; name: string | null; g: Goals | null; needs: Needs | null; missing: string[];
+}) {
   const str = (v: number | null | undefined) => (v == null ? '' : String(v));
   const [kcal, setKcal] = useState(str(g?.kcal));
   const [protein, setProtein] = useState(str(g?.protein));
@@ -36,6 +46,12 @@ function Form({ clientId, name, g }: { clientId: string; name: string | null; g:
 
   const int = (t: string) => (t.trim() ? Math.round(parseNum(t)) : null);
   const fromMacros = protein && carbs && fat ? kcalFromMacros(parseNum(protein), parseNum(carbs), parseNum(fat)) : null;
+
+  function fill(n: Needs) {
+    setKcal(String(n.kcal)); setProtein(String(n.protein)); setCarbs(String(n.carbs)); setFat(String(n.fat));
+    setFiber(String(n.fiber)); setSugars(String(n.sugars_max)); setWater(fmtNum(n.water_ml / 1000));
+  }
+  const openBody = () => router.push({ pathname: '/body', params: { client: clientId } });
 
   async function save() {
     const k = int(kcal);
@@ -57,6 +73,20 @@ function Form({ clientId, name, g }: { clientId: string; name: string | null; g:
       <Button kind="primary" block title={saving ? 'Ukládám…' : 'Uložit cíle'} onPress={save} loading={saving} />
     </>}>
       {name && <Kicker style={{ marginBottom: 10 }}>Denní cíle pro {name}</Kicker>}
+      <Card panel style={{ marginBottom: 14 }}>
+        {needs ? <>
+          <P bold>Výpočet podle {name ? 'údajů klienta' : 'tvých údajů'}</P>
+          <P small>{needsLine(needs)}</P>
+          <Buttons>
+            <Button kind="primary" small title="Použít výpočet" onPress={() => fill(needs)} />
+            <Button small title={name ? 'Údaje klienta' : 'Tělo a cíl'} onPress={openBody} />
+          </Buttons>
+        </> : <>
+          <P bold>Spočítat z výšky, váhy a cíle?</P>
+          <P small>Chybí: {missing.join(', ')}.</P>
+          <Buttons><Button small title={name ? 'Zadat údaje klienta' : 'Zadat výšku, váhu a cíl'} onPress={openBody} /></Buttons>
+        </>}
+      </Card>
       <Field label="Kalorie (kcal / den)" value={kcal} onChangeText={setKcal} keyboardType="number-pad" placeholder="např. 2 000" />
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label="Bílkoviny (g)" value={protein} onChangeText={setProtein} keyboardType="number-pad" placeholder="140" style={{ flex: 1 }} />
