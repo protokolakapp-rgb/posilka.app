@@ -28,12 +28,18 @@ export type Profile = {
   notify_prefs?: Record<string, boolean>;
   /** délky tréninků, které trenér nabízí (minuty); prázdné = jakákoli */
   session_durations?: number[] | null;
+  /** kolik klientů trenér zvládne; null = bez omezení */
+  max_clients?: number | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */
 export type TrainerPublic = Pick<Profile,
   'id' | 'name' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
-  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'session_durations'> & { listed?: boolean };
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'session_durations'> & {
+  listed?: boolean;
+  /** volná místa u trenéra; null = bez omezení (accepting_clients už zohledňuje plnou kapacitu) */
+  free_spots?: number | null;
+};
 
 export type TrainerFilters = {
   query?: string;

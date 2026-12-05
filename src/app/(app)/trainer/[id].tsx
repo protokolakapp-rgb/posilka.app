@@ -59,6 +59,9 @@ export default function TrainerPage() {
       <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 44, color: colors.ink, textTransform: 'uppercase', marginTop: 4 }}>{t.name}</Text>
       <P bold style={{ marginTop: 6 }}>{trainerMeta(t)}</P>
       {fmtDurations(t.session_durations) && <P small>Délka tréninku: {fmtDurations(t.session_durations)}</P>}
+      {t.free_spots != null && t.free_spots > 0 && t.accepting_clients && (
+        <P small>Volná místa: {t.free_spots}</P>
+      )}
       {t.experience_years != null && t.experience_years > 0 && (
         <P small muted>Praxe {t.experience_years} {plural(t.experience_years, 'rok', 'roky', 'let')}</P>
       )}
@@ -86,7 +89,7 @@ export default function TrainerPage() {
           <Button title="Stáhnout žádost" onPress={cancel} loading={busy} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
         </Card>
       ) : !t.accepting_clients ? (
-        <Card panel><P bold>Trenér teď nové klienty nepřijímá.</P></Card>
+        <Card panel><P bold>{t.free_spots === 0 ? 'Trenér má teď plnou kapacitu.' : 'Trenér teď nové klienty nepřijímá.'}</P></Card>
       ) : (
         <View>
           <Field label="Zpráva pro trenéra (nepovinné)" value={message} onChangeText={setMessage} multiline

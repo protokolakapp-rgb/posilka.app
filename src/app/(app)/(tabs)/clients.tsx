@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Avatar, Card, Empty, ErrorBox, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getClients, getRequests, getSessions, getWorkouts, isPast, useLoad } from '@/lib/data';
+import { getClients, getProfile, getRequests, getSessions, getWorkouts, isPast, useLoad } from '@/lib/data';
 import { RequestsPanel, TrainerQr } from '@/components/Trainers';
 import { useFlash } from '@/lib/flash';
 import { fmtDateTime, fmtShort } from '@/lib/format';
@@ -11,14 +11,17 @@ export default function Clients() {
   const me = useMe();
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [clients, sessions, requests] = await Promise.all([getClients(me.id), getSessions(me), getRequests()]);
+    const [clients, sessions, requests, mine] = await Promise.all([getClients(me.id), getSessions(me), getRequests(), getProfile(me.id)]);
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
-    return { clients, sessions, workouts, requests };
+    return { clients, sessions, workouts, requests, maxClients: mine?.max_clients ?? null };
   }, [me.id]);
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <H1>Klienti</H1>
+      {data && data.maxClients != null ? (
+        <P small muted>Kapacita {data.clients.length} / {data.maxClients}{data.clients.length >= data.maxClients ? ' · plno' : ''}</P>
+      ) : null}
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {data ? <RequestsPanel requests={data.requests} onChanged={(m, k) => { flash.show(m, k); reload(); }} /> : null}
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
