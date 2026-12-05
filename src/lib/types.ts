@@ -26,12 +26,14 @@ export type Profile = {
   leaderboard_opt_in?: boolean;
   /** vypnuté druhy upozornění: { sessions: false, … }; chybějící = zapnuto */
   notify_prefs?: Record<string, boolean>;
+  /** délky tréninků, které trenér nabízí (minuty); prázdné = jakákoli */
+  session_durations?: number[] | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */
 export type TrainerPublic = Pick<Profile,
   'id' | 'name' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
-  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial'> & { listed?: boolean };
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'session_durations'> & { listed?: boolean };
 
 export type TrainerFilters = {
   query?: string;
@@ -42,6 +44,8 @@ export type TrainerFilters = {
   inPerson?: boolean;
   accepting?: boolean;
   freeTrial?: boolean;
+  /** jen trenéři, kteří nabízejí tuto délku (minuty) */
+  duration?: number | null;
 };
 
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';

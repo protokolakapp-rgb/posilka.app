@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { trainerMeta } from '@/components/Trainers';
 import { Button, Card, Empty, ErrorBox, Field, Flash, H2, Kicker, Loading, P, Screen, Tag } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
-import { cancelRequest, getProfile, getRequests, getTrainer, requestTrainer, useLoad } from '@/lib/data';
+import { cancelRequest, fmtDurations, getProfile, getRequests, getTrainer, requestTrainer, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { plural } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
@@ -58,6 +58,7 @@ export default function TrainerPage() {
       <Kicker>{[t.city, t.gym].filter(Boolean).join(' · ') || 'Trenér'}</Kicker>
       <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 44, color: colors.ink, textTransform: 'uppercase', marginTop: 4 }}>{t.name}</Text>
       <P bold style={{ marginTop: 6 }}>{trainerMeta(t)}</P>
+      {fmtDurations(t.session_durations) && <P small>Délka tréninku: {fmtDurations(t.session_durations)}</P>}
       {t.experience_years != null && t.experience_years > 0 && (
         <P small muted>Praxe {t.experience_years} {plural(t.experience_years, 'rok', 'roky', 'let')}</P>
       )}

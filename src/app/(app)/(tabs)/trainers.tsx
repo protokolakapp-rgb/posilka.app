@@ -11,6 +11,11 @@ const PRICES: { value: number; label: string }[] = [
   { value: 800, label: 'do 800 Kč' }, { value: 1000, label: 'do 1 000 Kč' },
 ];
 
+const LENGTHS: { value: number; label: string }[] = [
+  { value: 0, label: 'Jakákoli' }, { value: 30, label: '30 min' }, { value: 45, label: '45 min' },
+  { value: 60, label: '60 min' }, { value: 90, label: '90 min' },
+];
+
 /** Seznam trenérů s filtry – klient si tu najde trenéra a otevře jeho stránku. */
 export default function Trainers() {
   const [text, setText] = useState('');
@@ -19,6 +24,7 @@ export default function Trainers() {
   const [city, setCity] = useState('');
   const [spec, setSpec] = useState('');
   const [maxPrice, setMaxPrice] = useState(0);
+  const [length, setLength] = useState(0);
   const [online, setOnline] = useState(false);
   const [inPerson, setInPerson] = useState(false);
   const [accepting, setAccepting] = useState(true);
@@ -32,17 +38,17 @@ export default function Trainers() {
 
   const filters: TrainerFilters = {
     query, city: city || null, specialization: spec || null, maxPrice: maxPrice || null,
-    online, inPerson, accepting, freeTrial,
+    online, inPerson, accepting, freeTrial, duration: length || null,
   };
   const { data, error, loading, reload } = useLoad(async () => {
     const [trainers, cities] = await Promise.all([searchTrainers(filters), trainerCities()]);
     return { trainers, cities };
   }, [JSON.stringify(filters)]);
 
-  const active = [city, spec, maxPrice, online, inPerson, freeTrial, !accepting].filter(Boolean).length;
+  const active = [city, spec, maxPrice, length, online, inPerson, freeTrial, !accepting].filter(Boolean).length;
 
   function reset() {
-    setCity(''); setSpec(''); setMaxPrice(0); setOnline(false); setInPerson(false); setAccepting(true); setFreeTrial(false);
+    setCity(''); setSpec(''); setMaxPrice(0); setLength(0); setOnline(false); setInPerson(false); setAccepting(true); setFreeTrial(false);
   }
 
   return (
@@ -62,6 +68,7 @@ export default function Trainers() {
           options={[{ value: '', label: 'Vše' }, ...SPECIALIZATIONS.map(s => ({ value: s, label: s }))]}
           onChange={setSpec} />
         <Chips label="Cena za trénink" value={maxPrice} options={PRICES} onChange={setMaxPrice} />
+        <Chips label="Délka tréninku" value={length} options={LENGTHS} onChange={setLength} />
         <Toggle label="Osobně" hint="trénink naživo v posilovně nebo venku" value={inPerson} onChange={setInPerson} />
         <Toggle label="Online" hint="trénink na dálku přes video" value={online} onChange={setOnline} />
         <Toggle label="Přijímá nové klienty" value={accepting} onChange={setAccepting} />

@@ -183,19 +183,21 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
 }
 
 /** Více volitelných čipů najednou (zaměření trenéra), zalomené do řádků */
-export function MultiChips({ options, value, onChange, label }: {
+export function MultiChips({ options, value, onChange, label, labels }: {
   options: string[]; value: string[]; onChange: (v: string[]) => void; label?: string;
+  /** zobrazené texty k options (stejné pořadí); bez nich se ukáže hodnota */
+  labels?: string[];
 }) {
   return (
     <View style={{ marginBottom: 14 }}>
       {label ? <Text style={s.label}>{label}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {options.map(o => {
+        {options.map((o, i) => {
           const on = value.includes(o);
           return (
             <Pressable key={o} onPress={() => onChange(on ? value.filter(x => x !== o) : [...value, o])}
               style={[s.chip, on && s.chipOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-              <Text style={s.chipText}>{on ? '✓ ' : ''}{o}</Text>
+              <Text style={s.chipText}>{on ? '✓ ' : ''}{labels?.[i] ?? o}</Text>
             </Pressable>
           );
         })}
