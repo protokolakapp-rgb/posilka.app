@@ -81,12 +81,29 @@ function FoodRow({ f, onPress }: { f: FoodItem; onPress: () => void }) {
       <View style={{ flex: 1 }}>
         <P bold style={{ fontSize: 15 }}>{f.name}</P>
         <P small muted>{[f.brand, f.serving_g ? `porce ${fmtNum(f.serving_g)} g` : null].filter(Boolean).join(' · ') || (f.source === 'custom' ? 'vlastní' : 'Open Food Facts')}</P>
+        <MacroLine n={f.per100} />
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{Math.round(f.per100.kcal)}</Text>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 11, color: colors.muted, letterSpacing: 0.6 }}>KCAL/100 G</Text>
       </View>
     </Pressable>
+  );
+}
+
+/** Makra na 100 g v řádku výsledku: B 12 · S 3,5 · T 2 (chybějící hodnota = –) */
+function MacroLine({ n }: { n: Nutrients }) {
+  const v = (x: number | null) => (x == null ? '–' : fmtNum(x));
+  if (n.protein == null && n.carbs == null && n.fat == null) return null;
+  const item = (label: string, x: number | null) => (
+    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink }}>
+      <Text style={{ color: colors.muted }}>{label} </Text>{x == null ? '–' : `${v(x)} g`}
+    </Text>
+  );
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }} accessibilityLabel={`Na 100 gramů: bílkoviny ${v(n.protein)}, sacharidy ${v(n.carbs)}, tuky ${v(n.fat)} gramů`}>
+      {item('B', n.protein)}{item('S', n.carbs)}{item('T', n.fat)}
+    </View>
   );
 }
 
@@ -214,6 +231,11 @@ function CustomForm({ barcode, onSaved, onCancel }: { barcode: string | null; on
 
   return (
     <View>
+      <Pressable onPress={onCancel} accessibilityRole="button"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 12, alignSelf: 'flex-start' }}>
+        <Ionicons name="search" size={18} color={colors.ink} />
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink, textTransform: 'uppercase', letterSpacing: 1 }}>Hledat v databázi</Text>
+      </Pressable>
       <H2>Vlastní potravina</H2>
       {barcode && <P small muted style={{ marginBottom: 8 }}>Čárový kód {barcode} – příště se načte sám.</P>}
       <Field label="Název" value={v.name} onChangeText={set('name')} placeholder="např. Tvaroh polotučný" />
@@ -225,7 +247,7 @@ function CustomForm({ barcode, onSaved, onCancel }: { barcode: string | null; on
       {num('Obvyklá porce (g, nepovinné)', 'serving', 'např. 250')}
       {error && <Flash text={error} kind="bad" />}
       <Button kind="primary" title="Uložit a pokračovat" onPress={save} loading={saving} block />
-      <Button title="Zpět" onPress={onCancel} block style={{ marginTop: 8 }} />
+      <Button title="Zpět na hledání" onPress={onCancel} block style={{ marginTop: 8 }} />
     </View>
   );
 }
