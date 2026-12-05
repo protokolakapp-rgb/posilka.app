@@ -93,7 +93,7 @@ function TrainerHome({ me }: { me: Profile }) {
     const workouts = clients.length ? await getWorkouts(clients.map(c => c.id)) : [];
     // pochvaly posílá trenér sám – v aktivitě je neukazujeme
     return {
-      clients, sessions, people, workouts, requests, listed: !!profile?.listed, tiers,
+      clients, sessions, people, workouts, requests, listed: !!profile?.listed, tiers, maxClients: profile?.max_clients ?? null,
       // aktivita klientů: bez pochval (posílá je trenér sám) a bez vlastních trenérských odznaků
       badges: badges.filter(b => b.key !== 'kudos' && b.client_id !== me.id),
       nextBadge: progress ? nextBadge(badgeStates(progress, TRAINER_KEYS)) : null,
@@ -121,6 +121,19 @@ function TrainerHome({ me }: { me: Profile }) {
 
           <NotifyPrompt role="trainer" />
           <View style={{ height: 12 }} />
+          {data.maxClients != null && data.clients.length >= data.maxClients && (
+            <Card panel style={{ marginTop: 12 }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>
+                Plná kapacita · {data.clients.length} / {data.maxClients}
+              </Text>
+              <P small style={{ marginTop: 4 }}>
+                {data.requests.some(r => r.status === 'pending')
+                  ? 'Čekající žádost teď nepřijmeš. Zvyš kapacitu, nebo žádost odmítni.'
+                  : 'V seznamu trenérů jsi jako „Plno“ a nové žádosti nepřijdou.'}
+              </P>
+              <Buttons><Button kind="primary" title="Upravit kapacitu" onPress={() => router.push('/profile-edit')} /></Buttons>
+            </Card>
+          )}
           <RequestsPanel requests={data.requests} onChanged={onChanged} />
 
           {!data.listed && (

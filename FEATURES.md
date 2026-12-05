@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.9 – délky tréninků v profilu trenéra** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.10 – kapacita trenéra** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -101,6 +101,14 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Profil trenéra: kapacita (v0.10, bez nového APK)
+- [x] Trenér si v **Upravit veřejný profil → Kapacita (max. klientů)** nastaví, kolik klientů zvládne (1–500); prázdné = bez omezení; pod polem vidí, kolik klientů má teď a kolik zbývá míst
+- [x] Při plné kapacitě: v seznamu trenérů je jako „Plno“ (a filtr „přijímá“ ho schová), na jeho stránce „Trenér má teď plnou kapacitu.“, žádost ani připojení kódem / QR neprojde (hlídá databáze)
+- [x] Trenér nepřijme žádost nad kapacitu (dostane vysvětlení, jak ji zvýšit); odmítnout jde vždycky
+- [x] Přehled trenéra ukáže kartu **Plná kapacita · 10 / 10** s tlačítkem Upravit kapacitu; záložka Klienti ukazuje „Kapacita 7 / 10“
+- [x] Volná místa jsou vidět na stránce trenéra („Volná místa: 3“)
+- [x] Snížení kapacity pod současný počet nikoho neodpojí – jen nikdo nový nepřibude
 
 ### Profil trenéra: délky tréninků (v0.9, bez nového APK)
 - [x] Trenér si v **Upravit veřejný profil → Délka tréninku** vybere, jaké délky dělá (30 / 45 / 60 / 75 / 90 / 120 min); nic nevybráno = jakákoli
