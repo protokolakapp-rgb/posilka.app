@@ -42,7 +42,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Posilka – project notes
 
-- UI text is Czech. Keep new strings in Czech (dates as `5. 12. 2026`, decimal comma).
+- UI text: Czech is the source language and the translation key. Every user-facing string goes through `tx('Český text', { param })` from `src/lib/i18n.ts` (plural forms: `tn(n, 'den|dny|dní')`), and needs an entry `[en, uk, ru]` in `src/lib/i18nDict.ts` – run `node scripts/i18n-check.cjs`. Call `tx()` only at render time (module-level constants use getters, see `ACHIEVEMENTS`). Dates/numbers via `src/lib/format.ts` (`fmtDate`, `fmtNum`), units via `u('kg')`. Database error messages stay Czech and are translated by `trError()` (exact match or `PATTERNS`); push texts are built per recipient language in SQL (`_l()`, `_pf()`, `profiles.lang`).
 - Backend is Supabase. The schema, RLS policies and RPC functions live in `supabase/migrations/` (deployed on push to main by the Supabase GitHub integration or by `.github/workflows/supabase-db.yml` (`supabase db push`) – never edit an applied migration, add a new timestamped file instead). Changing session status, joining a trainer and editing a client's plan go through RPC functions, not direct updates.
 - Data access helpers are in `src/lib/data.ts`; screens load data with `useLoad()` (refetches on focus).
 - `prototype/` is the old v0.1 web prototype (plain HTML/JS) kept for reference – do not mix it into the Expo app.

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Line, Polyline, Rect } from 'react-native-svg';
 import { colors, fonts } from '@/theme';
-import { fmtNum, parseDate } from '@/lib/format';
+import { fmtNum, monthShort, parseDate } from '@/lib/format';
+import { tx } from '@/lib/i18n';
 
-const MONTHS = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
-const monthLabel = (iso: string) => MONTHS[parseDate(iso).getMonth()];
+const monthLabel = (iso: string) => monthShort(parseDate(iso).getMonth());
 
 /**
  * Graf vývoje jedné hodnoty v čase (návrh C): černá lomená čára, čárkované pomocné linky,
@@ -14,7 +14,7 @@ const monthLabel = (iso: string) => MONTHS[parseDate(iso).getMonth()];
 export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: number }[]; unit?: string }) {
   const [width, setWidth] = useState(340);
   if (points.length < 2) {
-    return <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 14 }}>Pro graf jsou potřeba aspoň 2 záznamy.</Text>;
+    return <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 14 }}>{tx('Pro graf jsou potřeba aspoň 2 záznamy.')}</Text>;
   }
   const W = width, H = 130, T = 14, B = 4, L = 6, R = 12;
   const ys = points.map(p => p.y);
@@ -34,7 +34,7 @@ export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: num
 
   return (
     <View onLayout={e => setWidth(Math.max(200, e.nativeEvent.layout.width))}
-      accessible accessibilityLabel={`Graf vývoje od ${fmtNum(points[0].y)} do ${fmtNum(last.y)} ${unit}`}>
+      accessible accessibilityLabel={tx('Graf vývoje od {p0} do {p1} {unit}', { p0: fmtNum(points[0].y), p1: fmtNum(last.y), unit: unit })}>
       <Svg width={W} height={H}>
         <Line x1={0} y1={T + (H - T - B) / 3} x2={W} y2={T + (H - T - B) / 3} stroke={colors.ink} strokeOpacity={0.15} strokeDasharray="4 4" />
         <Line x1={0} y1={T + (2 * (H - T - B)) / 3} x2={W} y2={T + (2 * (H - T - B)) / 3} stroke={colors.ink} strokeOpacity={0.15} strokeDasharray="4 4" />

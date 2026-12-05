@@ -12,6 +12,7 @@ import {
 import { dayOffset, fmtShort, localDay } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
+import { tn, tx } from '@/lib/i18n';
 
 /** Tenký pruh postupu (oranžová na šedé) */
 export function Bar({ ratio, height = 6, dark }: { ratio: number; height?: number; dark?: boolean }) {
@@ -30,20 +31,19 @@ export function LevelBlock({ xp, onPress, compact }: { xp: Xp; onPress?: () => v
   const body = (
     <View style={{ flex: 1 }}>
       <Row>
-        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 18 : 22, textTransform: 'uppercase', color: colors.ink }}>
-          Úroveň {lv.index} · {lv.name}
+        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 18 : 22, textTransform: 'uppercase', color: colors.ink }}>{tx('Úroveň {n} · {name}', { n: lv.index, name: lv.name })}
         </Text>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink }}>{thousands(xp.total)} XP</Text>
       </Row>
       <View style={{ marginTop: 6 }}><Bar ratio={lv.ratio} height={8} /></View>
       <P small muted style={{ marginTop: 4 }}>
-        {lv.next ? `Do úrovně ${lv.nextName}: ${thousands(lv.next - xp.total)} XP` : 'Nejvyšší úroveň!'} · tento měsíc {thousands(xp.month)} XP
+        {lv.next ? tx('Do úrovně {nextName}: {p1} XP', { nextName: lv.nextName, p1: thousands(lv.next - xp.total) }) : tx('Nejvyšší úroveň!')}{' '}{tx('· tento měsíc {n} XP', { n: thousands(xp.month) })}
       </P>
     </View>
   );
   if (!onPress) return <View style={{ paddingVertical: 10 }}>{body}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Úroveň ${lv.index} ${lv.name}, ${xp.total} XP`}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx('Úroveň {index} {name}, {total} XP', { index: lv.index, name: lv.name, total: xp.total })}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }, pressed && { backgroundColor: colors.surface2 }]}>
       {body}
       <Ionicons name="chevron-forward" size={20} color={colors.ink} />
@@ -64,32 +64,31 @@ export function ClientChallengeCard({ c, optedIn, busy, onJoin, onLeave }: {
     <Card panel={!c.joined && left > 0}>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: c.joined ? colors.muted : colors.ink }}>
-            Výzva od trenéra · {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)}
+          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: c.joined ? colors.muted : colors.ink }}>{tx('Výzva od trenéra ·')} {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)}
           </Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{c.title}</Text>
-          <P small style={{ marginTop: 2 }}>Cíl: {m.amount(c.target)}</P>
+          <P small style={{ marginTop: 2 }}>{tx('Cíl: {v}', { v: m.amount(c.target) })}</P>
         </View>
         {done && <BadgeIcon badgeKey="challenge" tier="gold" size={44} />}
       </Row>
       <View style={{ marginTop: 8 }}><Bar ratio={c.value / c.target} dark={!c.joined} /></View>
       <P small style={{ marginTop: 4 }}>
-        {challengeProgress(c.metric, c.value, c.target)} · {done ? 'splněno ✓' : notStarted ? `začíná ${fmtShort(c.starts_on)}` : leftText(left)}
+        {challengeProgress(c.metric, c.value, c.target)} · {done ? tx('splněno ✓') : notStarted ? tx('začíná {p0}', { p0: fmtShort(c.starts_on) }) : leftText(left)}
       </P>
       {!c.joined && left > 0 && (
-        <Buttons><Button kind="primary" title="Přijmout výzvu" onPress={onJoin} loading={busy} /></Buttons>
+        <Buttons><Button kind="primary" title={tx('Přijmout výzvu')} onPress={onJoin} loading={busy} /></Buttons>
       )}
       {c.joined && !done && left > 0 && (
         <Pressable onPress={onLeave} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 6 }}>
-          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, textDecorationLine: 'underline' }}>Odstoupit z výzvy</Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, textDecorationLine: 'underline' }}>{tx('Odstoupit z výzvy')}</Text>
         </Pressable>
       )}
       {c.joined && c.ranking && c.ranking.length > 1 && (
         <View style={{ marginTop: 8 }}>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted }}>Pořadí</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted }}>{tx('Pořadí')}</Text>
           {c.ranking.slice(0, 5).map((r, i) => (
             <Row key={`${r.name}-${i}`} style={{ paddingVertical: 2 }}>
-              <P small bold={r.me}>{i + 1}. {r.name}{r.me ? ' (ty)' : ''}</P>
+              <P small bold={r.me}>{i + 1}. {r.name}{r.me ? tx(' (ty)') : ''}</P>
               <P small bold={r.me}>{challengeProgress(c.metric, r.value, c.target).split(' / ')[0]}{c.metric === 'tonnage' ? ' t' : ''}</P>
             </Row>
           ))}
@@ -97,9 +96,7 @@ export function ClientChallengeCard({ c, optedIn, busy, onJoin, onLeave }: {
       )}
       {c.joined && !optedIn && (
         <Pressable onPress={() => router.push('/leaderboard')} accessibilityRole="link" style={{ marginTop: 6 }}>
-          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' }}>
-            Pořadí ve výzvě uvidíš, když se přidáš do žebříčku →
-          </Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' }}>{tx('Pořadí ve výzvě uvidíš, když se přidáš do žebříčku →')}</Text>
         </Pressable>
       )}
     </Card>
@@ -121,14 +118,14 @@ export function TrainerChallengeCard({ c, onDelete, deleting }: { c: TrainerChal
             {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)} · {leftText(left)}
           </Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{c.title}</Text>
-          <P small style={{ marginTop: 2 }}>Cíl: {m.amount(c.target)} · {c.all_clients ? 'pro všechny klienty' : `pro ${c.invited} ${c.invited === 1 ? 'klienta' : 'klienty'}`}</P>
-          <P small bold style={{ marginTop: 2 }}>Přijalo {c.participants.length} z {c.invited} · splnilo {done}</P>
+          <P small style={{ marginTop: 2 }}>{tx('Cíl: {v}', { v: m.amount(c.target) })} · {c.all_clients ? tx('pro všechny klienty') : tn(c.invited, 'pro {n} klienta|pro {n} klienty|pro {n} klientů')}</P>
+          <P small bold style={{ marginTop: 2 }}>{tx('Přijalo {n} z {of} · splnilo {done}', { n: c.participants.length, of: c.invited, done })}</P>
         </View>
         <Pressable onPress={() => (confirm ? onDelete() : setConfirm(true))} disabled={deleting}
-          accessibilityRole="button" accessibilityLabel={confirm ? 'Opravdu smazat výzvu' : 'Smazat výzvu'}
+          accessibilityRole="button" accessibilityLabel={confirm ? tx('Opravdu smazat výzvu') : tx('Smazat výzvu')}
           style={{ padding: 6, borderWidth: confirm ? 2 : 0, borderColor: colors.bad, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name="trash-outline" size={20} color={confirm ? colors.bad : colors.ink} />
-          {confirm && <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, color: colors.bad, textTransform: 'uppercase' }}>Smazat?</Text>}
+          {confirm && <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, color: colors.bad, textTransform: 'uppercase' }}>{tx('Smazat?')}</Text>}
         </Pressable>
       </Row>
       {c.participants.map(p => (
@@ -140,12 +137,14 @@ export function TrainerChallengeCard({ c, onDelete, deleting }: { c: TrainerChal
           <View style={{ marginTop: 3 }}><Bar ratio={p.value / c.target} /></View>
         </View>
       ))}
-      {c.participants.length === 0 && <P small muted style={{ marginTop: 6 }}>Zatím ji nikdo nepřijal – klienti ji vidí na svém přehledu.</P>}
+      {c.participants.length === 0 && <P small muted style={{ marginTop: 6 }}>{tx('Zatím ji nikdo nepřijal – klienti ji vidí na svém přehledu.')}</P>}
     </Card>
   );
 }
 
 // ---------- pochvala (trenér v detailu klienta) ----------
+
+const CUSTOM = '__custom__';
 
 export function KudosForm({ clientId, onSent, onCancel }: { clientId: string; onSent: () => void; onCancel: () => void }) {
   const [title, setTitle] = useState<string>(KUDOS_PRESETS[0]);
@@ -153,24 +152,24 @@ export function KudosForm({ clientId, onSent, onCancel }: { clientId: string; on
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const finalTitle = title === 'vlastní' ? custom.trim() : title;
+  const finalTitle = title === CUSTOM ? custom.trim() : tx(title);
   async function send() {
-    if (!finalTitle) { setErr('Napiš název pochvaly.'); return; }
+    if (!finalTitle) { setErr(tx('Napiš název pochvaly.')); return; }
     setBusy(true); setErr(null);
     try { await sendKudos(clientId, finalTitle, message.trim()); onSent(); }
     catch (e) { setErr(errorText(e)); setBusy(false); }
   }
   return (
     <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, padding: 12, marginTop: 8 }}>
-      <Chips label="Pochvala" options={[...KUDOS_PRESETS.map(k => ({ value: k, label: k })), { value: 'vlastní', label: 'Vlastní…' }]}
+      <Chips label={tx('Pochvala')} options={[...KUDOS_PRESETS.map(k => ({ value: k, label: tx(k) })), { value: CUSTOM, label: tx('Vlastní…') }]}
         value={title} onChange={setTitle} />
-      {title === 'vlastní' && <Field label="Název pochvaly" value={custom} onChangeText={setCustom} maxLength={60} placeholder="např. Nejlepší dřep měsíce" />}
-      <Field label="Zpráva (nepovinné)" value={message} onChangeText={setMessage} maxLength={500} multiline placeholder="např. Ten poslední trénink byl parádní." />
+      {title === CUSTOM && <Field label={tx('Název pochvaly')} value={custom} onChangeText={setCustom} maxLength={60} placeholder={tx('např. Nejlepší dřep měsíce')} />}
+      <Field label={tx('Zpráva (nepovinné)')} value={message} onChangeText={setMessage} maxLength={500} multiline placeholder={tx('např. Ten poslední trénink byl parádní.')} />
       <Flash text={err} kind="bad" />
-      <P small muted style={{ marginBottom: 8 }}>Klient uvidí pochvalu jako odznak s oslavou. Pochvala nedává XP, aby byl žebříček férový.</P>
+      <P small muted style={{ marginBottom: 8 }}>{tx('Klient uvidí pochvalu jako odznak s oslavou. Pochvala nedává XP, aby byl žebříček férový.')}</P>
       <Buttons>
-        <Button kind="primary" title="Poslat pochvalu" onPress={send} loading={busy} />
-        <Button title="Zrušit" onPress={onCancel} />
+        <Button kind="primary" title={tx('Poslat pochvalu')} onPress={send} loading={busy} />
+        <Button title={tx('Zrušit')} onPress={onCancel} />
       </Buttons>
     </View>
   );

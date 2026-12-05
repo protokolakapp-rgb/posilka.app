@@ -21,12 +21,13 @@ import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, isoDate, localDay } from
 import { useFlash } from '@/lib/flash';
 import type { Profile, Session, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
+import { tx, u } from '@/lib/i18n';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 10 ? 'Dobré ráno' : h < 18 ? 'Dobrý den' : 'Dobrý večer';
+  return h < 10 ? tx('Dobré ráno') : h < 18 ? tx('Dobrý den') : tx('Dobrý večer');
 }
 
 /** Datum a pozdrav verzálkami (hlavička přehledu v návrhu C) */
@@ -114,41 +115,40 @@ function TrainerHome({ me }: { me: Profile }) {
         const recent = data.workouts.filter(w => w.date >= weekAgo);
         return <>
           <Stats items={[
-            { value: two(data.clients.length), label: 'Klientů' },
-            { value: two(upcoming.length), label: 'Termínů' },
-            { value: two(recent.length), label: 'Tréninků / 7 d' },
+            { value: two(data.clients.length), label: tx('Klientů') },
+            { value: two(upcoming.length), label: tx('Termínů') },
+            { value: two(recent.length), label: tx('Tréninků / 7 d') },
           ]} />
 
           <NotifyPrompt role="trainer" />
           <View style={{ height: 12 }} />
           {data.maxClients != null && data.clients.length >= data.maxClients && (
             <Card panel style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>
-                Plná kapacita · {data.clients.length} / {data.maxClients}
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Plná kapacita · {n} / {max}', { n: data.clients.length, max: data.maxClients })}
               </Text>
               <P small style={{ marginTop: 4 }}>
                 {data.requests.some(r => r.status === 'pending')
-                  ? 'Čekající žádost teď nepřijmeš. Zvyš kapacitu, nebo žádost odmítni.'
-                  : 'V seznamu trenérů jsi jako „Plno“ a nové žádosti nepřijdou.'}
+                  ? tx('Čekající žádost teď nepřijmeš. Zvyš kapacitu, nebo žádost odmítni.')
+                  : tx('V seznamu trenérů jsi jako „Plno“ a nové žádosti nepřijdou.')}
               </P>
-              <Buttons><Button kind="primary" title="Upravit kapacitu" onPress={() => router.push('/profile-edit')} /></Buttons>
+              <Buttons><Button kind="primary" title={tx('Upravit kapacitu')} onPress={() => router.push('/profile-edit')} /></Buttons>
             </Card>
           )}
           <RequestsPanel requests={data.requests} onChanged={onChanged} />
 
           {!data.listed && (
             <Card panel>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Ať tě klienti najdou</Text>
-              <P small style={{ marginTop: 4 }}>Vyplň veřejný profil – město, zaměření, cenu – a zobraz se v seznamu trenérů.</P>
-              <Buttons><Button kind="primary" title="Vyplnit profil" onPress={() => router.push('/profile-edit')} /></Buttons>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Ať tě klienti najdou')}</Text>
+              <P small style={{ marginTop: 4 }}>{tx('Vyplň veřejný profil – město, zaměření, cenu – a zobraz se v seznamu trenérů.')}</P>
+              <Buttons><Button kind="primary" title={tx('Vyplnit profil')} onPress={() => router.push('/profile-edit')} /></Buttons>
             </Card>
           )}
 
           {data.clients.length === 0 && (
             <Card panel style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Tvůj kód trenéra</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Tvůj kód trenéra')}</Text>
               <Text style={{ fontFamily: fonts.display, fontSize: 44, letterSpacing: 6, color: colors.ink, marginVertical: 4 }}>{me.trainer_code}</Text>
-              <P small>Ukaž klientovi QR kód v Profilu – naskenuje ho v Posilce a je připojený.</P>
+              <P small>{tx('Ukaž klientovi QR kód v Profilu – naskenuje ho v Posilce a je připojený.')}</P>
             </Card>
           )}
 
@@ -157,35 +157,35 @@ function TrainerHome({ me }: { me: Profile }) {
 
           <Upcoming sessions={upcoming} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />
           {upcoming.length === 0 && <>{data.nextBadge && <>
-            <H2>Odznaky</H2>
+            <H2>{tx('Odznaky')}</H2>
             <NextBadgeCard state={data.nextBadge} onPress={() => router.push('/badges')} />
             <ListEnd />
           </>}
 
-          <H2>Nejbližší tréninky</H2><Empty>Žádné potvrzené termíny.</Empty></>}
+          <H2>{tx('Nejbližší tréninky')}</H2><Empty>{tx('Žádné potvrzené termíny.')}</Empty></>}
           {data.clients.length > 0 && (
-            <Buttons><Button kind="primary" title="+ Navrhnout termín" onPress={() => router.push('/session-new')} /></Buttons>
+            <Buttons><Button kind="primary" title={tx('+ Navrhnout termín')} onPress={() => router.push('/session-new')} /></Buttons>
           )}
 
-          <Kicker style={{ marginTop: 26, marginBottom: 6 }}>Aktivita klientů</Kicker>
+          <Kicker style={{ marginTop: 26, marginBottom: 6 }}>{tx('Aktivita klientů')}</Kicker>
           {recent.slice(0, 8).map(w => {
             const prs = newRecords(w, data.workouts);
             return (
               <P key={w.id} style={{ fontSize: 15, marginBottom: 6 }}>
                 <Text style={{ fontFamily: fonts.bodySemi }}>{shortName(data.people[w.client_id]?.name)}</Text>
-                {` · ${w.title || 'trénink'} · ${dayLabel(w.date).toLowerCase()}`}
+                {` · ${w.title || tx('trénink')} · ${dayLabel(w.date).toLowerCase()}`}
                 {prs.length > 0 && <>
-                  {' · nový rekord '}
-                  <Text style={{ fontFamily: fonts.bodySemi }}>{prs.map(e => `${e.name} ${fmtNum(e.weight)} kg`).join(', ')}</Text>
+                  {tx(' · nový rekord ')}
+                  <Text style={{ fontFamily: fonts.bodySemi }}>{prs.map(e => `${e.name} ${fmtNum(e.weight)} ${u('kg')}`).join(', ')}</Text>
                 </>}
               </P>
             );
           })}
-          {recent.length === 0 && <P muted small>Tento týden zatím nikdo nic nezapsal.</P>}
+          {recent.length === 0 && <P muted small>{tx('Tento týden zatím nikdo nic nezapsal.')}</P>}
           {data.badges.slice(0, 8).map(b => (
             <P key={b.id} style={{ fontSize: 15, marginBottom: 6 }}>
               <Text style={{ fontFamily: fonts.bodySemi }}>{shortName(data.people[b.client_id]?.name)}</Text>
-              {' · '}{isSpecial(b.key) ? achName(b.key).toLowerCase() : 'odznak'}{' '}
+              {' · '}{isSpecial(b.key) ? achName(b.key).toLowerCase() : tx('odznak')}{' '}
               <Text style={{ fontFamily: fonts.bodySemi }}>
                 {isSpecial(b.key) ? (b.label ?? '') : tierTitle(b.key, b.tier, data.tiers[b.key] ?? [])}
               </Text>
@@ -237,7 +237,7 @@ function ClientHome({ me }: { me: Profile }) {
     setBusy(id);
     try {
       const won = await joinChallenge(id);
-      flash.show('Výzva přijata ✓ Počítá se všechno, co zapíšeš v jejím termínu.');
+      flash.show(tx('Výzva přijata ✓ Počítá se všechno, co zapíšeš v jejím termínu.'));
       if (won.length) check();
       reload();
     } catch (e) { flash.show(errorText(e), 'bad'); }
@@ -245,7 +245,7 @@ function ClientHome({ me }: { me: Profile }) {
   }
 
   async function leave(id: string) {
-    try { await leaveChallenge(id); flash.show('Z výzvy jsi odstoupil/a.', 'warn'); reload(); }
+    try { await leaveChallenge(id); flash.show(tx('Z výzvy jsi odstoupil/a.'), 'warn'); reload(); }
     catch (e) { flash.show(errorText(e), 'bad'); }
   }
 
@@ -264,32 +264,32 @@ function ClientHome({ me }: { me: Profile }) {
         const lastWeight = data.measurements[data.measurements.length - 1];
         return <>
           <Stats items={[
-            { value: two(data.workouts.length), label: 'Tréninků' },
-            { value: two(Object.keys(personalRecords(data.workouts)).length), label: 'Rekordů' },
-            { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: 'Váha kg' },
+            { value: two(data.workouts.length), label: tx('Tréninků') },
+            { value: two(Object.keys(personalRecords(data.workouts)).length), label: tx('Rekordů') },
+            { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
           ]} />
 
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
           <NotifyPrompt role="client" />
 
           {p.goal ? <>
-            <Kicker style={{ marginTop: 16 }}>Tvůj cíl</Kicker>
+            <Kicker style={{ marginTop: 16 }}>{tx('Tvůj cíl')}</Kicker>
             <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{p.goal}</Text>
           </> : null}
 
           {data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Žádost čeká na schválení</Text>
-              <P small style={{ marginTop: 4 }}>Trenér {data.pendingTrainer.name} tvou žádost o trénink ještě neschválil.</P>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Žádost čeká na schválení')}</Text>
+              <P small style={{ marginTop: 4 }}>{tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}</P>
             </Card>
           )}
           {!p.trainer_id && !data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>Ještě nemáš trenéra</Text>
-              <P small style={{ marginTop: 4 }}>Najdi si ho v seznamu trenérů, nebo naskenuj QR kód, který ti ukáže.</P>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Ještě nemáš trenéra')}</Text>
+              <P small style={{ marginTop: 4 }}>{tx('Najdi si ho v seznamu trenérů, nebo naskenuj QR kód, který ti ukáže.')}</P>
               <Buttons>
-                <Button kind="primary" title="Najít trenéra" onPress={() => router.push('/trainers')} />
-                <Button title="Naskenovat QR" onPress={() => router.push('/scan')} />
+                <Button kind="primary" title={tx('Najít trenéra')} onPress={() => router.push('/trainers')} />
+                <Button title={tx('Naskenovat QR')} onPress={() => router.push('/scan')} />
               </Buttons>
             </Card>
           )}
@@ -302,7 +302,7 @@ function ClientHome({ me }: { me: Profile }) {
             : <ConnectWatchCard clientId={me.id} onConnected={reload} />}
 
           {data.challenges.length > 0 && <>
-            <H2>Výzvy</H2>
+            <H2>{tx('Výzvy')}</H2>
             {data.challenges.map(c => (
               <ClientChallengeCard key={c.id} c={c} optedIn={!!data.profile.leaderboard_opt_in} busy={busy === c.id}
                 onJoin={() => join(c.id)} onLeave={() => leave(c.id)} />
@@ -311,32 +311,32 @@ function ClientHome({ me }: { me: Profile }) {
           </>}
 
           <Upcoming sessions={upcoming} me={me} people={data.people} onChanged={onChanged} limit={3} />
-          {upcoming.length === 0 && <><H2>Příští trénink</H2><Empty>Zatím nemáš potvrzený termín.</Empty></>}
+          {upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
           <Buttons>
-            {p.trainer_id && <Button kind="primary" title="+ Požádat o termín" onPress={() => router.push('/session-new')} />}
-            <Button title="+ Zapsat trénink" onPress={() => router.push('/workout-new')} />
+            {p.trainer_id && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
+            <Button title={tx('+ Zapsat trénink')} onPress={() => router.push('/workout-new')} />
           </Buttons>
 
           {data.badge && <>
-            <H2>Odznaky</H2>
+            <H2>{tx('Odznaky')}</H2>
             <NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} />
             <ListEnd />
           </>}
           {p.trainer_id && (
             <Buttons>
-              <Button title="Všechny odznaky" onPress={() => router.push('/badges')} />
-              <Button title="Žebříček" onPress={() => router.push('/leaderboard')} />
+              <Button title={tx('Všechny odznaky')} onPress={() => router.push('/badges')} />
+              <Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} />
             </Buttons>
           )}
 
           {p.plan ? <>
-            <H2>Plán od trenéra</H2>
+            <H2>{tx('Plán od trenéra')}</H2>
             <Card><P>{p.plan}</P>{trainer && <P muted small style={{ marginTop: 6 }}>{trainer.name}</P>}</Card>
             <ListEnd />
           </> : null}
 
           {data.workouts[0] && <>
-            <H2>Poslední trénink</H2>
+            <H2>{tx('Poslední trénink')}</H2>
             <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} />
             <ListEnd />
           </>}

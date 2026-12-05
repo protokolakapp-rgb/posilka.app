@@ -6,6 +6,7 @@ import { getPeople, getProfile, getSessions, isPast, useLoad } from '@/lib/data'
 import { dayLabel, localDay } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
 import type { Session } from '@/lib/types';
+import { tx } from '@/lib/i18n';
 
 export default function Calendar() {
   const me = useMe();
@@ -22,8 +23,8 @@ export default function Calendar() {
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <Row style={{ marginBottom: 8 }}>
-        <H1>Termíny</H1>
-        {canPropose && <Button small kind="primary" title={trainer ? '+ Navrhnout' : '+ Požádat'} onPress={() => router.push('/session-new')} />}
+        <H1>{tx('Termíny')}</H1>
+        {canPropose && <Button small kind="primary" title={trainer ? tx('+ Navrhnout') : tx('+ Požádat')} onPress={() => router.push('/session-new')} />}
       </Row>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
@@ -34,14 +35,14 @@ export default function Calendar() {
         const groups: Record<string, Session[]> = {};
         upcoming.forEach(x => { (groups[localDay(x.start_at)] ||= []).push(x); });
         return <>
-          {upcoming.length === 0 && <Empty>Žádné nadcházející termíny.</Empty>}
+          {upcoming.length === 0 && <Empty>{tx('Žádné nadcházející termíny.')}</Empty>}
           {Object.keys(groups).sort().map(day => [
             <H2 key={`h-${day}`}>{dayLabel(day)}</H2>,
             ...groups[day].map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} showDay={false} onChanged={onChanged} />),
             <ListEnd key={`e-${day}`} />,
           ])}
           {history.length > 0 && <>
-            <H2>Historie</H2>
+            <H2>{tx('Historie')}</H2>
             {history.map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} onChanged={onChanged} />)}
             <ListEnd />
           </>}

@@ -11,6 +11,9 @@ import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLo
 import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { versionLabel } from '@/lib/updates';
+import { tx } from '@/lib/i18n';
+import { LanguagePicker } from '@/components/Language';
+import { fmtNum } from '@/lib/format';
 
 export default function Settings() {
   const me = useMe();
@@ -30,24 +33,24 @@ export default function Settings() {
   const pending = data?.requests.filter(r => r.status === 'pending') ?? [];
 
   async function saveProfile() {
-    if (!name.trim()) { setMsg({ text: 'Jméno nesmí být prázdné.', kind: 'bad' }); return; }
+    if (!name.trim()) { setMsg({ text: tx('Jméno nesmí být prázdné.'), kind: 'bad' }); return; }
     setBusy('profile'); setMsg(null);
     try {
       await updateMyProfile(me.id, { name: name.trim(), contact: contact.trim() || null });
       await refreshProfile();
-      setMsg({ text: 'Profil uložen ✓', kind: 'ok' });
+      setMsg({ text: tx('Profil uložen ✓'), kind: 'ok' });
     } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
     finally { setBusy(null); }
   }
 
   async function join() {
-    if (code.trim().length < 6) { setMsg({ text: 'Kód má 6 znaků.', kind: 'bad' }); return; }
+    if (code.trim().length < 6) { setMsg({ text: tx('Kód má 6 znaků.'), kind: 'bad' }); return; }
     setBusy('join'); setMsg(null);
     try {
       const trainerName = await joinTrainer(code);
       await refreshProfile();
       setCode('');
-      setMsg({ text: `Připojeno k trenérovi ${trainerName} ✓`, kind: 'ok' });
+      setMsg({ text: tx('Připojeno k trenérovi {trainerName} ✓', { trainerName: trainerName }), kind: 'ok' });
       reload();
     } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
     finally { setBusy(null); }
@@ -55,27 +58,27 @@ export default function Settings() {
 
   return (
     <Screen>
-      <H1>{me.role === 'trainer' ? 'Profil' : 'Nastavení'}</H1>
+      <H1>{me.role === 'trainer' ? tx('Profil') : tx('Nastavení')}</H1>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
       {me.role === 'trainer' ? <>
-        <H2>Veřejný profil</H2>
+        <H2>{tx('Veřejný profil')}</H2>
         <P small muted>
-          {data?.fresh?.listed ? 'Jsi v seznamu trenérů – klienti tě najdou a pošlou žádost.' : 'Zatím nejsi v seznamu trenérů.'}
+          {data?.fresh?.listed ? tx('Jsi v seznamu trenérů – klienti tě najdou a pošlou žádost.') : tx('Zatím nejsi v seznamu trenérů.')}
         </P>
         <Buttons>
-          <Button kind="primary" title="Upravit veřejný profil" onPress={() => router.push('/profile-edit')} />
-          <Button title="Náhled" onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: me.id } })} />
+          <Button kind="primary" title={tx('Upravit veřejný profil')} onPress={() => router.push('/profile-edit')} />
+          <Button title={tx('Náhled')} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: me.id } })} />
         </Buttons>
 
         {me.trainer_code ? <>
-          <H2>QR kód pro klienty</H2>
-          <P small muted style={{ marginBottom: 12 }}>Klient v Posilce klepne na „Naskenovat QR“ a hned je tvůj klient.</P>
+          <H2>{tx('QR kód pro klienty')}</H2>
+          <P small muted style={{ marginBottom: 12 }}>{tx('Klient v Posilce klepne na „Naskenovat QR“ a hned je tvůj klient.')}</P>
           <TrainerQr code={me.trainer_code} />
         </> : null}
       </> : <>
-        <H2>Trenér</H2>
+        <H2>{tx('Trenér')}</H2>
         {error ? <ErrorBox error={error} onRetry={reload} /> : null}
         {loading && !data ? <Loading /> : <>
           {trainer ? (
@@ -83,61 +86,64 @@ export default function Settings() {
               <P bold style={{ fontSize: 18 }}>{trainer.name}</P>
               {trainer.contact ? <P muted small>{trainer.contact}</P> : null}
             </Card>
-          ) : <P muted small>Zatím nemáš trenéra.</P>}
+          ) : <P muted small>{tx('Zatím nemáš trenéra.')}</P>}
           {pending.length > 0 && (
-            <P small bold style={{ marginTop: 6 }}>Čekající žádosti: {pending.length} – trenér je ještě neschválil.</P>
+            <P small bold style={{ marginTop: 6 }}>{tx('Čekající žádosti: {n} – trenér je ještě neschválil.', { n: pending.length })}</P>
           )}
           <Buttons>
-            <Button kind="primary" title="Najít trenéra" onPress={() => router.push('/trainers')} />
-            <Button title="Naskenovat QR" onPress={() => router.push('/scan')} />
+            <Button kind="primary" title={tx('Najít trenéra')} onPress={() => router.push('/trainers')} />
+            <Button title={tx('Naskenovat QR')} onPress={() => router.push('/scan')} />
           </Buttons>
-          <Field label={trainer ? 'Přejít k jinému trenérovi kódem' : 'Nebo zadej kód trenéra'} value={code}
+          <Field label={trainer ? tx('Přejít k jinému trenérovi kódem') : tx('Nebo zadej kód trenéra')} value={code}
             onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6}
-            placeholder="např. K7Q2MP" style={{ marginTop: 14 }} />
-          <Button title="Připojit kódem" onPress={join} loading={busy === 'join'} block />
+            placeholder={tx('např. K7Q2MP')} style={{ marginTop: 14 }} />
+          <Button title={tx('Připojit kódem')} onPress={join} loading={busy === 'join'} block />
         </>}
       </>}
 
       {me.role === 'client' && <>
-        <H2>Tělo a cíl</H2>
+        <H2>{tx('Tělo a cíl')}</H2>
         <P small muted>
           {data?.fresh?.height_cm && data.fresh.body_goal
             ? [`${data.fresh.height_cm} cm`, BODY_GOALS.find(g => g.key === data.fresh?.body_goal)?.label,
-              data.fresh.target_weight != null && `cílová váha ${String(data.fresh.target_weight).replace('.', ',')} kg`].filter(Boolean).join(' · ')
-            : 'Výška, váha a cíl – podle nich spočítáme, kolik čeho máš denně sníst.'}
+              data.fresh.target_weight != null && tx('cílová váha {p0} kg', { p0: fmtNum(Number(data.fresh.target_weight)) })].filter(Boolean).join(' · ')
+            : tx('Výška, váha a cíl – podle nich spočítáme, kolik čeho máš denně sníst.')}
         </P>
-        <Buttons><Button title="Tělo a cíl" onPress={() => router.push('/body')} /></Buttons>
+        <Buttons><Button title={tx('Tělo a cíl')} onPress={() => router.push('/body')} /></Buttons>
 
-        <H2>Odznaky</H2>
-        <P small muted>Odznaky za pravidelný trénink, termíny, jídlo a vodu.</P>
+        <H2>{tx('Odznaky')}</H2>
+        <P small muted>{tx('Odznaky za pravidelný trénink, termíny, jídlo a vodu.')}</P>
         <Buttons>
-          <Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} />
-          <Button title={me.leaderboard_opt_in ? 'Žebříček' : 'Žebříček (vypnutý)'} onPress={() => router.push('/leaderboard')} />
+          <Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} />
+          <Button title={me.leaderboard_opt_in ? tx('Žebříček') : tx('Žebříček (vypnutý)')} onPress={() => router.push('/leaderboard')} />
         </Buttons>
       </>}
       {me.role === 'trainer' && <>
-        <H2>Odznaky</H2>
-        <P small muted>Trenérské odznaky: Mentor, Plný kalendář, Vizitka, Hybatel.</P>
-        <Buttons><Button kind="primary" title="Moje odznaky" onPress={() => router.push('/badges')} /></Buttons>
+        <H2>{tx('Odznaky')}</H2>
+        <P small muted>{tx('Trenérské odznaky: Mentor, Plný kalendář, Vizitka, Hybatel.')}</P>
+        <Buttons><Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} /></Buttons>
       </>}
 
-      <H2>Upozornění</H2>
+      <H2>{tx('Upozornění')}</H2>
       <NotifySettings me={me} />
 
       {me.role === 'client' && <>
-        <H2>Hodinky</H2>
+        <H2>{tx('Hodinky')}</H2>
         <WatchPanel clientId={me.id} />
-        <Buttons><Button title="Aktivita z hodinek" onPress={() => router.push('/activity')} /></Buttons>
+        <Buttons><Button title={tx('Aktivita z hodinek')} onPress={() => router.push('/activity')} /></Buttons>
       </>}
 
-      <H2>Účet</H2>
-      <Field label="Jméno" value={name} onChangeText={setName} />
-      <Field label="Kontakt" value={contact} onChangeText={setContact} />
-      <P muted small style={{ marginBottom: 10 }}>Přihlášen/a jako {session?.user.email} · {me.role === 'trainer' ? 'trenér' : 'klient'}</P>
-      <Button title="Uložit" onPress={saveProfile} loading={busy === 'profile'} block />
+      <H2>{tx('Jazyk')}</H2>
+      <LanguagePicker />
+
+      <H2>{tx('Účet')}</H2>
+      <Field label={tx('Jméno')} value={name} onChangeText={setName} />
+      <Field label={tx('Kontakt')} value={contact} onChangeText={setContact} />
+      <P muted small style={{ marginBottom: 10 }}>{tx('Přihlášen/a jako {email}', { email: session?.user.email })} · {me.role === 'trainer' ? tx('trenér') : tx('klient')}</P>
+      <Button title={tx('Uložit')} onPress={saveProfile} loading={busy === 'profile'} block />
       <ListEnd />
 
-      <Button kind="bad" title="Odhlásit se" onPress={signOut} block style={{ marginTop: 16 }} />
+      <Button kind="bad" title={tx('Odhlásit se')} onPress={signOut} block style={{ marginTop: 16 }} />
       <P muted small style={{ marginTop: 16 }}>Posilka {Constants.expoConfig?.version ?? ''} · {versionLabel()}</P>
     </Screen>
   );

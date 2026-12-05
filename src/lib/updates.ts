@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Updates from 'expo-updates';
+import { tx } from './i18n';
 
 export function useStartupUpdate(): 'idle' | 'downloading' {
   const [state] = useState<'idle' | 'downloading'>('idle');
@@ -33,7 +34,7 @@ export function useStartupUpdate(): 'idle' | 'downloading' {
 /** Krátký popis běžící verze pro Nastavení */
 export function versionLabel(): string {
   if (Platform.OS === 'web') return 'web';
-  if (__DEV__ || !Updates.isEnabled) return 'vývojová';
-  const id = Updates.updateId ? Updates.updateId.slice(0, 8) : 'z instalace';
+  if (__DEV__ || !Updates.isEnabled) return tx('vývojová');
+  const id = Updates.updateId ? Updates.updateId.slice(0, 8) : tx('z instalace');
   return `${Updates.channel ?? '–'} · ${id}`;
 }

@@ -6,6 +6,7 @@ import { getClients, getProfile, getRequests, getSessions, getWorkouts, isPast, 
 import { RequestsPanel, TrainerQr } from '@/components/Trainers';
 import { useFlash } from '@/lib/flash';
 import { fmtDateTime, fmtShort } from '@/lib/format';
+import { tx } from '@/lib/i18n';
 
 export default function Clients() {
   const me = useMe();
@@ -18,9 +19,9 @@ export default function Clients() {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <H1>Klienti</H1>
+      <H1>{tx('Klienti')}</H1>
       {data && data.maxClients != null ? (
-        <P small muted>Kapacita {data.clients.length} / {data.maxClients}{data.clients.length >= data.maxClients ? ' · plno' : ''}</P>
+        <P small muted>{tx('Kapacita {n} / {max}', { n: data.clients.length, max: data.maxClients })}{data.clients.length >= data.maxClients ? ` · ${tx('plno')}` : ''}</P>
       ) : null}
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {data ? <RequestsPanel requests={data.requests} onChanged={(m, k) => { flash.show(m, k); reload(); }} /> : null}
@@ -37,18 +38,18 @@ export default function Clients() {
                   <P bold>{c.name}</P>
                   {c.goal ? <P muted small>{c.goal}</P> : null}
                   <P small>
-                    {last ? `Poslední trénink: ${fmtShort(last.date)}` : 'Zatím bez tréninku'}
-                    {next ? ` · Další: ${fmtDateTime(next.start_at)}` : ''}
+                    {last ? tx('Poslední trénink: {p0}', { p0: fmtShort(last.date) }) : tx('Zatím bez tréninku')}
+                    {next ? tx(' · Další: {p0}', { p0: fmtDateTime(next.start_at) }) : ''}
                   </P>
                 </View>
               </View>
             </Card>
           );
         })}
-        {data.clients.length > 0 ? <ListEnd /> : <Empty>Zatím se k tobě nepřipojil žádný klient.</Empty>}
+        {data.clients.length > 0 ? <ListEnd /> : <Empty>{tx('Zatím se k tobě nepřipojil žádný klient.')}</Empty>}
         {me.trainer_code ? <>
-          <H2>Připojit klienta</H2>
-          <P small muted style={{ marginBottom: 12 }}>Klient v Posilce klepne na „Naskenovat QR“ a namíří na tenhle kód.</P>
+          <H2>{tx('Připojit klienta')}</H2>
+          <P small muted style={{ marginBottom: 12 }}>{tx('Klient v Posilce klepne na „Naskenovat QR“ a namíří na tenhle kód.')}</P>
           <TrainerQr code={me.trainer_code} />
         </> : null}
       </>}

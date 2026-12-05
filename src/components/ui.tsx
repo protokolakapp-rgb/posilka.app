@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '@/theme';
 import { initials } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
+import { tx } from '@/lib/i18n';
 
 // ---------- rozvržení ----------
 
@@ -100,7 +101,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
   return (
     <View style={[s.flash, s.flashBad]}>
       <Text style={[s.flashText, { color: colors.bad }]}>{errorText(error)}</Text>
-      {onRetry && <Button small title="Zkusit znovu" onPress={onRetry} style={{ marginTop: 8, alignSelf: 'flex-start' }} />}
+      {onRetry && <Button small title={tx('Zkusit znovu')} onPress={onRetry} style={{ marginTop: 8, alignSelf: 'flex-start' }} />}
     </View>
   );
 }
@@ -269,7 +270,7 @@ export function Badge({ kind, children }: { kind: 'proposed' | 'confirmed' | 'de
   );
 }
 
-export const s = StyleSheet.create({
+const makeStyles = () => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
   footer: { borderTopWidth: 3, borderColor: colors.line, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
@@ -316,3 +317,7 @@ export const s = StyleSheet.create({
   flashWarn: { backgroundColor: colors.accent },
   flashBad: { backgroundColor: colors.badSoft, borderLeftWidth: 4, borderColor: colors.bad },
 });
+
+/** Styly závisí na písmech (latinka × azbuka) – po změně jazyka se vytvoří znovu */
+export let s = makeStyles();
+export function rebuildStyles() { s = makeStyles(); }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { supabase } from './supabase';
 import type { Exercise, Measurement, Profile, Role, Session, SessionStatus, TrainerFilters, TrainerPublic, TrainerRequest, Workout } from './types';
+import { tx, u } from './i18n';
 
 // ---------- čtení ----------
 
@@ -174,12 +175,12 @@ export function conflicts(s: Session, all: Session[]) {
 }
 
 export function statusInfo(s: Session): { key: 'proposed' | 'confirmed' | 'declined' | 'cancelled' | 'done'; label: string } {
-  if (s.status === 'confirmed' && isPast(s)) return { key: 'done', label: 'Proběhlo' };
+  if (s.status === 'confirmed' && isPast(s)) return { key: 'done', label: tx('Proběhlo') };
   return {
-    proposed: { key: 'proposed' as const, label: 'Čeká na potvrzení' },
-    confirmed: { key: 'confirmed' as const, label: 'Potvrzeno' },
-    declined: { key: 'declined' as const, label: 'Odmítnuto' },
-    cancelled: { key: 'cancelled' as const, label: 'Zrušeno' },
+    proposed: { key: 'proposed' as const, label: tx('Čeká na potvrzení') },
+    confirmed: { key: 'confirmed' as const, label: tx('Potvrzeno') },
+    declined: { key: 'declined' as const, label: tx('Odmítnuto') },
+    cancelled: { key: 'cancelled' as const, label: tx('Zrušeno') },
   }[s.status];
 }
 
@@ -187,6 +188,8 @@ export const pendingFor = (userId: string, sessions: Session[]) =>
   sessions.filter(s => s.status === 'proposed' && s.proposed_by !== userId && !isPast(s));
 
 export const DEFAULT_EXERCISES = ['Dřep', 'Bench press', 'Mrtvý tah', 'Tlaky nad hlavu', 'Shyby', 'Kliky', 'Výpady', 'Veslování s činkou'];
+/** Výchozí cviky v jazyce aplikace (ukládá se název tak, jak ho člověk vybral) */
+export const defaultExercises = () => DEFAULT_EXERCISES.map(e => tx(e));
 
 // ---------- hook pro načítání dat ----------
 
@@ -227,7 +230,7 @@ export const allowedDurations = (d: number[] | null | undefined) =>
 
 /** „45 / 60 / 90 min“ */
 export const fmtDurations = (d: number[] | null | undefined) =>
-  d && d.length ? `${[...d].sort((a, b) => a - b).join(' / ')} min` : null;
+  d && d.length ? `${[...d].sort((a, b) => a - b).join(' / ')} ${u('min')}` : null;
 
 // ---------- tělo a cíl klienta ----------
 
@@ -250,4 +253,9 @@ export async function getBody(clientId: string) {
   ]);
   const lastWeight = last[0] ? Number(last[0].weight) : null;
   return { profile, last: last[0] ?? null, weight: lastWeight ?? (profile?.start_weight != null ? Number(profile.start_weight) : null) };
+}
+
+/** Jazyk aplikace do profilu – databáze podle něj píše upozornění. Chyba nevadí. */
+export async function saveMyLang(userId: string, lang: string) {
+  try { await supabase.from('profiles').update({ lang }).eq('id', userId); } catch { /* nevadí */ }
 }

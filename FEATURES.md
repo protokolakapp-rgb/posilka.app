@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.12 – další řada odznaků** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.13 – angličtina, ukrajinština, ruština** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,19 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Jazyky: čeština, angličtina, ukrajinština, ruština (v0.13, bez nového APK)
+- [x] Jazyk se poprvé vezme z telefonu (jiný než cs / en / uk / ru → angličtina), přepínač **Jazyk** je v Profilu, na přihlášení a v onboardingu; změna se projeví hned
+- [x] Celá aplikace přeložená (texty, odznaky, výzvy, Tělo a cíl, jídlo, hodinky, upozornění v telefonu), tvary podle počtu pro každý jazyk (1 / 2–4 / 5+, anglicky 1 / víc)
+- [x] Datum, dny a měsíce, desetinná čárka / tečka, tisíce a jednotky (kg / кг, min / хв / мин…) podle jazyka
+- [x] Pro ukrajinštinu a ruštinu písma Roboto a Roboto Condensed (Barlow nemá azbuku)
+- [x] **Push upozornění v jazyce příjemce** (termíny, žádosti, odznaky, výzvy, připomínky) – jazyk se ukládá do profilu
+- [x] Chybové hlášky z databáze se překládají v aplikaci
+- [x] Výchozí cviky v jazyce aplikace; odznaky Vlastní váha a Silák poznají dřep / bench / mrtvý tah i anglicky, ukrajinsky a rusky
+- [x] Hledání v Open Food Facts s názvy výrobků v jazyce aplikace
+- [x] Kontrola překladů: `node scripts/i18n-check.cjs`
+- [ ] Překlady by měl projít rodilý mluvčí (hlavně ukrajinština a ruština)
+- [ ] E-maily ze Supabase (potvrzení registrace) jsou zatím česky – šablony se nastavují v Supabase
 
 ### Odznaky – další řada (v0.12, bez nového APK)
 - [x] **11 nových odznaků klienta** (celkem 25 + 4 trenérské):

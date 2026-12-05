@@ -16,6 +16,7 @@ import { getMeasurements, getPeople, getProfile, getSessions, getWorkouts, isPas
 import { dayOffset, fmtNum } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
+import { tx } from '@/lib/i18n';
 
 type Tab = 'overview' | 'workouts' | 'progress' | 'food' | 'sessions' | 'plan';
 
@@ -46,7 +47,7 @@ export default function ClientDetail() {
   if (error) return <Screen edges={[]}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={[]}>{loading ? <Loading /> : null}</Screen>;
   const c = data.client;
-  if (!c || c.trainer_id !== me.id) return <Screen edges={[]}><Empty>Klient nenalezen.</Empty></Screen>;
+  if (!c || c.trainer_id !== me.id) return <Screen edges={[]}><Empty>{tx('Klient nenalezen.')}</Empty></Screen>;
 
   const mySessions = data.sessions.filter(x => x.client_id === c.id);
   const next = mySessions.find(x => x.status === 'confirmed' && !isPast(x));
@@ -57,7 +58,7 @@ export default function ClientDetail() {
     setGoalBusy(true);
     try {
       await markGoalDone(c!.id);
-      flash.show(`Cíl „${c!.goal}“ splněn ✓ Klient dostane odznak. Nový cíl zapiš v Plánu.`);
+      flash.show(tx('Cíl „{goal}“ splněn ✓ Klient dostane odznak. Nový cíl zapiš v Plánu.', { goal: c!.goal }));
       setGoalConfirm(false); reload();
     } catch (e) { flash.show(errorText(e), 'bad'); }
     finally { setGoalBusy(false); }
@@ -67,7 +68,7 @@ export default function ClientDetail() {
     setSaving(true);
     try {
       await updateClientPlan(c!.id, goal ?? c!.goal ?? '', plan ?? c!.plan ?? '');
-      flash.show('Plán uložen.'); setGoal(null); setPlan(null); reload();
+      flash.show(tx('Plán uložen.')); setGoal(null); setPlan(null); reload();
     } catch (e) { flash.show(errorText(e), 'bad'); }
     finally { setSaving(false); }
   }
@@ -81,8 +82,8 @@ export default function ClientDetail() {
       </View>
       <Tabs<Tab>
         options={[
-          { value: 'overview', label: 'Přehled' }, { value: 'workouts', label: 'Tréninky' },
-          { value: 'progress', label: 'Pokrok' }, { value: 'food', label: 'Jídlo' }, { value: 'sessions', label: 'Termíny' }, { value: 'plan', label: 'Plán' },
+          { value: 'overview', label: tx('Přehled') }, { value: 'workouts', label: tx('Tréninky') },
+          { value: 'progress', label: tx('Pokrok') }, { value: 'food', label: tx('Jídlo') }, { value: 'sessions', label: tx('Termíny') }, { value: 'plan', label: tx('Plán') },
         ]}
         value={tab}
         onChange={setTab}
@@ -91,41 +92,41 @@ export default function ClientDetail() {
 
       {tab === 'overview' && <>
         <Stats items={[
-          { value: String(data.workouts.length).padStart(2, '0'), label: 'Tréninků' },
-          { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: 'Váha kg' },
+          { value: String(data.workouts.length).padStart(2, '0'), label: tx('Tréninků') },
+          { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
         ]} />
         {data.progress && <LevelBlock xp={data.progress.xp} compact />}
-        <Kicker style={{ marginTop: 16 }}>Cíl</Kicker>
+        <Kicker style={{ marginTop: 16 }}>{tx('Cíl')}</Kicker>
         <P bold style={{ fontSize: 18 }}>{c.goal || '–'}</P>
         <Buttons>
           {c.goal && !data.progress?.earned.some(e => e.key === 'goal_done' && e.label === c.goal?.trim())
-            ? <Button small kind={goalConfirm ? 'primary' : 'default'} title={goalConfirm ? 'Opravdu splněn?' : 'Cíl splněn'}
+            ? <Button small kind={goalConfirm ? 'primary' : 'default'} title={goalConfirm ? tx('Opravdu splněn?') : tx('Cíl splněn')}
                 onPress={goalDone} loading={goalBusy} /> : null}
-          <Button small title="Pochválit" onPress={() => setKudos(k => !k)} />
+          <Button small title={tx('Pochválit')} onPress={() => setKudos(k => !k)} />
         </Buttons>
         {kudos && <KudosForm clientId={c.id} onCancel={() => setKudos(false)}
-          onSent={() => { setKudos(false); flash.show('Pochvala odeslána ✓ Klient ji uvidí při dalším otevření aplikace.'); reload(); }} />}
+          onSent={() => { setKudos(false); flash.show(tx('Pochvala odeslána ✓ Klient ji uvidí při dalším otevření aplikace.')); reload(); }} />}
         <P muted small style={{ marginTop: 6 }}>Kontakt: {c.contact || '–'}</P>
-        <H2>Z hodinek</H2>
+        <H2>{tx('Z hodinek')}</H2>
         {data.activity.length
           ? <ActivitySummary list={data.activity} onPress={() => router.push({ pathname: '/activity', params: { client: c.id } })} />
-          : <P small muted>Klient zatím nepropojil hodinky (Profil → Hodinky v jeho aplikaci).</P>}
-        <H2>Odznaky</H2>
+          : <P small muted>{tx('Klient zatím nepropojil hodinky (Profil → Hodinky v jeho aplikaci).')}</P>}
+        <H2>{tx('Odznaky')}</H2>
         <ClientBadges progress={data.progress} onAll={() => router.push({ pathname: '/badges', params: { client: c.id } })} />
-        <H2>Další termín</H2>
-        {next ? <><SessionCard session={next} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} /><ListEnd /></> : <Empty>Nic naplánováno.</Empty>}
+        <H2>{tx('Další termín')}</H2>
+        {next ? <><SessionCard session={next} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} /><ListEnd /></> : <Empty>{tx('Nic naplánováno.')}</Empty>}
         {data.workouts[0] && <>
-          <H2>Poslední trénink</H2>
+          <H2>{tx('Poslední trénink')}</H2>
           <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} />
           <ListEnd />
         </>}
       </>}
 
       {tab === 'workouts' && <>
-        <Buttons><Button kind="primary" title="+ Zapsat trénink" onPress={() => router.push({ pathname: '/workout-new', params: { client: c.id } })} /></Buttons>
+        <Buttons><Button kind="primary" title={tx('+ Zapsat trénink')} onPress={() => router.push({ pathname: '/workout-new', params: { client: c.id } })} /></Buttons>
         <View style={{ height: 12 }} />
         {data.workouts.map(w => <WorkoutCard key={w.id} workout={w} people={data.people} onDeleted={reload} />)}
-        {data.workouts.length > 0 ? <ListEnd /> : <Empty>Zatím žádné tréninky.</Empty>}
+        {data.workouts.length > 0 ? <ListEnd /> : <Empty>{tx('Zatím žádné tréninky.')}</Empty>}
       </>}
 
       {tab === 'progress' && <ProgressView clientId={c.id} me={me} />}
@@ -137,18 +138,18 @@ export default function ClientDetail() {
       </>}
 
       {tab === 'sessions' && <>
-        <Buttons><Button kind="primary" title="+ Navrhnout termín" onPress={() => router.push({ pathname: '/session-new', params: { client: c.id } })} /></Buttons>
+        <Buttons><Button kind="primary" title={tx('+ Navrhnout termín')} onPress={() => router.push({ pathname: '/session-new', params: { client: c.id } })} /></Buttons>
         <View style={{ height: 12 }} />
         {[...mySessions].reverse().map(x => <SessionCard key={x.id} session={x} me={me} people={data.people} all={data.sessions} showWho={false} onChanged={onChanged} />)}
-        {mySessions.length > 0 ? <ListEnd /> : <Empty>Žádné termíny.</Empty>}
+        {mySessions.length > 0 ? <ListEnd /> : <Empty>{tx('Žádné termíny.')}</Empty>}
       </>}
 
       {tab === 'plan' && (
         <View>
-          <Field label="Cíl klienta" value={goal ?? c.goal ?? ''} onChangeText={setGoal} />
-          <Field label="Tréninkový plán a poznámky (klient je uvidí na svém přehledu)" value={plan ?? c.plan ?? ''} onChangeText={setPlan}
+          <Field label={tx('Cíl klienta')} value={goal ?? c.goal ?? ''} onChangeText={setGoal} />
+          <Field label={tx('Tréninkový plán a poznámky (klient je uvidí na svém přehledu)')} value={plan ?? c.plan ?? ''} onChangeText={setPlan}
             multiline numberOfLines={8} />
-          <Button kind="primary" title="Uložit plán" onPress={savePlan} loading={saving} block />
+          <Button kind="primary" title={tx('Uložit plán')} onPress={savePlan} loading={saving} block />
         </View>
       )}
     </Screen>
@@ -157,7 +158,7 @@ export default function ClientDetail() {
 
 /** Nejvyšší získané úrovně klienta a zvláštní odznaky (pochvaly, cíle, výzvy), nejnovější první */
 function ClientBadges({ progress, onAll }: { progress: Progress | null; onAll: () => void }) {
-  if (!progress) return <P muted small>Odznaky se nepodařilo načíst.</P>;
+  if (!progress) return <P muted small>{tx('Odznaky se nepodařilo načíst.')}</P>;
   const items: { id: string; key: AnyKey; tier: number; title: string; at: string }[] = [];
   const seen = new Set<string>();
   for (const e of [...progress.earned].sort((a, b) => b.earned_at.localeCompare(a.earned_at))) {
@@ -172,12 +173,12 @@ function ClientBadges({ progress, onAll }: { progress: Progress | null; onAll: (
   }
   const styleOf = (k: AnyKey, tier: number) => (isSpecial(k) ? specialTier(k) : tierStyle(tier, (progress.tiers[k] ?? []).length));
   return <>
-    {items.length === 0 ? <Empty>Zatím žádný odznak.</Empty> : items.slice(0, 6).map(it => (
+    {items.length === 0 ? <Empty>{tx('Zatím žádný odznak.')}</Empty> : items.slice(0, 6).map(it => (
       <Row key={it.id} style={{ gap: 10, paddingVertical: 6 }}>
         <BadgeIcon badgeKey={it.key} tier={styleOf(it.key, it.tier)} size={36} />
         <P style={{ flex: 1 }}>{it.title}</P>
       </Row>
     ))}
-    <Buttons><Button title={`Všechny odznaky (${items.length})`} onPress={onAll} /></Buttons>
+    <Buttons><Button title={tx('Všechny odznaky ({length})', { length: items.length })} onPress={onAll} /></Buttons>
   </>;
 }

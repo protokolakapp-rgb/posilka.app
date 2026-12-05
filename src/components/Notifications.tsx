@@ -11,6 +11,7 @@ import { NOTIFY_KINDS, prefOn, type NotifyKind } from '@/lib/notifications.types
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { colors, fonts } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 /** Po přihlášení zaregistruje telefon pro push a klepnutím na upozornění otevře správnou obrazovku. */
 export function NotificationsBridge() {
@@ -51,16 +52,16 @@ export function NotifyPrompt({ role }: { role: 'trainer' | 'client' }) {
     <Card panel style={{ marginTop: 12 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Ionicons name="notifications" size={26} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>Zapni upozornění</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>{tx('Zapni upozornění')}</Text>
       </View>
       <P style={{ marginTop: 6 }}>
         {role === 'trainer'
-          ? 'Dozvíš se hned o nových žádostech, návrzích termínů a o tom, když klient splní výzvu.'
-          : 'Dozvíš se hned o návrzích termínů, pochvalách a nových výzvách od trenéra. V neděli ti připomeneme, když ti chybí trénink do série.'}
+          ? tx('Dozvíš se hned o nových žádostech, návrzích termínů a o tom, když klient splní výzvu.')
+          : tx('Dozvíš se hned o návrzích termínů, pochvalách a nových výzvách od trenéra. V neděli ti připomeneme, když ti chybí trénink do série.')}
       </P>
       <Buttons>
-        <Button kind="primary" title="Zapnout" onPress={enable} loading={busy} />
-        <Button title="Teď ne" onPress={later} />
+        <Button kind="primary" title={tx('Zapnout')} onPress={enable} loading={busy} />
+        <Button title={tx('Teď ne')} onPress={later} />
       </Buttons>
     </Card>
   );
@@ -91,15 +92,15 @@ export function NotifySettings({ me }: { me: Profile }) {
 
   return <>
     {!notificationsSupported ? (
-      <P small muted>Upozornění chodí do aplikace v telefonu. Tady si nastavíš, co chceš dostávat.</P>
+      <P small muted>{tx('Upozornění chodí do aplikace v telefonu. Tady si nastavíš, co chceš dostávat.')}</P>
     ) : perm === 'granted' ? (
-      <P small bold>Upozornění jsou v tomto telefonu zapnutá ✓</P>
+      <P small bold>{tx('Upozornění jsou v tomto telefonu zapnutá ✓')}</P>
     ) : perm === 'denied' ? <>
-      <P small>Upozornění máš v telefonu vypnutá. Zapni je v nastavení telefonu → Posilka → Oznámení.</P>
-      <Buttons><Button kind="primary" title="Otevřít nastavení telefonu" onPress={openPhoneSettings} /></Buttons>
+      <P small>{tx('Upozornění máš v telefonu vypnutá. Zapni je v nastavení telefonu → Posilka → Oznámení.')}</P>
+      <Buttons><Button kind="primary" title={tx('Otevřít nastavení telefonu')} onPress={openPhoneSettings} /></Buttons>
     </> : perm === 'undetermined' ? <>
-      <P small>Upozornění zatím nejsou povolená.</P>
-      <Buttons><Button kind="primary" title="Zapnout upozornění" onPress={enable} loading={asking} /></Buttons>
+      <P small>{tx('Upozornění zatím nejsou povolená.')}</P>
+      <Buttons><Button kind="primary" title={tx('Zapnout upozornění')} onPress={enable} loading={asking} /></Buttons>
     </> : null}
     <View style={{ marginTop: 8 }}>
       {kinds.map(k => (

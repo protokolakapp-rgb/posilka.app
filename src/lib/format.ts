@@ -1,4 +1,27 @@
-const DAYS = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
+import { fmtNumL, getLang, tx } from './i18n';
+
+const DAYS: Record<string, string[]> = {
+  cs: ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  uk: ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+  ru: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+};
+const MONTHS_SHORT: Record<string, string[]> = {
+  cs: ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  uk: ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'],
+  ru: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+};
+const MONTHS: Record<string, string[]> = {
+  cs: ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  uk: ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'],
+  ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+};
+
+/** Zkratka měsíce (osa grafu) a celý název (žebříček) v aktuálním jazyce */
+export const monthShort = (m: number) => MONTHS_SHORT[getLang()][m];
+export const monthName = (m: number) => MONTHS[getLang()][m];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -15,15 +38,23 @@ export const parseDate = (iso: string) => {
   return new Date(y, m - 1, d);
 };
 
-export const dayName = (iso: string) => DAYS[parseDate(iso).getDay()];
+export const dayName = (iso: string) => DAYS[getLang()][parseDate(iso).getDay()];
 
+/** „5. 12. 2026“ (cs), „5 Dec 2026“ (en), „05.12.2026“ (uk, ru) */
 export const fmtDate = (iso: string) => {
   const d = parseDate(iso);
+  const l = getLang();
+  if (l === 'en') return `${d.getDate()} ${MONTHS_SHORT.en[d.getMonth()]} ${d.getFullYear()}`;
+  if (l === 'uk' || l === 'ru') return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
   return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
 };
 
+/** „5. 12.“ (cs), „5 Dec“ (en), „05.12“ (uk, ru) */
 export const fmtShort = (iso: string) => {
   const d = parseDate(iso);
+  const l = getLang();
+  if (l === 'en') return `${d.getDate()} ${MONTHS_SHORT.en[d.getMonth()]}`;
+  if (l === 'uk' || l === 'ru') return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
   return `${d.getDate()}. ${d.getMonth() + 1}.`;
 };
 
@@ -43,13 +74,13 @@ export const fmtDateTime = (ts: string) => {
 export const localDay = (ts: string) => isoDate(new Date(ts));
 
 export const dayLabel = (iso: string) => {
-  if (iso === dayOffset(0)) return 'Dnes';
-  if (iso === dayOffset(1)) return 'Zítra';
+  if (iso === dayOffset(0)) return tx('Dnes');
+  if (iso === dayOffset(1)) return tx('Zítra');
   return `${dayName(iso)} ${fmtDate(iso)}`;
 };
 
-/** číslo s desetinnou čárkou */
-export const fmtNum = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+/** číslo na 1 desetinné místo (čárka, anglicky tečka) */
+export const fmtNum = (v: number) => fmtNumL(v);
 
 /** "72,5" → 72.5; nesmysl → 0 */
 export const parseNum = (v: string) => {
@@ -60,9 +91,6 @@ export const parseNum = (v: string) => {
 export const initials = (name: string) =>
   name.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase();
 
-/** české tvary: 1 záznam, 2 záznamy, 5 záznamů */
-export const plural = (n: number, one: string, few: string, many: string) =>
-  n === 1 ? one : n >= 2 && n <= 4 ? few : many;
 
 export const isValidDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseDate(s).getTime());
 export const isValidTime = (s: string) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(s);

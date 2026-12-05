@@ -6,11 +6,12 @@ import { errorText } from '@/lib/supabase';
 import type { TrainerPublic, TrainerRequest } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { Button, Buttons, Card, P, Row, Tag } from './ui';
+import { tx } from '@/lib/i18n';
 
 /** Cena a forma tréninku jedním řádkem: „600 Kč / trénink · online i osobně“ */
 export function trainerMeta(t: TrainerPublic) {
-  const how = t.offers_online && t.offers_in_person ? 'osobně i online' : t.offers_online ? 'online' : 'osobně';
-  return [t.price_per_session != null ? `${t.price_per_session} Kč / trénink` : null, how].filter(Boolean).join(' · ');
+  const how = t.offers_online && t.offers_in_person ? tx('osobně i online') : t.offers_online ? 'online' : tx('osobně');
+  return [t.price_per_session != null ? tx('{price_per_session} Kč / trénink', { price_per_session: t.price_per_session }) : null, how].filter(Boolean).join(' · ');
 }
 
 /** Trenér v seznamu: jméno verzálkami, kde, cena, zaměření */
@@ -19,14 +20,14 @@ export function TrainerRow({ t, onPress }: { t: TrainerPublic; onPress: () => vo
     <Card onPress={onPress}>
       <Row style={{ alignItems: 'flex-start' }}>
         <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink, textTransform: 'uppercase' }}>{t.name}</Text>
-        {!t.accepting_clients && <Tag>Plno</Tag>}
+        {!t.accepting_clients && <Tag>{tx('Plno')}</Tag>}
       </Row>
-      <P small muted style={{ marginTop: 2 }}>{[t.city, t.gym].filter(Boolean).join(' · ') || 'Místo neuvedeno'}</P>
+      <P small muted style={{ marginTop: 2 }}>{[t.city, t.gym].filter(Boolean).join(' · ') || tx('Místo neuvedeno')}</P>
       <P small bold>{trainerMeta(t)}</P>
       {(t.specializations.length > 0 || t.free_trial) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-          {t.free_trial && <Tag strong>Zkušební zdarma</Tag>}
-          {t.specializations.slice(0, 4).map(sp => <Tag key={sp}>{sp}</Tag>)}
+          {t.free_trial && <Tag strong>{tx('Zkušební zdarma')}</Tag>}
+          {t.specializations.slice(0, 4).map(sp => <Tag key={sp}>{tx(sp)}</Tag>)}
         </View>
       )}
     </Card>
@@ -54,8 +55,7 @@ export function RequestsPanel({ requests, onChanged }: {
   if (!pending.length) return null;
   return (
     <Card panel>
-      <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>
-        Žádosti o trénink · {pending.length}
+      <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>{tx('Žádosti o trénink · {n}', { n: pending.length })}
       </Text>
       {pending.map((r, i) => <RequestItem key={r.id} r={r} first={i === 0} onChanged={onChanged} />)}
     </Card>
@@ -69,18 +69,18 @@ function RequestItem({ r, first, onChanged }: { r: TrainerRequest; first: boolea
     setBusy(accept ? 'yes' : 'no'); setError(null);
     try {
       await respondRequest(r.id, accept);
-      onChanged(accept ? `${r.client_name} je teď tvůj klient ✓` : 'Žádost odmítnuta.');
+      onChanged(accept ? tx('{client_name} je teď tvůj klient ✓', { client_name: r.client_name }) : tx('Žádost odmítnuta.'));
     } catch (e) { setError(errorText(e)); setBusy(null); }
   }
   return (
     <View style={[{ paddingTop: 10 }, !first && { borderTopWidth: 1, borderColor: colors.ink, marginTop: 12 }]}>
       <P bold style={{ fontSize: 18 }}>{r.client_name}</P>
-      {r.client_goal ? <P small>Cíl: {r.client_goal}</P> : null}
+      {r.client_goal ? <P small>{tx('Cíl: {v}', { v: r.client_goal })}</P> : null}
       {r.message ? <P small style={{ marginTop: 2 }}>„{r.message}“</P> : null}
       {error ? <P small bold style={{ color: colors.bad }}>{error}</P> : null}
       <Buttons>
-        <Button kind="primary" title="Přijmout" loading={busy === 'yes'} onPress={() => answer(true)} style={{ flex: 1 }} />
-        <Button title="Odmítnout" loading={busy === 'no'} onPress={() => answer(false)} style={{ flex: 1 }} />
+        <Button kind="primary" title={tx('Přijmout')} loading={busy === 'yes'} onPress={() => answer(true)} style={{ flex: 1 }} />
+        <Button title={tx('Odmítnout')} loading={busy === 'no'} onPress={() => answer(false)} style={{ flex: 1 }} />
       </Buttons>
     </View>
   );

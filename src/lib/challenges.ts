@@ -1,18 +1,19 @@
 import type { AchKey, Earned } from './achievements';
-import { fmtNum, plural } from './format';
+import { fmtNum } from './format';
 import { supabase } from './supabase';
+import { tn, tx } from './i18n';
 
 /** Výzvy od trenéra, žebříček, pochvaly a Cíl splněn (gamifikace, fáze 2). Výpočty dělá databáze. */
 
 export type Metric = 'workouts' | 'sessions' | 'food_days' | 'water_days' | 'protein_days' | 'tonnage';
 
 export const METRICS: { key: Metric; label: string; amount: (v: number) => string; hint: string; needsGoal?: AchKey }[] = [
-  { key: 'workouts', label: 'Tréninky', amount: v => `${v} ${plural(v, 'trénink', 'tréninky', 'tréninků')}`, hint: 'zapsané tréninky' },
-  { key: 'sessions', label: 'Termíny', amount: v => `${v} ${plural(v, 'termín', 'termíny', 'termínů')}`, hint: 'absolvované termíny s tebou' },
-  { key: 'food_days', label: 'Jídlo', amount: v => `${v} ${plural(v, 'den', 'dny', 'dní')} se zapsaným jídlem`, hint: 'dny se zapsaným jídlem' },
-  { key: 'water_days', label: 'Voda', amount: v => `${v} ${plural(v, 'den', 'dny', 'dní')} se splněnou vodou`, hint: 'dny se splněným cílem vody', needsGoal: 'water_streak' },
-  { key: 'protein_days', label: 'Bílkoviny', amount: v => `${v} ${plural(v, 'den', 'dny', 'dní')} se splněnými bílkovinami`, hint: 'dny se splněným cílem bílkovin', needsGoal: 'protein_days' },
-  { key: 'tonnage', label: 'Tuny', amount: v => `${fmtNum(v / 1000)} t`, hint: 'zvednuto celkem (série × opakování × kg)' },
+  { key: 'workouts', get label() { return tx('Tréninky'); }, amount: v => tn(v, 'trénink|tréninky|tréninků'), get hint() { return tx('zapsané tréninky'); } },
+  { key: 'sessions', get label() { return tx('Termíny'); }, amount: v => tn(v, 'termín|termíny|termínů'), get hint() { return tx('absolvované termíny s tebou'); } },
+  { key: 'food_days', get label() { return tx('Jídlo'); }, amount: v => tn(v, '{n} den se zapsaným jídlem|{n} dny se zapsaným jídlem|{n} dní se zapsaným jídlem'), get hint() { return tx('dny se zapsaným jídlem'); } },
+  { key: 'water_days', get label() { return tx('Voda'); }, amount: v => tn(v, '{n} den se splněnou vodou|{n} dny se splněnou vodou|{n} dní se splněnou vodou'), get hint() { return tx('dny se splněným cílem vody'); }, needsGoal: 'water_streak' },
+  { key: 'protein_days', get label() { return tx('Bílkoviny'); }, amount: v => tn(v, '{n} den se splněnými bílkovinami|{n} dny se splněnými bílkovinami|{n} dní se splněnými bílkovinami'), get hint() { return tx('dny se splněným cílem bílkovin'); }, needsGoal: 'protein_days' },
+  { key: 'tonnage', get label() { return tx('Tuny'); }, amount: v => `${fmtNum(v / 1000)} t`, get hint() { return tx('zvednuto celkem (série × opakování × kg)'); } },
 ];
 
 export const metricInfo = (m: Metric) => METRICS.find(x => x.key === m) ?? METRICS[0];
@@ -84,4 +85,4 @@ export function daysLeft(endsOn: string, today: string) {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000) + 1;
 }
 
-export const leftText = (n: number) => (n <= 0 ? 'skončila' : n === 1 ? 'poslední den' : `zbývá ${n} ${plural(n, 'den', 'dny', 'dní')}`);
+export const leftText = (n: number) => (n <= 0 ? tx('skončila') : n === 1 ? tx('poslední den') : tn(n, 'zbývá {n} den|zbývají {n} dny|zbývá {n} dní'));

@@ -9,6 +9,7 @@ import { fmtNum, parseNum } from '@/lib/format';
 import { dailyNeeds, missingForNeeds, type Needs } from '@/lib/needs';
 import { getGoals, kcalFromMacros, setGoals, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
+import { tx } from '@/lib/i18n';
 
 /** Denní cíle jídelníčku: trenér klientovi, klient bez trenéra sám sobě. */
 export default function NutritionGoals() {
@@ -55,55 +56,54 @@ function Form({ clientId, name, g, needs, missing }: {
 
   async function save() {
     const k = int(kcal);
-    if (k != null && (k < 500 || k > 10000)) { setMsg('Kalorie zadej mezi 500 a 10 000.'); return; }
+    if (k != null && (k < 500 || k > 10000)) { setMsg(tx('Kalorie zadej mezi 500 a 10 000.')); return; }
     setSaving(true); setMsg(null);
     try {
       await setGoals(clientId, {
         kcal: k, protein: int(protein), carbs: int(carbs), fat: int(fat), fiber: int(fiber),
         sugars_max: int(sugars), water_ml: water.trim() ? Math.round(parseNum(water) * 1000) : null,
       });
-      flashNext('Cíle uloženy ✓');
+      flashNext(tx('Cíle uloženy ✓'));
       router.back();
-    } catch (e) { setMsg(`Neuloženo: ${errorText(e)}`); setSaving(false); }
+    } catch (e) { setMsg(tx('Neuloženo: {p0}', { p0: errorText(e) })); setSaving(false); }
   }
 
   return (
     <Screen edges={['bottom']} footer={<>
       {msg ? <Flash text={msg} kind="bad" /> : null}
-      <Button kind="primary" block title={saving ? 'Ukládám…' : 'Uložit cíle'} onPress={save} loading={saving} />
+      <Button kind="primary" block title={saving ? tx('Ukládám…') : tx('Uložit cíle')} onPress={save} loading={saving} />
     </>}>
-      {name && <Kicker style={{ marginBottom: 10 }}>Denní cíle pro {name}</Kicker>}
+      {name && <Kicker style={{ marginBottom: 10 }}>{tx('Denní cíle pro {name}', { name })}</Kicker>}
       <Card panel style={{ marginBottom: 14 }}>
         {needs ? <>
-          <P bold>Výpočet podle {name ? 'údajů klienta' : 'tvých údajů'}</P>
+          <P bold>{name ? tx('Výpočet podle údajů klienta') : tx('Výpočet podle tvých údajů')}</P>
           <P small>{needsLine(needs)}</P>
           <Buttons>
-            <Button kind="primary" small title="Použít výpočet" onPress={() => fill(needs)} />
-            <Button small title={name ? 'Údaje klienta' : 'Tělo a cíl'} onPress={openBody} />
+            <Button kind="primary" small title={tx('Použít výpočet')} onPress={() => fill(needs)} />
+            <Button small title={name ? tx('Údaje klienta') : tx('Tělo a cíl')} onPress={openBody} />
           </Buttons>
         </> : <>
-          <P bold>Spočítat z výšky, váhy a cíle?</P>
-          <P small>Chybí: {missing.join(', ')}.</P>
-          <Buttons><Button small title={name ? 'Zadat údaje klienta' : 'Zadat výšku, váhu a cíl'} onPress={openBody} /></Buttons>
+          <P bold>{tx('Spočítat z výšky, váhy a cíle?')}</P>
+          <P small>{tx('Chybí: {what}.', { what: missing.join(', ') })}</P>
+          <Buttons><Button small title={name ? tx('Zadat údaje klienta') : tx('Zadat výšku, váhu a cíl')} onPress={openBody} /></Buttons>
         </>}
       </Card>
-      <Field label="Kalorie (kcal / den)" value={kcal} onChangeText={setKcal} keyboardType="number-pad" placeholder="např. 2 000" />
+      <Field label={tx('Kalorie (kcal / den)')} value={kcal} onChangeText={setKcal} keyboardType="number-pad" placeholder={tx('např. 2 000')} />
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label="Bílkoviny (g)" value={protein} onChangeText={setProtein} keyboardType="number-pad" placeholder="140" style={{ flex: 1 }} />
-        <Field label="Sacharidy (g)" value={carbs} onChangeText={setCarbs} keyboardType="number-pad" placeholder="200" style={{ flex: 1 }} />
-        <Field label="Tuky (g)" value={fat} onChangeText={setFat} keyboardType="number-pad" placeholder="65" style={{ flex: 1 }} />
+        <Field label={tx('Bílkoviny (g)')} value={protein} onChangeText={setProtein} keyboardType="number-pad" placeholder="140" style={{ flex: 1 }} />
+        <Field label={tx('Sacharidy (g)')} value={carbs} onChangeText={setCarbs} keyboardType="number-pad" placeholder="200" style={{ flex: 1 }} />
+        <Field label={tx('Tuky (g)')} value={fat} onChangeText={setFat} keyboardType="number-pad" placeholder="65" style={{ flex: 1 }} />
       </Row>
       {fromMacros != null && (
-        <P small muted style={{ marginTop: -4, marginBottom: 12 }}>
-          Z maker vychází {fromMacros} kcal{kcal && Math.abs(fromMacros - parseNum(kcal)) > 100 ? ' – liší se od kalorií výše.' : '.'}
+        <P small muted style={{ marginTop: -4, marginBottom: 12 }}>{tx('Z maker vychází {n} kcal', { n: fromMacros })}{kcal && Math.abs(fromMacros - parseNum(kcal)) > 100 ? ` – ${tx('liší se od kalorií výše.')}` : '.'}
         </P>
       )}
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label="Vláknina (g)" value={fiber} onChangeText={setFiber} keyboardType="number-pad" placeholder="30" style={{ flex: 1 }} />
-        <Field label="Cukry max (g)" value={sugars} onChangeText={setSugars} keyboardType="number-pad" placeholder="50" style={{ flex: 1 }} />
+        <Field label={tx('Vláknina (g)')} value={fiber} onChangeText={setFiber} keyboardType="number-pad" placeholder="30" style={{ flex: 1 }} />
+        <Field label={tx('Cukry max (g)')} value={sugars} onChangeText={setSugars} keyboardType="number-pad" placeholder="50" style={{ flex: 1 }} />
       </Row>
-      <Field label="Voda (litry / den)" value={water} onChangeText={setWater} keyboardType="decimal-pad" placeholder="2,5" />
-      <P small muted>Prázdné pole = bez cíle, jen se sčítá.</P>
+      <Field label={tx('Voda (litry / den)')} value={water} onChangeText={setWater} keyboardType="decimal-pad" placeholder="2,5" />
+      <P small muted>{tx('Prázdné pole = bez cíle, jen se sčítá.')}</P>
     </Screen>
   );
 }

@@ -4,6 +4,7 @@ import { getMyProfile } from './data';
 import { unregisterToken } from './notifications';
 import { errorText, supabase } from './supabase';
 import type { Profile } from './types';
+import { tx } from './i18n';
 
 type AuthState = {
   /** true, dokud se načítá přihlášení z úložiště */
@@ -39,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileLoading(true);
     setStage('profile');
     try {
-      setProfile(await withTimeout(getMyProfile(s.user.id), 25_000, 'Profil se nenačetl (server neodpovídá).'));
+      setProfile(await withTimeout(getMyProfile(s.user.id), 25_000, tx('Profil se nenačetl (server neodpovídá).')));
       setLoadError(null);
     } catch (e) {
       setLoadError(describe(e));
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    withTimeout(supabase.auth.getSession(), 25_000, 'Přihlášení se nenačetlo (server neodpovídá).')
+    withTimeout(supabase.auth.getSession(), 25_000, tx('Přihlášení se nenačetlo (server neodpovídá).'))
       .then(async ({ data }) => {
         if (!active) return;
         setSession(data.session);
@@ -80,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); setProfile(null); },
     retry: () => {
       setLoadError(null); setStage('session');
-      withTimeout(supabase.auth.getSession(), 25_000, 'Přihlášení se nenačetlo (server neodpovídá).')
+      withTimeout(supabase.auth.getSession(), 25_000, tx('Přihlášení se nenačetlo (server neodpovídá).'))
         .then(({ data }) => { setSession(data.session); return loadProfile(data.session); })
         .catch(e => { setLoadError(describe(e)); setStage(null); });
     },
@@ -95,14 +96,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth musí být uvnitř AuthProvider');
+  if (!ctx) throw new Error(tx('useAuth musí být uvnitř AuthProvider'));
   return ctx;
 }
 
 /** Přihlášený uživatel s profilem – jen pro obrazovky za přihlášením */
 export function useMe(): Profile {
   const { profile } = useAuth();
-  if (!profile) throw new Error('Chybí profil');
+  if (!profile) throw new Error(tx('Chybí profil'));
   return profile;
 }
 

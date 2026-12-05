@@ -1,5 +1,6 @@
 import type { ActivityDay } from './health.types';
 import { supabase } from './supabase';
+import { thousandsL, u } from './i18n';
 
 /** Denní souhrny z hodinek (activity_days) – klient svoje, trenér svých klientů */
 export async function getActivity(clientId: string, days = 30): Promise<ActivityDay[]> {
@@ -32,8 +33,8 @@ export const fmtMinutes = (m: number | null) => {
   if (m === null) return '–';
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return h ? `${h} h${r ? ` ${r} min` : ''}` : `${r} min`;
+  return h ? `${h} ${u('h')}${r ? ` ${r} ${u('min')}` : ''}` : `${r} ${u('min')}`;
 };
 
 /** „8 512“ */
-export const fmtInt = (n: number | null) => (n === null ? '–' : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+export const fmtInt = (n: number | null) => (n === null ? '–' : thousandsL(n));

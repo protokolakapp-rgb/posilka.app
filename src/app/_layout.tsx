@@ -4,6 +4,12 @@ import {
 import {
   BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, useFonts,
 } from '@expo-google-fonts/barlow-condensed';
+import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular';
+import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium';
+import { Roboto_600SemiBold } from '@expo-google-fonts/roboto/600SemiBold';
+import { RobotoCondensed_600SemiBold } from '@expo-google-fonts/roboto-condensed/600SemiBold';
+import { RobotoCondensed_700Bold } from '@expo-google-fonts/roboto-condensed/700Bold';
+import { RobotoCondensed_800ExtraBold } from '@expo-google-fonts/roboto-condensed/800ExtraBold';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -15,16 +21,28 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { supabaseMissing } from '@/lib/supabase';
+import { saveMyLang } from '@/lib/data';
 import { useStartupUpdate, versionLabel } from '@/lib/updates';
 import { reportError } from '@/crashlog';
 import type { ErrorBoundaryProps } from 'expo-router';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, setCyrillicFonts } from '@/theme';
+import { rebuildStyles } from '@/components/ui';
+import { getLang, loadLang, onLangChange, tx, type Lang } from '@/lib/i18n';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold,
     Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold,
+    Roboto_400Regular, Roboto_500Medium, Roboto_600SemiBold,
+    RobotoCondensed_600SemiBold, RobotoCondensed_700Bold, RobotoCondensed_800ExtraBold,
   });
+  // jazyk: uložený, jinak podle telefonu; změna jazyka překreslí celou aplikaci (key)
+  const [lang, setLangState] = useState<Lang | null>(null);
+  useEffect(() => {
+    const apply = (l: Lang) => { setCyrillicFonts(l === 'uk' || l === 'ru'); rebuildStyles(); setLangState(l); };
+    loadLang().then(apply, () => apply(getLang()));
+    return onLangChange(apply);
+  }, []);
 
   useEffect(() => {
     // pozadí pod aplikací (při přechodech a otáčení) ve světlé barvě návrhu C
@@ -36,7 +54,7 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="dark" />
         {/* bez písem by se na chvíli ukázalo systémové; při chybě načtení jede aplikace dál se systémovým */}
-        {fontsLoaded || fontError ? <Gate /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
+        {(fontsLoaded || fontError) && lang ? <Gate key={lang} /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
       </AuthProvider>
     </SafeAreaProvider>
   );
@@ -44,22 +62,23 @@ export default function RootLayout() {
 
 function Logo() {
   return (
-    <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 56, lineHeight: 56, textTransform: 'uppercase' }}>
-      Posil<Text style={{ color: colors.accent }}>ka</Text>
+    <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 56, lineHeight: 56, textTransform: 'uppercase' }}>Posil<Text style={{ color: colors.accent }}>ka</Text>
     </Text>
   );
 }
 
 function Gate() {
   const { initializing, session, profile, profileLoading, loadError } = useAuth();
+  // jazyk do profilu (upozornění z databáze přijdou v jazyce příjemce)
+  useEffect(() => {
+    if (profile && profile.lang !== getLang()) saveMyLang(profile.id, getLang());
+  }, [profile]);
   const update = useStartupUpdate();
 
   if (supabaseMissing) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 24 }}>
-        <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 28, textTransform: 'uppercase', marginBottom: 8 }}>
-          Chybí napojení na Supabase
-        </Text>
+        <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 28, textTransform: 'uppercase', marginBottom: 8 }}>{tx('Chybí napojení na Supabase')}</Text>
         <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 }}>
           Vytvoř soubor .env.local podle .env.example a doplň EXPO_PUBLIC_SUPABASE_URL a
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Pak spusť znovu „npx expo start --clear“.
@@ -74,9 +93,7 @@ function Gate() {
         <Logo />
         <ActivityIndicator color={colors.accent} />
         {update === 'downloading' && (
-          <Text style={{ color: colors.muted, fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase' }}>
-            Stahuji novou verzi…
-          </Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase' }}>{tx('Stahuji novou verzi…')}</Text>
         )}
         <SlowStart update={update} />
       </View>
@@ -88,7 +105,7 @@ function Gate() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 24, gap: 12 }}>
         <Logo />
-        <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 26, textTransform: 'uppercase' }}>Nepodařilo se načíst profil</Text>
+        <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 26, textTransform: 'uppercase' }}>{tx('Nepodařilo se načíst profil')}</Text>
         <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 }}>{loadError}</Text>
         <RescueButtons />
       </View>
@@ -119,16 +136,14 @@ function SlowStart({ update }: { update: 'idle' | 'downloading' }) {
     return () => clearTimeout(t);
   }, []);
   if (!slow) return null;
-  const what = update === 'downloading' ? 'stahuji novou verzi aplikace'
-    : stage === 'session' ? 'načítám přihlášení' : stage === 'profile' ? 'načítám profil' : 'spouštím aplikaci';
+  const what = update === 'downloading' ? tx('stahuji novou verzi aplikace')
+    : stage === 'session' ? tx('načítám přihlášení') : stage === 'profile' ? tx('načítám profil') : tx('spouštím aplikaci');
   return (
     <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 12 }}>
-      <Text style={{ color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 15, textAlign: 'center' }}>
-        Načítání trvá nějak dlouho ({what}).
+      <Text style={{ color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 15, textAlign: 'center' }}>{tx('Načítání trvá nějak dlouho ({what}).', { what })}
       </Text>
       {loadError && <Text style={{ color: colors.bad, fontFamily: fonts.body, fontSize: 14, textAlign: 'center' }}>{loadError}</Text>}
-      <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 13, textAlign: 'center' }}>
-        Zkontroluj připojení k internetu. Verze: {versionLabel()}
+      <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 13, textAlign: 'center' }}>{tx('Zkontroluj připojení k internetu. Verze: {v}', { v: versionLabel() })}
       </Text>
       <RescueButtons />
     </View>
@@ -142,10 +157,10 @@ function RescueButtons() {
   return (
     <View style={{ gap: 8, marginTop: 4 }}>
       <Pressable style={btn} accessibilityRole="button" onPress={retry}>
-        <Text style={label}>Zkusit znovu</Text>
+        <Text style={label}>{tx('Zkusit znovu')}</Text>
       </Pressable>
       <Pressable style={btn} accessibilityRole="button" onPress={() => { resetLocal(); }}>
-        <Text style={label}>Odhlásit se a přihlásit znovu</Text>
+        <Text style={label}>{tx('Odhlásit se a přihlásit znovu')}</Text>
       </Pressable>
     </View>
   );
@@ -159,11 +174,11 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => { reportError(error, true, 'render'); }, [error]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 24, gap: 12 }}>
-      <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '800' }}>Něco se pokazilo</Text>
+      <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '800' }}>{tx('Něco se pokazilo')}</Text>
       <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>{error.name}: {error.message}</Text>
-      <Text style={{ color: colors.muted, fontSize: 13 }}>Chyba se odeslala k opravě. Verze: {versionLabel()}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13 }}>{tx('Chyba se odeslala k opravě. Verze: {v}', { v: versionLabel() })}</Text>
       <Pressable onPress={retry} accessibilityRole="button" style={{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 12, alignItems: 'center' }}>
-        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700' }}>ZKUSIT ZNOVU</Text>
+        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700' }}>{tx('ZKUSIT ZNOVU')}</Text>
       </Pressable>
     </View>
   );

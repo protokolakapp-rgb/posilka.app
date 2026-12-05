@@ -6,6 +6,7 @@ import { dayLabel, fmtDate, fmtNum, fmtTime, localDay } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile, Session, SessionStatus, Workout } from '@/lib/types';
 import { Badge, Button, Buttons, Card, P, Row, s } from './ui';
+import { tx, u } from '@/lib/i18n';
 
 /**
  * Termín jako řádek seznamu: vlevo velký čas, vpravo kdo, kde a stav.
@@ -38,7 +39,7 @@ export function SessionCard({ session, me, people, all = [], showWho = true, sho
     setBusy(status); setError(null);
     try {
       await setSessionStatus(session.id, status);
-      onChanged(status === 'confirmed' && clash.length ? `${msg} Pozor: kryje se s jiným potvrzeným tréninkem.` : msg,
+      onChanged(status === 'confirmed' && clash.length ? tx('{msg} Pozor: kryje se s jiným potvrzeným tréninkem.', { msg: msg }) : msg,
         status === 'confirmed' && clash.length ? 'warn' : 'ok');
     } catch (e) {
       setError(errorText(e));
@@ -49,7 +50,7 @@ export function SessionCard({ session, me, people, all = [], showWho = true, sho
 
   const sub = [
     showDay ? dayLabel(day) : null,
-    `${session.duration} min`,
+    `${session.duration} ${u('min')}`,
     session.place || null,
   ].filter(Boolean).join(' · ');
 
@@ -72,12 +73,11 @@ export function SessionCard({ session, me, people, all = [], showWho = true, sho
           {session.note ? <P small style={{ marginTop: 2 }}>„{session.note}“</P> : null}
           {session.status === 'proposed' && (
             <P small style={{ color: panel ? colors.ink : colors.muted, marginTop: 2 }}>
-              {mine ? 'Navrhl/a jsi ty' : `Navrhuje ${people[session.proposed_by]?.name ?? '–'}`}
+              {mine ? tx('Navrhl/a jsi ty') : tx('Navrhuje {p0}', { p0: people[session.proposed_by]?.name ?? '–' })}
             </P>
           )}
           {clash.length > 0 && (
-            <P small bold style={{ color: panel ? colors.ink : colors.bad, marginTop: 2 }}>
-              ⚠ Kolize: {clash.map(c => `${people[c.client_id]?.name ?? '?'} ${fmtTime(c.start_at)}`).join(', ')}
+            <P small bold style={{ color: panel ? colors.ink : colors.bad, marginTop: 2 }}>{tx('⚠ Kolize:')} {clash.map(c => `${people[c.client_id]?.name ?? '?'} ${fmtTime(c.start_at)}`).join(', ')}
             </P>
           )}
           {error && <P small bold style={{ color: colors.bad, marginTop: 2 }}>{error}</P>}
@@ -86,13 +86,13 @@ export function SessionCard({ session, me, people, all = [], showWho = true, sho
       {!past && (
         <Buttons>
           {session.status === 'proposed' && !mine && <>
-            <Button kind="primary" title="Potvrdit" loading={busy === 'confirmed'} onPress={() => change('confirmed', 'Termín potvrzen.')} style={{ flex: 1 }} />
-            <Button title="Odmítnout" loading={busy === 'declined'} onPress={() => change('declined', 'Termín odmítnut.')} style={{ flex: 1 }} />
+            <Button kind="primary" title={tx('Potvrdit')} loading={busy === 'confirmed'} onPress={() => change('confirmed', tx('Termín potvrzen.'))} style={{ flex: 1 }} />
+            <Button title={tx('Odmítnout')} loading={busy === 'declined'} onPress={() => change('declined', tx('Termín odmítnut.'))} style={{ flex: 1 }} />
           </>}
           {session.status === 'proposed' && mine &&
-            <Button small title="Stáhnout návrh" loading={busy === 'cancelled'} onPress={() => change('cancelled', 'Návrh stažen.')} />}
+            <Button small title={tx('Stáhnout návrh')} loading={busy === 'cancelled'} onPress={() => change('cancelled', tx('Návrh stažen.'))} />}
           {session.status === 'confirmed' &&
-            <Button small kind="bad" title="Zrušit termín" loading={busy === 'cancelled'} onPress={() => change('cancelled', 'Termín zrušen.')} />}
+            <Button small kind="bad" title={tx('Zrušit termín')} loading={busy === 'cancelled'} onPress={() => change('cancelled', tx('Termín zrušen.'))} />}
         </Buttons>
       )}
     </>
@@ -111,7 +111,7 @@ export function PendingPanel({ sessions, me, people, all, onChanged }: {
   return (
     <Card panel>
       <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>
-        {me.role === 'trainer' ? 'Čeká na tebe' : 'Návrhy termínů'} · {sessions.length}
+        {me.role === 'trainer' ? tx('Čeká na tebe') : tx('Návrhy termínů')} · {sessions.length}
       </Text>
       {sessions.map((x, i) => (
         <View key={x.id} style={i > 0 ? { borderTopWidth: 1, borderColor: colors.ink, marginTop: 12 } : undefined}>
@@ -143,7 +143,7 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted }: 
     <Card>
       <Row style={{ alignItems: 'flex-end' }}>
         <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 24, color: colors.ink, textTransform: 'uppercase' }}>
-          {workout.title || 'Trénink'}
+          {workout.title || tx('Trénink')}
         </Text>
         <Text style={[s.kicker, { fontSize: 14 }]}>{fmtDate(workout.date)}</Text>
       </Row>
@@ -153,7 +153,7 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted }: 
           <Row key={i} style={{ paddingVertical: 5, borderTopWidth: 1, borderColor: colors.lineSoft }}>
             <Text style={[s.p, { fontSize: 15, flex: 1 }]}>{e.name}</Text>
             <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>
-              {e.sets}×{e.reps}{e.weight ? ` · ${fmtNum(e.weight)} kg` : ''}
+              {e.sets}×{e.reps}{e.weight ? tx(' · {p0} kg', { p0: fmtNum(e.weight) }) : ''}
             </Text>
           </Row>
         ))}
@@ -162,7 +162,7 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted }: 
       {error && <P small bold style={{ color: colors.bad, marginTop: 4 }}>{error}</P>}
       <Row style={{ marginTop: 8 }}>
         <P muted small>Zapsal/a: {people[workout.created_by]?.name ?? '–'}</P>
-        <Button small kind="bad" title={armed ? 'Opravdu smazat?' : 'Smazat'} loading={busy} onPress={remove} />
+        <Button small kind="bad" title={armed ? tx('Opravdu smazat?') : tx('Smazat')} loading={busy} onPress={remove} />
       </Row>
     </Card>
   );

@@ -7,6 +7,7 @@ import { Button, Buttons, ErrorBox, H1, H2, Loading, P, Screen, Stats } from '@/
 import { useMe } from '@/lib/auth';
 import { badgeStates, getProgress, isSecret, SECTIONS, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
 import { getProfile, useLoad } from '@/lib/data';
+import { tn, tx } from '@/lib/i18n';
 
 /** Odznaky klienta: mřížka po oblastech. Klient vidí svoje, trenér odznaky svého klienta (?client=). */
 export default function Badges() {
@@ -34,23 +35,23 @@ export default function Badges() {
 
   return (
     <Screen edges={['bottom']} onRefresh={reload} refreshing={loading}>
-      <Stack.Screen options={{ title: own ? 'ODZNAKY' : (data.client?.name ?? '').toUpperCase() }} />
-      {!own && <H1>Odznaky</H1>}
+      <Stack.Screen options={{ title: own ? tx('ODZNAKY') : (data.client?.name ?? '').toUpperCase() }} />
+      {!own && <H1>{tx('Odznaky')}</H1>}
       {!trainerView && <LevelBlock xp={data.progress.xp} />}
       <Stats items={[
-        { value: String(kinds).padStart(2, '0'), label: `Odznaků z ${shown.length}` },
-        { value: String(levels).padStart(2, '0'), label: `Úrovní z ${total}` },
+        { value: String(kinds).padStart(2, '0'), label: tx('Odznaků z {length}', { length: shown.length }) },
+        { value: String(levels).padStart(2, '0'), label: tx('Úrovní z {total}', { total: total }) },
       ]} />
       <P small muted style={{ marginTop: 8 }}>
-        {trainerView ? 'Trenérské odznaky za klienty, plný kalendář, vyplněný profil a výzvy, které tví klienti splnili.'
-          : own ? 'Odznaky se počítají samy z toho, co zapíšeš. Klepni na odznak a uvidíš, co je potřeba.'
-          : 'Odznaky se počítají samy ze záznamů klienta. Klepni na odznak pro podrobnosti.'}
+        {trainerView ? tx('Trenérské odznaky za klienty, plný kalendář, vyplněný profil a výzvy, které tví klienti splnili.')
+          : own ? tx('Odznaky se počítají samy z toho, co zapíšeš. Klepni na odznak a uvidíš, co je potřeba.')
+          : tx('Odznaky se počítají samy ze záznamů klienta. Klepni na odznak pro podrobnosti.')}
       </P>
-      {own && me.trainer_id && <Buttons><Button title="Žebříček" onPress={() => router.push('/leaderboard')} /></Buttons>}
+      {own && me.trainer_id && <Buttons><Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} /></Buttons>}
       {!trainerView && <>
-        <H2>Od trenéra a výzvy</H2>
+        <H2>{tx('Od trenéra a výzvy')}</H2>
         <SpecialList earned={data.progress.earned}
-          empty={own ? 'Pochvaly od trenéra, splněné cíle a výzvy se objeví tady.' : 'Zatím žádná pochvala, splněný cíl ani výzva.'} />
+          empty={own ? tx('Pochvaly od trenéra, splněné cíle a výzvy se objeví tady.') : tx('Zatím žádná pochvala, splněný cíl ani výzva.')} />
       </>}
       {sections.map(sec => {
         const all = data.states.filter(s => sec.keys.includes(s.def.key));
@@ -63,8 +64,8 @@ export default function Badges() {
             <H2>{sec.title}</H2>
             {secret > 0 && (
               <P small muted style={{ marginBottom: 6 }}>
-                {secret === all.length ? 'Tyhle odznaky se ukážou, až je získáš' : `Ještě ${secret} ${secret === 1 ? 'skrytý odznak' : secret <= 4 ? 'skryté odznaky' : 'skrytých odznaků'}`}
-                {secret === all.length ? ` – ${own ? 'zkus na nějaký přijít' : 'klient je zatím nemá'}.` : '.'}
+                {secret === all.length ? tx('Tyhle odznaky se ukážou, až je získáš') : tn(secret, 'Ještě {n} skrytý odznak|Ještě {n} skryté odznaky|Ještě {n} skrytých odznaků')}
+                {secret === all.length ? ` – ${own ? tx('zkus na nějaký přijít') : tx('klient je zatím nemá')}.` : '.'}
               </P>
             )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 }}>
