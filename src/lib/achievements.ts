@@ -13,6 +13,9 @@ export type AchKey =
   | 'sessions_done' | 'no_excuses'
   | 'food_streak' | 'protein_days' | 'water_streak' | 'kcal_weeks' | 'scanner'
   | 'measure_weeks'
+  | 'goal_progress' | 'strength_ratio' | 'workouts_total' | 'loyal_months' | 'comeback'
+  | 'fiber_days' | 'sugar_days' | 'breakfast_days'
+  | 'new_year' | 'weekend_warrior' | 'challenge_hunter'
   | 'mentor' | 'full_calendar' | 'profile_card' | 'mover';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -29,17 +32,21 @@ export type AchDef = {
   short?: (v: number) => string;
   /** proč zatím nejde (např. chybí cíl od trenéra) – zobrazí se místo postupu, když je hodnota 0 */
   needs?: string;
+  /** skrytý odznak: v mřížce až po získání */
+  hidden?: boolean;
 };
 
 const weeks = (v: number) => `${v} ${plural(v, 'týden', 'týdny', 'týdnů')}`;
 const days = (v: number) => `${v} ${plural(v, 'den', 'dny', 'dní')}`;
+const ratio = (v: number) => `${fmtNum(v)}× vlastní váha`;
 const tons = (v: number) => (v >= 1000 ? `${fmtNum(v / 1000)} t` : `${Math.round(v)} kg`);
 
 export const SECTIONS: { title: string; keys: AchKey[] }[] = [
-  { title: 'Trénink', keys: ['first_workout', 'streak_weeks', 'tonnage', 'records', 'variety', 'bodyweight'] },
-  { title: 'Termíny s trenérem', keys: ['sessions_done', 'no_excuses'] },
-  { title: 'Jídlo a voda', keys: ['food_streak', 'protein_days', 'water_streak', 'kcal_weeks', 'scanner'] },
-  { title: 'Tělo', keys: ['measure_weeks'] },
+  { title: 'Trénink', keys: ['first_workout', 'workouts_total', 'streak_weeks', 'comeback', 'tonnage', 'records', 'variety', 'bodyweight', 'strength_ratio'] },
+  { title: 'Termíny s trenérem', keys: ['sessions_done', 'no_excuses', 'loyal_months'] },
+  { title: 'Jídlo a voda', keys: ['food_streak', 'protein_days', 'water_streak', 'kcal_weeks', 'fiber_days', 'sugar_days', 'breakfast_days', 'scanner'] },
+  { title: 'Tělo', keys: ['goal_progress', 'measure_weeks'] },
+  { title: 'Skryté', keys: ['new_year', 'weekend_warrior', 'challenge_hunter'] },
 ];
 
 export const ACHIEVEMENTS: Record<AchKey, AchDef> = {
@@ -72,6 +79,32 @@ export const ACHIEVEMENTS: Record<AchKey, AchDef> = {
     amount: v => `${v} ${plural(v, 'výrobek', 'výrobky', 'výrobků')}` },
   measure_weeks: { key: 'measure_weeks', name: 'Měřím se', icon: 'analytics', rule: 'Týdny po sobě s aspoň jedním zápisem váhy.',
     amount: weeks },
+  goal_progress: { key: 'goal_progress', name: 'Na cestě k cíli', icon: 'navigate',
+    rule: 'Kolik cesty od počáteční k cílové váze máš za sebou (podle posledního vážení).',
+    amount: v => (v >= 100 ? 'cílová váha' : `${v} % cesty`), short: v => `${Math.round(v)} %`,
+    needs: 'Zadej počáteční a cílovou váhu v Jídle → Tělo a cíl a zapisuj váhu v Pokroku.' },
+  strength_ratio: { key: 'strength_ratio', name: 'Silák', icon: 'fitness',
+    rule: 'Nejtěžší dřep, bench nebo mrtvý tah v poměru k tvé váze (podle poslední zapsané váhy).',
+    amount: ratio, short: v => `${fmtNum(v)}×`, needs: 'Zapiš si váhu v Pokroku.' },
+  workouts_total: { key: 'workouts_total', name: 'Dříč', icon: 'medal', rule: 'Zapsané tréninky celkem.',
+    amount: v => `${v} ${plural(v, 'trénink', 'tréninky', 'tréninků')}` },
+  loyal_months: { key: 'loyal_months', name: 'Věrný', icon: 'heart', rule: 'Celé měsíce se stejným trenérem.',
+    amount: v => `${v} ${plural(v, 'měsíc', 'měsíce', 'měsíců')}`, needs: 'Počítá se od připojení k trenérovi.' },
+  comeback: { key: 'comeback', name: 'Návrat', icon: 'refresh', rule: 'Trénink po aspoň 3 týdnech pauzy. Hlavně že jsi zpátky!',
+    amount: () => 'návrat po pauze' },
+  fiber_days: { key: 'fiber_days', name: 'Vláknina', icon: 'leaf', rule: 'Dny se splněným cílem vlákniny.',
+    amount: days, needs: 'Potřebuješ cíl vlákniny – nastaví ho trenér, nebo si ho spočítáš v Jídle → Tělo a cíl.' },
+  sugar_days: { key: 'sugar_days', name: 'Cukr pod kontrolou', icon: 'ice-cream',
+    rule: 'Dny, kdy jsi zůstal/a pod limitem cukrů (počítají se dny se zapsanou aspoň polovinou kalorií).',
+    amount: days, needs: 'Potřebuješ limit cukrů – nastaví ho trenér, nebo si ho spočítáš v Jídle → Tělo a cíl.' },
+  breakfast_days: { key: 'breakfast_days', name: 'Snídaně', icon: 'sunny', rule: 'Dny se zapsanou snídaní.',
+    amount: days },
+  new_year: { key: 'new_year', name: 'Novoroční', icon: 'sparkles', rule: 'Trénink na Nový rok (1. 1.).',
+    amount: () => 'trénink 1. 1.', hidden: true },
+  weekend_warrior: { key: 'weekend_warrior', name: 'Víkendový válečník', icon: 'flash',
+    rule: 'Víkendy s tréninkem v sobotu i v neděli.', amount: v => `${v} ${plural(v, 'víkend', 'víkendy', 'víkendů')}`, hidden: true },
+  challenge_hunter: { key: 'challenge_hunter', name: 'Lovec výzev', icon: 'ribbon', rule: 'Splněné výzvy od trenéra.',
+    amount: v => `${v} ${plural(v, 'výzva', 'výzvy', 'výzev')}`, hidden: true },
   mentor: { key: 'mentor', name: 'Mentor', icon: 'people', rule: 'Klienti, kteří s tebou trénují.',
     amount: v => `${v} ${plural(v, 'klient', 'klienti', 'klientů')}` },
   full_calendar: { key: 'full_calendar', name: 'Plný kalendář', icon: 'calendar-number', rule: 'Aspoň 20 absolvovaných termínů v jednom měsíci.',
@@ -190,7 +223,7 @@ export function badgeStates(p: Progress, keys: AchKey[] = ALL_KEYS): BadgeState[
 
 /** Nejbližší nezískaná úroveň (karta „Další odznak“). Nic rozběhnutého → První krok, jinak null. */
 export function nextBadge(states: BadgeState[]): BadgeState | null {
-  const open = states.filter(s => s.next !== null);
+  const open = states.filter(s => s.next !== null && !s.def.hidden);
   const started = open.filter(s => s.ratio > 0 && s.ratio < 1);
   if (started.length) return started.reduce((best, s) => (s.ratio > best.ratio ? s : best));
   return open.find(s => s.def.key === 'first_workout') ?? null;
@@ -201,6 +234,11 @@ export function progressText(s: BadgeState) {
   const f = s.def.short ?? ((v: number) => String(Math.round(v)));
   if (s.next === null) return 'Vše získáno';
   return `${f(Math.min(s.value, s.next))} / ${f(s.next)}${s.def.key === 'tonnage' ? ' t' : ''}`;
+}
+
+/** Skrytý odznak, který ještě nikdo nezískal – v mřížce se neukazuje */
+export function isSecret(s: BadgeState) {
+  return !!s.def.hidden && s.level === 0;
 }
 
 /** „Série · 4 týdny“ – název získané úrovně */

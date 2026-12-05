@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.11 – tělo a cíl → denní potřeba v Jídle** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.12 – další řada odznaků** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,17 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Odznaky – další řada (v0.12, bez nového APK)
+- [x] **11 nových odznaků klienta** (celkem 25 + 4 trenérské):
+  - Trénink: **Dříč** (10 / 50 / 100 tréninků), **Návrat** (trénink po 3+ týdnech pauzy), **Silák** (nejtěžší dřep, bench nebo mrtvý tah 1× / 1,5× / 2× vlastní váhy)
+  - Termíny: **Věrný** (1 / 6 / 12 měsíců u stejného trenéra; počítá se od připojení)
+  - Jídlo: **Vláknina** (dny se splněnou vlákninou), **Cukr pod kontrolou** (dny pod limitem cukrů, jen dny se zapsanou aspoň polovinou kalorií), **Snídaně** (dny se zapsanou snídaní) – 7 / 30 / 100 dní
+  - Tělo: **Na cestě k cíli** (25 / 50 / 100 % cesty od počáteční k cílové váze z Tělo a cíl)
+  - **Skryté** (ukážou se až po získání): **Novoroční** (trénink 1. 1.), **Víkendový válečník** (víkendy s tréninkem v sobotu i v neděli 1 / 5 / 10), **Lovec výzev** (splněné výzvy 1 / 5 / 10)
+- [x] Obrazovka Odznaky: sekce Skryté s počtem ještě neobjevených; karta Další odznak skryté nenabízí
+- [x] Počítá databáze jako dřív (achievement_metrics = původní ukazatele + nové), oslava, XP (+50, nejvyšší úroveň +100) a push fungují i pro nové odznaky
+- [x] `profiles.trainer_since` se nastaví při připojení k trenérovi (dosavadní klienti: přijatá žádost, první termín nebo trénink od trenéra)
 
 ### Tělo a cíl → kolik čeho jíst (v0.11, bez nového APK)
 - [x] Obrazovka **Tělo a cíl**: pohlaví, rok narození, výška, cíl (zhubnout / udržet / nabrat svaly), počáteční a cílová váha (nepovinná), aktivita (5 úrovní s popisem)

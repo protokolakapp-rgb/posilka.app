@@ -5,7 +5,7 @@ import { BadgeDetail, BadgeTile } from '@/components/Badges';
 import { LevelBlock, SpecialList } from '@/components/Gamification';
 import { Button, Buttons, ErrorBox, H1, H2, Loading, P, Screen, Stats } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { badgeStates, getProgress, SECTIONS, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
+import { badgeStates, getProgress, isSecret, SECTIONS, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
 import { getProfile, useLoad } from '@/lib/data';
 
 /** Odznaky klienta: mřížka po oblastech. Klient vidí svoje, trenér odznaky svého klienta (?client=). */
@@ -26,9 +26,11 @@ export default function Badges() {
   if (error) return <Screen edges={[]}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={[]}>{loading ? <Loading /> : null}</Screen>;
 
-  const levels = data.states.reduce((n, s) => n + s.level, 0);
-  const total = data.states.reduce((n, s) => n + s.thresholds.length, 0);
-  const kinds = data.states.filter(s => s.level > 0).length;
+  // skryté odznaky se počítají až po získání
+  const shown = data.states.filter(s => !isSecret(s));
+  const levels = shown.reduce((n, s) => n + s.level, 0);
+  const total = shown.reduce((n, s) => n + s.thresholds.length, 0);
+  const kinds = shown.filter(s => s.level > 0).length;
 
   return (
     <Screen edges={['bottom']} onRefresh={reload} refreshing={loading}>
@@ -36,7 +38,7 @@ export default function Badges() {
       {!own && <H1>Odznaky</H1>}
       {!trainerView && <LevelBlock xp={data.progress.xp} />}
       <Stats items={[
-        { value: String(kinds).padStart(2, '0'), label: `Odznaků z ${data.states.length}` },
+        { value: String(kinds).padStart(2, '0'), label: `Odznaků z ${shown.length}` },
         { value: String(levels).padStart(2, '0'), label: `Úrovní z ${total}` },
       ]} />
       <P small muted style={{ marginTop: 8 }}>
@@ -51,11 +53,20 @@ export default function Badges() {
           empty={own ? 'Pochvaly od trenéra, splněné cíle a výzvy se objeví tady.' : 'Zatím žádná pochvala, splněný cíl ani výzva.'} />
       </>}
       {sections.map(sec => {
-        const states = data.states.filter(s => sec.keys.includes(s.def.key));
+        const all = data.states.filter(s => sec.keys.includes(s.def.key));
+        const states = all.filter(s => !isSecret(s));
+        const secret = all.length - states.length;
         const sel = states.find(s => s.def.key === open);
+        if (!all.length) return null;
         return (
           <View key={sec.title}>
             <H2>{sec.title}</H2>
+            {secret > 0 && (
+              <P small muted style={{ marginBottom: 6 }}>
+                {secret === all.length ? 'Tyhle odznaky se ukážou, až je získáš' : `Ještě ${secret} ${secret === 1 ? 'skrytý odznak' : secret <= 4 ? 'skryté odznaky' : 'skrytých odznaků'}`}
+                {secret === all.length ? ` – ${own ? 'zkus na nějaký přijít' : 'klient je zatím nemá'}.` : '.'}
+              </P>
+            )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 }}>
               {states.map(s => (
                 <BadgeTile key={s.def.key} state={s} selected={open === s.def.key}
