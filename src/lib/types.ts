@@ -38,6 +38,8 @@ export type Profile = {
   start_weight?: number | null;
   target_weight?: number | null;
   body_goal?: 'lose' | 'maintain' | 'gain' | null;
+  /** jazyk aplikace (kvůli upozorněním v jazyce příjemce) */
+  lang?: 'cs' | 'en' | 'uk' | 'ru' | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

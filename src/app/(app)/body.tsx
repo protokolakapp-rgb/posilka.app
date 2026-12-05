@@ -12,6 +12,7 @@ import { getGoals, setGoals, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import type { Measurement, Profile } from '@/lib/types';
 import { colors, fonts } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 /** Tělo a cíl: klient sám sobě, nebo trenér klientovi. Z údajů se spočítá denní potřeba pro Jídlo. */
 export default function Body() {
@@ -55,10 +56,10 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
 
   async function save() {
     const b = num(birth), h = num(height), sw = num(start), tw = num(target);
-    if (b != null && (b < 1920 || b > year - 10)) { setMsg(`Rok narození zadej mezi 1920 a ${year - 10}.`); return; }
-    if (h != null && (h < 100 || h > 250)) { setMsg('Výšku zadej v centimetrech (100–250).'); return; }
-    for (const [w, label] of [[sw, 'Počáteční'], [tw, 'Cílová']] as const) {
-      if (w != null && (w <= 20 || w >= 400)) { setMsg(`${label} váha musí být v kilogramech (20–400).`); return; }
+    if (b != null && (b < 1920 || b > year - 10)) { setMsg(tx('Rok narození zadej mezi 1920 a {p0}.', { p0: year - 10 })); return; }
+    if (h != null && (h < 100 || h > 250)) { setMsg(tx('Výšku zadej v centimetrech (100–250).')); return; }
+    for (const [w, label] of [[sw, tx('Počáteční')], [tw, tx('Cílová')]] as const) {
+      if (w != null && (w <= 20 || w >= 400)) { setMsg(tx('{label} váha musí být v kilogramech (20–400).', { label: label })); return; }
     }
     setSaving(true); setMsg(null);
     try {
@@ -71,36 +72,36 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
           kcal: needs.kcal, protein: needs.protein, carbs: needs.carbs, fat: needs.fat,
           fiber: needs.fiber, sugars_max: needs.sugars_max, water_ml: needs.water_ml,
         });
-        flashNext('Uloženo ✓ Denní cíle v Jídle jsou podle výpočtu.');
-      } else flashNext('Uloženo ✓');
+        flashNext(tx('Uloženo ✓ Denní cíle v Jídle jsou podle výpočtu.'));
+      } else flashNext(tx('Uloženo ✓'));
       router.back();
-    } catch (e) { setMsg(`Neuloženo: ${errorText(e)}`); setSaving(false); }
+    } catch (e) { setMsg(tx('Neuloženo: {p0}', { p0: errorText(e) })); setSaving(false); }
   }
 
   return (
     <Screen edges={['bottom']} footer={<>
       {msg ? <Flash text={msg} kind="bad" /> : null}
-      <Button kind="primary" block title={saving ? 'Ukládám…' : 'Uložit'} onPress={save} loading={saving} />
+      <Button kind="primary" block title={saving ? tx('Ukládám…') : tx('Uložit')} onPress={save} loading={saving} />
     </>}>
-      {!self && <Kicker style={{ marginBottom: 10 }}>Tělo a cíl – {p.name}</Kicker>}
-      <Chips label="Pohlaví" options={[{ value: 'm' as Sex, label: 'Muž' }, { value: 'f' as Sex, label: 'Žena' }]} value={sex} onChange={setSex} />
+      {!self && <Kicker style={{ marginBottom: 10 }}>{tx('Tělo a cíl – {name}', { name: p.name })}</Kicker>}
+      <Chips label={tx('Pohlaví')} options={[{ value: 'm' as Sex, label: tx('Muž') }, { value: 'f' as Sex, label: tx('Žena') }]} value={sex} onChange={setSex} />
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label="Rok narození" value={birth} onChangeText={setBirth} keyboardType="number-pad" placeholder="např. 1995" maxLength={4} style={{ flex: 1 }} />
-        <Field label="Výška (cm)" value={height} onChangeText={setHeight} keyboardType="number-pad" placeholder="např. 178" maxLength={3} style={{ flex: 1 }} />
+        <Field label={tx('Rok narození')} value={birth} onChangeText={setBirth} keyboardType="number-pad" placeholder={tx('např. 1995')} maxLength={4} style={{ flex: 1 }} />
+        <Field label={tx('Výška (cm)')} value={height} onChangeText={setHeight} keyboardType="number-pad" placeholder={tx('např. 178')} maxLength={3} style={{ flex: 1 }} />
       </Row>
 
-      <Chips label="Cíl" options={BODY_GOALS.map(g => ({ value: g.key, label: g.label }))} value={goal} onChange={setGoal} />
+      <Chips label={tx('Cíl')} options={BODY_GOALS.map(g => ({ value: g.key, label: g.label }))} value={goal} onChange={setGoal} />
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label="Počáteční váha (kg)" value={start} onChangeText={setStart} keyboardType="decimal-pad" placeholder="např. 92" style={{ flex: 1 }} />
-        <Field label="Cílová váha (kg)" value={target} onChangeText={setTarget} keyboardType="decimal-pad" placeholder="nepovinné" style={{ flex: 1 }} />
+        <Field label={tx('Počáteční váha (kg)')} value={start} onChangeText={setStart} keyboardType="decimal-pad" placeholder={tx('např. 92')} style={{ flex: 1 }} />
+        <Field label={tx('Cílová váha (kg)')} value={target} onChangeText={setTarget} keyboardType="decimal-pad" placeholder={tx('nepovinné')} style={{ flex: 1 }} />
       </Row>
       <P small muted style={{ marginTop: -6, marginBottom: 12 }}>
         {last
-          ? `Počítá se s posledním vážením: ${fmtNum(Number(last.weight))} kg (${fmtShort(last.date)}). Novou váhu zapiš v Pokroku → Váha.`
-          : 'Počáteční váha se zapíše i do Pokroku → Váha.'}
+          ? tx('Počítá se s posledním vážením: {p0} kg ({p1}). Novou váhu zapiš v Pokroku → Váha.', { p0: fmtNum(Number(last.weight)), p1: fmtShort(last.date) })
+          : tx('Počáteční váha se zapíše i do Pokroku → Váha.')}
       </P>
 
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.5, color: colors.muted, textTransform: 'uppercase', marginBottom: 6 }}>Aktivita</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.5, color: colors.muted, textTransform: 'uppercase', marginBottom: 6 }}>{tx('Aktivita')}</Text>
       {ACTIVITIES.map(a => {
         const on = activity === a.key;
         return (
@@ -114,16 +115,16 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
 
       {needs ? <NeedsCard n={needs} /> : (
         <View style={{ borderWidth: 2, borderColor: colors.line, padding: 14, marginVertical: 12 }}>
-          <P bold>Ještě doplň {missing.join(', ')}</P>
-          <P small muted>Pak tu hned uvidíš, kolik kalorií, bílkovin, sacharidů, tuků a vody {self ? 'potřebuješ' : 'klient potřebuje'}.</P>
+          <P bold>{tx('Ještě doplň {what}', { what: missing.join(', ') })}</P>
+          <P small muted>{self ? tx('Pak tu hned uvidíš, kolik kalorií, bílkovin, sacharidů, tuků a vody potřebuješ.') : tx('Pak tu hned uvidíš, kolik kalorií, bílkovin, sacharidů, tuků a vody klient potřebuje.')}</P>
         </View>
       )}
 
       {canSetGoals ? (
-        <Toggle label={self ? 'Podle výpočtu nastavit denní cíle v Jídle' : 'Nastavit klientovi denní cíle podle výpočtu'}
-          hint={goals ? 'přepíše současné cíle' : undefined} value={apply && !!needs} onChange={setApply} />
+        <Toggle label={self ? tx('Podle výpočtu nastavit denní cíle v Jídle') : tx('Nastavit klientovi denní cíle podle výpočtu')}
+          hint={goals ? tx('přepíše současné cíle') : undefined} value={apply && !!needs} onChange={setApply} />
       ) : (
-        <P small muted>Denní cíle ti nastavil trenér – výpočet uvidí i on a může je podle něj upravit.</P>
+        <P small muted>{tx('Denní cíle ti nastavil trenér – výpočet uvidí i on a může je podle něj upravit.')}</P>
       )}
     </Screen>
   );

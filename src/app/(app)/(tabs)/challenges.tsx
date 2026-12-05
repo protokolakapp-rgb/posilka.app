@@ -8,6 +8,7 @@ import { getClients, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { dayOffset } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
+import { tx } from '@/lib/i18n';
 
 /** Trenér: výzvy pro klienty a žebříček */
 export default function Challenges() {
@@ -21,7 +22,7 @@ export default function Challenges() {
 
   async function remove(id: string) {
     setDeleting(id);
-    try { await deleteChallenge(id); flash.show('Výzva smazána.'); reload(); }
+    try { await deleteChallenge(id); flash.show(tx('Výzva smazána.')); reload(); }
     catch (e) { flash.show(errorText(e), 'bad'); }
     finally { setDeleting(null); }
   }
@@ -32,23 +33,23 @@ export default function Challenges() {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <H1>Výzvy</H1>
+      <H1>{tx('Výzvy')}</H1>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
-      <P small muted>Výzva se klientům ukáže na přehledu, přijmou ji jedním klepnutím. Počítá se jen to, co zapíšou v termínu výzvy.</P>
+      <P small muted>{tx('Výzva se klientům ukáže na přehledu, přijmou ji jedním klepnutím. Počítá se jen to, co zapíšou v termínu výzvy.')}</P>
       {data && data.clients.length === 0
-        ? <P small bold style={{ marginTop: 10 }}>Zatím nemáš klienty – výzvu uvidí, až se k tobě připojí.</P>
+        ? <P small bold style={{ marginTop: 10 }}>{tx('Zatím nemáš klienty – výzvu uvidí, až se k tobě připojí.')}</P>
         : null}
       <Buttons>
-        <Button kind="primary" title="+ Nová výzva" onPress={() => router.push('/challenge-new')} />
-        <Button title="Žebříček klientů" onPress={() => router.push('/leaderboard')} />
+        <Button kind="primary" title={tx('+ Nová výzva')} onPress={() => router.push('/challenge-new')} />
+        <Button title={tx('Žebříček klientů')} onPress={() => router.push('/leaderboard')} />
       </Buttons>
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
-        <H2>Běží</H2>
+        <H2>{tx('Běží')}</H2>
         {running.map(c => <TrainerChallengeCard key={c.id} c={c} onDelete={() => remove(c.id)} deleting={deleting === c.id} />)}
-        {running.length ? <ListEnd /> : <Empty>Žádná výzva neběží. Zkus třeba „12 tréninků do konce měsíce“.</Empty>}
+        {running.length ? <ListEnd /> : <Empty>{tx('Žádná výzva neběží. Zkus třeba „12 tréninků do konce měsíce“.')}</Empty>}
         {ended.length > 0 && <>
-          <H2>Skončené</H2>
+          <H2>{tx('Skončené')}</H2>
           {ended.map(c => <TrainerChallengeCard key={c.id} c={c} onDelete={() => remove(c.id)} deleting={deleting === c.id} />)}
           <ListEnd />
         </>}

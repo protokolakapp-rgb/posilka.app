@@ -7,6 +7,7 @@ import { getClients, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { dayOffset, fmtDate, isoDate, parseDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
+import { tx } from '@/lib/i18n';
 
 type Start = 'today' | 'tomorrow' | 'monday';
 type Length = 'w1' | 'w2' | 'month_end' | 'm1';
@@ -29,10 +30,10 @@ function endDate(start: string, l: Length) {
 }
 
 const TEMPLATES: { label: string; title: string; metric: Metric; target: string; length: Length }[] = [
-  { label: '12 tréninků', title: '12 tréninků do konce měsíce', metric: 'workouts', target: '12', length: 'month_end' },
-  { label: 'Jídlo 14 dní', title: 'Zapisuj jídlo 14 dní', metric: 'food_days', target: '14', length: 'w2' },
-  { label: 'Voda týden', title: 'Týden s pitným režimem', metric: 'water_days', target: '7', length: 'w1' },
-  { label: '10 tun', title: '10 tun za měsíc', metric: 'tonnage', target: '10', length: 'm1' },
+  { get label() { return tx('12 tréninků'); }, get title() { return tx('12 tréninků do konce měsíce'); }, metric: 'workouts', target: '12', length: 'month_end' },
+  { get label() { return tx('Jídlo 14 dní'); }, get title() { return tx('Zapisuj jídlo 14 dní'); }, metric: 'food_days', target: '14', length: 'w2' },
+  { get label() { return tx('Voda týden'); }, get title() { return tx('Týden s pitným režimem'); }, metric: 'water_days', target: '7', length: 'w1' },
+  { get label() { return tx('10 tun'); }, get title() { return tx('10 tun za měsíc'); }, metric: 'tonnage', target: '10', length: 'm1' },
 ];
 
 /** Trenér zakládá výzvu: šablona nebo vlastní název, co se počítá, cíl, termín, pro koho. */
@@ -62,14 +63,14 @@ export default function ChallengeNew() {
 
   async function save() {
     const n = parseNum(target);
-    if (!title.trim()) { setErr('Napiš název výzvy.'); return; }
-    if (!(n > 0)) { setErr(tons ? 'Zadej cíl v tunách.' : 'Zadej cíl (počet).'); return; }
+    if (!title.trim()) { setErr(tx('Napiš název výzvy.')); return; }
+    if (!(n > 0)) { setErr(tons ? tx('Zadej cíl v tunách.') : tx('Zadej cíl (počet).')); return; }
     const ids = everyone ? null : (clients ?? []).filter(c => picked.includes(c.name)).map(c => c.id);
-    if (ids && !ids.length) { setErr('Vyber aspoň jednoho klienta, nebo zapni „Pro všechny klienty“.'); return; }
+    if (ids && !ids.length) { setErr(tx('Vyber aspoň jednoho klienta, nebo zapni „Pro všechny klienty“.')); return; }
     setSaving(true); setErr(null);
     try {
       await createChallenge({ title: title.trim(), metric, target: tons ? Math.round(n * 1000) : Math.round(n), starts, ends, clients: ids });
-      flashNext('Výzva vytvořena ✓ Klienti ji uvidí na přehledu.');
+      flashNext(tx('Výzva vytvořena ✓ Klienti ji uvidí na přehledu.'));
       router.back();
     } catch (e) { setErr(errorText(e)); setSaving(false); }
   }
@@ -80,29 +81,29 @@ export default function ChallengeNew() {
   return (
     <Screen edges={['bottom']} footer={<>
       <Flash text={err} kind="bad" />
-      <Button kind="primary" title="Vytvořit výzvu" onPress={save} loading={saving} block />
+      <Button kind="primary" title={tx('Vytvořit výzvu')} onPress={save} loading={saving} block />
     </>}>
-      <Chips label="Rychle ze šablony" options={TEMPLATES.map(t => ({ value: t.label, label: t.label }))} value={null} onChange={applyTemplate} />
-      <Field label="Název" value={title} onChangeText={setTitle} maxLength={80} placeholder="např. Prosincová výzva – 12 tréninků" />
-      <Chips label="Co se počítá" options={METRICS.map(x => ({ value: x.key, label: x.label }))} value={metric} onChange={setMetric} />
+      <Chips label={tx('Rychle ze šablony')} options={TEMPLATES.map(t => ({ value: t.label, label: t.label }))} value={null} onChange={applyTemplate} />
+      <Field label={tx('Název')} value={title} onChangeText={setTitle} maxLength={80} placeholder={tx('např. Prosincová výzva – 12 tréninků')} />
+      <Chips label={tx('Co se počítá')} options={METRICS.map(x => ({ value: x.key, label: x.label }))} value={metric} onChange={setMetric} />
       <P small muted style={{ marginTop: -8, marginBottom: 10 }}>
-        {m.hint}{m.needsGoal ? ' – počítá se jen klientům, kteří mají nastavený denní cíl' : ''}
+        {m.hint}{m.needsGoal ? tx(' – počítá se jen klientům, kteří mají nastavený denní cíl') : ''}
       </P>
-      <Field label={tons ? 'Cíl (tuny)' : 'Cíl (počet)'} value={target} onChangeText={setTarget} keyboardType="decimal-pad" placeholder={tons ? 'např. 10' : 'např. 12'} />
+      <Field label={tons ? tx('Cíl (tuny)') : tx('Cíl (počet)')} value={target} onChangeText={setTarget} keyboardType="decimal-pad" placeholder={tons ? tx('např. 10') : tx('např. 12')} />
 
-      <H2>Termín</H2>
-      <Chips label="Začátek" options={[{ value: 'today', label: 'Dnes' }, { value: 'tomorrow', label: 'Zítra' }, { value: 'monday', label: 'Od pondělí' }]}
+      <H2>{tx('Termín')}</H2>
+      <Chips label={tx('Začátek')} options={[{ value: 'today', label: tx('Dnes') }, { value: 'tomorrow', label: tx('Zítra') }, { value: 'monday', label: tx('Od pondělí') }]}
         value={start} onChange={setStart} />
-      <Chips label="Délka" options={[{ value: 'w1', label: '1 týden' }, { value: 'w2', label: '2 týdny' }, { value: 'month_end', label: 'Do konce měsíce' }, { value: 'm1', label: '1 měsíc' }]}
+      <Chips label={tx('Délka')} options={[{ value: 'w1', label: tx('1 týden') }, { value: 'w2', label: tx('2 týdny') }, { value: 'month_end', label: tx('Do konce měsíce') }, { value: 'm1', label: tx('1 měsíc') }]}
         value={length} onChange={setLength} />
       <P bold>{fmtDate(starts)} – {fmtDate(ends)}</P>
 
-      <H2>Pro koho</H2>
-      <Toggle label="Pro všechny klienty" value={everyone} onChange={setEveryone}
-        hint={everyone ? `Uvidí ji všech ${clients.length} klientů i ti, kteří přibudou.` : 'Vyber klienty níže.'} />
+      <H2>{tx('Pro koho')}</H2>
+      <Toggle label={tx('Pro všechny klienty')} value={everyone} onChange={setEveryone}
+        hint={everyone ? tx('Uvidí ji všech {length} klientů i ti, kteří přibudou.', { length: clients.length }) : tx('Vyber klienty níže.')} />
       {!everyone && (
         clients.length ? <MultiChips options={clients.map(c => c.name)} value={picked} onChange={setPicked} />
-          : <P small muted>Zatím nemáš klienty.</P>
+          : <P small muted>{tx('Zatím nemáš klienty.')}</P>
       )}
     </Screen>
   );

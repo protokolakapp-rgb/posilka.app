@@ -1,3 +1,4 @@
+import { fmtNumL, tx } from './i18n';
 /**
  * Doporučená denní potřeba podle údajů o těle (výška, váha, věk, pohlaví, aktivita, cíl).
  * Bazální metabolismus: Mifflin–St Jeor. Jen odhad – po 2–3 týdnech se upraví podle toho, jak se hýbe váha.
@@ -8,17 +9,17 @@ export type Activity = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_act
 export type BodyGoal = 'lose' | 'maintain' | 'gain';
 
 export const ACTIVITIES: { key: Activity; label: string; hint: string; factor: number }[] = [
-  { key: 'sedentary', label: 'Sedavá', hint: 'práce v sedě, skoro bez sportu', factor: 1.2 },
-  { key: 'light', label: 'Lehká', hint: 'trénink 1–2× týdně nebo hodně chůze', factor: 1.375 },
-  { key: 'moderate', label: 'Střední', hint: 'trénink 3–4× týdně', factor: 1.55 },
-  { key: 'active', label: 'Vysoká', hint: 'trénink 5–6× týdně nebo fyzická práce', factor: 1.725 },
-  { key: 'very_active', label: 'Velmi vysoká', hint: 'tvrdý trénink denně + fyzická práce', factor: 1.9 },
+  { key: 'sedentary', get label() { return tx('Sedavá'); }, get hint() { return tx('práce v sedě, skoro bez sportu'); }, factor: 1.2 },
+  { key: 'light', get label() { return tx('Lehká'); }, get hint() { return tx('trénink 1–2× týdně nebo hodně chůze'); }, factor: 1.375 },
+  { key: 'moderate', get label() { return tx('Střední'); }, get hint() { return tx('trénink 3–4× týdně'); }, factor: 1.55 },
+  { key: 'active', get label() { return tx('Vysoká'); }, get hint() { return tx('trénink 5–6× týdně nebo fyzická práce'); }, factor: 1.725 },
+  { key: 'very_active', get label() { return tx('Velmi vysoká'); }, get hint() { return tx('tvrdý trénink denně + fyzická práce'); }, factor: 1.9 },
 ];
 
 export const BODY_GOALS: { key: BodyGoal; label: string }[] = [
-  { key: 'lose', label: 'Zhubnout' },
-  { key: 'maintain', label: 'Udržet váhu' },
-  { key: 'gain', label: 'Nabrat svaly' },
+  { key: 'lose', get label() { return tx('Zhubnout'); } },
+  { key: 'maintain', get label() { return tx('Udržet váhu'); } },
+  { key: 'gain', get label() { return tx('Nabrat svaly'); } },
 ];
 
 export type BodyInput = {
@@ -48,12 +49,12 @@ const inRange = (v: number | null | undefined, min: number, max: number) => v !=
 /** Co chybí nebo nedává smysl (názvy pro větu „Doplň …“). Rozepsaný rok „19“ ani výška „1,8“ se nepočítají. */
 export function missingForNeeds(b: BodyInput, year = new Date().getFullYear()): string[] {
   const m: string[] = [];
-  if (!b.sex) m.push('pohlaví');
-  if (!inRange(b.birth_year, 1920, year - 10)) m.push('rok narození (4 číslice)');
-  if (!inRange(b.height_cm, 100, 250)) m.push('výšku v cm');
-  if (!inRange(b.weight, 20, 400)) m.push('váhu v kg');
-  if (!b.activity) m.push('aktivitu');
-  if (!b.body_goal) m.push('cíl');
+  if (!b.sex) m.push(tx('pohlaví'));
+  if (!inRange(b.birth_year, 1920, year - 10)) m.push(tx('rok narození (4 číslice)'));
+  if (!inRange(b.height_cm, 100, 250)) m.push(tx('výšku v cm'));
+  if (!inRange(b.weight, 20, 400)) m.push(tx('váhu v kg'));
+  if (!b.activity) m.push(tx('aktivitu'));
+  if (!b.body_goal) m.push(tx('cíl'));
   return m;
 }
 
@@ -63,7 +64,7 @@ export function dailyNeeds(b: BodyInput, year = new Date().getFullYear()): Needs
   const notes: string[] = [];
   let goal = b.body_goal!;
   if (age < 18) {
-    notes.push('Výpočet je pro dospělé. Do 18 let počítáme jen s udržením váhy – hubnutí nebo nabírání prober s trenérem nebo lékařem.');
+    notes.push(tx('Výpočet je pro dospělé. Do 18 let počítáme jen s udržením váhy – hubnutí nebo nabírání prober s trenérem nebo lékařem.'));
     goal = 'maintain';
   }
   const bmr = 10 * w + 6.25 * h - 5 * age + (b.sex === 'm' ? 5 : -161);
@@ -95,9 +96,9 @@ export function dailyNeeds(b: BodyInput, year = new Date().getFullYear()): Needs
     weeks = Math.ceil(Math.abs(t - w) / Math.abs(weekly));
   }
   if (t) {
-    if (t < bmiWeight(18.5, h)) notes.push(`Cílová váha ${t} kg je pod zdravým rozmezím pro tvou výšku (BMI 18,5 = ${Math.round(bmiWeight(18.5, h))} kg).`);
-    if (goal === 'lose' && t > w) notes.push('Cílová váha je vyšší než současná, ale cíl je zhubnout – zkontroluj to.');
-    if (goal === 'gain' && t < w) notes.push('Cílová váha je nižší než současná, ale cíl je nabrat – zkontroluj to.');
+    if (t < bmiWeight(18.5, h)) notes.push(tx('Cílová váha {t} kg je pod zdravým rozmezím pro tvou výšku (BMI 18,5 = {min} kg).', { t: fmtNumL(t), min: Math.round(bmiWeight(18.5, h)) }));
+    if (goal === 'lose' && t > w) notes.push(tx('Cílová váha je vyšší než současná, ale cíl je zhubnout – zkontroluj to.'));
+    if (goal === 'gain' && t < w) notes.push(tx('Cílová váha je nižší než současná, ale cíl je nabrat – zkontroluj to.'));
   }
 
   return { bmr: Math.round(bmr), tdee: Math.round(tdee), kcal, protein, carbs, fat, fiber, sugars_max, water_ml, goal, age, weekly, weeks, notes };

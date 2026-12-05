@@ -8,6 +8,7 @@ import { guarded } from './nativeGuard';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 import type { PermState, StreakInput } from './notifications.types';
+import { tn, tx } from './i18n';
 
 export type { PermState, StreakInput } from './notifications.types';
 
@@ -27,7 +28,7 @@ try {
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('default', {
-    name: 'Upozornění',
+    name: tx('Upozornění'),
     importance: AndroidImportance.HIGH,
     lightColor: '#FF5A1F',
   });
@@ -101,10 +102,6 @@ export function addOpenListener(open: (url: string) => void) {
   return () => sub.remove();
 }
 
-function plural(n: number, one: string, few: string, many: string) {
-  return n === 1 ? one : n >= 2 && n <= 4 ? few : many;
-}
-
 /**
  * Připomínka konce série: v neděli v 17:00, když má klient tento týden méně než 2 tréninky.
  * Plánuje přímo telefon (bez serveru); po každém uložení tréninku se přeplánuje.
@@ -129,8 +126,11 @@ async function scheduleStreakRaw({ enabled, workoutsThisWeek, streakWeeks }: Str
     await Notifications.scheduleNotificationAsync({
       identifier: 'streak',
       content: {
-        title: 'Série se blíží ke konci 🔥',
-        body: `Ještě ${left} ${plural(left, 'trénink', 'tréninky', 'tréninků')} a série ${next} ${plural(next, 'týden', 'týdny', 'týdnů')} pokračuje.`,
+        title: tx('Série se blíží ke konci 🔥'),
+        body: tx('{workouts} a série {weeks} pokračuje.', {
+          workouts: tn(left, 'Ještě {n} trénink|Ještě {n} tréninky|Ještě {n} tréninků'),
+          weeks: tn(next, 'týden|týdny|týdnů'),
+        }),
         data: { url: '/workout-new' },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: sunday, channelId: 'default' },

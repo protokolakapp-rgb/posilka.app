@@ -1,19 +1,20 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
+import { getLang, tx } from './i18n';
 
 // ---------- typy ----------
 
 export type Meal = 'snidane' | 'obed' | 'vecere' | 'svacina';
 export const MEALS: { key: Meal; label: string }[] = [
-  { key: 'snidane', label: 'Snídaně' },
-  { key: 'obed', label: 'Oběd' },
-  { key: 'vecere', label: 'Večeře' },
-  { key: 'svacina', label: 'Svačiny' },
+  { key: 'snidane', get label() { return tx('Snídaně'); } },
+  { key: 'obed', get label() { return tx('Oběd'); } },
+  { key: 'vecere', get label() { return tx('Večeře'); } },
+  { key: 'svacina', get label() { return tx('Svačiny'); } },
 ];
 export const mealLabel = (m: Meal) => MEALS.find(x => x.key === m)?.label ?? m;
 /** 2. pád pro „do …“: do snídaně, do oběda, do večeře, do svačiny */
-export const mealGenitive = (m: Meal) => ({ snidane: 'snídaně', obed: 'oběda', vecere: 'večeře', svacina: 'svačiny' })[m];
+export const mealGenitive = (m: Meal) => ({ snidane: tx('snídaně'), obed: tx('oběda'), vecere: tx('večeře'), svacina: tx('svačiny') })[m];
 
 /** Živiny – na 100 g (potravina) nebo na porci (záznam) */
 export type Nutrients = { kcal: number; protein: number | null; carbs: number | null; sugars: number | null; fat: number | null; fiber: number | null };
@@ -76,7 +77,9 @@ export const kcalFromMacros = (p: number, c: number, f: number) => Math.round(p 
 
 // ---------- Open Food Facts ----------
 
-const OFF_FIELDS = 'code,product_name,product_name_cs,generic_name,brands,nutriments,serving_quantity';
+// název výrobku v jazyce aplikace (product_name_uk…), jinak česky, jinak výchozí
+const offLangs = () => [...new Set([getLang(), 'cs', 'en'])];
+const offFields = () => `code,product_name,${offLangs().map(l => `product_name_${l}`).join(',')},generic_name,brands,nutriments,serving_quantity`;
 // Open Food Facts chce, aby se aplikace představila vlastním User-Agentem (v prohlížeči hlavičku nastavit nejde)
 const UA = `Posilka/${Constants.expoConfig?.version ?? '0'} (${Platform.OS}; github.com/protokolakapp-rgb/posilka.app)`;
 const offHeaders: Record<string, string> = Platform.OS === 'web' ? {} : { 'User-Agent': UA };
@@ -86,7 +89,7 @@ async function offFetch(url: string, timeoutMs = 12_000): Promise<unknown> {
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { headers: offHeaders, signal: ctrl.signal });
-    if (!r.ok) throw new Error(`Open Food Facts odpověděl ${r.status}`);
+    if (!r.ok) throw new Error(tx('Open Food Facts odpověděl {status}', { status: r.status }));
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -106,7 +109,7 @@ export function fromOff(p: OffProduct): FoodItem | null {
   const n = p.nutriments ?? {};
   const kcal = num(n['energy-kcal_100g']) ?? (num(n['energy-kj_100g']) ?? num(n['energy_100g']) ?? NaN) / 4.184;
   if (!Number.isFinite(kcal)) return null;
-  const name = [p.product_name_cs, p.product_name, p.generic_name].map(x => (typeof x === 'string' ? x.trim() : '')).find(Boolean);
+  const name = [...offLangs().map(l => p[`product_name_${l}`]), p.product_name, p.generic_name].map(x => (typeof x === 'string' ? x.trim() : '')).find(Boolean);
   if (!name) return null;
   const code = typeof p.code === 'string' ? p.code : p.code != null ? String(p.code) : null;
   const r = (v: number | null) => (v == null ? null : round1(v));
@@ -130,17 +133,17 @@ export async function searchOff(q: string): Promise<FoodItem[]> {
   if (query.length < 3) return [];
   const pick = (list: unknown) => (Array.isArray(list) ? list : []).map(p => fromOff(p as OffProduct)).filter((x): x is FoodItem => !!x);
   try {
-    const j = await offFetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(query)}&langs=cs,en&page_size=25&fields=${OFF_FIELDS}`) as { hits?: unknown; products?: unknown };
+    const j = await offFetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(query)}&langs=${offLangs().join(',')}&page_size=25&fields=${offFields()}`) as { hits?: unknown; products?: unknown };
     const items = pick(j.hits ?? j.products);
     if (items.length) return items;
   } catch { /* zkusí se starší vyhledávání */ }
-  const j = await offFetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=25&lc=cs&fields=${OFF_FIELDS}`) as { products?: unknown };
+  const j = await offFetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=25&lc=${getLang()}&fields=${offFields()}`) as { products?: unknown };
   return pick(j.products);
 }
 
 /** Produkt podle čárového kódu (null = v databázi není nebo nemá kalorie) */
 export async function productByBarcode(code: string): Promise<FoodItem | null> {
-  const j = await offFetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${OFF_FIELDS}`) as { status?: number; product?: OffProduct };
+  const j = await offFetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${offFields()}`) as { status?: number; product?: OffProduct };
   if (!j.product || j.status === 0) return null;
   return fromOff({ ...j.product, code });
 }

@@ -12,6 +12,7 @@ import { dailyNeeds, missingForNeeds } from '@/lib/needs';
 import { getGoals, setGoals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 /** Kalorické tabulky klienta: den, souhrn, voda, jídla. */
 export default function Food() {
@@ -42,33 +43,31 @@ export default function Food() {
     setBusy(true);
     try {
       await setGoals(me.id, { kcal: needs.kcal, protein: needs.protein, carbs: needs.carbs, fat: needs.fat, fiber: needs.fiber, sugars_max: needs.sugars_max, water_ml: needs.water_ml });
-      flash.show('Denní cíle nastavené podle výpočtu ✓'); setVersion(v => v + 1);
+      flash.show(tx('Denní cíle nastavené podle výpočtu ✓')); setVersion(v => v + 1);
     } catch (e) { flash.show(errorText(e), 'bad'); } finally { setBusy(false); }
   }
 
   const title = { fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase' as const, color: colors.ink };
   return (
     <Screen>
-      <H1>Jídlo</H1>
+      <H1>{tx('Jídlo')}</H1>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {info.data && !goals && canSetGoals && (
         needs ? (
           <Card panel style={{ marginBottom: 14 }}>
-            <Text style={title}>Tvoje denní potřeba</Text>
+            <Text style={title}>{tx('Tvoje denní potřeba')}</Text>
             <P small style={{ marginTop: 4 }}>{needsLine(needs)}</P>
             <Buttons>
-              <Button kind="primary" title="Použít jako denní cíle" onPress={useNeeds} loading={busy} />
-              <Button title="Jak se to počítá" onPress={openBody} />
+              <Button kind="primary" title={tx('Použít jako denní cíle')} onPress={useNeeds} loading={busy} />
+              <Button title={tx('Jak se to počítá')} onPress={openBody} />
             </Buttons>
           </Card>
         ) : (
           <Card panel style={{ marginBottom: 14 }}>
-            <Text style={title}>Kolik čeho potřebuješ?</Text>
-            <P small style={{ marginTop: 4 }}>
-              Zadej výšku, váhu a cíl – spočítáme ti kalorie, bílkoviny, sacharidy, tuky i vodu na den.
-              {missing.length < 6 ? ` Chybí ještě: ${missing.join(', ')}.` : ''}
+            <Text style={title}>{tx('Kolik čeho potřebuješ?')}</Text>
+            <P small style={{ marginTop: 4 }}>{tx('Zadej výšku, váhu a cíl – spočítáme ti kalorie, bílkoviny, sacharidy, tuky i vodu na den.')}{missing.length < 6 ? tx(' Chybí ještě: {p0}.', { p0: missing.join(', ') }) : ''}
             </P>
-            <Buttons><Button kind="primary" title="Zadat výšku, váhu a cíl" onPress={openBody} /></Buttons>
+            <Buttons><Button kind="primary" title={tx('Zadat výšku, váhu a cíl')} onPress={openBody} /></Buttons>
           </Card>
         )
       )}

@@ -4,6 +4,8 @@ import { useAuth } from '@/lib/auth';
 import { createProfile, joinTrainer } from '@/lib/data';
 import { errorText } from '@/lib/supabase';
 import type { Role } from '@/lib/types';
+import { tx } from '@/lib/i18n';
+import { LanguagePicker } from '@/components/Language';
 
 export default function Onboarding() {
   const { session, refreshProfile, signOut } = useAuth();
@@ -17,8 +19,8 @@ export default function Onboarding() {
 
   async function submit() {
     if (!session) return;
-    if (!role) { setError('Vyber, jestli jsi trenér, nebo klient.'); return; }
-    if (!name.trim()) { setError('Vyplň jméno.'); return; }
+    if (!role) { setError(tx('Vyber, jestli jsi trenér, nebo klient.')); return; }
+    if (!name.trim()) { setError(tx('Vyplň jméno.')); return; }
     setBusy(true); setError(null);
     try {
       await createProfile({
@@ -28,7 +30,7 @@ export default function Onboarding() {
       });
       if (role === 'client' && code.trim()) {
         try { await joinTrainer(code); }
-        catch (e) { setError(`Profil je vytvořený, ale připojení k trenérovi selhalo: ${errorText(e)} Kód můžeš zadat později v Nastavení.`); }
+        catch (e) { setError(tx('Profil je vytvořený, ale připojení k trenérovi selhalo: {p0} Kód můžeš zadat později v Nastavení.', { p0: errorText(e) })); }
       }
       await refreshProfile();
     } catch (e) {
@@ -40,27 +42,28 @@ export default function Onboarding() {
 
   return (
     <Screen>
-      <H1>Vítej v Posilce 👋</H1>
-      <P muted style={{ marginBottom: 16 }}>Ještě pár údajů a můžeš začít.</P>
+      <H1>{tx('Vítej v Posilce 👋')}</H1>
+      <P muted style={{ marginBottom: 16 }}>{tx('Ještě pár údajů a můžeš začít.')}</P>
+      <LanguagePicker />
       <Chips
-        label="Jsem"
-        options={[{ value: 'trainer' as Role, label: '🏋️ Trenér' }, { value: 'client' as Role, label: '💪 Klient' }]}
+        label={tx('Jsem')}
+        options={[{ value: 'trainer' as Role, label: tx('🏋️ Trenér') }, { value: 'client' as Role, label: tx('💪 Klient') }]}
         value={role}
         onChange={setRole}
       />
       <Flash text={error} kind="bad" />
-      <Field label="Jméno a příjmení" value={name} onChangeText={setName} autoComplete="name" />
-      <Field label="Kontakt (telefon / e-mail) – nepovinné" value={contact} onChangeText={setContact} />
+      <Field label={tx('Jméno a příjmení')} value={name} onChangeText={setName} autoComplete="name" />
+      <Field label={tx('Kontakt (telefon / e-mail) – nepovinné')} value={contact} onChangeText={setContact} />
       {role === 'client' && (
         <Card>
-          <Field label="Tvůj cíl" value={goal} onChangeText={setGoal} placeholder="např. Shodit 5 kg, dřep 100 kg" />
-          <Field label="Kód trenéra" value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters"
-            placeholder="např. K7Q2MP" maxLength={6} />
-          <P muted small>Kód ti dá trenér. Když ho zatím nemáš, zadáš ho později v Nastavení.</P>
+          <Field label={tx('Tvůj cíl')} value={goal} onChangeText={setGoal} placeholder={tx('např. Shodit 5 kg, dřep 100 kg')} />
+          <Field label={tx('Kód trenéra')} value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters"
+            placeholder={tx('např. K7Q2MP')} maxLength={6} />
+          <P muted small>{tx('Kód ti dá trenér. Když ho zatím nemáš, zadáš ho později v Nastavení.')}</P>
         </Card>
       )}
-      <Button kind="primary" block title="Pokračovat" onPress={submit} loading={busy} style={{ marginTop: 8 }} />
-      <Button block title="Odhlásit se" onPress={signOut} style={{ marginTop: 10 }} />
+      <Button kind="primary" block title={tx('Pokračovat')} onPress={submit} loading={busy} style={{ marginTop: 8 }} />
+      <Button block title={tx('Odhlásit se')} onPress={signOut} style={{ marginTop: 10 }} />
     </Screen>
   );
 }

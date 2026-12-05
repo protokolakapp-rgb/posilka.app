@@ -8,6 +8,7 @@ import { joinTrainer, parseTrainerCode } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 /** Připojení k trenérovi naskenováním jeho QR kódu (nebo opsáním kódu). */
 export default function Scan() {
@@ -20,12 +21,12 @@ export default function Scan() {
 
   async function join(raw: string) {
     const c = parseTrainerCode(raw);
-    if (!c) { setMsg('Tohle není QR kód trenéra z Posilky.'); return false; }
+    if (!c) { setMsg(tx('Tohle není QR kód trenéra z Posilky.')); return false; }
     setBusy(true); setMsg(null);
     try {
       const name = await joinTrainer(c);
       await refreshProfile();
-      flashNext(`Připojeno k trenérovi ${name} ✓`);
+      flashNext(tx('Připojeno k trenérovi {name} ✓', { name: name }));
       router.back();
       return true;
     } catch (e) {
@@ -45,14 +46,14 @@ export default function Scan() {
 
   return (
     <Screen edges={['bottom']}>
-      <P muted style={{ marginBottom: 12 }}>Namiř fotoaparát na QR kód, který ti ukáže trenér ve své Posilce (Profil nebo Klienti).</P>
+      <P muted style={{ marginBottom: 12 }}>{tx('Namiř fotoaparát na QR kód, který ti ukáže trenér ve své Posilce (Profil nebo Klienti).')}</P>
       <Flash text={msg} kind="bad" />
 
       {!permission ? <Loading /> : !permission.granted ? (
         <View style={{ borderWidth: 3, borderColor: colors.ink, padding: 16, gap: 10 }}>
-          <P bold>Posilka potřebuje přístup k fotoaparátu.</P>
-          <Button kind="primary" title="Povolit fotoaparát" onPress={requestPermission} />
-          {!permission.canAskAgain && <P small muted>Přístup je zakázaný. Povol ho v Nastavení telefonu → Aplikace → Posilka → Oprávnění.</P>}
+          <P bold>{tx('Posilka potřebuje přístup k fotoaparátu.')}</P>
+          <Button kind="primary" title={tx('Povolit fotoaparát')} onPress={requestPermission} />
+          {!permission.canAskAgain && <P small muted>{tx('Přístup je zakázaný. Povol ho v Nastavení telefonu → Aplikace → Posilka → Oprávnění.')}</P>}
         </View>
       ) : (
         <View style={{ borderWidth: 3, borderColor: colors.ink, aspectRatio: 1, overflow: 'hidden', backgroundColor: colors.ink }}>
@@ -60,15 +61,15 @@ export default function Scan() {
             onBarcodeScanned={busy ? undefined : onScanned} />
           {busy && (
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.accent, padding: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>Připojuji…</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{tx('Připojuji…')}</Text>
             </View>
           )}
         </View>
       )}
 
-      <H2>Nebo opiš kód</H2>
-      <Field value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6} placeholder="např. K7Q2MP" />
-      <Button title="Připojit" onPress={() => join(code)} loading={busy} block />
+      <H2>{tx('Nebo opiš kód')}</H2>
+      <Field value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6} placeholder={tx('např. K7Q2MP')} />
+      <Button title={tx('Připojit')} onPress={() => join(code)} loading={busy} block />
     </Screen>
   );
 }

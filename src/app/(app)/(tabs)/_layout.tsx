@@ -4,6 +4,7 @@ import { useMemo, type ComponentProps } from 'react';
 import { PanResponder, View } from 'react-native';
 import { useMe } from '@/lib/auth';
 import { colors } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -66,17 +67,17 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Přehled', tabBarAccessibilityLabel: 'Přehled', tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="clients" options={{ title: 'Klienti', tabBarAccessibilityLabel: 'Klienti', tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
-      <Tabs.Screen name="workouts" options={{ title: 'Tréninky', tabBarAccessibilityLabel: 'Tréninky', tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="progress" options={{ title: 'Pokrok', tabBarAccessibilityLabel: 'Pokrok', tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="food" options={{ title: 'Jídlo', tabBarAccessibilityLabel: 'Jídlo', tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="challenges" options={{ title: 'Výzvy', tabBarAccessibilityLabel: 'Výzvy', tabBarIcon: icon('trophy'), href: trainer ? undefined : null }} />
-      <Tabs.Screen name="calendar" options={{ title: 'Termíny', tabBarAccessibilityLabel: 'Termíny', tabBarIcon: icon('calendar') }} />
-      <Tabs.Screen name="trainers" options={{ title: 'Trenéři', tabBarAccessibilityLabel: 'Trenéři', tabBarIcon: icon('search'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="index" options={{ title: tx('Přehled'), tabBarAccessibilityLabel: tx('Přehled'), tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="clients" options={{ title: tx('Klienti'), tabBarAccessibilityLabel: tx('Klienti'), tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
+      <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer ? undefined : null }} />
+      <Tabs.Screen name="calendar" options={{ title: tx('Termíny'), tabBarAccessibilityLabel: tx('Termíny'), tabBarIcon: icon('calendar') }} />
+      <Tabs.Screen name="trainers" options={{ title: tx('Trenéři'), tabBarAccessibilityLabel: tx('Trenéři'), tabBarIcon: icon('search'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="settings" options={{
-        title: trainer ? 'Profil' : 'Nastavení',
-        tabBarAccessibilityLabel: trainer ? 'Profil' : 'Nastavení',
+        title: trainer ? tx('Profil') : tx('Nastavení'),
+        tabBarAccessibilityLabel: trainer ? tx('Profil') : tx('Nastavení'),
         tabBarIcon: icon(trainer ? 'person' : 'settings-sharp'),
       }} />
     </Tabs>

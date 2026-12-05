@@ -8,8 +8,9 @@ import { useAuth } from '@/lib/auth';
 import {
   ACHIEVEMENTS, achIcon, achName, badgeXp, getTiers, isSpecial, markSeen, progressText, refreshAchievements, shareText, SPECIAL, specialTier,
   tierStyle, type AchKey, type AnyKey, type BadgeState, type Earned, type Tier,
-} from '@/lib/achievements';
+TIER_NAME, } from '@/lib/achievements';
 import { colors, fonts } from '@/theme';
+import { tx } from '@/lib/i18n';
 
 // ---------- odznak ----------
 
@@ -74,18 +75,18 @@ export function BadgeDetail({ state, own }: { state: BadgeState; own: boolean })
             }}>
               {done && <Ionicons name="checkmark" size={14} color={TIER_COLORS[st].fg} />}
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? TIER_COLORS[st].fg : colors.muted }}>
-                {thresholds.length > 1 ? def.amount(t) : 'splněno'}
+                {thresholds.length > 1 ? def.amount(t) : tx('splněno')}
               </Text>
             </View>
           );
         })}
       </View>
-      {state.next !== null && <P small muted style={{ marginTop: 8 }}>Teď: {def.amount(value)}</P>}
+      {state.next !== null && <P small muted style={{ marginTop: 8 }}>{tx('Teď: {v}', { v: def.amount(value) })}</P>}
       {own && level > 0 && (
-        <Pressable onPress={() => share(shareText({ key: def.key, tier: level }, thresholds))} accessibilityRole="button" accessibilityLabel="Sdílet odznak"
+        <Pressable onPress={() => share(shareText({ key: def.key, tier: level }, thresholds))} accessibilityRole="button" accessibilityLabel={tx('Sdílet odznak')}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 10, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
           <Ionicons name="share-social" size={18} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, textTransform: 'uppercase', color: colors.ink }}>Sdílet</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, textTransform: 'uppercase', color: colors.ink }}>{tx('Sdílet')}</Text>
         </Pressable>
       )}
     </View>
@@ -103,15 +104,14 @@ export function NextBadgeCard({ state, onPress }: { state: BadgeState; onPress: 
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <BadgeIcon badgeKey={def.key} tier={null} size={52} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>
-          Další odznak · {tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}
+        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>{tx('Další odznak · {tier}', { tier: TIER_NAME[tier].toLowerCase() })}
         </Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 22, textTransform: 'uppercase', color: colors.ink }}>{title}</Text>
         <View style={{ height: 6, backgroundColor: colors.surface2, marginTop: 6 }}>
           <View style={{ height: 6, width: `${Math.round(state.ratio * 100)}%`, backgroundColor: colors.accent }} />
         </View>
         <P small muted style={{ marginTop: 4 }}>
-          {next === 1 && def.key === 'first_workout' ? def.rule : `${progressText(state)} · zbývá ${def.amount(left)}`}
+          {next === 1 && def.key === 'first_workout' ? def.rule : tx('{p0} · zbývá {p1}', { p0: progressText(state), p1: def.amount(left) })}
         </P>
       </View>
       <Ionicons name="chevron-forward" size={20} color={colors.ink} />
@@ -185,7 +185,7 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
   const special = isSpecial(earned.key);
   const tier: Tier = isSpecial(earned.key) ? specialTier(earned.key) : tierStyle(earned.tier, Math.max(thresholds.length, earned.tier));
   const def = isSpecial(earned.key) ? null : ACHIEVEMENTS[earned.key];
-  const kicker = special ? achName(earned.key) : `Nový odznak · ${tier === 'gold' ? 'zlato' : tier === 'silver' ? 'stříbro' : 'bronz'}`;
+  const kicker = special ? achName(earned.key) : tx('Nový odznak · {tier}', { tier: TIER_NAME[tier].toLowerCase() });
   const title = special ? (earned.label || achName(earned.key)) : achName(earned.key);
   const level = def && thresholds.length > 1 ? def.amount(thresholds[earned.tier - 1] ?? 0) : null;
   const text = special ? (earned.note || (isSpecial(earned.key) ? SPECIAL[earned.key].rule : '')) : def?.rule;
@@ -210,21 +210,21 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
         )}
       </View>
       <View style={{ padding: 24, gap: 10 }}>
-        <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="Pokračovat"
+        <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel={tx('Pokračovat')}
           style={({ pressed }) => [{ backgroundColor: colors.ink, paddingVertical: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
           <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.inverse }}>
-            {rest > 0 ? `Další (${rest})` : 'Pokračovat'}
+            {rest > 0 ? tx('Další ({rest})', { rest: rest }) : tx('Pokračovat')}
           </Text>
         </Pressable>
-        <Pressable onPress={() => share(shareText(earned, thresholds))} accessibilityRole="button" accessibilityLabel="Sdílet odznak"
+        <Pressable onPress={() => share(shareText(earned, thresholds))} accessibilityRole="button" accessibilityLabel={tx('Sdílet odznak')}
           style={({ pressed }) => [{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, paddingVertical: 13 }, pressed && { opacity: 0.7 }]}>
           <Ionicons name="share-social" size={20} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Sdílet</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>{tx('Sdílet')}</Text>
         </Pressable>
         {rest > 0 && (
-          <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel="Zobrazit všechny odznaky"
+          <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel={tx('Zobrazit všechny odznaky')}
             style={({ pressed }) => [{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>Zobrazit všechny</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>{tx('Zobrazit všechny')}</Text>
           </Pressable>
         )}
       </View>
