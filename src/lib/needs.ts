@@ -43,20 +43,22 @@ export type Needs = {
 const round = (n: number, step: number) => Math.round(n / step) * step;
 const bmiWeight = (bmi: number, heightCm: number) => bmi * (heightCm / 100) ** 2;
 
-/** Co chybí k výpočtu (názvy pro větu „Doplň …“) */
-export function missingForNeeds(b: BodyInput): string[] {
+const inRange = (v: number | null | undefined, min: number, max: number) => v != null && Number.isFinite(v) && v >= min && v <= max;
+
+/** Co chybí nebo nedává smysl (názvy pro větu „Doplň …“). Rozepsaný rok „19“ ani výška „1,8“ se nepočítají. */
+export function missingForNeeds(b: BodyInput, year = new Date().getFullYear()): string[] {
   const m: string[] = [];
   if (!b.sex) m.push('pohlaví');
-  if (!b.birth_year) m.push('rok narození');
-  if (!b.height_cm) m.push('výšku');
-  if (!b.weight) m.push('váhu');
+  if (!inRange(b.birth_year, 1920, year - 10)) m.push('rok narození (4 číslice)');
+  if (!inRange(b.height_cm, 100, 250)) m.push('výšku v cm');
+  if (!inRange(b.weight, 20, 400)) m.push('váhu v kg');
   if (!b.activity) m.push('aktivitu');
   if (!b.body_goal) m.push('cíl');
   return m;
 }
 
 export function dailyNeeds(b: BodyInput, year = new Date().getFullYear()): Needs | null {
-  if (missingForNeeds(b).length) return null;
+  if (missingForNeeds(b, year).length) return null;
   const w = b.weight!, h = b.height_cm!, age = year - b.birth_year!;
   const notes: string[] = [];
   let goal = b.body_goal!;
@@ -88,7 +90,7 @@ export function dailyNeeds(b: BodyInput, year = new Date().getFullYear()): Needs
 
   const weekly = Math.round(((kcal - tdee) * 7 / 7700) * 10) / 10;
   let weeks: number | null = null;
-  const t = b.target_weight;
+  const t = inRange(b.target_weight, 20, 400) ? b.target_weight : null;
   if (t && weekly !== 0 && Math.sign(t - w) === Math.sign(weekly) && Math.abs(t - w) >= 0.5) {
     weeks = Math.ceil(Math.abs(t - w) / Math.abs(weekly));
   }
