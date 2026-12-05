@@ -63,6 +63,8 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] **Přidání jídla**: hledání v **Open Food Facts** (české názvy, od 3 znaků, s prodlevou kvůli limitům) + vlastní potraviny + naposledy snězené
 - [x] **Skenování čárového kódu** na obalu (fotoaparát z APK v0.3) → výrobek z Open Food Facts nebo vlastní potravina se stejným kódem
 - [x] Výrobek, který v databázi není → opsat hodnoty z obalu, uloží se jako **vlastní potravina** i s kódem na příště
+- [x] Ve výsledcích hledání jsou u každé potraviny makra na 100 g (B / S / T) vedle kalorií
+- [x] Formulář vlastní potraviny má nahoře tlačítko **Hledat v databázi** (zpět na hledání)
 - [x] **Porce**: gramy, rychlá volba (obvyklá porce, 50–250 g), živý přepočet kcal a maker
 - [x] Kalorie dopočítané z kJ, když v databázi chybí; opravené názvy značek
 - [x] **Denní cíle** (kcal, B/S/T, vláknina, cukry max, voda): nastavuje **trenér** v detailu klienta; klient bez trenéra sám
