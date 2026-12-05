@@ -79,10 +79,12 @@ function MacroRow({ label, value, goal, max, unit = 'g' }: { label: string; valu
  * Jídelníček jednoho dne: souhrn, makra, voda, jídla po chodech.
  * `editable` = klient (přidává a maže); trenér jen čte.
  */
-export function NutritionDay({ clientId, me, date, editable, onGoals }: {
+export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: {
   clientId: string; me: Profile; date: string; editable: boolean;
   /** tlačítko „Nastavit cíle“ (když ho tahle obrazovka smí ukázat) */
   onGoals?: () => void;
+  /** tlačítko „Tělo a cíl“ (výška, váha, cíl → výpočet potřeby) */
+  onBody?: () => void;
 }) {
   const achievements = useAchievements();
   const [msg, setMsg] = useState<string | null>(null);
@@ -123,7 +125,12 @@ export function NutritionDay({ clientId, me, date, editable, onGoals }: {
           {onGoals ? 'Zatím není nastavený denní cíl.' : 'Denní cíl ti nastaví trenér.'}
         </P>
       )}
-      {onGoals && <Button small title={g ? 'Upravit cíle' : 'Nastavit cíle'} onPress={onGoals} style={{ alignSelf: 'flex-start', marginTop: 10 }} />}
+      {(onGoals || onBody) && (
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          {onGoals && <Button small title={g ? 'Upravit cíle' : 'Nastavit cíle'} onPress={onGoals} />}
+          {onBody && <Button small title="Tělo a cíl" onPress={onBody} />}
+        </View>
+      )}
 
       {/* makra */}
       <View style={{ marginTop: 16 }}>

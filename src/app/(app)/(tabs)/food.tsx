@@ -1,28 +1,81 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { Text } from 'react-native';
+import { needsLine } from '@/components/Needs';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
-import { Flash, H1, Screen } from '@/components/ui';
+import { Button, Buttons, Card, Flash, H1, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getProfile, useLoad } from '@/lib/data';
+import { getBody, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { dayOffset } from '@/lib/format';
+import { dailyNeeds, missingForNeeds } from '@/lib/needs';
+import { getGoals, setGoals } from '@/lib/nutrition';
+import { errorText } from '@/lib/supabase';
+import { colors, fonts } from '@/theme';
 
 /** Kalorické tabulky klienta: den, souhrn, voda, jídla. */
 export default function Food() {
   const me = useMe();
   const flash = useFlash();
   const [date, setDate] = useState(dayOffset(0));
-  // cíle si klient nastaví sám jen bez trenéra (jinak je nastavuje trenér)
-  const fresh = useLoad(() => getProfile(me.id), [me.id]);
-  const hasTrainer = !!(fresh.data?.trainer_id ?? me.trainer_id);
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const info = useLoad(async () => {
+    const [body, goals] = await Promise.all([getBody(me.id), getGoals(me.id)]);
+    return { ...body, goals };
+  }, [me.id, version]);
+  const p = info.data?.profile;
+  const hasTrainer = !!(p ? p.trainer_id : me.trainer_id);
+  const goals = info.data?.goals ?? null;
+  // cíle si klient nastaví sám bez trenéra, nebo dokud mu je trenér nenastavil
+  const canSetGoals = !hasTrainer || (!!info.data && (!goals || goals.updated_by === me.id));
+  const input = p ? {
+    sex: p.sex, birth_year: p.birth_year, height_cm: p.height_cm, activity: p.activity,
+    body_goal: p.body_goal, target_weight: p.target_weight != null ? Number(p.target_weight) : null, weight: info.data?.weight,
+  } : null;
+  const needs = input ? dailyNeeds(input) : null;
+  const missing = input ? missingForNeeds(input) : [];
+  const openBody = () => router.push('/body');
 
+  async function useNeeds() {
+    if (!needs) return;
+    setBusy(true);
+    try {
+      await setGoals(me.id, { kcal: needs.kcal, protein: needs.protein, carbs: needs.carbs, fat: needs.fat, fiber: needs.fiber, sugars_max: needs.sugars_max, water_ml: needs.water_ml });
+      flash.show('Denní cíle nastavené podle výpočtu ✓'); setVersion(v => v + 1);
+    } catch (e) { flash.show(errorText(e), 'bad'); } finally { setBusy(false); }
+  }
+
+  const title = { fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase' as const, color: colors.ink };
   return (
     <Screen>
       <H1>Jídlo</H1>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
+      {info.data && !goals && canSetGoals && (
+        needs ? (
+          <Card panel style={{ marginBottom: 14 }}>
+            <Text style={title}>Tvoje denní potřeba</Text>
+            <P small style={{ marginTop: 4 }}>{needsLine(needs)}</P>
+            <Buttons>
+              <Button kind="primary" title="Použít jako denní cíle" onPress={useNeeds} loading={busy} />
+              <Button title="Jak se to počítá" onPress={openBody} />
+            </Buttons>
+          </Card>
+        ) : (
+          <Card panel style={{ marginBottom: 14 }}>
+            <Text style={title}>Kolik čeho potřebuješ?</Text>
+            <P small style={{ marginTop: 4 }}>
+              Zadej výšku, váhu a cíl – spočítáme ti kalorie, bílkoviny, sacharidy, tuky i vodu na den.
+              {missing.length < 6 ? ` Chybí ještě: ${missing.join(', ')}.` : ''}
+            </P>
+            <Buttons><Button kind="primary" title="Zadat výšku, váhu a cíl" onPress={openBody} /></Buttons>
+          </Card>
+        )
+      )}
       <DaySwitcher date={date} onChange={setDate} />
-      <NutritionDay key={date} clientId={me.id} me={me} date={date} editable
-        onGoals={hasTrainer ? undefined : () => router.push({ pathname: '/nutrition-goals', params: { client: me.id } })} />
+      <NutritionDay key={`${date}-${version}`} clientId={me.id} me={me} date={date} editable
+        onGoals={canSetGoals ? () => router.push({ pathname: '/nutrition-goals', params: { client: me.id } }) : undefined}
+        onBody={openBody} />
     </Screen>
   );
 }

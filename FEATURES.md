@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.10 – kapacita trenéra** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.11 – tělo a cíl → denní potřeba v Jídle** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -101,6 +101,20 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Tělo a cíl → kolik čeho jíst (v0.11, bez nového APK)
+- [x] Obrazovka **Tělo a cíl**: pohlaví, rok narození, výška, cíl (zhubnout / udržet / nabrat svaly), počáteční a cílová váha (nepovinná), aktivita (5 úrovní s popisem)
+- [x] Hned pod tím **doporučená denní potřeba**: kalorie, bílkoviny, sacharidy, tuky, vláknina, cukry max, voda + vysvětlení (bazál, výdej, kolik ubíráme / přidáváme, tempo kg za týden, za kolik týdnů k cílové váze)
+- [x] Výpočet: Mifflin–St Jeor × aktivita; hubnutí −20 % (nejvýš −750 kcal, ne pod bazál ani 1 200 / 1 500 kcal), nabírání +10 % (nejvýš +300 kcal); bílkoviny 2 / 1,6 / 1,8 g na kg (při BMI nad 25 z váhy při BMI 25); tuky 27 %; voda 35 ml/kg (+0,5 l při vyšší aktivitě)
+- [x] Upozornění: cílová váha pod BMI 18,5, cíl jde opačným směrem než cílová váha, do 18 let jen udržení váhy
+- [x] Počítá se s posledním vážením z Pokroku; počáteční váha se při prvním zadání zapíše i jako první vážení
+- [x] Uložení rovnou nastaví denní cíle v Jídle (přepínač); odznaky a výzvy za jídlo pak počítají s nimi
+- [x] **Jídlo** samo nabídne „Kolik čeho potřebuješ?“, dokud nejsou cíle; tlačítko Tělo a cíl je u cílů pořád
+- [x] Klient s trenérem si cíle nastaví sám, dokud mu je trenér nenastavil; pak je mění trenér
+- [x] Trenér: v Denních cílech klienta vidí výpočet z údajů klienta („Použít výpočet“) a může klientovi údaje zadat sám
+- [x] Profil klienta → sekce Tělo a cíl
+- [ ] Graf váhy se startem a cílem, „zbývá X kg“
+- [ ] Upozornit, když se váha 3 týdny nehýbe, a nabídnout přepočet
 
 ### Profil trenéra: kapacita (v0.10, bez nového APK)
 - [x] Trenér si v **Upravit veřejný profil → Kapacita (max. klientů)** nastaví, kolik klientů zvládne (1–500); prázdné = bez omezení; pod polem vidí, kolik klientů má teď a kolik zbývá míst

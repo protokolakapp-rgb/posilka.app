@@ -228,3 +228,26 @@ export const allowedDurations = (d: number[] | null | undefined) =>
 /** „45 / 60 / 90 min“ */
 export const fmtDurations = (d: number[] | null | undefined) =>
   d && d.length ? `${[...d].sort((a, b) => a - b).join(' / ')} min` : null;
+
+// ---------- tělo a cíl klienta ----------
+
+export type BodyProfile = Pick<Profile, 'sex' | 'birth_year' | 'height_cm' | 'activity' | 'start_weight' | 'target_weight' | 'body_goal'>;
+
+/** Údaje o těle: klient sám sobě, nebo trenér svému klientovi (první počáteční váha se zapíše i do Pokroku) */
+export async function setBodyProfile(clientId: string, b: BodyProfile) {
+  await unwrap(supabase.rpc('set_body_profile', {
+    p_client: clientId, p_sex: b.sex ?? null, p_birth_year: b.birth_year ?? null, p_height_cm: b.height_cm ?? null,
+    p_activity: b.activity ?? null, p_start_weight: b.start_weight ?? null, p_target_weight: b.target_weight ?? null,
+    p_body_goal: b.body_goal ?? null,
+  }));
+}
+
+/** Profil klienta + poslední vážení (aktuální váha pro výpočet potřeby) */
+export async function getBody(clientId: string) {
+  const [profile, last] = await Promise.all([
+    getProfile(clientId),
+    unwrap<Measurement[]>(supabase.from('measurements').select('*').eq('client_id', clientId).order('date', { ascending: false }).order('created_at', { ascending: false }).limit(1)),
+  ]);
+  const lastWeight = last[0] ? Number(last[0].weight) : null;
+  return { profile, last: last[0] ?? null, weight: lastWeight ?? (profile?.start_weight != null ? Number(profile.start_weight) : null) };
+}
