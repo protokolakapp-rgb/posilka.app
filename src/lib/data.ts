@@ -51,7 +51,7 @@ export async function createProfile(p: { id: string; role: Role; name: string; c
 
 export type ProfilePatch = Partial<Pick<Profile,
   'name' | 'contact' | 'goal' | 'bio' | 'city' | 'gym' | 'specializations' | 'price_per_session' | 'experience_years' |
-  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'listed' | 'leaderboard_opt_in' | 'notify_prefs'>>;
+  'offers_online' | 'offers_in_person' | 'accepting_clients' | 'free_trial' | 'listed' | 'leaderboard_opt_in' | 'notify_prefs' | 'session_durations'>>;
 
 export async function updateMyProfile(id: string, patch: ProfilePatch) {
   await unwrap(supabase.from('profiles').update(patch).eq('id', id).select().single());
@@ -100,6 +100,7 @@ export const searchTrainers = (f: TrainerFilters) =>
     p_in_person: f.inPerson || null,
     p_accepting: f.accepting || null,
     p_free_trial: f.freeTrial || null,
+    p_duration: f.duration ?? null,
   }));
 
 export async function getTrainer(id: string): Promise<TrainerPublic | null> {
@@ -216,3 +217,14 @@ export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]) {
 
   return { data, error, loading, reload };
 }
+
+/** Délky tréninků, ze kterých trenér vybírá v profilu (minuty) */
+export const DURATION_OPTIONS = [30, 45, 60, 75, 90, 120];
+
+/** Délky, které jdou navrhnout: trenérovy, nebo výchozí, když žádné nenastavil */
+export const allowedDurations = (d: number[] | null | undefined) =>
+  d && d.length ? [...d].sort((a, b) => a - b) : [30, 45, 60, 90, 120];
+
+/** „45 / 60 / 90 min“ */
+export const fmtDurations = (d: number[] | null | undefined) =>
+  d && d.length ? `${[...d].sort((a, b) => a - b).join(' / ')} min` : null;

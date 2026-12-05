@@ -2,13 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { conflicts, getClients, getPeople, getProfile, getSessions, proposeSession, useLoad } from '@/lib/data';
+import { allowedDurations, conflicts, getClients, getPeople, getProfile, getSessions, proposeSession, useLoad } from '@/lib/data';
 import { dayName, dayOffset, fmtShort, isValidTime, toTimestamp } from '@/lib/format';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 
 const TIMES = ['06:30', '07:30', '12:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
-const DURATIONS = [30, 45, 60, 90, 120];
 
 export default function SessionNew() {
   const me = useMe();
@@ -24,12 +23,19 @@ export default function SessionNew() {
   const [error, setError] = useState<string | null>(null);
 
   const { data, error: loadError, loading, reload } = useLoad(async () => {
-    if (trainer) return { clients: await getClients(me.id), trainerId: me.id, trainerName: me.name };
+    if (trainer) {
+      const [clients, mine] = await Promise.all([getClients(me.id), getProfile(me.id)]);
+      return { clients, trainerId: me.id, trainerName: me.name, durations: mine?.session_durations ?? null };
+    }
     const fresh = await getProfile(me.id);
     const people = await getPeople();
     const tId = fresh?.trainer_id ?? null;
-    return { clients: [], trainerId: tId, trainerName: tId ? people[tId]?.name ?? '' : '' };
+    const t = tId ? await getProfile(tId).catch(() => null) : null;
+    return { clients: [], trainerId: tId, trainerName: tId ? people[tId]?.name ?? '' : '', durations: t?.session_durations ?? null };
   }, [me.id]);
+  const durations = allowedDurations(data?.durations);
+  // délka mimo nabídku trenéra (např. 60, když dělá jen 45 a 90) → první nabízená
+  const dur = durations.includes(duration) ? duration : durations.includes(60) ? 60 : durations[0];
 
   async function save() {
     if (!data?.trainerId) return;
@@ -41,7 +47,7 @@ export default function SessionNew() {
     setSaving(true); setError(null);
     try {
       const s = await proposeSession({
-        trainer_id: data.trainerId, client_id: cId, start_at, duration,
+        trainer_id: data.trainerId, client_id: cId, start_at, duration: dur,
         place: place.trim() || null, note: note.trim() || null, proposed_by: me.id,
       });
       const clash = trainer ? conflicts(s, await getSessions(me)) : [];
@@ -76,7 +82,9 @@ export default function SessionNew() {
       />
       <Chips label="Čas" options={TIMES.map(t => ({ value: t, label: t }))} value={TIMES.includes(time) ? time : null} onChange={setTime} />
       <Field label="Jiný čas" value={time} onChangeText={setTime} placeholder="HH:MM" keyboardType="numbers-and-punctuation" />
-      <Chips label="Délka" options={DURATIONS.map(m => ({ value: m, label: `${m} min` }))} value={duration} onChange={setDuration} />
+      <Chips label="Délka" options={durations.map(m => ({ value: m, label: `${m} min` }))} value={dur} onChange={setDuration} />
+      {!trainer && data.durations?.length ? <P small muted style={{ marginTop: -8, marginBottom: 10 }}>Délky, které trenér nabízí.</P> : null}
+      {trainer && !data.durations?.length ? <P small muted style={{ marginTop: -8, marginBottom: 10 }}>Které délky děláš, si nastavíš v Profilu → Upravit veřejný profil.</P> : null}
       <Field label="Místo" value={place} onChangeText={setPlace} placeholder="např. Gym Centrum" />
       <Field label="Zpráva" value={note} onChangeText={setNote} multiline placeholder="např. Zaměříme se na techniku dřepu" />
       <Button kind="primary" block title="Odeslat návrh" onPress={save} loading={saving} />

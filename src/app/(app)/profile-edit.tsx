@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, ErrorBox, Field, Flash, H2, ListEnd, Loading, MultiChips, P, Row, Screen, Toggle } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
-import { getProfile, SPECIALIZATIONS, updateMyProfile, useLoad, type ProfilePatch } from '@/lib/data';
+import { DURATION_OPTIONS, getProfile, SPECIALIZATIONS, updateMyProfile, useLoad, type ProfilePatch } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
@@ -30,6 +30,7 @@ function Form({ p }: { p: Profile }) {
   const [accepting, setAccepting] = useState(p.accepting_clients ?? true);
   const [freeTrial, setFreeTrial] = useState(p.free_trial ?? false);
   const [listed, setListed] = useState(p.listed ?? false);
+  const [durations, setDurations] = useState<string[]>((p.session_durations ?? []).map(String));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -43,6 +44,7 @@ function Form({ p }: { p: Profile }) {
       price_per_session: price.trim() ? Math.round(parseNum(price)) : null,
       experience_years: years.trim() ? Math.round(parseNum(years)) : null,
       offers_in_person: inPerson, offers_online: online, accepting_clients: accepting, free_trial: freeTrial, listed,
+      session_durations: durations.map(Number).sort((a, b) => a - b),
     };
     setSaving(true); setMsg(null);
     try {
@@ -77,6 +79,13 @@ function Form({ p }: { p: Profile }) {
         <Field label="Praxe (roky)" value={years} onChangeText={setYears} keyboardType="number-pad" placeholder="např. 5" style={{ flex: 1 }} />
       </Row>
       <Toggle label="Zkušební trénink zdarma" value={freeTrial} onChange={setFreeTrial} />
+      <ListEnd />
+
+      <H2>Délka tréninku</H2>
+      <P small muted style={{ marginBottom: 8 }}>
+        Jaké délky tréninků děláš. Klienti uvidí jen tyhle délky, když ti navrhují termín.{durations.length ? '' : ' Nic nevybráno = jakákoli délka.'}
+      </P>
+      <MultiChips options={DURATION_OPTIONS.map(String)} labels={DURATION_OPTIONS.map(m => `${m} min`)} value={durations} onChange={setDurations} />
       <ListEnd />
 
       <H2>Zaměření</H2>

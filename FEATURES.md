@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.8 – připomínky termínů, odznaky trenérů, posouvání záložek** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.9 – délky tréninků v profilu trenéra** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -101,6 +101,13 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Profil trenéra: délky tréninků (v0.9, bez nového APK)
+- [x] Trenér si v **Upravit veřejný profil → Délka tréninku** vybere, jaké délky dělá (30 / 45 / 60 / 75 / 90 / 120 min); nic nevybráno = jakákoli
+- [x] Klient při návrhu termínu vidí jen nabízené délky (a výchozí je první z nich, když trenér nedělá 60 min); trenér taky jen své
+- [x] Databáze návrh s jinou délkou odmítne („Trenér nabízí tréninky jen v délkách: 45, 60 min.“)
+- [x] Délky jsou na stránce trenéra a v seznamu trenérů jde filtrovat podle délky tréninku
+- [ ] Další nápady na profil: fotka, pracovní doba / volné sloty, adresa posilovny s mapou, odkazy na sociální sítě, certifikáty
 
 ### Fáze 3 dokončená, připomínky, posouvání (v0.8, bez nového APK)
 - [x] **Připomínky termínů**: push oběma stranám den předem (24 h) a hodinu před potvrzeným termínem („Zítra v 18:00 trénink“, „Trénink za chvíli“); posílá databáze (pg_cron každých 5 minut); přesunutý termín se připomene znovu; v Profilu → Upozornění jde vypnout („Připomínky termínů“)
