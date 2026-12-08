@@ -42,6 +42,14 @@ export type Profile = {
   lang?: 'cs' | 'en' | 'uk' | 'ru' | null;
   /** moduly, které si uživatel vypnul (gamification, social) */
   modules_off?: ('gamification' | 'social')[] | null;
+  // komunita (modul Sociální síť); měnit jen přes funkce v src/lib/social.ts
+  nick?: string | null;
+  about?: string | null;
+  privacy?: Record<string, 'public' | 'friends' | 'me'> | null;
+  discoverable?: boolean | null;
+  /** kdy potvrdil/a 15+ a pravidla komunity; null = v komunitě ještě není */
+  social_ok_at?: string | null;
+  friend_code?: string | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

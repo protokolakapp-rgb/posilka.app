@@ -129,6 +129,17 @@ export default function Settings() {
         <Buttons><Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} /></Buttons>
       </>}
 
+      {me.role === 'client' && on.social && <>
+        <H2>{tx('Přátelé')}</H2>
+        <P small muted>
+          {me.nick ? tx('V komunitě jsi jako @{nick}. Kdo co uvidí, nastavíš v profilu.', { nick: me.nick }) : tx('Přidej si kamarády a koukni na jejich rekordy a odznaky.')}
+        </P>
+        <Buttons>
+          <Button kind="primary" title={tx('Přátelé')} onPress={() => router.push('/friends')} />
+          {me.nick ? <Button title={tx('Profil a soukromí')} onPress={() => router.push('/social-profile')} /> : null}
+        </Buttons>
+      </>}
+
       <H2>{tx('Upozornění')}</H2>
       <NotifySettings me={me} />
 
