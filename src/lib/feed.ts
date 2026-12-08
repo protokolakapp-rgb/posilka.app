@@ -19,7 +19,7 @@ export type WorkoutRef = {
 export type BadgeRef = { key: string; tier: number; tiers: number };
 
 export type Post = {
-  id: string; author_id: string; nick: string; name: string; avatar: string | null; photos: string[];
+  id: string; author_id: string; nick: string; name: string; avatar: string | null; photos: string[]; title?: string | null;
   kind: 'text' | 'workout' | 'badge'; body: string | null; ref: Partial<WorkoutRef & BadgeRef>;
   visibility: 'friends' | 'public'; created_at: string; edited_at: string | null;
   /** skryto moderátorem (vidí jen autor) */

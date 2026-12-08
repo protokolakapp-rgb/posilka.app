@@ -2,6 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { BadgeDetail, BadgeTile } from '@/components/Badges';
+import { TitlePicker } from '@/components/Titles';
+import { getRarity, type RarityRow } from '@/lib/titles';
 import { LevelBlock, SpecialList } from '@/components/Gamification';
 import { Button, Buttons, ErrorBox, H1, H2, Loading, P, Screen, Stats } from '@/components/ui';
 import { useMe } from '@/lib/auth';
@@ -22,12 +24,13 @@ export default function Badges() {
   const { on } = useModules();
 
   const { data, error, loading, reload } = useLoad(async () => {
-    const [progress, client] = await Promise.all([getProgress(clientId), own ? Promise.resolve(null) : getProfile(clientId)]);
+    const [progress, client, rarity] = await Promise.all([getProgress(clientId), own ? Promise.resolve(null) : getProfile(clientId),
+      on.gamification && !trainerView ? getRarity().catch(() => [] as RarityRow[]) : Promise.resolve([] as RarityRow[])]);
     // vypnutí trenéři: odznaky vázané na trenéra jen když už je klient má
     const states = badgeStates(progress, trainerView ? TRAINER_KEYS : undefined)
       .filter(s => on.trainers || !TRAINER_BOUND.includes(s.def.key) || s.level > 0);
-    return { states, client, progress };
-  }, [clientId, trainerView, on.trainers]);
+    return { states, client, progress, rarity };
+  }, [clientId, trainerView, on.trainers, on.gamification]);
 
   if (error) return <Screen edges={[]}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={[]}>{loading ? <Loading /> : null}</Screen>;
@@ -43,6 +46,7 @@ export default function Badges() {
       <Stack.Screen options={{ title: own ? tx('ODZNAKY') : (data.client?.name ?? '').toUpperCase() }} />
       {!own && <H1>{tx('Odznaky')}</H1>}
       {!trainerView && <LevelBlock xp={data.progress.xp} />}
+      {own && !trainerView && <TitlePicker />}
       <Stats items={[
         { value: String(kinds).padStart(2, '0'), label: tx('Odznaků z {length}', { length: shown.length }) },
         { value: String(levels).padStart(2, '0'), label: tx('Úrovní z {total}', { total: total }) },
@@ -79,7 +83,7 @@ export default function Badges() {
                   onPress={() => setOpen(o => (o === s.def.key ? null : s.def.key))} />
               ))}
             </View>
-            {sel && <BadgeDetail state={sel} own={own} />}
+            {sel && <BadgeDetail state={sel} own={own} rarity={trainerView ? undefined : data.rarity.filter(r => r.key === sel.def.key)} />}
           </View>
         );
       })}

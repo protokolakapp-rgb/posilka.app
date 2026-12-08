@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
 import { IconBtn } from '@/components/Social';
+import { TitleTag } from '@/components/Titles';
 import { PersonAvatar, PhotoGrid } from '@/components/Media';
 import { Button, Card, Chips, Field, Flash, P } from '@/components/ui';
 import { achName, isKnown, tierStyle } from '@/lib/achievements';
@@ -105,7 +106,10 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           <PersonAvatar name={post.name} path={post.avatar} />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }} numberOfLines={1}>{post.name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink, flexShrink: 1 }} numberOfLines={1}>{post.name}</Text>
+              <TitleTag titleKey={post.title} />
+            </View>
             <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }} numberOfLines={1}>
               @{post.nick} · {when(post.created_at)} · {post.visibility === 'public' ? tx('všichni') : tx('přátelé')}
             </Text>

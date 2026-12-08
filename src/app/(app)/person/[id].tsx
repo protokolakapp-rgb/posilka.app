@@ -6,6 +6,7 @@ import { LevelBlock } from '@/components/Gamification';
 import { PostCard, postKey } from '@/components/Feed';
 import { PersonAvatar } from '@/components/Media';
 import { FriendQr } from '@/components/Social';
+import { TitleTag } from '@/components/Titles';
 import { userPosts, type Post } from '@/lib/feed';
 import { Button, Buttons, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Stats } from '@/components/ui';
 import { achName, isKnown, tierStyle } from '@/lib/achievements';
@@ -46,6 +47,7 @@ export default function PersonPage() {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, color: colors.ink, textTransform: 'uppercase' }}>{p.name}</Text>
           <P muted>@{p.nick} · {tn(p.friends, '{n} přítel|{n} přátelé|{n} přátel')}</P>
+          <TitleTag titleKey={p.title} style={{ marginTop: 4 }} />
         </View>
       </View>
       {p.about ? <P style={{ marginTop: 10 }}>{p.about}</P> : null}

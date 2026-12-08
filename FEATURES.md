@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.20 – výzvy mezi přáteli a žebříčky** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.21 – vzácnost odznaků a tituly** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,14 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Vzácnost odznaků a tituly (v0.21, bez nového APK) – fáze 4b plánu
+- [x] **Vzácnost**: v detailu odznaku „Má ho 12 % sportovců“ a štítek **Běžný / Vzácný / Epický / Legendární / Mýtický** (≥ 40 % / 15–40 / 5–15 / 1–5 / pod 1 %); počítá se z aktivních sportovců (aspoň 1 trénink, gamifikace zapnutá) pro každou úroveň zvlášť
+- [x] Dokud je v Posilce méně než 20 aktivních sportovců, místo procent „Má ho 3 z 8 sportovců“ (procenta by klamala)
+- [x] **Tituly u jména**: Odznaky → Titul u jména – vybrat jeden odemčený, nebo Žádný; zamčené se rozbalí s tím, jak je získat
+- [x] 18 titulů: úrovně (Pravidelný … Legenda), nejvyšší úroveň odznaků (Neúnavný, Tunař, Lamač rekordů, Silák, Dříč, Všestranný, Mistr zápisu, Víkendový válečník), Navrátilec, Novoroční, Lovec výzev (5 splněných výzev s přáteli), Parťák (10 přátel)
+- [x] Titul se ukazuje u jména v příspěvcích, na profilu a v žebříčku; odemčení i nastavení hlídá databáze; s vypnutou gamifikací se neukazuje
+- [ ] Rámeček odznaku podle vzácnosti v mřížce, sezónní odznaky vždy aspoň Epické (fáze 5)
+
 ### Výzvy mezi přáteli a žebříčky (v0.20, bez nového APK) – fáze 4a plánu
 Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žebříček jen se zapnutou gamifikací).
 - [x] **Nová výzva**: šablony (3 tréninky týdně, 20 tréninků, 30 aktivních dní, jídlo 14 dní, 10 tun) nebo vlastní; co se počítá: tréninky, aktivní dny, dny s jídlem, voda, bílkoviny, tuny; délka týden / 2 týdny / 30 dní / 6 týdnů; začátek dnes nebo od pondělí; pro přátele nebo pro všechny
@@ -115,7 +123,7 @@ Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žeb
 - [x] **Žebříček** – dobrovolný: Nikde (výchozí) / Přátelé / Celá Posilka; ostatní vidí jen jméno, přezdívku a číslo
 - [x] Období tento týden / tento měsíc; kategorie **XP**, **Tréninky**, **Pravidelnost** (aktivní dny), **Zlepšení** (o kolik % víc tun za den než v minulém období – šanci má i začátečník)
 - [x] Top 50 + můj řádek zvýrazněný; klepnutí otevře profil
-- [ ] Vzácnost odznaků a tituly (fáze 4b)
+- [x] Vzácnost odznaků a tituly (v0.21)
 - [ ] Sezónní výzvy od Posilky (fáze 5)
 
 ### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
