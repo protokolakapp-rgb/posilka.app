@@ -52,6 +52,8 @@ export type Profile = {
   friend_code?: string | null;
   /** fotka profilu v úložišti (media/<uid>/avatar/…) */
   avatar_path?: string | null;
+  /** dobrovolný žebříček komunity: nikde / přátelé / celá Posilka */
+  ranking?: 'off' | 'friends' | 'public' | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

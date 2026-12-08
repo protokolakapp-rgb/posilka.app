@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.19 – fotky v příspěvcích a fotka profilu** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.20 – výzvy mezi přáteli a žebříčky** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,20 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Výzvy mezi přáteli a žebříčky (v0.20, bez nového APK) – fáze 4a plánu
+Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žebříček jen se zapnutou gamifikací).
+- [x] **Nová výzva**: šablony (3 tréninky týdně, 20 tréninků, 30 aktivních dní, jídlo 14 dní, 10 tun) nebo vlastní; co se počítá: tréninky, aktivní dny, dny s jídlem, voda, bílkoviny, tuny; délka týden / 2 týdny / 30 dní / 6 týdnů; začátek dnes nebo od pondělí; pro přátele nebo pro všechny
+- [x] **Pozvání přátel** při založení i později (push „Výzva od …“, klepnutí otevře výzvu); pozvánka nahoře oranžově, Přijmout / Odmítnout
+- [x] Výzvy přátel a veřejné výzvy – přidat se jedním klepnutím
+- [x] **Detail výzvy**: pořadí účastníků s fotkou, můj postup, kdo je pozvaný, odejít; autor výzvu smaže všem
+- [x] Postup a splnění počítá databáze (jen v termínu výzvy); **+50 XP** za splněnou výzvu, jen když trvala aspoň 7 dní a byli v ní aspoň 2 lidé (ať nejde nahánět XP)
+- [x] Ochrana: start dnes až za 30 dní, délka 3–90 dní, rozumný cíl, nejvýš 5 vlastních běžících výzev, pozvat jde jen přátele (max 30)
+- [x] **Žebříček** – dobrovolný: Nikde (výchozí) / Přátelé / Celá Posilka; ostatní vidí jen jméno, přezdívku a číslo
+- [x] Období tento týden / tento měsíc; kategorie **XP**, **Tréninky**, **Pravidelnost** (aktivní dny), **Zlepšení** (o kolik % víc tun za den než v minulém období – šanci má i začátečník)
+- [x] Top 50 + můj řádek zvýrazněný; klepnutí otevře profil
+- [ ] Vzácnost odznaků a tituly (fáze 4b)
+- [ ] Sezónní výzvy od Posilky (fáze 5)
+
 ### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
 - [x] **Nový příspěvek**: až 4 fotky – vyfotit 📷 nebo vybrat z galerie (víc najednou), náhledy s ✕; příspěvek může být i jen fotka
 - [x] Ve feedu 1 fotka velká, víc v mřížce 2 × 2; klepnutí otevře celou fotku
@@ -176,7 +190,7 @@ Směr: fitness tracker + gamifikace + sociální síť (plán v `claude/posilka-
 - [x] Vypnutí trenéři: nový účet je rovnou sportovec (bez volby role a kódu trenéra); skryté Termíny, Trenéři, plán a žádosti; odznaky vázané na trenéra jen když už jsou získané; denní cíle si každý nastavuje sám
 - [x] Dosavadní trenérský účet uvidí „Účty trenérů jsou dočasně vypnuté“ a může se přepnout na sportovce (jeho klienti zůstanou bez trenéra, data se nesmažou)
 - [x] Databáze hlídá: při vypnutých trenérech nevznikne nový trenér, termín, žádost ani připojení k trenérovi; push upozornění jen z modulů, které má příjemce zapnuté (`module_on`)
-- [ ] Výzvy a žebříček bez trenéra (přátelé, celá Posilka) – fáze 4 plánu
+- [x] Výzvy a žebříček bez trenéra (přátelé, celá Posilka) – v0.20
 
 ### Jazyky: čeština, angličtina, ukrajinština, ruština (v0.13, bez nového APK)
 - [x] Jazyk se poprvé vezme z telefonu (jiný než cs / en / uk / ru → angličtina), přepínač **Jazyk** je v Profilu, na přihlášení a v onboardingu; změna se projeví hned

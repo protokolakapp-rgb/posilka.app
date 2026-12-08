@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { ChallengesSection, RankingSection } from '@/components/Competitions';
 import { PostCard, postKey, ShareSuggestionCard } from '@/components/Feed';
 import { FriendsCard, JoinCommunity } from '@/components/Social';
 import { Button, Chips, Empty, ErrorBox, Flash, H1, Loading, P, Row, Screen } from '@/components/ui';
@@ -9,6 +10,7 @@ import { useLoad } from '@/lib/data';
 import { getFeed, type Post } from '@/lib/feed';
 import { useFlash } from '@/lib/flash';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 import { myFriends } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
 
@@ -16,7 +18,7 @@ import { errorText } from '@/lib/supabase';
 export default function Community() {
   const me = useMe();
   const joined = !!(me.nick && me.social_ok_at);
-  return joined ? <Feed /> : (
+  return joined ? <Sections /> : (
     <Screen>
       <H1>{tx('Komunita')}</H1>
       <JoinCommunity />
@@ -24,7 +26,30 @@ export default function Community() {
   );
 }
 
-function Feed() {
+type Section = 'feed' | 'challenges' | 'ranking';
+
+/** Komunita má tři části: Příspěvky, Výzvy, Žebříček */
+function Sections() {
+  const { on } = useModules();
+  const [section, setSection] = useState<Section>('feed');
+  const flash = useFlash();
+  const options: { value: Section; label: string }[] = [
+    { value: 'feed', label: tx('Příspěvky') },
+    { value: 'challenges', label: tx('Výzvy') },
+    ...(on.gamification ? [{ value: 'ranking' as Section, label: tx('Žebříček') }] : []),
+  ];
+  if (section === 'feed') return <Feed header={<Chips options={options} value={section} onChange={setSection} />} />;
+  return (
+    <Screen>
+      <H1>{tx('Komunita')}</H1>
+      <Chips options={options} value={section} onChange={setSection} />
+      <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
+      {section === 'challenges' ? <ChallengesSection onMsg={m => flash.show(m)} /> : <RankingSection />}
+    </Screen>
+  );
+}
+
+function Feed({ header }: { header: React.ReactNode }) {
   const flash = useFlash();
   const [scope, setScope] = useState<'friends' | 'public'>('friends');
   const [more, setMore] = useState<Post[]>([]);
@@ -54,6 +79,7 @@ function Feed() {
         <H1>{tx('Komunita')}</H1>
         <Button small kind="primary" title={tx('+ Příspěvek')} onPress={() => router.push('/post-new')} />
       </Row>
+      {header}
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       <FriendsCard joined friends={data?.friends ?? null} />
       <ShareSuggestionCard />
