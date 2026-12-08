@@ -3,10 +3,11 @@ import { router, Tabs, useSegments } from 'expo-router';
 import { useMemo, type ComponentProps } from 'react';
 import { PanResponder, View } from 'react-native';
 import { useMe } from '@/lib/auth';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { useAdmin } from '@/lib/admin';
+import { useMessages } from '@/lib/messages';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -33,6 +34,7 @@ export default function TabsLayout() {
   const trainer = me.role === 'trainer';
   const { on } = useModules();
   const admin = useAdmin();
+  const { unread } = useMessages();
   // záložky vypnutých modulů: termíny a trenéři (trenéři), výzvy (gamifikace)
   const hidden = useMemo(() => new Set([
     ...(on.trainers ? [] : ['calendar', 'trainers']),
@@ -81,7 +83,9 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: tx('Přehled'), tabBarAccessibilityLabel: tx('Přehled'), tabBarIcon: icon('home') }} />
       <Tabs.Screen name="clients" options={{ title: tx('Klienti'), tabBarAccessibilityLabel: tx('Klienti'), tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
       <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined }} />
+      <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined,
+        tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.ink, fontFamily: fonts.display, borderWidth: 2, borderColor: colors.ink } }} />
       <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />

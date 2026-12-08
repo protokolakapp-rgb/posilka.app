@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import { reportError } from '../crashlog';
+import { isActiveChatUrl } from './activeChat';
 import { guarded } from './nativeGuard';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
@@ -19,7 +20,11 @@ export const notificationsSupported = true;
 // upozornění se ukáže, i když je aplikace zrovna otevřená
 try {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    handleNotification: async n => {
+      // zpráva z konverzace, která je právě otevřená: nic neukazovat (obrazovka ji načte sama)
+      const quiet = isActiveChatUrl(n.request.content.data?.url);
+      return { shouldShowBanner: !quiet, shouldShowList: !quiet, shouldPlaySound: !quiet, shouldSetBadge: false };
+    },
   });
 } catch (e) {
   reportError(e, false, 'notifications-init');

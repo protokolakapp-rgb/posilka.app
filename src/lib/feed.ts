@@ -32,7 +32,7 @@ export type Comment = { id: string; author_id: string; nick: string; name: strin
 export type ShareSuggestion = WorkoutRef & { workout_id: string };
 
 export type ModItem = {
-  target_kind: 'user' | 'post' | 'comment'; target_id: string; target_user: string | null; nick: string | null; name: string | null;
+  target_kind: 'user' | 'post' | 'comment' | 'message'; target_id: string; target_user: string | null; nick: string | null; name: string | null;
   content: string | null; reasons: ReportReason[]; notes: string[]; reports: number; first_at: string; banned: boolean;
 };
 

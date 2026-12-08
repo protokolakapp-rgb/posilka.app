@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.23 – admin režim** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.24 – zprávy mezi přáteli** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,21 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Zprávy mezi přáteli (v0.24, bez nového APK) – fáze 5b plánu
+Modul Sociální síť. Psát si můžou **jen přátelé** (rozhodnutí Nezmy), zatím jen text a emoji, jen ve dvou.
+- [x] **Komunita → ikona bubliny** (vpravo nahoře) s počtem nepřečtených; číslo i na záložce Komunita dole
+- [x] **Zprávy**: konverzace od nejnovější (poslední zpráva, čas, počet nepřečtených), pod tím „Napsat příteli“ pro přátele bez konverzace
+- [x] **Napsat zprávu** i z profilu přítele
+- [x] Konverzace: bubliny (moje oranžově vpravo), oddělení dnů, „Přečteno“ pod mou poslední zprávou, starší zprávy se načtou posunem nahoru
+- [x] **Živě**: nová zpráva se objeví hned (Supabase Realtime); bez spojení se načítá každých 20 s a po návratu do aplikace
+- [x] Push „jméno: text“ – jen když druhý nemá ode mě nepřečtenou zprávu z posledních 3 minut; když mám konverzaci otevřenou, upozornění se neukáže; vypnout v Upozornění → Zprávy
+- [x] Podržením vlastní zprávy **Smazat zprávu** (u obou „Zpráva smazána“), podržením cizí **Nahlásit zprávu** (důvod + poznámka)
+- [x] **Smazat konverzaci** u sebe (koš nahoře); druhému zůstane, s novou zprávou se zase ukáže
+- [x] Po odebrání z přátel historie zůstane, ale psát nejde („Psát si můžete, jen když jste přátelé.“); zablokovaný člověk konverzaci vůbec nevidí
+- [x] Moderování: nahlášená zpráva v Admin → Nahlášení i s nejvýš 10 předchozími zprávami (víc z konverzace moderátor nevidí); Skrýt = u obou „Skryto moderátorem“
+- [x] Ochrana: nejvýš 30 zpráv za minutu a 1000 za den, zpráva do 2000 znaků; text zpráv se neukládá do logu upozornění; obsah zpráv jde číst jen přes funkce v databázi (Realtime posílá jen id konverzace)
+- [ ] Fotky ve zprávách, sdílení tréninku nebo odznaku, skupinové konverzace
+
 ### Admin režim (v0.23, bez nového APK)
 - [x] Přepínač **Režim: Sportovec ↔ Admin** v Nastavení (ukáže se jen adminům), volba se pamatuje v telefonu
 - [x] V režimu Admin přibude záložka **Admin** (štít) s částmi Přehled, Nahlášení, Uživatelé, Sezóny, Moduly
@@ -149,6 +164,7 @@ Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žeb
 - [x] Vzácnost odznaků a tituly (v0.21)
 - [x] Sezónní výzvy od Posilky (v0.22)
 - [x] Admin režim pro správu komunity a sezón (v0.23)
+- [x] Zprávy mezi přáteli (v0.24)
 
 ### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
 - [x] **Nový příspěvek**: až 4 fotky – vyfotit 📷 nebo vybrat z galerie (víc najednou), náhledy s ✕; příspěvek může být i jen fotka

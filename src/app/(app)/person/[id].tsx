@@ -5,6 +5,7 @@ import { BadgeIcon } from '@/components/Badges';
 import { LevelBlock } from '@/components/Gamification';
 import { PostCard, postKey } from '@/components/Feed';
 import { PersonAvatar } from '@/components/Media';
+import { WriteButton } from '@/components/Messages';
 import { FriendQr } from '@/components/Social';
 import { TitleTag } from '@/components/Titles';
 import { userPosts, type Post } from '@/lib/feed';
@@ -14,6 +15,7 @@ import { useLoad } from '@/lib/data';
 import { flashNext, useFlash } from '@/lib/flash';
 import { fmtNum, fmtShort } from '@/lib/format';
 import { tn, tx, u } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 import {
   blockUser, cancelFriendRequest, personProfile, PRIVACY_ITEMS, privacyOptions, reportReasons, reportUser, respondFriendRequest,
   sendFriendRequest, unfriend, type PersonProfile, type ReportReason,
@@ -134,6 +136,7 @@ export default function PersonPage() {
 }
 
 function RelationPanel({ p, onDone }: { p: PersonProfile; onDone: (msg: string, kind?: 'ok' | 'bad') => void }) {
+  const { on } = useModules();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   async function run(fn: () => Promise<unknown>, msg: string) {
@@ -145,11 +148,14 @@ function RelationPanel({ p, onDone }: { p: PersonProfile; onDone: (msg: string, 
   }
   if (p.relation === 'friend') {
     return (
-      <Row style={{ marginBottom: 8 }}>
-        <P bold style={{ fontSize: 18 }}>{tx('Přátelé ✓')}</P>
-        <Button small kind={confirm ? 'bad' : 'default'} title={confirm ? tx('Opravdu odebrat?') : tx('Odebrat z přátel')} loading={busy}
-          onPress={() => (confirm ? run(() => unfriend(p.id), tx('Odebráno z přátel.')) : setConfirm(true))} />
-      </Row>
+      <View style={{ marginBottom: 8 }}>
+        <Row style={{ marginBottom: 8 }}>
+          <P bold style={{ fontSize: 18 }}>{tx('Přátelé ✓')}</P>
+          <Button small kind={confirm ? 'bad' : 'default'} title={confirm ? tx('Opravdu odebrat?') : tx('Odebrat z přátel')} loading={busy}
+            onPress={() => (confirm ? run(() => unfriend(p.id), tx('Odebráno z přátel.')) : setConfirm(true))} />
+        </Row>
+        {on.social && <WriteButton userId={p.id} onError={m => onDone(m, 'bad')} />}
+      </View>
     );
   }
   if (p.relation === 'incoming') {
