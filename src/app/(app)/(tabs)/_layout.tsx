@@ -5,6 +5,7 @@ import { PanResponder, View } from 'react-native';
 import { useMe } from '@/lib/auth';
 import { colors } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -29,13 +30,19 @@ const ORDER = {
 export default function TabsLayout() {
   const me = useMe();
   const trainer = me.role === 'trainer';
+  const { on } = useModules();
+  // záložky vypnutých modulů: termíny a trenéři (trenéři), výzvy (gamifikace)
+  const hidden = useMemo(() => new Set([
+    ...(on.trainers ? [] : ['calendar', 'trainers']),
+    ...(on.gamification ? [] : ['challenges']),
+  ]), [on.trainers, on.gamification]);
   const segments = useSegments();
   const last = segments[segments.length - 1] as string | undefined;
   const current = !last || last === '(tabs)' ? 'index' : last;
 
   // gesto se vytvoří znovu při změně záložky (pořadí a aktuální záložka jsou v něm „zapečené“)
   const swipe = useMemo(() => {
-    const order: readonly string[] = ORDER[trainer ? 'trainer' : 'client'];
+    const order: readonly string[] = ORDER[trainer ? 'trainer' : 'client'].filter(n => !hidden.has(n));
     const go = (dir: 1 | -1) => {
       const i = order.indexOf(current);
       const next = i < 0 ? undefined : order[i + dir];
@@ -50,7 +57,7 @@ export default function TabsLayout() {
         go(g.dx < 0 ? 1 : -1);
       },
     });
-  }, [current, trainer]);
+  }, [current, trainer, hidden]);
 
   return (
     <View style={{ flex: 1 }} collapsable={false} {...swipe.panHandlers}>
@@ -72,9 +79,9 @@ export default function TabsLayout() {
       <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer ? undefined : null }} />
-      <Tabs.Screen name="calendar" options={{ title: tx('Termíny'), tabBarAccessibilityLabel: tx('Termíny'), tabBarIcon: icon('calendar') }} />
-      <Tabs.Screen name="trainers" options={{ title: tx('Trenéři'), tabBarAccessibilityLabel: tx('Trenéři'), tabBarIcon: icon('search'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />
+      <Tabs.Screen name="calendar" options={{ title: tx('Termíny'), tabBarAccessibilityLabel: tx('Termíny'), tabBarIcon: icon('calendar'), href: hidden.has('calendar') ? null : undefined }} />
+      <Tabs.Screen name="trainers" options={{ title: tx('Trenéři'), tabBarAccessibilityLabel: tx('Trenéři'), tabBarIcon: icon('search'), href: trainer || hidden.has('trainers') ? null : undefined }} />
       <Tabs.Screen name="settings" options={{
         title: trainer ? tx('Profil') : tx('Nastavení'),
         tabBarAccessibilityLabel: trainer ? tx('Profil') : tx('Nastavení'),

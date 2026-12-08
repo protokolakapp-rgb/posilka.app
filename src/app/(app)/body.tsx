@@ -13,6 +13,7 @@ import { errorText } from '@/lib/supabase';
 import type { Measurement, Profile } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 /** Tělo a cíl: klient sám sobě, nebo trenér klientovi. Z údajů se spočítá denní potřeba pro Jídlo. */
 export default function Body() {
@@ -39,7 +40,8 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
   const [start, setStart] = useState(str(p.start_weight ?? last?.weight));
   const [target, setTarget] = useState(str(p.target_weight));
   // klient s trenérem si cíle nastaví sám jen dokud mu je trenér nenastavil
-  const canSetGoals = !self || !p.trainer_id || !goals || goals.updated_by === me.id;
+  const { on } = useModules();
+  const canSetGoals = !self || !on.trainers || !p.trainer_id || !goals || goals.updated_by === me.id;
   const [apply, setApply] = useState(canSetGoals);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);

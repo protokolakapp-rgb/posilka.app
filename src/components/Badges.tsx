@@ -11,6 +11,7 @@ import {
 TIER_NAME, } from '@/lib/achievements';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 // ---------- odznak ----------
 
@@ -129,7 +130,9 @@ export const useAchievements = () => useContext(AchContext);
 
 export function AchievementsProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
-  const isClient = profile?.role === 'client' || profile?.role === 'trainer';   // oslava i pro trenérské odznaky
+  const { on } = useModules();
+  // oslava i pro trenérské odznaky; s vypnutou gamifikací nic
+  const isClient = on.gamification && (profile?.role === 'client' || (profile?.role === 'trainer' && on.trainers));
   const [queue, setQueue] = useState<Earned[]>([]);
   const [tiers, setTiers] = useState<Partial<Record<AchKey, number[]>>>({});
   const running = useRef(false);

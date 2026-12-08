@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.13 – angličtina, ukrajinština, ruština** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.14 – moduly (trenéři vypnutí)** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,18 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Moduly, které jdou zapnout a vypnout (v0.14, bez nového APK)
+Směr: fitness tracker + gamifikace + sociální síť (plán v `claude/posilka-navrh-rozsireni.md`). Části aplikace jsou moduly:
+- **Trenéři** (trenéři, klienti, termíny, žádosti, seznam trenérů, QR) – **teď vypnuto**
+- **Gamifikace** (odznaky, XP a úrovně, výzvy, žebříček, připomínka série) – zapnuto
+- **Sociální síť** (profily, přátelé, feed) – připraveno, zatím vypnuto
+- [x] Vypínač pro celou aplikaci v databázi: Supabase → Table editor → `app_modules` (bez nové verze; aplikace si stav načte při otevření)
+- [x] Gamifikaci a sociální síť si každý může vypnout sám: Nastavení → Části aplikace (data zůstávají, upozornění z vypnuté části nechodí)
+- [x] Vypnutí trenéři: nový účet je rovnou sportovec (bez volby role a kódu trenéra); skryté Termíny, Trenéři, plán a žádosti; odznaky vázané na trenéra jen když už jsou získané; denní cíle si každý nastavuje sám
+- [x] Dosavadní trenérský účet uvidí „Účty trenérů jsou dočasně vypnuté“ a může se přepnout na sportovce (jeho klienti zůstanou bez trenéra, data se nesmažou)
+- [x] Databáze hlídá: při vypnutých trenérech nevznikne nový trenér, termín, žádost ani připojení k trenérovi; push upozornění jen z modulů, které má příjemce zapnuté (`module_on`)
+- [ ] Výzvy a žebříček bez trenéra (přátelé, celá Posilka) – fáze 4 plánu
 
 ### Jazyky: čeština, angličtina, ukrajinština, ruština (v0.13, bez nového APK)
 - [x] Jazyk se poprvé vezme z telefonu (jiný než cs / en / uk / ru → angličtina), přepínač **Jazyk** je v Profilu, na přihlášení a v onboardingu; změna se projeví hned

@@ -7,11 +7,12 @@ import { useAuth } from '@/lib/auth';
 import { updateMyProfile, useLoad } from '@/lib/data';
 import { getLocal, setLocal } from '@/lib/local';
 import { addOpenListener, askPermission, notificationsSupported, openPhoneSettings, permissionState, registerToken } from '@/lib/notifications';
-import { NOTIFY_KINDS, prefOn, type NotifyKind } from '@/lib/notifications.types';
+import { KIND_MODULE, NOTIFY_KINDS, prefOn, type NotifyKind } from '@/lib/notifications.types';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 /** Po přihlášení zaregistruje telefon pro push a klepnutím na upozornění otevře správnou obrazovku. */
 export function NotificationsBridge() {
@@ -74,7 +75,11 @@ export function NotifySettings({ me }: { me: Profile }) {
   const [err, setErr] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const { data: perm, reload } = useLoad(permissionState, []);
-  const kinds = NOTIFY_KINDS.filter(k => k.roles.includes(me.role === 'trainer' ? 'trainer' : 'client'));
+  const { on } = useModules();
+  const kinds = NOTIFY_KINDS.filter(k => k.roles.includes(me.role === 'trainer' ? 'trainer' : 'client'))
+    .filter(k => { const m = KIND_MODULE[k.key]; return !m || on[m]; })
+    // výzvy zatím zakládá jen trenér
+    .filter(k => k.key !== 'challenges' || on.trainers);
 
   async function toggle(k: NotifyKind, v: boolean) {
     const next = { ...prefs, [k]: v };
@@ -104,7 +109,8 @@ export function NotifySettings({ me }: { me: Profile }) {
     </> : null}
     <View style={{ marginTop: 8 }}>
       {kinds.map(k => (
-        <Toggle key={k.key} label={k.label} hint={k.hint} value={prefOn(prefs, k.key)} onChange={v => toggle(k.key, v)} />
+        <Toggle key={k.key} label={k.label} hint={k.key === 'badges' && !on.trainers ? tx('nový odznak') : k.hint}
+          value={prefOn(prefs, k.key)} onChange={v => toggle(k.key, v)} />
       ))}
     </View>
     <Flash text={err} kind="bad" />

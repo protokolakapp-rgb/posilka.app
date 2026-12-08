@@ -40,6 +40,8 @@ export type Profile = {
   body_goal?: 'lose' | 'maintain' | 'gain' | null;
   /** jazyk aplikace (kvůli upozorněním v jazyce příjemce) */
   lang?: 'cs' | 'en' | 'uk' | 'ru' | null;
+  /** moduly, které si uživatel vypnul (gamification, social) */
+  modules_off?: ('gamification' | 'social')[] | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */
