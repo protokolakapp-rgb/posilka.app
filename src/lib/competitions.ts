@@ -33,7 +33,7 @@ export type GroupChallengeDetail = GroupChallenge & { members: GcMember[] };
 export type RankScope = 'friends' | 'public';
 export type RankPeriod = 'week' | 'month';
 export type RankCategory = 'xp' | 'workouts' | 'active_days' | 'progress';
-export type RankRow = { rank: number; user_id: string; nick: string; name: string; avatar: string | null; value: number; me: boolean };
+export type RankRow = { rank: number; user_id: string; nick: string; name: string; avatar: string | null; value: number; me: boolean; title?: string | null };
 
 export const RANK_CATEGORIES: { value: RankCategory; label: string; hint: string }[] = [
   { value: 'xp', get label() { return tx('XP'); }, get hint() { return tx('body za tréninky, jídlo, odznaky, úkoly a výzvy'); } },

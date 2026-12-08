@@ -9,6 +9,8 @@ import {
   ACHIEVEMENTS, achIcon, achName, badgeXp, getTiers, isSpecial, markSeen, progressText, refreshAchievements, shareText, SPECIAL, specialTier,
   tierStyle, type AchKey, type AnyKey, type BadgeState, type Earned, type Tier,
 TIER_NAME, } from '@/lib/achievements';
+import { RarityLine } from '@/components/Titles';
+import type { RarityRow } from '@/lib/titles';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
@@ -57,7 +59,7 @@ export function BadgeTile({ state, onPress, selected }: { state: BadgeState; onP
 }
 
 /** Podrobnosti odznaku: pravidlo a všechny úrovně */
-export function BadgeDetail({ state, own }: { state: BadgeState; own: boolean }) {
+export function BadgeDetail({ state, own, rarity }: { state: BadgeState; own: boolean; rarity?: RarityRow[] }) {
   const { def, thresholds, level, value } = state;
   return (
     <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, padding: 12, marginVertical: 8 }}>
@@ -83,6 +85,7 @@ export function BadgeDetail({ state, own }: { state: BadgeState; own: boolean })
         })}
       </View>
       {state.next !== null && <P small muted style={{ marginTop: 8 }}>{tx('Teď: {v}', { v: def.amount(value) })}</P>}
+      {rarity && <RarityLine rows={rarity} tier={Math.max(level, 1)} />}
       {own && level > 0 && (
         <Pressable onPress={() => share(shareText({ key: def.key, tier: level }, thresholds))} accessibilityRole="button" accessibilityLabel={tx('Sdílet odznak')}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 10, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>

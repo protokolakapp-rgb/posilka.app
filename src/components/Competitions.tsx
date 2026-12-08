@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bar } from '@/components/Gamification';
 import { PersonAvatar } from '@/components/Media';
+import { TitleTag } from '@/components/Titles';
 import { Button, Card, Chips, Empty, ErrorBox, Flash, H2, Loading, P, Row } from '@/components/ui';
 import { daysLeft, leftText } from '@/lib/challenges';
 import {
@@ -127,7 +128,10 @@ export function RankingSection() {
               <PersonAvatar name={r.name} path={r.avatar} size={36} />
               <View style={{ flex: 1 }}>
                 <P bold numberOfLines={1}>{r.name}{r.me ? tx(' (ty)') : ''}</P>
-                <P small muted={!r.me}>@{r.nick}</P>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <P small muted={!r.me}>@{r.nick}</P>
+                  <TitleTag titleKey={r.title} />
+                </View>
               </View>
               <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{rankValue(category, r.value)}</Text>
             </Row>

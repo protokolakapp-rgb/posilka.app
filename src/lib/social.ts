@@ -10,7 +10,7 @@ export type Privacy = Record<PrivacyItem, PrivacyValue>;
 export type Person = { id: string; nick: string; name: string; relation: Relation; xp: number | null; since?: string | null; avatar?: string | null };
 
 export type PersonProfile = {
-  id: string; nick: string; name: string; about: string | null; relation: Relation; friends: number; avatar: string | null;
+  id: string; nick: string; name: string; about: string | null; relation: Relation; friends: number; avatar: string | null; title?: string | null;
   /** položky, které přihlášený nevidí (soukromí) */
   hidden: PrivacyItem[];
   // jen u vlastního profilu
