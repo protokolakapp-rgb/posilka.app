@@ -28,6 +28,7 @@ import type { ErrorBoundaryProps } from 'expo-router';
 import { colors, fonts, setCyrillicFonts } from '@/theme';
 import { rebuildStyles } from '@/components/ui';
 import { getLang, loadLang, onLangChange, tx, type Lang } from '@/lib/i18n';
+import { ModulesProvider } from '@/lib/modules';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -54,7 +55,9 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="dark" />
         {/* bez písem by se na chvíli ukázalo systémové; při chybě načtení jede aplikace dál se systémovým */}
-        {(fontsLoaded || fontError) && lang ? <Gate key={lang} /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
+        <ModulesProvider>
+          {(fontsLoaded || fontError) && lang ? <Gate key={lang} /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
+        </ModulesProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

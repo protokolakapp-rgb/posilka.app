@@ -22,6 +22,7 @@ import { useFlash } from '@/lib/flash';
 import type { Profile, Session, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { tx, u } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
@@ -199,26 +200,27 @@ function TrainerHome({ me }: { me: Profile }) {
 
 function ClientHome({ me }: { me: Profile }) {
   const flash = useFlash();
+  const { on } = useModules();
   const { check } = useAchievements();
   useFocusEffect(useCallback(() => { check(); }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
     const [profile, sessions, people, workouts, measurements, requests, progress, activity] = await Promise.all([
       getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id), getRequests(),
-      getProgress(me.id).catch(() => null), // odznaky nesmí zablokovat přehled
+      on.gamification ? getProgress(me.id).catch(() => null) : Promise.resolve(null), // odznaky nesmí zablokovat přehled
       // hodinky: synchronizace nejvýš jednou za 15 minut, chyba nevadí
       syncActivity(me.id).catch(() => null).then(() => getActivity(me.id, 14)).catch(() => []),
     ]);
     const pendingReq = requests.find(r => r.status === 'pending');
     const [pendingTrainer, challenges] = await Promise.all([
-      pendingReq ? getTrainer(pendingReq.trainer_id) : Promise.resolve(null),
-      clientChallenges().catch(() => []),
+      pendingReq && on.trainers ? getTrainer(pendingReq.trainer_id) : Promise.resolve(null),
+      on.gamification && on.trainers ? clientChallenges().catch(() => []) : Promise.resolve([]),
     ]);
     const badge = progress ? nextBadge(badgeStates(progress)) : null;
     return {
       profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
       activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
     };
-  }, [me.id]);
+  }, [me.id, on.gamification, on.trainers]);
   const [busy, setBusy] = useState<string | null>(null);
 
   // připomínka série na neděli 17:00 – přeplánuje se po každém načtení přehledu (i po uložení tréninku)
@@ -227,11 +229,11 @@ function ClientHome({ me }: { me: Profile }) {
     const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const from = isoDate(monday);
     scheduleStreakReminder({
-      enabled: prefOn(data.profile.notify_prefs, 'streak'),
+      enabled: on.gamification && prefOn(data.profile.notify_prefs, 'streak'),
       workoutsThisWeek: data.workouts.filter(w => w.date >= from).length,
       streakWeeks: data.streakWeeks,
     });
-  }, [data]);
+  }, [data, on.gamification]);
 
   async function join(id: string) {
     setBusy(id);
@@ -260,7 +262,8 @@ function ClientHome({ me }: { me: Profile }) {
         const p = data.profile;
         const upcoming = data.sessions.filter(s => s.status === 'confirmed' && !isPast(s));
         const pending = pendingFor(me.id, data.sessions);
-        const trainer = p.trainer_id ? data.people[p.trainer_id] : null;
+        const trainerId = on.trainers ? p.trainer_id : null;   // vypnutí trenéři: vazba se jen skryje
+        const trainer = trainerId ? data.people[trainerId] : null;
         const lastWeight = data.measurements[data.measurements.length - 1];
         return <>
           <Stats items={[
@@ -283,7 +286,7 @@ function ClientHome({ me }: { me: Profile }) {
               <P small style={{ marginTop: 4 }}>{tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}</P>
             </Card>
           )}
-          {!p.trainer_id && !data.pendingTrainer && (
+          {on.trainers && !p.trainer_id && !data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Ještě nemáš trenéra')}</Text>
               <P small style={{ marginTop: 4 }}>{tx('Najdi si ho v seznamu trenérů, nebo naskenuj QR kód, který ti ukáže.')}</P>
@@ -295,7 +298,7 @@ function ClientHome({ me }: { me: Profile }) {
           )}
 
           <View style={{ height: 12 }} />
-          <PendingPanel sessions={pending} me={me} people={data.people} onChanged={onChanged} />
+          {on.trainers && <PendingPanel sessions={pending} me={me} people={data.people} onChanged={onChanged} />}
 
           {data.activity.length > 0
             ? <ActivitySummary list={data.activity} onPress={() => router.push('/activity')} />
@@ -310,10 +313,10 @@ function ClientHome({ me }: { me: Profile }) {
             <ListEnd />
           </>}
 
-          <Upcoming sessions={upcoming} me={me} people={data.people} onChanged={onChanged} limit={3} />
-          {upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
+          {on.trainers && <Upcoming sessions={upcoming} me={me} people={data.people} onChanged={onChanged} limit={3} />}
+          {on.trainers && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
           <Buttons>
-            {p.trainer_id && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
+            {trainerId && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
             <Button title={tx('+ Zapsat trénink')} onPress={() => router.push('/workout-new')} />
           </Buttons>
 
@@ -322,14 +325,14 @@ function ClientHome({ me }: { me: Profile }) {
             <NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} />
             <ListEnd />
           </>}
-          {p.trainer_id && (
+          {on.gamification && (
             <Buttons>
               <Button title={tx('Všechny odznaky')} onPress={() => router.push('/badges')} />
-              <Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} />
+              {trainerId && <Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} />}
             </Buttons>
           )}
 
-          {p.plan ? <>
+          {trainerId && p.plan ? <>
             <H2>{tx('Plán od trenéra')}</H2>
             <Card><P>{p.plan}</P>{trainer && <P muted small style={{ marginTop: 6 }}>{trainer.name}</P>}</Card>
             <ListEnd />

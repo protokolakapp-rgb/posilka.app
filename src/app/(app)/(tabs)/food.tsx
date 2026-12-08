@@ -13,6 +13,7 @@ import { getGoals, setGoals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 /** Kalorické tabulky klienta: den, souhrn, voda, jídla. */
 export default function Food() {
@@ -26,7 +27,8 @@ export default function Food() {
     return { ...body, goals };
   }, [me.id, version]);
   const p = info.data?.profile;
-  const hasTrainer = !!(p ? p.trainer_id : me.trainer_id);
+  const { on } = useModules();
+  const hasTrainer = on.trainers && !!(p ? p.trainer_id : me.trainer_id);
   const goals = info.data?.goals ?? null;
   // cíle si klient nastaví sám bez trenéra, nebo dokud mu je trenér nenastavil
   const canSetGoals = !hasTrainer || (!!info.data && (!goals || goals.updated_by === me.id));

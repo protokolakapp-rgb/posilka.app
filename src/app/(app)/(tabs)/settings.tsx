@@ -14,11 +14,14 @@ import { versionLabel } from '@/lib/updates';
 import { tx } from '@/lib/i18n';
 import { LanguagePicker } from '@/components/Language';
 import { fmtNum } from '@/lib/format';
+import { useModules } from '@/lib/modules';
+import { ModuleToggles } from '@/components/Modules';
 
 export default function Settings() {
   const me = useMe();
   const { session, refreshProfile, signOut } = useAuth();
   const flash = useFlash();
+  const { on, app } = useModules();
   const [name, setName] = useState(me.name);
   const [contact, setContact] = useState(me.contact ?? '');
   const [code, setCode] = useState('');
@@ -77,7 +80,7 @@ export default function Settings() {
           <P small muted style={{ marginBottom: 12 }}>{tx('Klient v Posilce klepne na „Naskenovat QR“ a hned je tvůj klient.')}</P>
           <TrainerQr code={me.trainer_code} />
         </> : null}
-      </> : <>
+      </> : on.trainers && <>
         <H2>{tx('Trenér')}</H2>
         {error ? <ErrorBox error={error} onRetry={reload} /> : null}
         {loading && !data ? <Loading /> : <>
@@ -111,14 +114,16 @@ export default function Settings() {
         </P>
         <Buttons><Button title={tx('Tělo a cíl')} onPress={() => router.push('/body')} /></Buttons>
 
-        <H2>{tx('Odznaky')}</H2>
-        <P small muted>{tx('Odznaky za pravidelný trénink, termíny, jídlo a vodu.')}</P>
-        <Buttons>
-          <Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} />
-          <Button title={me.leaderboard_opt_in ? tx('Žebříček') : tx('Žebříček (vypnutý)')} onPress={() => router.push('/leaderboard')} />
-        </Buttons>
+        {on.gamification && <>
+          <H2>{tx('Odznaky')}</H2>
+          <P small muted>{on.trainers ? tx('Odznaky za pravidelný trénink, termíny, jídlo a vodu.') : tx('Odznaky za pravidelný trénink, jídlo a vodu.')}</P>
+          <Buttons>
+            <Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} />
+            {on.trainers && <Button title={me.leaderboard_opt_in ? tx('Žebříček') : tx('Žebříček (vypnutý)')} onPress={() => router.push('/leaderboard')} />}
+          </Buttons>
+        </>}
       </>}
-      {me.role === 'trainer' && <>
+      {me.role === 'trainer' && on.gamification && <>
         <H2>{tx('Odznaky')}</H2>
         <P small muted>{tx('Trenérské odznaky: Mentor, Plný kalendář, Vizitka, Hybatel.')}</P>
         <Buttons><Button kind="primary" title={tx('Moje odznaky')} onPress={() => router.push('/badges')} /></Buttons>
@@ -131,6 +136,11 @@ export default function Settings() {
         <H2>{tx('Hodinky')}</H2>
         <WatchPanel clientId={me.id} />
         <Buttons><Button title={tx('Aktivita z hodinek')} onPress={() => router.push('/activity')} /></Buttons>
+      </>}
+
+      {me.role === 'client' && (app.gamification || app.social) && <>
+        <H2>{tx('Části aplikace')}</H2>
+        <ModuleToggles />
       </>}
 
       <H2>{tx('Jazyk')}</H2>

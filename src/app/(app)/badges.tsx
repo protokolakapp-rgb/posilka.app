@@ -5,9 +5,10 @@ import { BadgeDetail, BadgeTile } from '@/components/Badges';
 import { LevelBlock, SpecialList } from '@/components/Gamification';
 import { Button, Buttons, ErrorBox, H1, H2, Loading, P, Screen, Stats } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { badgeStates, getProgress, isSecret, SECTIONS, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
+import { badgeStates, getProgress, isSecret, isSpecial, SECTIONS, TRAINER_BOUND, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
 import { getProfile, useLoad } from '@/lib/data';
 import { tn, tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 /** Odznaky klienta: mřížka po oblastech. Klient vidí svoje, trenér odznaky svého klienta (?client=). */
 export default function Badges() {
@@ -18,11 +19,15 @@ export default function Badges() {
   const trainerView = own && me.role === 'trainer';   // trenér a jeho vlastní (trenérské) odznaky
   const sections = trainerView ? TRAINER_SECTIONS : SECTIONS;
   const [open, setOpen] = useState<AchKey | null>(null);
+  const { on } = useModules();
 
   const { data, error, loading, reload } = useLoad(async () => {
     const [progress, client] = await Promise.all([getProgress(clientId), own ? Promise.resolve(null) : getProfile(clientId)]);
-    return { states: badgeStates(progress, trainerView ? TRAINER_KEYS : undefined), client, progress };
-  }, [clientId, trainerView]);
+    // vypnutí trenéři: odznaky vázané na trenéra jen když už je klient má
+    const states = badgeStates(progress, trainerView ? TRAINER_KEYS : undefined)
+      .filter(s => on.trainers || !TRAINER_BOUND.includes(s.def.key) || s.level > 0);
+    return { states, client, progress };
+  }, [clientId, trainerView, on.trainers]);
 
   if (error) return <Screen edges={[]}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={[]}>{loading ? <Loading /> : null}</Screen>;
@@ -47,8 +52,8 @@ export default function Badges() {
           : own ? tx('Odznaky se počítají samy z toho, co zapíšeš. Klepni na odznak a uvidíš, co je potřeba.')
           : tx('Odznaky se počítají samy ze záznamů klienta. Klepni na odznak pro podrobnosti.')}
       </P>
-      {own && me.trainer_id && <Buttons><Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} /></Buttons>}
-      {!trainerView && <>
+      {own && on.trainers && me.trainer_id && <Buttons><Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} /></Buttons>}
+      {!trainerView && (on.trainers || data.progress.earned.some(e => isSpecial(e.key))) && <>
         <H2>{tx('Od trenéra a výzvy')}</H2>
         <SpecialList earned={data.progress.earned}
           empty={own ? tx('Pochvaly od trenéra, splněné cíle a výzvy se objeví tady.') : tx('Zatím žádná pochvala, splněný cíl ani výzva.')} />

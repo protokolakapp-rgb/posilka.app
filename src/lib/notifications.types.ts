@@ -6,6 +6,12 @@ export type StreakInput = { enabled: boolean; workoutsThisWeek: number; streakWe
 /** Druhy upozornění (klíče v profiles.notify_prefs; chybějící = zapnuto) */
 export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'activity';
 
+/** Druh upozornění → modul, ke kterému patří (vypnutý modul = upozornění se nenabízí ani nechodí) */
+export const KIND_MODULE: Partial<Record<NotifyKind, 'trainers' | 'gamification' | 'social'>> = {
+  sessions: 'trainers', reminders: 'trainers', requests: 'trainers', activity: 'trainers',
+  badges: 'gamification', challenges: 'gamification', streak: 'gamification',
+};
+
 export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles: ('trainer' | 'client')[] }[] = [
   { key: 'sessions', get label() { return tx('Termíny'); }, get hint() { return tx('nový návrh, potvrzení, odmítnutí, zrušení'); }, roles: ['trainer', 'client'] },
   { key: 'reminders', get label() { return tx('Připomínky termínů'); }, get hint() { return tx('den předem a hodinu před potvrzeným termínem'); }, roles: ['trainer', 'client'] },

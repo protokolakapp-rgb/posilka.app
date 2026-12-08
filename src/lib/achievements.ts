@@ -122,6 +122,9 @@ export const ALL_KEYS = SECTIONS.flatMap(s => s.keys);
 export const TRAINER_SECTIONS: { title: string; keys: AchKey[] }[] = [
   { get title() { return tx('Trenér'); }, keys: ['mentor', 'full_calendar', 'profile_card', 'mover'] },
 ];
+/** Odznaky, které dávají smysl jen s trenérem (při vypnutých trenérech se ukážou, jen když už jsou získané) */
+export const TRAINER_BOUND: AchKey[] = ['sessions_done', 'no_excuses', 'loyal_months', 'challenge_hunter'];
+
 export const TRAINER_KEYS = TRAINER_SECTIONS.flatMap(s => s.keys);
 
 /** Zvláštní odznaky bez prahů (fáze 2): každý zisk je další „úroveň“ 1, 2, 3… s vlastním názvem (label). */
