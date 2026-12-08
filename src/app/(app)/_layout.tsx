@@ -6,6 +6,7 @@ import { tx } from '@/lib/i18n';
 import { TrainersOff } from '@/components/Modules';
 import { useMe } from '@/lib/auth';
 import { useModules } from '@/lib/modules';
+import { MessagesProvider } from '@/lib/messages';
 
 export default function AppLayout() {
   const me = useMe();
@@ -14,6 +15,7 @@ export default function AppLayout() {
   if (me.role === 'trainer' && !on.trainers) return <TrainersOff />;
   return (
     <AchievementsProvider>
+    <MessagesProvider>
     <NotificationsBridge />
     <Stack
       screenOptions={{
@@ -40,6 +42,8 @@ export default function AppLayout() {
       <Stack.Screen name="social-profile" options={{ title: tx('MŮJ PROFIL') }} />
       <Stack.Screen name="post-new" options={{ title: tx('NOVÝ PŘÍSPĚVEK'), presentation: 'modal' }} />
       <Stack.Screen name="post/[id]" options={{ title: tx('PŘÍSPĚVEK') }} />
+      <Stack.Screen name="messages" options={{ title: tx('ZPRÁVY') }} />
+      <Stack.Screen name="chat/[id]" options={{ title: '' }} />
       <Stack.Screen name="moderation" options={{ title: tx('NAHLÁŠENÍ') }} />
       <Stack.Screen name="admin-season" options={{ title: tx('SEZÓNA'), presentation: 'modal' }} />
       <Stack.Screen name="challenge/[id]" options={{ title: tx('VÝZVA') }} />
@@ -49,6 +53,7 @@ export default function AppLayout() {
       <Stack.Screen name="activity" options={{ title: tx('AKTIVITA') }} />
       <Stack.Screen name="challenge-new" options={{ title: tx('NOVÁ VÝZVA'), presentation: 'modal' }} />
     </Stack>
+    </MessagesProvider>
     </AchievementsProvider>
   );
 }

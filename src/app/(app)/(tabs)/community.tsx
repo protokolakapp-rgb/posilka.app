@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { ChallengesSection, RankingSection } from '@/components/Competitions';
 import { PostCard, postKey, ShareSuggestionCard } from '@/components/Feed';
+import { MessagesButton } from '@/components/Messages';
 import { FriendsCard, JoinCommunity } from '@/components/Social';
 import { Button, Chips, Empty, ErrorBox, Flash, H1, Loading, P, Row, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
@@ -77,7 +78,10 @@ function Feed({ header }: { header: React.ReactNode }) {
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <Row style={{ marginBottom: 8 }}>
         <H1>{tx('Komunita')}</H1>
-        <Button small kind="primary" title={tx('+ Příspěvek')} onPress={() => router.push('/post-new')} />
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <MessagesButton />
+          <Button small kind="primary" title={tx('+ Příspěvek')} onPress={() => router.push('/post-new')} />
+        </View>
       </Row>
       {header}
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />

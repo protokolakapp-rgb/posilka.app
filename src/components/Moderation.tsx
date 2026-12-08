@@ -6,6 +6,7 @@ import { PhotoGrid } from '@/components/Media';
 import { Button, Card, Empty, ErrorBox, Field, Flash, Loading, P } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { modPostPhotos, modQueue, modResolve, type ModItem } from '@/lib/feed';
+import { modMessageContext } from '@/lib/messages';
 import { tn, tx } from '@/lib/i18n';
 import { reportReasons } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
@@ -33,13 +34,30 @@ function ModPhotos({ postId }: { postId: string }) {
   return data?.length ? <PhotoGrid photos={data} /> : null;
 }
 
+/** Nahlášená soukromá zpráva: nejvýš 10 zpráv před ní, ona zvýrazněná (víc z konverzace moderátor nevidí) */
+function ModMessage({ id }: { id: string }) {
+  const { data } = useLoad(() => modMessageContext(id), [id]);
+  if (!data) return null;
+  return (
+    <View style={{ marginTop: 6, gap: 4 }}>
+      {data.length > 1 && <P small muted>{tx('Předchozí zprávy v konverzaci:')}</P>}
+      {data.map((m, k) => (
+        <P key={k} small={!m.reported} bold={m.reported} muted={!m.reported}>
+          {m.sender}: {m.body ?? '–'}
+        </P>
+      ))}
+    </View>
+  );
+}
+
 function Item({ i, onDone }: { i: ModItem; onDone: (msg: string) => void }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmBan, setConfirmBan] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const labels = reportReasons();
-  const kindLabel = i.target_kind === 'post' ? tx('Příspěvek') : i.target_kind === 'comment' ? tx('Komentář') : tx('Profil');
+  const kindLabel = i.target_kind === 'post' ? tx('Příspěvek') : i.target_kind === 'comment' ? tx('Komentář')
+    : i.target_kind === 'message' ? tx('Soukromá zpráva') : tx('Profil');
 
   async function act(action: 'dismiss' | 'hide' | 'ban') {
     setBusy(true); setErr(null);
@@ -53,7 +71,7 @@ function Item({ i, onDone }: { i: ModItem; onDone: (msg: string) => void }) {
     <Card style={{ marginBottom: 12 }}>
       <P small muted>{kindLabel} · {when(i.first_at)} · {tn(i.reports, '{n} nahlášení|{n} nahlášení|{n} nahlášení')}</P>
       <P bold>{i.name ?? tx('Smazaný účet')}{i.nick ? ` · @${i.nick}` : ''}{i.banned ? ` · ${tx('zablokovaný')}` : ''}</P>
-      {i.content ? <P style={{ marginTop: 6 }}>„{i.content}“</P> : null}
+      {i.target_kind === 'message' ? <ModMessage id={i.target_id} /> : i.content ? <P style={{ marginTop: 6 }}>„{i.content}“</P> : null}
       {i.target_kind === 'post' && <ModPhotos postId={i.target_id} />}
       <P small style={{ marginTop: 6 }}>{i.reasons.map(r => labels.find(l => l.value === r)?.label ?? r).join(', ')}</P>
       {i.notes.map((n, k) => <P key={k} small muted>– {n}</P>)}

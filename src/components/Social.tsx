@@ -18,10 +18,10 @@ import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 
 /** Řádek člověka: iniciály, jméno, @přezdívka, úroveň; vpravo akce */
-export function PersonRow({ p, right, first }: { p: Person; right?: React.ReactNode; first?: boolean }) {
+export function PersonRow({ p, right, first, onPress }: { p: Person; right?: React.ReactNode; first?: boolean; onPress?: () => void }) {
   const lv = p.xp != null ? levelFor(p.xp) : null;
   return (
-    <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button"
+    <Pressable onPress={onPress ?? (() => router.push({ pathname: '/person/[id]', params: { id: p.id } }))} accessibilityRole="button"
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
         borderTopWidth: first ? 0 : 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
       <PersonAvatar name={p.name} path={p.avatar} />
