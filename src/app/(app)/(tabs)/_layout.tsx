@@ -6,6 +6,7 @@ import { useMe } from '@/lib/auth';
 import { colors } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
+import { useAdmin } from '@/lib/admin';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -18,8 +19,8 @@ const icon = (name: IconName) => {
 
 /** Pořadí viditelných záložek (stejné jako na liště) – pro posouvání prstem */
 const ORDER = {
-  trainer: ['index', 'clients', 'challenges', 'calendar', 'settings'],
-  client: ['index', 'workouts', 'community', 'progress', 'food', 'calendar', 'trainers', 'settings'],
+  trainer: ['index', 'clients', 'challenges', 'calendar', 'settings', 'admin'],
+  client: ['index', 'workouts', 'community', 'progress', 'food', 'calendar', 'trainers', 'settings', 'admin'],
 } as const;
 
 /**
@@ -31,12 +32,14 @@ export default function TabsLayout() {
   const me = useMe();
   const trainer = me.role === 'trainer';
   const { on } = useModules();
+  const admin = useAdmin();
   // záložky vypnutých modulů: termíny a trenéři (trenéři), výzvy (gamifikace)
   const hidden = useMemo(() => new Set([
     ...(on.trainers ? [] : ['calendar', 'trainers']),
     ...(on.gamification ? [] : ['challenges']),
     ...(on.social ? [] : ['community']),
-  ]), [on.trainers, on.gamification, on.social]);
+    ...(admin.active ? [] : ['admin']),
+  ]), [on.trainers, on.gamification, on.social, admin.active]);
   const segments = useSegments();
   const last = segments[segments.length - 1] as string | undefined;
   const current = !last || last === '(tabs)' ? 'index' : last;
@@ -89,6 +92,7 @@ export default function TabsLayout() {
         tabBarAccessibilityLabel: trainer ? tx('Profil') : tx('Nastavení'),
         tabBarIcon: icon(trainer ? 'person' : 'settings-sharp'),
       }} />
+      <Tabs.Screen name="admin" options={{ title: tx('Admin'), tabBarAccessibilityLabel: tx('Admin'), tabBarIcon: icon('shield-checkmark'), href: hidden.has('admin') ? null : undefined }} />
     </Tabs>
     </View>
   );

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { NotifySettings } from '@/components/Notifications';
 import { TrainerQr } from '@/components/Trainers';
 import { WatchPanel } from '@/components/Watch';
-import { Button, Buttons, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
+import { Button, Buttons, Chips, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
 import { BODY_GOALS } from '@/lib/needs';
 import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
@@ -15,7 +15,7 @@ import { tx } from '@/lib/i18n';
 import { LanguagePicker } from '@/components/Language';
 import { fmtNum } from '@/lib/format';
 import { DeleteAccount } from '@/components/DeleteAccount';
-import { amIAdmin } from '@/lib/feed';
+import { useAdmin } from '@/lib/admin';
 import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
 
@@ -24,16 +24,16 @@ export default function Settings() {
   const { session, refreshProfile, signOut } = useAuth();
   const flash = useFlash();
   const { on, app } = useModules();
+  const admin = useAdmin();
   const [name, setName] = useState(me.name);
   const [contact, setContact] = useState(me.contact ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'profile' | 'join' | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
-    const [people, requests, fresh, admin] = await Promise.all([getPeople(), getRequests(), getProfile(me.id),
-      on.social ? amIAdmin().catch(() => false) : Promise.resolve(false)]);
-    return { people, requests, fresh, admin };
-  }, [me.id, me.trainer_id, on.social]);
+    const [people, requests, fresh] = await Promise.all([getPeople(), getRequests(), getProfile(me.id)]);
+    return { people, requests, fresh };
+  }, [me.id, me.trainer_id]);
   const trainerId = data?.fresh?.trainer_id ?? me.trainer_id;
   const trainer = trainerId ? data?.people[trainerId] : null;
   const pending = data?.requests.filter(r => r.status === 'pending') ?? [];
@@ -140,8 +140,17 @@ export default function Settings() {
         <Buttons>
           <Button kind="primary" title={tx('Přátelé')} onPress={() => router.push('/friends')} />
           {me.nick ? <Button title={tx('Profil a soukromí')} onPress={() => router.push('/social-profile')} /> : null}
-          {data?.admin ? <Button title={tx('Nahlášení (moderátor)')} onPress={() => router.push('/moderation')} /> : null}
         </Buttons>
+      </>}
+
+      {admin.level && <>
+        <H2>{tx('Režim')}</H2>
+        <Chips options={[{ value: 'athlete', label: tx('Sportovec') }, { value: 'admin', label: admin.level === 'owner' ? tx('Hlavní admin') : tx('Admin') }]}
+          value={admin.mode} onChange={admin.setMode} />
+        <P small muted style={{ marginTop: -4 }}>
+          {admin.mode === 'admin' ? tx('Dole přibyla záložka Admin: přehled, nahlášení, uživatelé, sezóny{owner}.', { owner: admin.level === 'owner' ? tx(' a moduly') : '' })
+            : tx('Aplikace vypadá jako u ostatních. Přepni na Admin pro správu.')}
+        </P>
       </>}
 
       <H2>{tx('Upozornění')}</H2>

@@ -41,6 +41,7 @@ export default function AppLayout() {
       <Stack.Screen name="post-new" options={{ title: tx('NOVÝ PŘÍSPĚVEK'), presentation: 'modal' }} />
       <Stack.Screen name="post/[id]" options={{ title: tx('PŘÍSPĚVEK') }} />
       <Stack.Screen name="moderation" options={{ title: tx('NAHLÁŠENÍ') }} />
+      <Stack.Screen name="admin-season" options={{ title: tx('SEZÓNA'), presentation: 'modal' }} />
       <Stack.Screen name="challenge/[id]" options={{ title: tx('VÝZVA') }} />
       <Stack.Screen name="group-challenge-new" options={{ title: tx('NOVÁ VÝZVA'), presentation: 'modal' }} />
       <Stack.Screen name="badges" options={{ title: tx('ODZNAKY') }} />

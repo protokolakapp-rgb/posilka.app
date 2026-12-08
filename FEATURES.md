@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.22 – sezóny** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.23 – admin režim** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,17 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Admin režim (v0.23, bez nového APK)
+- [x] Přepínač **Režim: Sportovec ↔ Admin** v Nastavení (ukáže se jen adminům), volba se pamatuje v telefonu
+- [x] V režimu Admin přibude záložka **Admin** (štít) s částmi Přehled, Nahlášení, Uživatelé, Sezóny, Moduly
+- [x] Přehled: počet účtů, aktivních za 7 a 30 dní, nových, tréninků, lidí v komunitě, příspěvků, přátelství, v sezóně; otevřená nahlášení jedním klepnutím
+- [x] Nahlášení: moderování se přesunulo z Nastavení sem
+- [x] Uživatelé: hledání podle jména a přezdívky, profil, zablokování v komunitě a odblokování
+- [x] Sezóny: založení, úprava a smazání sezóny (název a popis ve 4 jazycích, ikona, termín, 1–5 cílů) – smazat jde jen sezóna bez účastníků
+- [x] **Hlavní admin** (jen jeden, nastavený přímo v databázi) navíc: vidí e-maily a hledá podle nich, jmenuje a odebírá adminy, blokuje adminy, zapíná moduly (trenéři, gamifikace, komunita) pro všechny
+- [x] Hlavního admina nejde zablokovat ani mu vzít práva; admin nemůže zablokovat sám sebe
+- [x] Všechno přes kontrolované funkce v databázi (`20261209110000_admin.sql`), aplikace tabulky přímo nečte
+
 ### Sezóny (v0.22, bez nového APK) – fáze 5a plánu
 Modul Gamifikace. Sezóna = časově omezená výzva od Posilky se 2–3 cíli, vlastním odznakem, XP a žebříčkem.
 - [x] **Zimní výzva** (8. 12. 2026 – 28. 2. 2027): 30 tréninků, 60 aktivních dní, 50 tun
@@ -137,6 +148,7 @@ Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žeb
 - [x] Top 50 + můj řádek zvýrazněný; klepnutí otevře profil
 - [x] Vzácnost odznaků a tituly (v0.21)
 - [x] Sezónní výzvy od Posilky (v0.22)
+- [x] Admin režim pro správu komunity a sezón (v0.23)
 
 ### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
 - [x] **Nový příspěvek**: až 4 fotky – vyfotit 📷 nebo vybrat z galerie (víc najednou), náhledy s ✕; příspěvek může být i jen fotka
