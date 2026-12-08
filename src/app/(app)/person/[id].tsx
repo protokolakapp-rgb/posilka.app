@@ -4,9 +4,10 @@ import { Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
 import { LevelBlock } from '@/components/Gamification';
 import { PostCard, postKey } from '@/components/Feed';
+import { PersonAvatar } from '@/components/Media';
 import { FriendQr } from '@/components/Social';
 import { userPosts, type Post } from '@/lib/feed';
-import { Avatar, Button, Buttons, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Stats } from '@/components/ui';
+import { Button, Buttons, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Stats } from '@/components/ui';
 import { achName, isKnown, tierStyle } from '@/lib/achievements';
 import { useLoad } from '@/lib/data';
 import { flashNext, useFlash } from '@/lib/flash';
@@ -41,7 +42,7 @@ export default function PersonPage() {
     <Screen edges={['bottom']} onRefresh={reload} refreshing={loading}>
       <Stack.Screen options={{ title: `@${p.nick}` }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar name={p.name} />
+        <PersonAvatar name={p.name} path={p.avatar} size={64} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, color: colors.ink, textTransform: 'uppercase' }}>{p.name}</Text>
           <P muted>@{p.nick} · {tn(p.friends, '{n} přítel|{n} přátelé|{n} přátel')}</P>

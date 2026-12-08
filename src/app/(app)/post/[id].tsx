@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { PostCard, postKey, ReportForm, when } from '@/components/Feed';
+import { PersonAvatar } from '@/components/Media';
 import { IconBtn } from '@/components/Social';
 import { ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
 import { useLoad } from '@/lib/data';
@@ -61,6 +62,7 @@ function CommentRow({ c, onChanged }: { c: Comment; onChanged: (msg?: string) =>
   return (
     <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.lineSoft }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+        <PersonAvatar name={c.name} path={c.avatar} size={34} />
         <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/person/[id]', params: { id: c.author_id } })} accessibilityRole="button">
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink }}>
             {c.name} <Text style={{ fontFamily: fonts.body, color: colors.muted }}>@{c.nick} · {when(c.created_at)}</Text>

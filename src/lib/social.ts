@@ -7,10 +7,10 @@ export type PrivacyItem = 'level' | 'badges' | 'workouts' | 'weight';
 export type PrivacyValue = 'public' | 'friends' | 'me';
 export type Privacy = Record<PrivacyItem, PrivacyValue>;
 
-export type Person = { id: string; nick: string; name: string; relation: Relation; xp: number | null; since?: string | null };
+export type Person = { id: string; nick: string; name: string; relation: Relation; xp: number | null; since?: string | null; avatar?: string | null };
 
 export type PersonProfile = {
-  id: string; nick: string; name: string; about: string | null; relation: Relation; friends: number;
+  id: string; nick: string; name: string; about: string | null; relation: Relation; friends: number; avatar: string | null;
   /** položky, které přihlášený nevidí (soukromí) */
   hidden: PrivacyItem[];
   // jen u vlastního profilu
@@ -81,6 +81,8 @@ export const cancelFriendRequest = (id: string) => rpc<void>('cancel_friend_requ
 export const unfriend = (id: string) => rpc<void>('unfriend', { p_other: id });
 export const blockUser = (id: string) => rpc<void>('block_user', { p_id: id });
 export const unblockUser = (id: string) => rpc<void>('unblock_user', { p_id: id });
+/** Nastaví fotku profilu (null = odebrat); vrátí předchozí cestu ke smazání */
+export const setAvatar = (path: string | null) => rpc<string | null>('set_avatar', { p_path: path });
 export const myBlocks = () => rpc<{ id: string; nick: string; name: string }[]>('my_blocks');
 export const reportUser = (id: string, reason: ReportReason, note: string) =>
   rpc<void>('report_user', { p_id: id, p_reason: reason, p_note: note });
