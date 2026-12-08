@@ -1,0 +1,66 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { when } from '@/components/Feed';
+import { Button, Card, Empty, ErrorBox, Field, Flash, Loading, P, Screen } from '@/components/ui';
+import { useLoad } from '@/lib/data';
+import { modQueue, modResolve, type ModItem } from '@/lib/feed';
+import { tn, tx } from '@/lib/i18n';
+import { reportReasons } from '@/lib/social';
+import { errorText } from '@/lib/supabase';
+
+/** Fronta nahlášení pro moderátory (app_admins). Nejstarší první. */
+export default function Moderation() {
+  const { data, error, loading, reload } = useLoad(() => modQueue(), []);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
+  return (
+    <Screen edges={['bottom']} onRefresh={reload} refreshing={loading && !!data}>
+      <Flash text={msg} />
+      {!data ? <Loading /> : data.length === 0 ? <Empty>{tx('Žádná otevřená nahlášení. 👍')}</Empty>
+        : data.map(i => <Item key={`${i.target_kind}${i.target_id}`} i={i} onDone={m => { setMsg(m); reload(); }} />)}
+      <P small muted style={{ marginTop: 16 }}>
+        {tx('Skrýt = obsah zmizí všem kromě autora, autor dostane upozornění s důvodem. Zablokovat účet = člověk zmizí z komunity a nemůže nic sdílet.')}
+      </P>
+    </Screen>
+  );
+}
+
+function Item({ i, onDone }: { i: ModItem; onDone: (msg: string) => void }) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirmBan, setConfirmBan] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const labels = reportReasons();
+  const kindLabel = i.target_kind === 'post' ? tx('Příspěvek') : i.target_kind === 'comment' ? tx('Komentář') : tx('Profil');
+
+  async function act(action: 'dismiss' | 'hide' | 'ban') {
+    setBusy(true); setErr(null);
+    try {
+      await modResolve(i.target_kind, i.target_id, action, reason);
+      onDone(action === 'dismiss' ? tx('Označeno jako v pořádku.') : action === 'hide' ? tx('Obsah skrytý.') : tx('Účet zablokovaný.'));
+    } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+  }
+
+  return (
+    <Card style={{ marginBottom: 12 }}>
+      <P small muted>{kindLabel} · {when(i.first_at)} · {tn(i.reports, '{n} nahlášení|{n} nahlášení|{n} nahlášení')}</P>
+      <P bold>{i.name ?? tx('Smazaný účet')}{i.nick ? ` · @${i.nick}` : ''}{i.banned ? ` · ${tx('zablokovaný')}` : ''}</P>
+      {i.content ? <P style={{ marginTop: 6 }}>„{i.content}“</P> : null}
+      <P small style={{ marginTop: 6 }}>{i.reasons.map(r => labels.find(l => l.value === r)?.label ?? r).join(', ')}</P>
+      {i.notes.map((n, k) => <P key={k} small muted>– {n}</P>)}
+      <View style={{ height: 8 }} />
+      <Field label={tx('Důvod pro autora (nepovinné)')} value={reason} onChangeText={setReason} placeholder={tx('např. Reklama na doplňky')} />
+      <Flash text={err} kind="bad" />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <Button small title={tx('V pořádku')} onPress={() => act('dismiss')} disabled={busy} />
+        {i.target_kind !== 'user' && <Button small kind="primary" title={tx('Skrýt')} onPress={() => act('hide')} disabled={busy} />}
+        {i.target_user && !i.banned && (
+          <Button small kind="bad" title={confirmBan ? tx('Opravdu zablokovat?') : tx('Zablokovat účet')} disabled={busy}
+            onPress={() => (confirmBan ? act('ban') : setConfirmBan(true))} />
+        )}
+        {i.target_user && <Button small title={tx('Profil')} onPress={() => router.push({ pathname: '/person/[id]', params: { id: i.target_user! } })} />}
+      </View>
+    </Card>
+  );
+}
