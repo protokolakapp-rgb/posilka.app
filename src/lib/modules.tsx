@@ -26,9 +26,11 @@ type Ctx = {
   /** zapnuto pro přihlášeného uživatele (aplikace a jeho volba) */
   on: Modules;
   setUserModule: (key: ModuleKey, enabled: boolean) => Promise<void>;
+  /** znovu načíst vypínače z databáze (po změně v admin režimu) */
+  reload: () => Promise<void>;
 };
 
-const ModulesContext = createContext<Ctx>({ app: DEFAULT, on: DEFAULT, setUserModule: async () => {} });
+const ModulesContext = createContext<Ctx>({ app: DEFAULT, on: DEFAULT, setUserModule: async () => {}, reload: async () => {} });
 
 async function fetchAppModules(): Promise<Modules | null> {
   const { data, error } = await supabase.from('app_modules').select('key, enabled');
@@ -72,7 +74,7 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
     await refreshProfile();
   }, [profile, off, refreshProfile]);
 
-  const value = useMemo(() => ({ app, on, setUserModule }), [app, on, setUserModule]);
+  const value = useMemo(() => ({ app, on, setUserModule, reload }), [app, on, setUserModule, reload]);
   return <ModulesContext.Provider value={value}>{children}</ModulesContext.Provider>;
 }
 
