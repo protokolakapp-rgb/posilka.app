@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bar } from '@/components/Gamification';
 import { PersonAvatar } from '@/components/Media';
+import { SeasonsSection } from '@/components/Seasons';
 import { TitleTag } from '@/components/Titles';
+import { useModules } from '@/lib/modules';
 import { Button, Card, Chips, Empty, ErrorBox, Flash, H2, Loading, P, Row } from '@/components/ui';
 import { daysLeft, leftText } from '@/lib/challenges';
 import {
@@ -58,6 +60,7 @@ export function GcCard({ c, onChanged }: { c: GroupChallenge; onChanged?: (msg: 
 
 /** Komunita → Výzvy: moje + pozvánky, výzvy přátel, veřejné */
 export function ChallengesSection({ onMsg }: { onMsg: (m: string) => void }) {
+  const { on } = useModules();
   const { data, error, loading, reload } = useLoad(async () => {
     const [mine, friends, pub] = await Promise.all([listGroupChallenges('mine'), listGroupChallenges('friends'), listGroupChallenges('public')]);
     return { mine, friends, pub };
@@ -69,6 +72,7 @@ export function ChallengesSection({ onMsg }: { onMsg: (m: string) => void }) {
   const mine = data.mine.filter(c => c.my_status === 'joined');
   return (
     <View>
+      {on.gamification && <SeasonsSection />}
       <Button kind="primary" title={tx('+ Nová výzva')} onPress={() => router.push('/group-challenge-new')} style={{ alignSelf: 'flex-start', marginBottom: 12 }} />
       {invites.length > 0 && <><H2>{tx('Pozvánky · {n}', { n: invites.length })}</H2>{invites.map(c => <GcCard key={c.id} c={c} onChanged={changed} />)}</>}
       <H2>{tx('Moje výzvy')}</H2>
@@ -115,11 +119,12 @@ export function RankingSection() {
       <Flash text={err} kind="bad" />
       {where !== 'off' && <>
         {where === 'public' && <Chips options={[{ value: 'friends', label: tx('Přátelé') }, { value: 'public', label: tx('Celá Posilka') }]} value={scope} onChange={setScope} />}
-        <Chips options={[{ value: 'week', label: tx('Tento týden') }, { value: 'month', label: tx('Tento měsíc') }]} value={period} onChange={setPeriod} />
+        <Chips options={[{ value: 'week', label: tx('Tento týden') }, { value: 'month', label: tx('Tento měsíc') }, { value: 'season', label: tx('Sezóna') }]} value={period} onChange={setPeriod} />
         <Chips options={RANK_CATEGORIES.map(c => ({ value: c.value, label: c.label }))} value={category} onChange={setCategory} />
         <P small muted style={{ marginTop: -4, marginBottom: 8 }}>{cat.hint}</P>
         {error ? <ErrorBox error={error} onRetry={reload} /> : !data ? (loading ? <Loading /> : null) : data.length === 0 ? (
-          <Empty>{category === 'progress' ? tx('Zlepšení se počítá, když máš tréninky v tomto i minulém období.') : tx('Zatím tu nikdo není.')}</Empty>
+          <Empty>{period === 'season' ? tx('Sezónní žebříček je pro účastníky běžící sezóny – přidej se v Komunitě → Výzvy.')
+            : category === 'progress' ? tx('Zlepšení se počítá, když máš tréninky v tomto i minulém období.') : tx('Zatím tu nikdo není.')}</Empty>
         ) : data.map(r => (
           <Pressable key={r.user_id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.user_id } })} accessibilityRole="button">
             <Row style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8, gap: 10,

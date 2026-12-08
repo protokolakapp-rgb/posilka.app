@@ -31,7 +31,7 @@ export type GcMember = {
 export type GroupChallengeDetail = GroupChallenge & { members: GcMember[] };
 
 export type RankScope = 'friends' | 'public';
-export type RankPeriod = 'week' | 'month';
+export type RankPeriod = 'week' | 'month' | 'season';
 export type RankCategory = 'xp' | 'workouts' | 'active_days' | 'progress';
 export type RankRow = { rank: number; user_id: string; nick: string; name: string; avatar: string | null; value: number; me: boolean; title?: string | null };
 

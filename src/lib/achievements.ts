@@ -128,13 +128,14 @@ export const TRAINER_BOUND: AchKey[] = ['sessions_done', 'no_excuses', 'loyal_mo
 export const TRAINER_KEYS = TRAINER_SECTIONS.flatMap(s => s.keys);
 
 /** Zvláštní odznaky bez prahů (fáze 2): každý zisk je další „úroveň“ 1, 2, 3… s vlastním názvem (label). */
-export type SpecialKey = 'kudos' | 'goal_done' | 'challenge';
+export type SpecialKey = 'kudos' | 'goal_done' | 'challenge' | 'season';
 export type AnyKey = AchKey | SpecialKey;
 
 export const SPECIAL: Record<SpecialKey, { name: string; icon: IconName; rule: string }> = {
   kudos: { get name() { return tx('Pochvala od trenéra'); }, icon: 'thumbs-up', get rule() { return tx('Trenér tě pochválil.'); } },
   goal_done: { get name() { return tx('Cíl splněn'); }, icon: 'flag', get rule() { return tx('Trenér potvrdil, že jsi splnil/a svůj cíl.'); } },
   challenge: { get name() { return tx('Výzva splněna'); }, icon: 'ribbon', get rule() { return tx('Dokončil/a jsi výzvu od trenéra.'); } },
+  season: { get name() { return tx('Sezóna splněna'); }, icon: 'snow', get rule() { return tx('Splnil/a jsi všechny cíle sezóny od Posilky.'); } },
 };
 
 export const isSpecial = (k: string): k is SpecialKey => k in SPECIAL;
@@ -176,10 +177,11 @@ export type Progress = {
 export function badgeXp(e: Pick<Earned, 'key' | 'tier'>, tiers: Partial<Record<AchKey, number[]>>) {
   if (e.key === 'kudos') return 0;
   if (e.key === 'challenge' || e.key === 'goal_done') return 100;
-  return e.tier >= (tiers[e.key]?.length ?? 1) ? 100 : 50;
+  if (e.key === 'season') return 150;          // odznak +50 a splněná sezóna +100
+  return e.tier >= (tiers[e.key as AchKey]?.length ?? 1) ? 100 : 50;
 }
 
-/** Styl zvláštního odznaku: cíl a výzva zlato, pochvala stříbro */
+/** Styl zvláštního odznaku: cíl, výzva a sezóna zlato, pochvala stříbro */
 export const specialTier = (k: SpecialKey): Tier => (k === 'kudos' ? 'silver' : 'gold');
 
 // ---------- úrovně podle XP ----------
