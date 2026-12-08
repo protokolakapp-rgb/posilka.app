@@ -1,13 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
+import { PersonAvatar } from '@/components/Media';
 import { CommunityRules, IconBtn } from '@/components/Social';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Toggle } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
 import { getProfile, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
+import { pickPhotos, removeMedia, uploadPhoto } from '@/lib/media';
 import { tx } from '@/lib/i18n';
 import {
-  cleanNick, DEFAULT_PRIVACY, myBlocks, nickValid, PRIVACY_ITEMS, privacyOptions, unblockUser, updateSocialProfile, type Privacy,
+  cleanNick, DEFAULT_PRIVACY, myBlocks, nickValid, PRIVACY_ITEMS, privacyOptions, setAvatar, unblockUser, updateSocialProfile, type Privacy,
 } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
@@ -45,6 +48,27 @@ function Editor({ p, blocks, onChanged }: { p: Profile; blocks: { id: string; ni
     finally { setBusy(false); }
   }
 
+  const [avatar, setAvatarPath] = useState<string | null>(p.avatar_path ?? null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  async function changePhoto(camera: boolean | null) {
+    setMsg(null);
+    try {
+      let path: string | null = null;
+      if (camera !== null) {
+        const got = await pickPhotos({ camera, square: true });
+        if (!got) return;
+        setPhotoBusy(true);
+        path = await uploadPhoto(p.id, 'avatar', got[0]);
+      } else setPhotoBusy(true);
+      const old = await setAvatar(path);
+      if (old && old !== path) await removeMedia([old]).catch(() => {});
+      setAvatarPath(path);
+      await refreshProfile();
+      setMsg({ text: path ? tx('Fotka profilu uložena ✓') : tx('Fotka profilu odebrána.'), kind: 'ok' });
+    } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
+    finally { setPhotoBusy(false); }
+  }
+
   async function unblock(id: string) {
     try { await unblockUser(id); setMsg({ text: tx('Odblokováno.'), kind: 'ok' }); onChanged(); }
     catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
@@ -53,6 +77,17 @@ function Editor({ p, blocks, onChanged }: { p: Profile; blocks: { id: string; ni
   return (
     <Screen edges={['bottom']} footer={<Button kind="primary" block title={tx('Uložit')} onPress={save} loading={busy} />}>
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+        <PersonAvatar name={p.name} path={avatar} size={88} />
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <IconBtn icon="camera" label={tx('Vyfotit fotku profilu')} onPress={() => changePhoto(true)} disabled={photoBusy} />
+            <IconBtn icon="images" label={tx('Vybrat fotku profilu z galerie')} onPress={() => changePhoto(false)} disabled={photoBusy} />
+            {avatar ? <IconBtn icon="trash-outline" label={tx('Odebrat fotku profilu')} onPress={() => changePhoto(null)} disabled={photoBusy} /> : null}
+          </View>
+          <P small muted>{photoBusy ? tx('Nahrávám…') : tx('Fotku profilu vidí lidé v komunitě.')}</P>
+        </View>
+      </View>
       <Field label={tx('Přezdívka')} value={nick} onChangeText={setNick} autoCapitalize="none" autoCorrect={false} maxLength={21} />
       <Field label={tx('O mně (nejvýš 160 znaků)')} value={about} onChangeText={setAbout} multiline maxLength={160}
         placeholder={tx('např. Silový trojboj, cvičím 3× týdně')} />

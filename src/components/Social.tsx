@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { Avatar, Button, Buttons, Card, Field, Flash, P, Toggle } from '@/components/ui';
+import { PersonAvatar } from '@/components/Media';
+import { Button, Buttons, Card, Field, Flash, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { achName, isKnown, levelFor } from '@/lib/achievements';
 import { dayLabel, fmtNum, localDay } from '@/lib/format';
@@ -23,7 +24,7 @@ export function PersonRow({ p, right, first }: { p: Person; right?: React.ReactN
     <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button"
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
         borderTopWidth: first ? 0 : 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
-      <Avatar name={p.name} />
+      <PersonAvatar name={p.name} path={p.avatar} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }} numberOfLines={1}>{p.name}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.muted }} numberOfLines={1}>

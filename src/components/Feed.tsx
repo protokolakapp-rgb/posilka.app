@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
 import { IconBtn } from '@/components/Social';
-import { Avatar, Button, Card, Chips, Field, Flash, P } from '@/components/ui';
+import { PersonAvatar, PhotoGrid } from '@/components/Media';
+import { Button, Card, Chips, Field, Flash, P } from '@/components/ui';
 import { achName, isKnown, tierStyle } from '@/lib/achievements';
 import { useLoad } from '@/lib/data';
 import { deletePost, reactPost, REACTIONS, reportContent, shareSuggestion, type Post, type ReactionKey, type WorkoutRef } from '@/lib/feed';
@@ -102,7 +103,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: post.author_id } })} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <Avatar name={post.name} />
+          <PersonAvatar name={post.name} path={post.avatar} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }} numberOfLines={1}>{post.name}</Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }} numberOfLines={1}>
@@ -115,6 +116,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
 
       {post.hidden && <P small style={{ color: colors.bad, marginTop: 6 }}>{tx('Skryto moderátorem – vidíš ho jen ty.')}</P>}
       {post.body ? <P style={{ marginTop: 8 }} numberOfLines={detail ? undefined : 8}>{post.body}</P> : null}
+      <PhotoGrid photos={post.photos ?? []} />
       {post.kind === 'workout' && <WorkoutBox w={post.ref} />}
       {post.kind === 'badge' && <BadgeBox b={post.ref} />}
 

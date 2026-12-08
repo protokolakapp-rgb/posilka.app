@@ -1,12 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { WorkoutBox } from '@/components/Feed';
+import { PickedThumbs } from '@/components/Media';
+import { IconBtn } from '@/components/Social';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
 import { achName, isKnown } from '@/lib/achievements';
 import { useMe } from '@/lib/auth';
 import { getWorkouts, useLoad } from '@/lib/data';
 import { createPost, shareSuggestion, workoutDraft, type Post, type ShareSuggestion, type WorkoutRef } from '@/lib/feed';
 import { flashNext } from '@/lib/flash';
+import { pickPhotos, removeMedia, uploadPhoto, type Picked } from '@/lib/media';
 import { fmtShort } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { errorText, supabase } from '@/lib/supabase';
@@ -51,6 +55,7 @@ export default function PostNew() {
 function Composer({ workouts, badges, initialWorkout, suggestion }: {
   workouts: Workout[]; badges: { key: string; tier: number }[]; initialWorkout?: string; suggestion: ShareSuggestion | null;
 }) {
+  const me = useMe();
   // rekordy zná databáze (návrh po tréninku); u ostatních tréninků je dopočítá až při zveřejnění
   const preview = (w: Workout) => (suggestion?.workout_id === w.id ? suggestion : basePreview(w));
   const start = initialWorkout ? workouts.find(w => w.id === initialWorkout) : undefined;
@@ -59,17 +64,31 @@ function Composer({ workouts, badges, initialWorkout, suggestion }: {
   const [badge, setBadge] = useState<string | null>(badges[0]?.key ?? null);
   const [body, setBody] = useState(start ? workoutDraft(preview(start)) : '');
   const [visibility, setVisibility] = useState<Post['visibility']>('friends');
+  const [photos, setPhotos] = useState<Picked[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const w = workouts.find(x => x.id === workoutId);
 
+  async function addPhotos(camera: boolean) {
+    setErr(null);
+    try {
+      const got = await pickPhotos({ camera, limit: 4 - photos.length });
+      if (got) setPhotos(old => [...old, ...got].slice(0, 4));
+    } catch (e) { setErr(errorText(e)); }
+  }
+
   async function publish() {
     setBusy(true); setErr(null);
+    const uploaded: string[] = [];
     try {
-      await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null, visibility });
+      for (const p of photos) uploaded.push(await uploadPhoto(me.id, 'posts', p));
+      await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null, visibility, photos: uploaded });
       flashNext(tx('Zveřejněno ✓'));
       router.back();
-    } catch (e) { setErr(errorText(e)); setBusy(false); }
+    } catch (e) {
+      await removeMedia(uploaded).catch(() => {});      // nepovedlo se → nenechat v úložišti sirotky
+      setErr(errorText(e)); setBusy(false);
+    }
   }
 
   const kinds: { value: Kind; label: string }[] = [
@@ -81,11 +100,19 @@ function Composer({ workouts, badges, initialWorkout, suggestion }: {
   return (
     <Screen edges={['bottom']} footer={
       <Button kind="primary" block title={tx('Zveřejnit')} onPress={publish} loading={busy}
-        disabled={(kind === 'text' && !body.trim()) || (kind === 'workout' && !workoutId) || (kind === 'badge' && !badge)} />
+        disabled={(kind === 'text' && !body.trim() && photos.length === 0) || (kind === 'workout' && !workoutId) || (kind === 'badge' && !badge)} />
     }>
       <Flash text={err} kind="bad" />
       <Field label={tx('Co chceš sdílet?')} value={body} onChangeText={setBody} multiline maxLength={1000}
         placeholder={tx('např. Dnes poprvé 100 kg na dřep!')} />
+      <PickedThumbs items={photos} onRemove={i => setPhotos(old => old.filter((_, k) => k !== i))} />
+      {photos.length < 4 && (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 14 }}>
+          <IconBtn icon="camera" label={tx('Vyfotit')} onPress={() => addPhotos(true)} />
+          <IconBtn icon="images" label={tx('Přidat fotky z galerie')} onPress={() => addPhotos(false)} />
+          <P small muted>{photos.length ? tx('Fotky: {n} ze 4', { n: photos.length }) : tx('Fotky (nejvýš 4)')}</P>
+        </View>
+      )}
       {kinds.length > 1 && <Chips label={tx('Příloha')} options={kinds} value={kind} onChange={setKind} />}
       {kind === 'workout' && <>
         <Chips options={workouts.map(x => ({ value: x.id, label: `${fmtShort(x.date)} · ${x.title}` }))} value={workoutId} onChange={id => {

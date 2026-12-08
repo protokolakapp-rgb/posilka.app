@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Card, Field, Flash, P } from '@/components/ui';
-import { useAuth } from '@/lib/auth';
+import { useAuth, useMe } from '@/lib/auth';
+import { removeAllMyMedia } from '@/lib/media';
 import { tx } from '@/lib/i18n';
 import { deleteMyAccount } from '@/lib/social';
 import { errorText, supabase } from '@/lib/supabase';
@@ -9,6 +10,7 @@ import { errorText, supabase } from '@/lib/supabase';
 /** Smazání účtu natrvalo (Nastavení, úplně dole). Potvrzení opsáním slova. */
 export function DeleteAccount() {
   const { signOut } = useAuth();
+  const me = useMe();
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,6 +21,7 @@ export function DeleteAccount() {
   async function del() {
     setBusy(true); setErr(null);
     try {
+      await removeAllMyMedia(me.id).catch(() => {});   // fotky z úložiště (databáze je smazat neumí)
       await deleteMyAccount();
       // účet už neexistuje → odhlásit (když server odmítne, aspoň v telefonu)
       await signOut().catch(() => supabase.auth.signOut({ scope: 'local' }));

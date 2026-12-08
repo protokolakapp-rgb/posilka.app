@@ -1,4 +1,5 @@
 import { tx } from '@/lib/i18n';
+import { removeMedia } from '@/lib/media';
 import type { ReportReason } from '@/lib/social';
 import { supabase } from '@/lib/supabase';
 
@@ -18,7 +19,7 @@ export type WorkoutRef = {
 export type BadgeRef = { key: string; tier: number; tiers: number };
 
 export type Post = {
-  id: string; author_id: string; nick: string; name: string;
+  id: string; author_id: string; nick: string; name: string; avatar: string | null; photos: string[];
   kind: 'text' | 'workout' | 'badge'; body: string | null; ref: Partial<WorkoutRef & BadgeRef>;
   visibility: 'friends' | 'public'; created_at: string; edited_at: string | null;
   /** skryto moderátorem (vidí jen autor) */
@@ -26,7 +27,7 @@ export type Post = {
   reactions: Partial<Record<ReactionKey, number>>; my_reaction: ReactionKey | null; comments: number; mine: boolean;
 };
 
-export type Comment = { id: string; author_id: string; nick: string; name: string; body: string; created_at: string; mine: boolean; can_delete: boolean };
+export type Comment = { id: string; author_id: string; nick: string; name: string; avatar: string | null; body: string; created_at: string; mine: boolean; can_delete: boolean };
 
 export type ShareSuggestion = WorkoutRef & { workout_id: string };
 
@@ -45,9 +46,14 @@ export const getFeed = (scope: 'friends' | 'public', before?: string | null) =>
   rpc<Post[]>('feed', { p_scope: scope, p_before: before ?? null, p_limit: 20 });
 export const userPosts = (id: string) => rpc<Post[]>('user_posts', { p_user: id });
 export const getPost = (id: string) => rpc<Post>('get_post', { p_id: id });
-export const createPost = (p: { kind: Post['kind']; body: string; workoutId?: string | null; badge?: string | null; visibility: Post['visibility'] }) =>
-  rpc<string>('create_post', { p_kind: p.kind, p_body: p.body, p_workout: p.workoutId ?? null, p_badge: p.badge ?? null, p_visibility: p.visibility });
-export const deletePost = (id: string) => rpc<void>('delete_post', { p_id: id });
+export const createPost = (p: { kind: Post['kind']; body: string; workoutId?: string | null; badge?: string | null; visibility: Post['visibility']; photos?: string[] }) =>
+  rpc<string>('create_post', { p_kind: p.kind, p_body: p.body, p_workout: p.workoutId ?? null, p_badge: p.badge ?? null, p_visibility: p.visibility, p_photos: p.photos ?? [] });
+/** Smaže příspěvek i jeho fotky z úložiště */
+export async function deletePost(id: string) {
+  const photos = await rpc<string[] | null>('delete_post', { p_id: id });
+  await removeMedia(photos ?? []).catch(() => {});
+}
+export const modPostPhotos = (id: string) => rpc<string[] | null>('mod_post_photos', { p_id: id });
 export const reactPost = (id: string, emoji: ReactionKey | null) => rpc<void>('react_post', { p_id: id, p_emoji: emoji });
 export const getComments = (id: string) => rpc<Comment[]>('post_comments_list', { p_id: id });
 export const addComment = (id: string, body: string) => rpc<string>('add_comment', { p_id: id, p_body: body });

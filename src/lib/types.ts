@@ -50,6 +50,8 @@ export type Profile = {
   /** kdy potvrdil/a 15+ a pravidla komunity; null = v komunitě ještě není */
   social_ok_at?: string | null;
   friend_code?: string | null;
+  /** fotka profilu v úložišti (media/<uid>/avatar/…) */
+  avatar_path?: string | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */

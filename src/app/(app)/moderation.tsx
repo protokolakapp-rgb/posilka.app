@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { when } from '@/components/Feed';
+import { PhotoGrid } from '@/components/Media';
 import { Button, Card, Empty, ErrorBox, Field, Flash, Loading, P, Screen } from '@/components/ui';
 import { useLoad } from '@/lib/data';
-import { modQueue, modResolve, type ModItem } from '@/lib/feed';
+import { modPostPhotos, modQueue, modResolve, type ModItem } from '@/lib/feed';
 import { tn, tx } from '@/lib/i18n';
 import { reportReasons } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
@@ -24,6 +25,12 @@ export default function Moderation() {
       </P>
     </Screen>
   );
+}
+
+/** Fotky nahlášeného příspěvku (moderátor je vidí vždy) */
+function ModPhotos({ postId }: { postId: string }) {
+  const { data } = useLoad(() => modPostPhotos(postId), [postId]);
+  return data?.length ? <PhotoGrid photos={data} /> : null;
 }
 
 function Item({ i, onDone }: { i: ModItem; onDone: (msg: string) => void }) {
@@ -47,6 +54,7 @@ function Item({ i, onDone }: { i: ModItem; onDone: (msg: string) => void }) {
       <P small muted>{kindLabel} · {when(i.first_at)} · {tn(i.reports, '{n} nahlášení|{n} nahlášení|{n} nahlášení')}</P>
       <P bold>{i.name ?? tx('Smazaný účet')}{i.nick ? ` · @${i.nick}` : ''}{i.banned ? ` · ${tx('zablokovaný')}` : ''}</P>
       {i.content ? <P style={{ marginTop: 6 }}>„{i.content}“</P> : null}
+      {i.target_kind === 'post' && <ModPhotos postId={i.target_id} />}
       <P small style={{ marginTop: 6 }}>{i.reasons.map(r => labels.find(l => l.value === r)?.label ?? r).join(', ')}</P>
       {i.notes.map((n, k) => <P key={k} small muted>– {n}</P>)}
       <View style={{ height: 8 }} />

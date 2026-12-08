@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.18 – komunita: příspěvky, reakce, komentáře, moderování** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.19 – fotky v příspěvcích a fotka profilu** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,16 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
+- [x] **Nový příspěvek**: až 4 fotky – vyfotit 📷 nebo vybrat z galerie (víc najednou), náhledy s ✕; příspěvek může být i jen fotka
+- [x] Ve feedu 1 fotka velká, víc v mřížce 2 × 2; klepnutí otevře celou fotku
+- [x] **Fotka profilu** (Profil a soukromí): vyfotit / z galerie (čtvercový ořez) / odebrat; ukazuje se u jména ve feedu, komentářích, hledání, přátelích a na profilu
+- [x] Fotky se na telefonu zmenší (delší strana 1600 px, profil 600 px) a uloží znovu jako JPEG – **bez EXIF a polohy**
+- [x] Úložiště: soukromý bucket `media` v Supabase (nejvýš 5 MB, jen JPEG/WebP); každý nahrává jen do své složky; fotku příspěvku vidí jen ten, kdo vidí příspěvek, fotku profilu lidé v komunitě; čte se přes odkazy platné 1 hodinu
+- [x] Smazání příspěvku smaže i jeho fotky; smazání účtu smaže všechny tvoje fotky; moderátor vidí fotky nahlášeného příspěvku
+- [x] Oprávnění: fotoaparát (už bylo kvůli QR) a fotky; mikrofon ne
+- [ ] Ořez a otočení fotky v příspěvku, popisky fotek
+
 ### Komunita: příspěvky, reakce, komentáře, moderování (v0.18, bez nového APK) – fáze 3a plánu
 Modul Sociální síť. **Nic se nezveřejní samo** (rozhodnutí Nezmy) – aplikace jen nabídne návrh.
 - [x] Nová záložka **Komunita** (ikona lidí, za Tréninky): Přátelé / Všichni, + Příspěvek, řádek Přátelé, načítání starších
@@ -118,7 +128,7 @@ Modul Sociální síť. **Nic se nezveřejní samo** (rozhodnutí Nezmy) – apl
 - [x] **Nahlásit** příspěvek a komentář (důvod + poznámka)
 - [x] **Moderování v aplikaci**: Nastavení → Přátelé → **Nahlášení (moderátor)** – fronta seskupená podle obsahu; V pořádku / Skrýt (autor dostane upozornění s důvodem – DSA) / Zablokovat účet (zmizí z komunity, nic nesdílí)
 - [x] Moderátor = řádek v Supabase → Table editor → `app_admins` (user_id = id účtu z Authentication → Users)
-- [ ] Fotky v příspěvcích a fotka profilu (nové APK – fáze 3b)
+- [x] Fotky v příspěvcích a fotka profilu (v0.19, APK 0.5.0)
 - [ ] Šablony tréninků a sdílení šablon
 
 ### Aktivita přátel a smazání účtu (v0.17, bez nového APK) – fáze 2b plánu
@@ -141,7 +151,7 @@ Patří do modulu Sociální síť (od teď zapnutý pro všechny; kdo si ho vyp
 - [x] Push „Nová žádost o přátelství“ a „Žádost přijata“ (v jazyce příjemce, klepnutí otevře profil); vypnout v Nastavení → Upozornění → Přátelé
 - [x] Databáze: všechno jen přes funkce, tabulky přátel, blokování a nahlášení nejdou z aplikace číst; SQL testy (soukromí, blokování, odmítnutí, vypnutý modul, anonym)
 - [x] Aktivita přátel na Přehledu a smazání účtu (v0.17)
-- [ ] Fotka profilu (nové APK)
+- [x] Fotka profilu (v0.19)
 
 ### Denní a týdenní úkoly + shrnutí týdne (v0.15, bez nového APK) – fáze 1 plánu
 Patří do modulu Gamifikace (kdo ho má vypnutý, úkoly ani shrnutí nevidí).
