@@ -7,7 +7,7 @@ import { IconBtn } from '@/components/Social';
 import { TitleTag } from '@/components/Titles';
 import { PersonAvatar, PhotoGrid } from '@/components/Media';
 import { Button, Card, Chips, Field, Flash, P } from '@/components/ui';
-import { achName, isKnown, tierStyle } from '@/lib/achievements';
+import { achName, isKnown, isSpecial, specialTier, tierStyle } from '@/lib/achievements';
 import { useLoad } from '@/lib/data';
 import { deletePost, reactPost, REACTIONS, reportContent, shareSuggestion, type Post, type ReactionKey, type WorkoutRef } from '@/lib/feed';
 import { getLocal, setLocal } from '@/lib/local';
@@ -49,7 +49,7 @@ function BadgeBox({ b }: { b: Post['ref'] }) {
   if (!b.key || !isKnown(b.key)) return null;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 8 }}>
-      <BadgeIcon badgeKey={b.key as never} tier={tierStyle(b.tier ?? 1, b.tiers ?? 1)} size={52} />
+      <BadgeIcon badgeKey={b.key as never} tier={isSpecial(b.key) ? specialTier(b.key) : tierStyle(b.tier ?? 1, b.tiers ?? 1)} size={52} />
       <View style={{ flex: 1 }}>
         <P small muted>{tx('Nový odznak')}</P>
         <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{achName(b.key as never)}</Text>

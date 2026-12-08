@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.21 – vzácnost odznaků a tituly** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.22 – sezóny** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,18 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Sezóny (v0.22, bez nového APK) – fáze 5a plánu
+Modul Gamifikace. Sezóna = časově omezená výzva od Posilky se 2–3 cíli, vlastním odznakem, XP a žebříčkem.
+- [x] **Zimní výzva** (8. 12. 2026 – 28. 2. 2027): 30 tréninků, 60 aktivních dní, 50 tun
+- [x] **Novoroční proměna** (leden 2027): 12 tréninků, 25 aktivních dní, 20 dní se zapsaným jídlem (ukáže se 14 dní předem)
+- [x] Na **Přehledu** karta běžící sezóny: dokud se nepřidáš „Přidat se k sezóně“ (✕ = tuhle už nenabízet), pak postup u každého cíle
+- [x] V **Komunitě → Výzvy** nahoře sezóny (i nadcházející a nedávno skončené), počet účastníků a kolik jich splnilo
+- [x] Splnění všech cílů → zvláštní odznak **Sezóna splněna** s názvem sezóny (oslava) a **+150 XP** (odznak 50 + sezóna 100)
+- [x] **Sezónní žebříček**: Komunita → Žebříček → Sezóna (jen účastníci běžící sezóny)
+- [x] Názvy a popisy sezón ve 4 jazycích; s vypnutou gamifikací se sezóny neukazují
+- [x] Nová sezóna = řádek v `seasons` + cíle v `season_goals` (migrace nebo Supabase → Table editor), žádné nové APK
+- [ ] Push při startu sezóny, sezónní tituly, rámeček sezónních odznaků (Epický)
+
 ### Vzácnost odznaků a tituly (v0.21, bez nového APK) – fáze 4b plánu
 - [x] **Vzácnost**: v detailu odznaku „Má ho 12 % sportovců“ a štítek **Běžný / Vzácný / Epický / Legendární / Mýtický** (≥ 40 % / 15–40 / 5–15 / 1–5 / pod 1 %); počítá se z aktivních sportovců (aspoň 1 trénink, gamifikace zapnutá) pro každou úroveň zvlášť
 - [x] Dokud je v Posilce méně než 20 aktivních sportovců, místo procent „Má ho 3 z 8 sportovců“ (procenta by klamala)
@@ -124,7 +136,7 @@ Komunita má teď tři části: **Příspěvky · Výzvy · Žebříček** (Žeb
 - [x] Období tento týden / tento měsíc; kategorie **XP**, **Tréninky**, **Pravidelnost** (aktivní dny), **Zlepšení** (o kolik % víc tun za den než v minulém období – šanci má i začátečník)
 - [x] Top 50 + můj řádek zvýrazněný; klepnutí otevře profil
 - [x] Vzácnost odznaků a tituly (v0.21)
-- [ ] Sezónní výzvy od Posilky (fáze 5)
+- [x] Sezónní výzvy od Posilky (v0.22)
 
 ### Fotky v příspěvcích a fotka profilu (v0.19, **nové APK 0.5.0**) – fáze 3b plánu
 - [x] **Nový příspěvek**: až 4 fotky – vyfotit 📷 nebo vybrat z galerie (víc najednou), náhledy s ✕; příspěvek může být i jen fotka
