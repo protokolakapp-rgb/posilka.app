@@ -26,7 +26,7 @@ import { useModules } from '@/lib/modules';
 import { QuestsCard, RecapCard } from '@/components/Quests';
 import { getQuests, getRecap } from '@/lib/quests';
 import { FriendsCard } from '@/components/Social';
-import { myFriends } from '@/lib/social';
+import { friendsActivity, myFriends } from '@/lib/social';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
@@ -223,14 +223,15 @@ function ClientHome({ me }: { me: Profile }) {
     // úkoly a shrnutí týdne (gamifikace); chyba nesmí zablokovat přehled
     const dow = new Date().getDay();   // 0 = neděle
     const joined = !!(me.nick && me.social_ok_at);
-    const [quests, recap, friends] = await Promise.all([
+    const [quests, recap, friends, friendsAct] = await Promise.all([
       on.gamification ? getQuests().catch(() => []) : Promise.resolve([]),
       on.gamification && (dow === 0 || dow === 1 || dow === 2) ? getRecap().catch(() => null) : Promise.resolve(null),
       on.social && joined ? myFriends().catch(() => null) : Promise.resolve(null),
+      on.social && joined ? friendsActivity(10).catch(() => null) : Promise.resolve(null),
     ]);
     return {
       loadedAt: Date.now(),
-      joined, friends,
+      joined, friends, friendsAct,
       quests, recap: recap ? { week: dow === 0 ? recap.this : recap.last, title: dow === 0 ? tx('Tvůj týden') : tx('Minulý týden') } : null,
       profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
       activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
@@ -290,7 +291,7 @@ function ClientHome({ me }: { me: Profile }) {
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
           {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
           <QuestsCard quests={data.quests} now={data.loadedAt} />
-          {on.social && <FriendsCard joined={data.joined} friends={data.friends} />}
+          {on.social && <FriendsCard joined={data.joined} friends={data.friends} activity={data.friendsAct} />}
           <NotifyPrompt role="client" />
 
           {p.goal ? <>
