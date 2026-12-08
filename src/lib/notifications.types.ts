@@ -4,12 +4,12 @@ export type PermState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 export type StreakInput = { enabled: boolean; workoutsThisWeek: number; streakWeeks: number };
 
 /** Druhy upozornění (klíče v profiles.notify_prefs; chybějící = zapnuto) */
-export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'activity';
+export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'recap' | 'activity';
 
 /** Druh upozornění → modul, ke kterému patří (vypnutý modul = upozornění se nenabízí ani nechodí) */
 export const KIND_MODULE: Partial<Record<NotifyKind, 'trainers' | 'gamification' | 'social'>> = {
   sessions: 'trainers', reminders: 'trainers', requests: 'trainers', activity: 'trainers',
-  badges: 'gamification', challenges: 'gamification', streak: 'gamification',
+  badges: 'gamification', challenges: 'gamification', streak: 'gamification', recap: 'gamification',
 };
 
 export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles: ('trainer' | 'client')[] }[] = [
@@ -20,6 +20,7 @@ export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles
   { key: 'badges', get label() { return tx('Nové odznaky'); }, get hint() { return tx('nový trenérský odznak (Mentor, Plný kalendář…)'); }, roles: ['trainer'] },
   { key: 'challenges', get label() { return tx('Nové výzvy'); }, get hint() { return tx('trenér vyhlásil výzvu'); }, roles: ['client'] },
   { key: 'streak', get label() { return tx('Připomínka série'); }, get hint() { return tx('v neděli v 17:00, když ti chybí trénink do série'); }, roles: ['client'] },
+  { key: 'recap', get label() { return tx('Shrnutí týdne'); }, get hint() { return tx('v neděli v 19:00: tréninky, rekordy, XP'); }, roles: ['client'] },
   { key: 'activity', get label() { return tx('Aktivita klientů'); }, get hint() { return tx('klient splnil výzvu nebo získal zlatý odznak'); }, roles: ['trainer'] },
 ];
 

@@ -23,6 +23,8 @@ import type { Profile, Session, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
+import { QuestsCard, RecapCard } from '@/components/Quests';
+import { getQuests, getRecap } from '@/lib/quests';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
@@ -216,7 +218,15 @@ function ClientHome({ me }: { me: Profile }) {
       on.gamification && on.trainers ? clientChallenges().catch(() => []) : Promise.resolve([]),
     ]);
     const badge = progress ? nextBadge(badgeStates(progress)) : null;
+    // úkoly a shrnutí týdne (gamifikace); chyba nesmí zablokovat přehled
+    const dow = new Date().getDay();   // 0 = neděle
+    const [quests, recap] = await Promise.all([
+      on.gamification ? getQuests().catch(() => []) : Promise.resolve([]),
+      on.gamification && (dow === 0 || dow === 1 || dow === 2) ? getRecap().catch(() => null) : Promise.resolve(null),
+    ]);
     return {
+      loadedAt: Date.now(),
+      quests, recap: recap ? { week: dow === 0 ? recap.this : recap.last, title: dow === 0 ? tx('Tvůj týden') : tx('Minulý týden') } : null,
       profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
       activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
     };
@@ -273,6 +283,8 @@ function ClientHome({ me }: { me: Profile }) {
           ]} />
 
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
+          {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
+          <QuestsCard quests={data.quests} now={data.loadedAt} />
           <NotifyPrompt role="client" />
 
           {p.goal ? <>
