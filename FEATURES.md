@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.15 – denní a týdenní úkoly, shrnutí týdne** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.16 – přátelé, profil v komunitě, soukromí** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,21 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Přátelé, profil v komunitě, soukromí (v0.16, bez nového APK) – fáze 2 plánu
+Patří do modulu Sociální síť (od teď zapnutý pro všechny; kdo si ho vypne, zmizí z hledání a přátelé ho nevidí).
+- [x] **Vstup do komunity** (Přehled → karta „Cvič s přáteli“, nebo Nastavení → Přátelé): přezdívka @jmeno (3–20 znaků, hned ukáže, jestli je volná), potvrzení **15+ a pravidel komunity** (pravidla jdou rozbalit)
+- [x] **Hledání** podle přezdívky nebo jména; kdo nechce, vypne „Najdou mě podle přezdívky“ a přidat ho jde jen QR kódem / kódem z pozvánky
+- [x] **Žádost o přátelství**: odeslat, zrušit, přijmout ✓ / odmítnout ✕; vzájemná žádost = rovnou přátelé; odmítnutí se odesílateli neprozradí a nejde to posílat pořád znovu; nejvýš 30 žádostí za den
+- [x] **QR kód a pozvánka**: Můj profil → QR kód + 8místný kód, tlačítko Pozvat přítele (sdílení zprávy s přezdívkou a kódem); Naskenovat QR otevře profil kamaráda
+- [x] **Profil člověka**: jméno, @přezdívka, popis, počet přátel, úroveň a XP, odznaky, tréninky (celkem, za 30 dní, posledních 5 s tunami), rekordy, váha (od začátku, cíl) – jen to, co dovolí soukromí; „Nesdílí s tebou: …“
+- [x] **Soukromí po položkách** (Profil a soukromí): úroveň a XP, odznaky, tréninky a rekordy, váha – Všichni / Přátelé / Jen já. Výchozí: úroveň všichni, odznaky a tréninky přátelé, **váha jen já**; jídlo se nesdílí vůbec
+- [x] **Blokování**: zmizí z přátel, nenajde tě, neuvidí profil, nepošle žádost; nic se mu neoznámí; seznam zablokovaných s odblokováním
+- [x] **Nahlášení** s důvodem (obtěžování, nevhodný obsah, spam, falešný účet, jiné) a poznámkou; řeší se v Supabase → Table editor → `reports` (status resolved / dismissed); nejvýš 20 za den
+- [x] Přehled: dokud nejsi v komunitě, karta „Cvič s přáteli“ (jde zavřít ✕); pak oranžově čekající žádosti, jinak řádek „Přátelé · n“
+- [x] Push „Nová žádost o přátelství“ a „Žádost přijata“ (v jazyce příjemce, klepnutí otevře profil); vypnout v Nastavení → Upozornění → Přátelé
+- [x] Databáze: všechno jen přes funkce, tabulky přátel, blokování a nahlášení nejdou z aplikace číst; SQL testy (soukromí, blokování, odmítnutí, vypnutý modul, anonym)
+- [ ] Aktivita přátel na Přehledu (fáze 2b), fotka profilu (nové APK), smazání účtu (před feedem)
+
 ### Denní a týdenní úkoly + shrnutí týdne (v0.15, bez nového APK) – fáze 1 plánu
 Patří do modulu Gamifikace (kdo ho má vypnutý, úkoly ani shrnutí nevidí).
 - [x] Na Přehledu sekce **Úkoly**: každý den 3 úkoly, každý týden (od pondělí) 3 úkoly
@@ -121,7 +136,7 @@ Patří do modulu Gamifikace (kdo ho má vypnutý, úkoly ani shrnutí nevidí).
 Směr: fitness tracker + gamifikace + sociální síť (plán v `claude/posilka-navrh-rozsireni.md`). Části aplikace jsou moduly:
 - **Trenéři** (trenéři, klienti, termíny, žádosti, seznam trenérů, QR) – **teď vypnuto**
 - **Gamifikace** (odznaky, XP a úrovně, výzvy, žebříček, připomínka série) – zapnuto
-- **Sociální síť** (profily, přátelé, feed) – připraveno, zatím vypnuto
+- **Sociální síť** (profily, přátelé, feed) – zapnuto (v0.16)
 - [x] Vypínač pro celou aplikaci v databázi: Supabase → Table editor → `app_modules` (bez nové verze; aplikace si stav načte při otevření)
 - [x] Gamifikaci a sociální síť si každý může vypnout sám: Nastavení → Části aplikace (data zůstávají, upozornění z vypnuté části nechodí)
 - [x] Vypnutí trenéři: nový účet je rovnou sportovec (bez volby role a kódu trenéra); skryté Termíny, Trenéři, plán a žádosti; odznaky vázané na trenéra jen když už jsou získané; denní cíle si každý nastavuje sám

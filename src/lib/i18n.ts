@@ -64,7 +64,7 @@ function fill(s: string, params?: Record<string, string | number | null | undefi
 }
 
 /** „Série@cvik“ → „Série“ (část za @ jen rozliší stejné české slovo s jiným významem) */
-const plain = (cs: string) => { const i = cs.lastIndexOf('@'); return i > 0 ? cs.slice(0, i) : cs; };
+const plain = (cs: string) => cs.replace(/(\S)@[a-z]+$/, '$1');   // jen značka na konci (ne @přezdívka v textu)
 
 function lookup(cs: string): string {
   if (lang === 'cs') return plain(cs);

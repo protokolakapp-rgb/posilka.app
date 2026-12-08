@@ -9,8 +9,10 @@ import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
+import { parseFriendCode, personByCode } from '@/lib/social';
 
-/** Připojení k trenérovi naskenováním jeho QR kódu (nebo opsáním kódu). */
+/** QR kód: přítel (posilka://pritel/…) → jeho profil; trenér (posilka://trener/…) → připojení. Kód jde i opsat. */
 export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
   const { refreshProfile } = useAuth();
@@ -18,10 +20,21 @@ export default function Scan() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const handling = useRef(false);
+  const { on } = useModules();
 
   async function join(raw: string) {
-    const c = parseTrainerCode(raw);
-    if (!c) { setMsg(tx('Tohle není QR kód trenéra z Posilky.')); return false; }
+    const fc = on.social ? parseFriendCode(raw) : null;
+    if (fc) {
+      setBusy(true); setMsg(null);
+      try {
+        const id = await personByCode(fc);
+        router.replace({ pathname: '/person/[id]', params: { id } });
+        return true;
+      } catch (e) { setMsg(errorText(e)); return false; }
+      finally { setBusy(false); }
+    }
+    const c = on.trainers ? parseTrainerCode(raw) : null;
+    if (!c) { setMsg(on.trainers ? tx('Tohle není QR kód z Posilky.') : tx('Tohle není QR kód přítele z Posilky.')); return false; }
     setBusy(true); setMsg(null);
     try {
       const name = await joinTrainer(c);
@@ -46,7 +59,10 @@ export default function Scan() {
 
   return (
     <Screen edges={['bottom']}>
-      <P muted style={{ marginBottom: 12 }}>{tx('Namiř fotoaparát na QR kód, který ti ukáže trenér ve své Posilce (Profil nebo Klienti).')}</P>
+      <P muted style={{ marginBottom: 12 }}>
+        {on.social ? tx('Namiř fotoaparát na QR kód, který ti kamarád ukáže ve své Posilce (Přátelé → Můj profil).')
+          : tx('Namiř fotoaparát na QR kód, který ti ukáže trenér ve své Posilce (Profil nebo Klienti).')}
+      </P>
       <Flash text={msg} kind="bad" />
 
       {!permission ? <Loading /> : !permission.granted ? (
@@ -61,15 +77,16 @@ export default function Scan() {
             onBarcodeScanned={busy ? undefined : onScanned} />
           {busy && (
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.accent, padding: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{tx('Připojuji…')}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{on.social ? tx('Hledám…') : tx('Připojuji…')}</Text>
             </View>
           )}
         </View>
       )}
 
       <H2>{tx('Nebo opiš kód')}</H2>
-      <Field value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={6} placeholder={tx('např. K7Q2MP')} />
-      <Button title={tx('Připojit')} onPress={() => join(code)} loading={busy} block />
+      <Field value={code} onChangeText={t => setCode(t.toUpperCase())} autoCapitalize="characters" maxLength={on.social ? 8 : 6}
+        placeholder={on.social ? tx('např. K7Q2MPXA') : tx('např. K7Q2MP')} />
+      <Button title={on.social ? tx('Najít') : tx('Připojit')} onPress={() => join(code)} loading={busy} block />
     </Screen>
   );
 }

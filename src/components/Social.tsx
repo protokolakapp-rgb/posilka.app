@@ -1,0 +1,200 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, Share, Text, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import { Avatar, Button, Buttons, Card, Field, Flash, P, Toggle } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { levelFor } from '@/lib/achievements';
+import { useLoad } from '@/lib/data';
+import { getLocal, setLocal } from '@/lib/local';
+import { tx } from '@/lib/i18n';
+import {
+  cleanNick, friendQrValue, nickFree, nickValid, respondFriendRequest, socialJoin, type Person,
+} from '@/lib/social';
+import { errorText } from '@/lib/supabase';
+import { colors, fonts } from '@/theme';
+
+/** Řádek člověka: iniciály, jméno, @přezdívka, úroveň; vpravo akce */
+export function PersonRow({ p, right, first }: { p: Person; right?: React.ReactNode; first?: boolean }) {
+  const lv = p.xp != null ? levelFor(p.xp) : null;
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button"
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
+        borderTopWidth: first ? 0 : 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
+      <Avatar name={p.name} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }} numberOfLines={1}>{p.name}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.muted }} numberOfLines={1}>
+          @{p.nick}{lv ? ` · ${tx('Úroveň {n} · {name}', { n: lv.index, name: lv.name })}` : ''}
+        </Text>
+      </View>
+      {right}
+    </Pressable>
+  );
+}
+
+/** Příchozí žádost: přijmout ✓ / odmítnout ✕ */
+export function IncomingActions({ p, onDone }: { p: Person; onDone: (msg: string, kind?: 'ok' | 'bad') => void }) {
+  const [busy, setBusy] = useState(false);
+  async function answer(accept: boolean) {
+    setBusy(true);
+    try {
+      await respondFriendRequest(p.id, accept);
+      onDone(accept ? tx('{name} je teď tvůj přítel 🤝', { name: p.name }) : tx('Žádost odmítnuta.'));
+    } catch (e) { onDone(errorText(e), 'bad'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      <IconBtn icon="checkmark" label={tx('Přijmout')} primary onPress={() => answer(true)} disabled={busy} />
+      <IconBtn icon="close" label={tx('Odmítnout')} onPress={() => answer(false)} disabled={busy} />
+    </View>
+  );
+}
+
+/** Čtvercové tlačítko jen s ikonou (popisek čte čtečka obrazovky) */
+export function IconBtn({ icon, label, onPress, primary, disabled }: {
+  icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; primary?: boolean; disabled?: boolean;
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+      style={({ pressed }) => [{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink,
+        backgroundColor: primary ? colors.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { backgroundColor: colors.surface2 }]}>
+      <Ionicons name={icon} size={22} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+/** QR kód a kód pro přidání do přátel + sdílení pozvánky */
+export function FriendQr({ code, nick }: { code: string; nick: string }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 8 }}>
+      <View style={{ backgroundColor: colors.inverse, padding: 12, borderWidth: 3, borderColor: colors.ink }}>
+        <QRCode value={friendQrValue(code)} size={180} color={colors.ink} backgroundColor={colors.inverse} />
+      </View>
+      <Text style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: 5, color: colors.ink }}>{code}</Text>
+      <Button title={tx('Pozvat přítele')} onPress={() => sharePerson(nick, code)} />
+    </View>
+  );
+}
+
+export function sharePerson(nick: string, code: string) {
+  Share.share({ message: tx('Přidej si mě v Posilce 💪 Přezdívka: @{nick} · kód: {code}', { nick, code }) }).catch(() => {});
+}
+
+/** Vstup do komunity: přezdívka, 15+ a pravidla */
+export function JoinCommunity() {
+  const { refreshProfile } = useAuth();
+  const [nick, setNick] = useState('');
+  const [free, setFree] = useState<boolean | null>(null);
+  const [ok, setOk] = useState(false);
+  const [rules, setRules] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const n = cleanNick(nick);
+  const valid = nickValid(n);
+
+  useEffect(() => {
+    if (!valid) return;
+    let alive = true;
+    const t = setTimeout(() => { nickFree(n).then(f => { if (alive) setFree(f); }).catch(() => {}); }, 400);
+    return () => { alive = false; clearTimeout(t); };
+  }, [n, valid]);
+
+  async function join() {
+    setBusy(true); setMsg(null);
+    try { await socialJoin(n, ok); await refreshProfile(); }
+    catch (e) { setMsg(errorText(e)); }
+    finally { setBusy(false); }
+  }
+
+  const hint = !n ? tx('3–20 znaků: malá písmena bez diakritiky, číslice, tečka nebo podtržítko.')
+    : !valid ? tx('Přezdívka musí začínat písmenem a mít 3–20 znaků (a–z, 0–9, . _).')
+    : free === false ? tx('Tahle přezdívka už je obsazená.') : free ? tx('@{n} je volná ✓', { n }) : ' ';
+
+  return (
+    <Card panel>
+      <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textTransform: 'uppercase' }}>{tx('Cvič s přáteli')}</Text>
+      <P small style={{ marginBottom: 10 }}>
+        {tx('Založ si profil v komunitě: přátelé uvidí tvé tréninky, rekordy a odznaky – jen to, co jim dovolíš. Váha a jídlo zůstávají jen tvoje.')}
+      </P>
+      <Field label={tx('Přezdívka')} value={nick} onChangeText={t => { setNick(t); setFree(null); }} autoCapitalize="none" autoCorrect={false}
+        placeholder={tx('např. tomas.silny')} maxLength={21} />
+      <P small muted style={{ marginTop: -6, marginBottom: 8 }}>{hint}</P>
+      <Toggle label={tx('Je mi aspoň 15 let a souhlasím s pravidly komunity')} value={ok} onChange={setOk} />
+      <Pressable onPress={() => setRules(!rules)} accessibilityRole="button" style={{ paddingVertical: 6 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink, textDecorationLine: 'underline' }}>
+          {rules ? tx('Skrýt pravidla') : tx('Přečíst pravidla komunity')}
+        </Text>
+      </Pressable>
+      {rules && <CommunityRules />}
+      <Flash text={msg} kind="bad" />
+      <Button kind="primary" block title={tx('Vstoupit do komunity')} onPress={join} loading={busy}
+        disabled={!valid || free === false || !ok} style={{ marginTop: 8 }} />
+    </Card>
+  );
+}
+
+export function CommunityRules() {
+  const rules = [
+    tx('Buď slušný/á. Žádné urážky, obtěžování, výhrůžky ani posměch kvůli postavě.'),
+    tx('Žádný spam, reklama ani prodej doplňků a „zaručených“ diet.'),
+    tx('Nesdílej cizí fotky ani údaje bez souhlasu.'),
+    tx('Žádné rady, které můžou ublížit (extrémní hladovění, nebezpečné látky).'),
+    tx('Co se ti nelíbí, nahlas nebo zablokuj – podíváme se na to.'),
+    tx('Za porušení pravidel můžeme obsah skrýt nebo účet zablokovat.'),
+  ];
+  return (
+    <View style={{ gap: 4, marginBottom: 6 }}>
+      {rules.map((r, i) => <P small key={i}>{i + 1}. {r}</P>)}
+    </View>
+  );
+}
+
+const FRIENDS_PROMPT_KEY = 'friendsPromptOff';
+
+/**
+ * Karta na Přehledu: kdo v komunitě není → pozvánka (jde zavřít ✕);
+ * kdo je → oranžově čekající žádosti, jinak jeden řádek „Přátelé · n“.
+ */
+export function FriendsCard({ joined, friends }: { joined: boolean; friends: Person[] | null }) {
+  const [hidden, setHidden] = useState(false);
+  const { data: off } = useLoad(async () => (await getLocal(FRIENDS_PROMPT_KEY)) === '1', []);
+  if (!joined) {
+    if (hidden || off !== false) return null;
+    return (
+      <Card panel style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <Ionicons name="people" size={26} color={colors.ink} />
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>{tx('Cvič s přáteli')}</Text>
+          <IconBtn icon="close" label={tx('Teď ne')} onPress={() => { setHidden(true); setLocal(FRIENDS_PROMPT_KEY, '1'); }} />
+        </View>
+        <P style={{ marginTop: 6 }}>{tx('Přidej si kamarády, koukni na jejich rekordy a odznaky. Co uvidí oni, určuješ ty.')}</P>
+        <Buttons><Button kind="primary" title={tx('Přátelé')} onPress={() => router.push('/friends')} /></Buttons>
+      </Card>
+    );
+  }
+  const incoming = friends?.filter(p => p.relation === 'incoming') ?? [];
+  const count = friends?.filter(p => p.relation === 'friend').length ?? 0;
+  if (incoming.length) {
+    return (
+      <Card panel onPress={() => router.push('/friends')} style={{ marginTop: 12 }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>
+          {tx('Žádosti o přátelství · {n}', { n: incoming.length })}
+        </Text>
+        <P small>{incoming.slice(0, 3).map(p => `${p.name} (@${p.nick})`).join(', ')}</P>
+      </Card>
+    );
+  }
+  return (
+    <Pressable onPress={() => router.push('/friends')} accessibilityRole="button"
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}>
+      <Ionicons name="people" size={22} color={colors.ink} />
+      <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>
+        {count ? tx('Přátelé · {n}', { n: count }) : tx('Přidej si přátele')}
+      </Text>
+      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+    </Pressable>
+  );
+}
