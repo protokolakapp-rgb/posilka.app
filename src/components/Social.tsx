@@ -5,12 +5,13 @@ import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Avatar, Button, Buttons, Card, Field, Flash, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { levelFor } from '@/lib/achievements';
+import { achName, isKnown, levelFor } from '@/lib/achievements';
+import { dayLabel, fmtNum, localDay } from '@/lib/format';
 import { useLoad } from '@/lib/data';
 import { getLocal, setLocal } from '@/lib/local';
-import { tx } from '@/lib/i18n';
+import { tx, u } from '@/lib/i18n';
 import {
-  cleanNick, friendQrValue, nickFree, nickValid, respondFriendRequest, socialJoin, type Person,
+  cleanNick, friendQrValue, nickFree, nickValid, respondFriendRequest, socialJoin, type Activity, type Person,
 } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
@@ -158,7 +159,7 @@ const FRIENDS_PROMPT_KEY = 'friendsPromptOff';
  * Karta na Přehledu: kdo v komunitě není → pozvánka (jde zavřít ✕);
  * kdo je → oranžově čekající žádosti, jinak jeden řádek „Přátelé · n“.
  */
-export function FriendsCard({ joined, friends }: { joined: boolean; friends: Person[] | null }) {
+export function FriendsCard({ joined, friends, activity }: { joined: boolean; friends: Person[] | null; activity?: Activity[] | null }) {
   const [hidden, setHidden] = useState(false);
   const { data: off } = useLoad(async () => (await getLocal(FRIENDS_PROMPT_KEY)) === '1', []);
   if (!joined) {
@@ -188,6 +189,7 @@ export function FriendsCard({ joined, friends }: { joined: boolean; friends: Per
     );
   }
   return (
+    <View>
     <Pressable onPress={() => router.push('/friends')} accessibilityRole="button"
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}>
       <Ionicons name="people" size={22} color={colors.ink} />
@@ -195,6 +197,39 @@ export function FriendsCard({ joined, friends }: { joined: boolean; friends: Per
         {count ? tx('Přátelé · {n}', { n: count }) : tx('Přidej si přátele')}
       </Text>
       <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+    </Pressable>
+    {activity?.slice(0, 5).map((a, i) => <ActivityRow key={`${a.kind}${a.user_id}${a.at}${i}`} a={a} />)}
+    {count > 0 && activity && activity.length === 0 ? (
+      <P small muted style={{ paddingVertical: 8 }}>{tx('Přátelé za poslední 2 týdny nic nesdíleli.')}</P>
+    ) : null}
+    </View>
+  );
+}
+
+/** Řádek aktivity přítele: trénink (tuny, rekordy) nebo odznak */
+function ActivityRow({ a }: { a: Activity }) {
+  const when = dayLabel(localDay(a.at));
+  let icon: keyof typeof Ionicons.glyphMap = 'barbell';
+  let text: string;
+  let extra: string | null = null;
+  if (a.kind === 'workout') {
+    const t = a.data.tonnage;
+    text = tx('Trénink: {title}', { title: a.data.title });
+    const rec = a.data.records.map(r => `${r.name} ${fmtNum(r.weight)} ${u('kg')}`).join(', ');
+    extra = [t > 0 ? (t >= 1000 ? `${fmtNum(Math.round(t / 100) / 10)} ${u('t')}` : `${fmtNum(Math.round(t))} ${u('kg')}`) : null,
+      rec ? tx('rekord {what} 🏆', { what: rec }) : null].filter(Boolean).join(' · ') || null;
+  } else {
+    icon = 'ribbon';
+    text = isKnown(a.data.key) ? tx('Odznak: {name}', { name: achName(a.data.key as never) }) : tx('Nový odznak');
+  }
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: a.user_id } })} accessibilityRole="button"
+      style={({ pressed }) => [{ flexDirection: 'row', gap: 10, paddingVertical: 9, borderBottomWidth: 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
+      <Ionicons name={icon} size={20} color={colors.ink} style={{ marginTop: 2 }} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink }} numberOfLines={1}>{a.name} · {text}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }} numberOfLines={2}>{[when, extra].filter(Boolean).join(' · ')}</Text>
+      </View>
     </Pressable>
   );
 }

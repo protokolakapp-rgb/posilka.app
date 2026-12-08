@@ -14,6 +14,7 @@ import { versionLabel } from '@/lib/updates';
 import { tx } from '@/lib/i18n';
 import { LanguagePicker } from '@/components/Language';
 import { fmtNum } from '@/lib/format';
+import { DeleteAccount } from '@/components/DeleteAccount';
 import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
 
@@ -165,6 +166,7 @@ export default function Settings() {
       <ListEnd />
 
       <Button kind="bad" title={tx('Odhlásit se')} onPress={signOut} block style={{ marginTop: 16 }} />
+      <DeleteAccount />
       <P muted small style={{ marginTop: 16 }}>Posilka {Constants.expoConfig?.version ?? ''} · {versionLabel()}</P>
     </Screen>
   );

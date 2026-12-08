@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.16 – přátelé, profil v komunitě, soukromí** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.17 – aktivita přátel, smazání účtu** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,12 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Aktivita přátel a smazání účtu (v0.17, bez nového APK) – fáze 2b plánu
+- [x] **Aktivita přátel na Přehledu** (pod řádkem Přátelé): posledních 5 událostí za 14 dní – trénink (název, tuny, **nový osobní rekord** 🏆) a získaný odznak; klepnutí otevře profil přítele
+- [x] Jen co dovolí soukromí přítele (tréninky / odznaky), u odznaků jen když má zapnutou gamifikaci; pochvaly od trenéra a výzvy se neukazují
+- [x] **Smazání účtu** (Nastavení, úplně dole): potvrzení opsáním slova SMAZAT; smaže profil a všechno navázané (tréninky, jídlo, váha, odznaky, úkoly, přátelé, nahlášení zůstanou bez jména), záznamy upozornění a chyb; tréninky zapsané někomu jinému mu zůstanou; pak odhlásí
+- [ ] Reakce 💪 a komentáře na aktivitu – s feedem (fáze 3)
+
 ### Přátelé, profil v komunitě, soukromí (v0.16, bez nového APK) – fáze 2 plánu
 Patří do modulu Sociální síť (od teď zapnutý pro všechny; kdo si ho vypne, zmizí z hledání a přátelé ho nevidí).
 - [x] **Vstup do komunity** (Přehled → karta „Cvič s přáteli“, nebo Nastavení → Přátelé): přezdívka @jmeno (3–20 znaků, hned ukáže, jestli je volná), potvrzení **15+ a pravidel komunity** (pravidla jdou rozbalit)
@@ -117,7 +123,8 @@ Patří do modulu Sociální síť (od teď zapnutý pro všechny; kdo si ho vyp
 - [x] Přehled: dokud nejsi v komunitě, karta „Cvič s přáteli“ (jde zavřít ✕); pak oranžově čekající žádosti, jinak řádek „Přátelé · n“
 - [x] Push „Nová žádost o přátelství“ a „Žádost přijata“ (v jazyce příjemce, klepnutí otevře profil); vypnout v Nastavení → Upozornění → Přátelé
 - [x] Databáze: všechno jen přes funkce, tabulky přátel, blokování a nahlášení nejdou z aplikace číst; SQL testy (soukromí, blokování, odmítnutí, vypnutý modul, anonym)
-- [ ] Aktivita přátel na Přehledu (fáze 2b), fotka profilu (nové APK), smazání účtu (před feedem)
+- [x] Aktivita přátel na Přehledu a smazání účtu (v0.17)
+- [ ] Fotka profilu (nové APK)
 
 ### Denní a týdenní úkoly + shrnutí týdne (v0.15, bez nového APK) – fáze 1 plánu
 Patří do modulu Gamifikace (kdo ho má vypnutý, úkoly ani shrnutí nevidí).

@@ -84,3 +84,15 @@ export const unblockUser = (id: string) => rpc<void>('unblock_user', { p_id: id 
 export const myBlocks = () => rpc<{ id: string; nick: string; name: string }[]>('my_blocks');
 export const reportUser = (id: string, reason: ReportReason, note: string) =>
   rpc<void>('report_user', { p_id: id, p_reason: reason, p_note: note });
+
+/** Aktivita přátel za 14 dní (tréninky s rekordy, odznaky) – jen co dovolí jejich soukromí */
+export type Activity = {
+  user_id: string; nick: string; name: string; at: string;
+} & (
+  | { kind: 'workout'; data: { date: string; title: string; exercises: number; tonnage: number; records: { name: string; weight: number }[] } }
+  | { kind: 'badge'; data: { key: string; tier: number; tiers: number } }
+);
+export const friendsActivity = (limit = 15) => rpc<Activity[]>('friends_activity', { p_limit: limit });
+
+/** Smaže přihlášený účet se vším obsahem (potvrzení „smazat“ posílá aplikace až po opsání slova) */
+export const deleteMyAccount = () => rpc<void>('delete_my_account', { p_confirm: 'smazat' });
