@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.14 – moduly (trenéři vypnutí)** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.15 – denní a týdenní úkoly, shrnutí týdne** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,19 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Denní a týdenní úkoly + shrnutí týdne (v0.15, bez nového APK) – fáze 1 plánu
+Patří do modulu Gamifikace (kdo ho má vypnutý, úkoly ani shrnutí nevidí).
+- [x] Na Přehledu sekce **Úkoly**: každý den 3 úkoly, každý týden (od pondělí) 3 úkoly
+- [x] Denní: odcvič trénink, zapiš aspoň 3 jídla, zapiš snídani, splň cíl vody, splň bílkoviny, zapiš váhu
+- [x] Týdenní: tréninky tento týden (počet podle posledních 4 týdnů, 2–4), jídlo 5 dní, osobní rekord, bílkoviny 3 dny, pitný režim 4 dny, zvaž se
+- [x] Úkoly se vybírají podle toho, co člověk používá: jídlo jen když zapisuje jídlo, voda a bílkoviny jen s nastaveným cílem, trénink ne den po tréninku (den volna)
+- [x] Postup se počítá sám z toho, co je zapsané (žádné odškrtávání); klepnutí na úkol otevře místo, kde se splní
+- [x] XP: denní úkol +15, týdenní +40; všechny 3 denní +15 navíc, všechny 3 týdenní +50 navíc (počítá se do úrovně)
+- [x] Úkol splněný v posledních 15 minutách svítí oranžově „Splněno! 🎉“
+- [x] **Shrnutí týdne**: v neděli od 19:00 push (tréninky, rekordy, XP), na Přehledu karta „Tvůj týden“ (neděle) / „Minulý týden“ (pondělí, úterý): tréninky, zvednuto, rekordy, dny s jídlem, XP, splněné úkoly + porovnání s týdnem předtím
+- [x] Upozornění „Shrnutí týdne“ jde vypnout v Nastavení → Upozornění
+- [x] Databáze: úkoly vznikají a počítají se jen přes funkci `my_quests` (přímý zápis nejde), shrnutí cizího člověka nejde načíst
 
 ### Moduly, které jdou zapnout a vypnout (v0.14, bez nového APK)
 Směr: fitness tracker + gamifikace + sociální síť (plán v `claude/posilka-navrh-rozsireni.md`). Části aplikace jsou moduly:
