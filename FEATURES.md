@@ -256,6 +256,7 @@ Směr: fitness tracker + gamifikace + sociální síť (plán v `claude/posilka-
 - [x] Hlášení chyb z aplikace do Supabase (`client_errors`): JS chyby, chyby vykreslení, pády nativních částí (pojistka `nativeGuard`)
 - [x] Ruční workflow **Databáze – chyby z aplikace** vypíše posledních 30 chyb
 - [x] Spuštění s časovými limity a záchrannými tlačítky; aktualizace se po startu jen stáhne (bez restartu), použije se při dalším spuštění
+- [x] Požadavek, který visí na mrtvém spojení (třeba po přepnutí Wi-Fi ↔ data), se po 12 s zkusí znovu na novém spojení – jen když je to bezpečné (načítání, přezdívka, vstup do komunity…); nový trénink, příspěvek ani komentář se neopakuje, aby se neuložil dvakrát. Místo „Fetch request has been canceled“ hláška „Spojení trvá moc dlouho…“; vypršení se zapíše do `client_errors` (jen cesta, bez dat) (v0.20.1)
 
 ### Upozornění v telefonu (v0.7, nové APK)
 - [x] **Push upozornění** posílá databáze (Supabase, rozšíření pg_net → Expo Push Service) hned po události:
