@@ -1,0 +1,108 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { WorkoutBox } from '@/components/Feed';
+import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
+import { achName, isKnown } from '@/lib/achievements';
+import { useMe } from '@/lib/auth';
+import { getWorkouts, useLoad } from '@/lib/data';
+import { createPost, shareSuggestion, workoutDraft, type Post, type ShareSuggestion, type WorkoutRef } from '@/lib/feed';
+import { flashNext } from '@/lib/flash';
+import { fmtShort } from '@/lib/format';
+import { tx } from '@/lib/i18n';
+import { errorText, supabase } from '@/lib/supabase';
+import type { Workout } from '@/lib/types';
+
+type Kind = Post['kind'];
+
+/** Souhrn tréninku pro náhled (konečné číslo spočítá databáze při zveřejnění) */
+const basePreview = (w: Workout): WorkoutRef => ({
+  date: w.date, title: w.title, exercises: w.exercises.length,
+  sets: w.exercises.reduce((s, e) => s + (Number(e.sets) || 0), 0),
+  tonnage: w.exercises.reduce((s, e) => s + (Number(e.sets) || 0) * (Number(e.reps) || 0) * (Number(e.weight) || 0), 0),
+  names: w.exercises.map(e => e.name), records: [],
+});
+
+/**
+ * Nový příspěvek: text, volitelně trénink nebo odznak, komu (přátelé / všichni).
+ * Z nabídky po tréninku přijde ?workout=id – text je jen návrh, zveřejní ho až tlačítko.
+ */
+export default function PostNew() {
+  const me = useMe();
+  const { workout } = useLocalSearchParams<{ workout?: string }>();
+  const { data, error, loading, reload } = useLoad(async () => {
+    const [workouts, earned, suggestion] = await Promise.all([
+      getWorkouts([me.id]),
+      supabase.from('achievements_earned').select('key, tier, earned_at').eq('client_id', me.id).order('earned_at', { ascending: false }).limit(40),
+      workout ? shareSuggestion().catch(() => null) : Promise.resolve(null),
+    ]);
+    const mine = workouts.filter(w => w.created_by === me.id || w.client_id === me.id).slice(0, 6);
+    const seen = new Set<string>();
+    const badges = ((earned.data ?? []) as { key: string; tier: number }[])
+      .filter(b => isKnown(b.key) && !['kudos', 'goal_done', 'challenge'].includes(b.key) && !seen.has(b.key) && seen.add(b.key))
+      .slice(0, 8);
+    return { workouts: mine, badges, suggestion };
+  }, [me.id, workout]);
+
+  if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
+  if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
+  return <Composer workouts={data.workouts} badges={data.badges} initialWorkout={workout} suggestion={data.suggestion} />;
+}
+
+function Composer({ workouts, badges, initialWorkout, suggestion }: {
+  workouts: Workout[]; badges: { key: string; tier: number }[]; initialWorkout?: string; suggestion: ShareSuggestion | null;
+}) {
+  // rekordy zná databáze (návrh po tréninku); u ostatních tréninků je dopočítá až při zveřejnění
+  const preview = (w: Workout) => (suggestion?.workout_id === w.id ? suggestion : basePreview(w));
+  const start = initialWorkout ? workouts.find(w => w.id === initialWorkout) : undefined;
+  const [kind, setKind] = useState<Kind>(start ? 'workout' : 'text');
+  const [workoutId, setWorkoutId] = useState<string | null>(start?.id ?? workouts[0]?.id ?? null);
+  const [badge, setBadge] = useState<string | null>(badges[0]?.key ?? null);
+  const [body, setBody] = useState(start ? workoutDraft(preview(start)) : '');
+  const [visibility, setVisibility] = useState<Post['visibility']>('friends');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const w = workouts.find(x => x.id === workoutId);
+
+  async function publish() {
+    setBusy(true); setErr(null);
+    try {
+      await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null, visibility });
+      flashNext(tx('Zveřejněno ✓'));
+      router.back();
+    } catch (e) { setErr(errorText(e)); setBusy(false); }
+  }
+
+  const kinds: { value: Kind; label: string }[] = [
+    { value: 'text', label: tx('Jen text') },
+    ...(workouts.length ? [{ value: 'workout' as Kind, label: tx('Trénink') }] : []),
+    ...(badges.length ? [{ value: 'badge' as Kind, label: tx('Odznak') }] : []),
+  ];
+
+  return (
+    <Screen edges={['bottom']} footer={
+      <Button kind="primary" block title={tx('Zveřejnit')} onPress={publish} loading={busy}
+        disabled={(kind === 'text' && !body.trim()) || (kind === 'workout' && !workoutId) || (kind === 'badge' && !badge)} />
+    }>
+      <Flash text={err} kind="bad" />
+      <Field label={tx('Co chceš sdílet?')} value={body} onChangeText={setBody} multiline maxLength={1000}
+        placeholder={tx('např. Dnes poprvé 100 kg na dřep!')} />
+      {kinds.length > 1 && <Chips label={tx('Příloha')} options={kinds} value={kind} onChange={setKind} />}
+      {kind === 'workout' && <>
+        <Chips options={workouts.map(x => ({ value: x.id, label: `${fmtShort(x.date)} · ${x.title}` }))} value={workoutId} onChange={id => {
+          setWorkoutId(id);
+          const nw = workouts.find(x => x.id === id);
+          if (nw && (!body.trim() || workouts.some(o => workoutDraft(preview(o)) === body))) setBody(workoutDraft(preview(nw)));
+        }} />
+        {w && <WorkoutBox w={preview(w)} />}
+        <P small muted style={{ marginTop: 6 }}>{tx('Čísla a rekordy spočítá Posilka z tvého zápisu.')}</P>
+      </>}
+      {kind === 'badge' && <Chips options={badges.map(b => ({ value: b.key, label: achName(b.key as never) }))} value={badge} onChange={setBadge} />}
+
+      <H2>{tx('Kdo to uvidí')}</H2>
+      <Chips options={[{ value: 'friends', label: tx('Přátelé') }, { value: 'public', label: tx('Všichni') }]} value={visibility} onChange={setVisibility} />
+      <P small muted>{visibility === 'public'
+        ? tx('Uvidí každý v komunitě (záložka Všichni). Smazat ho můžeš kdykoli.')
+        : tx('Uvidí jen tvoji přátelé. Smazat ho můžeš kdykoli.')}</P>
+    </Screen>
+  );
+}

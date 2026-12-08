@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.17 – aktivita přátel, smazání účtu** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.18 – komunita: příspěvky, reakce, komentáře, moderování** (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,11 +104,28 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Komunita: příspěvky, reakce, komentáře, moderování (v0.18, bez nového APK) – fáze 3a plánu
+Modul Sociální síť. **Nic se nezveřejní samo** (rozhodnutí Nezmy) – aplikace jen nabídne návrh.
+- [x] Nová záložka **Komunita** (ikona lidí, za Tréninky): Přátelé / Všichni, + Příspěvek, řádek Přátelé, načítání starších
+- [x] **Nový příspěvek**: text (do 1000 znaků), příloha trénink (výběr z posledních) nebo odznak, komu: **Přátelé** (výchozí) / **Všichni**
+- [x] **Po tréninku** nabídka „Pochlub se přátelům“ (Přehled i Komunita): připraví návrh textu „Nohy hotovo 💪 Nový rekord: Dřep 110 kg!“, zveřejní se až tlačítkem; ✕ = tenhle trénink už nenabízet
+- [x] Shrnutí tréninku (cviky, série, tuny, **nové rekordy**) počítá databáze – nejde podvádět; jeden trénink jde sdílet jednou
+- [x] **Reakce** 💪 🔥 👏 🏆 🦵 (jedna na člověka, klepnutím zrušit), **komentáře** (do 500 znaků) v detailu příspěvku
+- [x] Smazat vlastní příspěvek (i s reakcemi a komentáři), smazat komentář (autor komentáře i autor příspěvku)
+- [x] Příspěvky člověka na jeho profilu (podle viditelnosti)
+- [x] Push: reakce (jen první od člověka) a komentáře na tvoje příspěvky – vypnout v Upozornění → Reakce a komentáře
+- [x] Ochrana: odkazy v příspěvcích a komentářích nejdou (spam), nejvýš 20 příspěvků a 100 komentářů za den; blokovaný člověk tvoje příspěvky ani komentáře nevidí a ty jeho
+- [x] **Nahlásit** příspěvek a komentář (důvod + poznámka)
+- [x] **Moderování v aplikaci**: Nastavení → Přátelé → **Nahlášení (moderátor)** – fronta seskupená podle obsahu; V pořádku / Skrýt (autor dostane upozornění s důvodem – DSA) / Zablokovat účet (zmizí z komunity, nic nesdílí)
+- [x] Moderátor = řádek v Supabase → Table editor → `app_admins` (user_id = id účtu z Authentication → Users)
+- [ ] Fotky v příspěvcích a fotka profilu (nové APK – fáze 3b)
+- [ ] Šablony tréninků a sdílení šablon
+
 ### Aktivita přátel a smazání účtu (v0.17, bez nového APK) – fáze 2b plánu
 - [x] **Aktivita přátel na Přehledu** (pod řádkem Přátelé): posledních 5 událostí za 14 dní – trénink (název, tuny, **nový osobní rekord** 🏆) a získaný odznak; klepnutí otevře profil přítele
 - [x] Jen co dovolí soukromí přítele (tréninky / odznaky), u odznaků jen když má zapnutou gamifikaci; pochvaly od trenéra a výzvy se neukazují
 - [x] **Smazání účtu** (Nastavení, úplně dole): potvrzení opsáním slova SMAZAT; smaže profil a všechno navázané (tréninky, jídlo, váha, odznaky, úkoly, přátelé, nahlášení zůstanou bez jména), záznamy upozornění a chyb; tréninky zapsané někomu jinému mu zůstanou; pak odhlásí
-- [ ] Reakce 💪 a komentáře na aktivitu – s feedem (fáze 3)
+- [x] Reakce a komentáře – u příspěvků v Komunitě (v0.18)
 
 ### Přátelé, profil v komunitě, soukromí (v0.16, bez nového APK) – fáze 2 plánu
 Patří do modulu Sociální síť (od teď zapnutý pro všechny; kdo si ho vypne, zmizí z hledání a přátelé ho nevidí).

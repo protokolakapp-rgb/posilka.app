@@ -25,6 +25,7 @@ import { tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { QuestsCard, RecapCard } from '@/components/Quests';
 import { getQuests, getRecap } from '@/lib/quests';
+import { ShareSuggestionCard } from '@/components/Feed';
 import { FriendsCard } from '@/components/Social';
 import { friendsActivity, myFriends } from '@/lib/social';
 
@@ -291,6 +292,7 @@ function ClientHome({ me }: { me: Profile }) {
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
           {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
           <QuestsCard quests={data.quests} now={data.loadedAt} />
+          {on.social && data.joined && <ShareSuggestionCard />}
           {on.social && <FriendsCard joined={data.joined} friends={data.friends} activity={data.friendsAct} />}
           <NotifyPrompt role="client" />
 

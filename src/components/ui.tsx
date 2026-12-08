@@ -42,10 +42,10 @@ export const H3 = ({ children }: { children: ReactNode }) => <Text style={s.h3}>
 export const Kicker = ({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) => (
   <Text style={[s.kicker, style]}>{children}</Text>
 );
-export const P = ({ children, muted, small, bold, style }: {
-  children: ReactNode; muted?: boolean; small?: boolean; bold?: boolean; style?: StyleProp<TextStyle>;
+export const P = ({ children, muted, small, bold, style, numberOfLines }: {
+  children: ReactNode; muted?: boolean; small?: boolean; bold?: boolean; style?: StyleProp<TextStyle>; numberOfLines?: number;
 }) => (
-  <Text style={[s.p, muted && s.muted, small && s.small, bold && s.bold, style]}>{children}</Text>
+  <Text style={[s.p, muted && s.muted, small && s.small, bold && s.bold, style]} numberOfLines={numberOfLines}>{children}</Text>
 );
 
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (

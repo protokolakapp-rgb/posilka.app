@@ -19,7 +19,7 @@ const icon = (name: IconName) => {
 /** Pořadí viditelných záložek (stejné jako na liště) – pro posouvání prstem */
 const ORDER = {
   trainer: ['index', 'clients', 'challenges', 'calendar', 'settings'],
-  client: ['index', 'workouts', 'progress', 'food', 'calendar', 'trainers', 'settings'],
+  client: ['index', 'workouts', 'community', 'progress', 'food', 'calendar', 'trainers', 'settings'],
 } as const;
 
 /**
@@ -35,7 +35,8 @@ export default function TabsLayout() {
   const hidden = useMemo(() => new Set([
     ...(on.trainers ? [] : ['calendar', 'trainers']),
     ...(on.gamification ? [] : ['challenges']),
-  ]), [on.trainers, on.gamification]);
+    ...(on.social ? [] : ['community']),
+  ]), [on.trainers, on.gamification, on.social]);
   const segments = useSegments();
   const last = segments[segments.length - 1] as string | undefined;
   const current = !last || last === '(tabs)' ? 'index' : last;
@@ -77,6 +78,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: tx('Přehled'), tabBarAccessibilityLabel: tx('Přehled'), tabBarIcon: icon('home') }} />
       <Tabs.Screen name="clients" options={{ title: tx('Klienti'), tabBarAccessibilityLabel: tx('Klienti'), tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
       <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined }} />
       <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />

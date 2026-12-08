@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
 import { LevelBlock } from '@/components/Gamification';
+import { PostCard, postKey } from '@/components/Feed';
 import { FriendQr } from '@/components/Social';
+import { userPosts, type Post } from '@/lib/feed';
 import { Avatar, Button, Buttons, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Stats } from '@/components/ui';
 import { achName, isKnown, tierStyle } from '@/lib/achievements';
 import { useLoad } from '@/lib/data';
@@ -23,7 +25,12 @@ const tons = (kg: number) => (kg >= 1000 ? `${fmtNum(Math.round(kg / 100) / 10)}
 export default function PersonPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const flash = useFlash();
-  const { data: p, error, loading, reload } = useLoad(() => personProfile(id), [id]);
+  const { data, error, loading, reload } = useLoad(async () => {
+    const [p, posts] = await Promise.all([personProfile(id), userPosts(id).catch(() => [] as Post[])]);
+    return { p, posts };
+  }, [id]);
+  const p = data?.p;
+  const posts = data?.posts;
 
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!p) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
@@ -101,6 +108,11 @@ export default function PersonPage() {
             p.weight.first != null && p.weight.first !== p.weight.latest && tx('od začátku {d} kg', { d: `${p.weight.latest > p.weight.first ? '+' : ''}${fmtNum(Math.round((p.weight.latest - p.weight.first) * 10) / 10)}` }),
             p.weight.target != null && tx('cíl {t} kg', { t: fmtNum(p.weight.target) })].filter(Boolean).join(' · ')}
         </P>
+      </>}
+
+      {posts && posts.length > 0 && <>
+        <H2>{tx('Příspěvky')}</H2>
+        {posts.map(x => <PostCard key={postKey(x)} post={x} onRemoved={reload} />)}
       </>}
 
       {hidden.length > 0 && (

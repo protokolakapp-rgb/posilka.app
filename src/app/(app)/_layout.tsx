@@ -38,6 +38,9 @@ export default function AppLayout() {
       <Stack.Screen name="friends" options={{ title: tx('PŘÁTELÉ') }} />
       <Stack.Screen name="person/[id]" options={{ title: '' }} />
       <Stack.Screen name="social-profile" options={{ title: tx('MŮJ PROFIL') }} />
+      <Stack.Screen name="post-new" options={{ title: tx('NOVÝ PŘÍSPĚVEK'), presentation: 'modal' }} />
+      <Stack.Screen name="post/[id]" options={{ title: tx('PŘÍSPĚVEK') }} />
+      <Stack.Screen name="moderation" options={{ title: tx('NAHLÁŠENÍ') }} />
       <Stack.Screen name="badges" options={{ title: tx('ODZNAKY') }} />
       <Stack.Screen name="leaderboard" options={{ title: tx('ŽEBŘÍČEK') }} />
       <Stack.Screen name="activity" options={{ title: tx('AKTIVITA') }} />

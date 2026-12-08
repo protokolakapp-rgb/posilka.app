@@ -15,6 +15,7 @@ import { tx } from '@/lib/i18n';
 import { LanguagePicker } from '@/components/Language';
 import { fmtNum } from '@/lib/format';
 import { DeleteAccount } from '@/components/DeleteAccount';
+import { amIAdmin } from '@/lib/feed';
 import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
 
@@ -29,9 +30,10 @@ export default function Settings() {
   const [busy, setBusy] = useState<'profile' | 'join' | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
-    const [people, requests, fresh] = await Promise.all([getPeople(), getRequests(), getProfile(me.id)]);
-    return { people, requests, fresh };
-  }, [me.id, me.trainer_id]);
+    const [people, requests, fresh, admin] = await Promise.all([getPeople(), getRequests(), getProfile(me.id),
+      on.social ? amIAdmin().catch(() => false) : Promise.resolve(false)]);
+    return { people, requests, fresh, admin };
+  }, [me.id, me.trainer_id, on.social]);
   const trainerId = data?.fresh?.trainer_id ?? me.trainer_id;
   const trainer = trainerId ? data?.people[trainerId] : null;
   const pending = data?.requests.filter(r => r.status === 'pending') ?? [];
@@ -138,6 +140,7 @@ export default function Settings() {
         <Buttons>
           <Button kind="primary" title={tx('Přátelé')} onPress={() => router.push('/friends')} />
           {me.nick ? <Button title={tx('Profil a soukromí')} onPress={() => router.push('/social-profile')} /> : null}
+          {data?.admin ? <Button title={tx('Nahlášení (moderátor)')} onPress={() => router.push('/moderation')} /> : null}
         </Buttons>
       </>}
 
