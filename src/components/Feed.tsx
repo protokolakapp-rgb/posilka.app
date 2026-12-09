@@ -9,7 +9,7 @@ import { PersonAvatar, PhotoGrid } from '@/components/Media';
 import { Button, Card, Chips, Field, Flash, P } from '@/components/ui';
 import { achName, isKnown, isSpecial, specialTier, tierStyle } from '@/lib/achievements';
 import { useLoad } from '@/lib/data';
-import { deletePost, reactPost, REACTIONS, reportContent, shareSuggestion, type Post, type ReactionKey, type WorkoutRef } from '@/lib/feed';
+import { deletePost, reactPost, REACTIONS, reportContent, saveRecipe, shareSuggestion, type Post, type ReactionKey, type RecipeRef, type WorkoutRef } from '@/lib/feed';
 import { getLocal, setLocal } from '@/lib/local';
 import { dayLabel, fmtNum, fmtTime, localDay } from '@/lib/format';
 import { tn, tx, u } from '@/lib/i18n';
@@ -41,6 +41,42 @@ export function WorkoutBox({ w }: { w: Partial<WorkoutRef> }) {
           🏆 {tx('Nový rekord: {name} {kg} kg', { name: r.name, kg: fmtNum(r.weight) })}
         </Text>
       ))}
+    </View>
+  );
+}
+
+/** Recept v příspěvku: kcal a makra na porci, suroviny (ve feedu prvních 5), postup v detailu, „Uložit k sobě“ */
+export function RecipeBox({ r, detail, postId, mine }: { r: Partial<RecipeRef>; detail?: boolean; postId?: string; mine?: boolean }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [err, setErr] = useState<string | null>(null);
+  const items = r.items ?? [];
+  const shown = detail ? items : items.slice(0, 5);
+  async function save() {
+    if (!postId) return;
+    setState('busy'); setErr(null);
+    try { await saveRecipe(postId); setState('done'); } catch (e) { setErr(errorText(e)); setState('idle'); }
+  }
+  return (
+    <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 8, gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Ionicons name="restaurant" size={20} color={colors.ink} />
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink, flex: 1 }} numberOfLines={2}>{r.title}</Text>
+      </View>
+      <P small>
+        {[(r.servings ?? 1) > 1 ? tn(r.servings ?? 1, '{n} porce|{n} porce|{n} porcí') : null,
+          tx('1 porce {kcal} kcal', { kcal: Math.round(r.kcal ?? 0) }),
+          r.protein ? `B ${fmtNum(r.protein)}` : null, r.carbs ? `S ${fmtNum(r.carbs)}` : null, r.fat ? `T ${fmtNum(r.fat)}` : null].filter(Boolean).join(' · ')}
+      </P>
+      {shown.map((i, k) => <P key={k} small muted>• {i.name} {fmtNum(i.grams)} g</P>)}
+      {items.length > shown.length && <P small muted>{tn(items.length - shown.length, 'a {n} další surovina|a {n} další suroviny|a {n} dalších surovin')}</P>}
+      {detail && r.note ? <P small style={{ marginTop: 6 }}>{r.note}</P> : null}
+      {!detail && r.note ? <P small muted>{tx('Postup najdeš v detailu.')}</P> : null}
+      {err && <P small style={{ color: colors.bad }}>{err}</P>}
+      {postId && !mine && (
+        state === 'done'
+          ? <P small bold style={{ marginTop: 6 }}>{tx('Uloženo do tvých uložených jídel ✓')}</P>
+          : <Button small kind="primary" title={tx('Uložit k sobě')} loading={state === 'busy'} onPress={save} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+      )}
     </View>
   );
 }
@@ -123,6 +159,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
       <PhotoGrid photos={post.photos ?? []} />
       {post.kind === 'workout' && <WorkoutBox w={post.ref} />}
       {post.kind === 'badge' && <BadgeBox b={post.ref} />}
+      {post.kind === 'recipe' && <RecipeBox r={post.ref} detail={detail} postId={post.id} mine={post.mine} />}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, gap: 8, flexWrap: 'wrap' }}>
         <Reactions post={post} onChanged={setPost} />

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { WorkoutBox } from '@/components/Feed';
+import { RecipeBox, WorkoutBox } from '@/components/Feed';
 import { PickedThumbs } from '@/components/Media';
 import { IconBtn } from '@/components/Social';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useMe } from '@/lib/auth';
 import { getWorkouts, useLoad } from '@/lib/data';
 import { createPost, shareSuggestion, workoutDraft, type Post, type ShareSuggestion, type WorkoutRef } from '@/lib/feed';
 import { flashNext } from '@/lib/flash';
+import { mealPortion, mealTotals, savedMeals, type SavedMeal } from '@/lib/meals';
 import { pickPhotos, removeMedia, uploadPhoto, type Picked } from '@/lib/media';
 import { fmtShort } from '@/lib/format';
 import { tx } from '@/lib/i18n';
@@ -32,34 +33,47 @@ const basePreview = (w: Workout): WorkoutRef => ({
  */
 export default function PostNew() {
   const me = useMe();
-  const { workout } = useLocalSearchParams<{ workout?: string }>();
+  const { workout, meal } = useLocalSearchParams<{ workout?: string; meal?: string }>();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [workouts, earned, suggestion] = await Promise.all([
+    const [workouts, earned, suggestion, meals] = await Promise.all([
       getWorkouts([me.id]),
       supabase.from('achievements_earned').select('key, tier, earned_at').eq('client_id', me.id).order('earned_at', { ascending: false }).limit(40),
       workout ? shareSuggestion().catch(() => null) : Promise.resolve(null),
+      savedMeals().catch(() => [] as SavedMeal[]),
     ]);
     const mine = workouts.filter(w => w.created_by === me.id || w.client_id === me.id).slice(0, 6);
     const seen = new Set<string>();
     const badges = ((earned.data ?? []) as { key: string; tier: number }[])
       .filter(b => isKnown(b.key) && !['kudos', 'goal_done', 'challenge'].includes(b.key) && !seen.has(b.key) && seen.add(b.key))
       .slice(0, 8);
-    return { workouts: mine, badges, suggestion };
+    return { workouts: mine, badges, suggestion, meals };
   }, [me.id, workout]);
 
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
-  return <Composer workouts={data.workouts} badges={data.badges} initialWorkout={workout} suggestion={data.suggestion} />;
+  return <Composer workouts={data.workouts} badges={data.badges} initialWorkout={workout} suggestion={data.suggestion}
+    meals={data.meals} initialMeal={meal} />;
 }
 
-function Composer({ workouts, badges, initialWorkout, suggestion }: {
+/** Náhled receptu jako v příspěvku (stejné počty jako spočítá databáze) */
+const recipePreview = (m: SavedMeal) => {
+  const one = mealPortion(m, 1);
+  return { title: m.name, servings: m.servings, note: m.note, items: m.items, kcal: Math.round(one.kcal),
+    protein: one.protein ?? 0, carbs: one.carbs ?? 0, fat: one.fat ?? 0, grams: Math.round(mealTotals(m.items).grams / m.servings) };
+};
+
+function Composer({ workouts, badges, initialWorkout, suggestion, meals, initialMeal }: {
   workouts: Workout[]; badges: { key: string; tier: number }[]; initialWorkout?: string; suggestion: ShareSuggestion | null;
+  meals: SavedMeal[]; initialMeal?: string;
 }) {
   const me = useMe();
   // rekordy zná databáze (návrh po tréninku); u ostatních tréninků je dopočítá až při zveřejnění
   const preview = (w: Workout) => (suggestion?.workout_id === w.id ? suggestion : basePreview(w));
   const start = initialWorkout ? workouts.find(w => w.id === initialWorkout) : undefined;
-  const [kind, setKind] = useState<Kind>(start ? 'workout' : 'text');
+  const startMeal = initialMeal ? meals.find(m => m.id === initialMeal) : undefined;
+  const [kind, setKind] = useState<Kind>(start ? 'workout' : startMeal ? 'recipe' : 'text');
+  const [mealId, setMealId] = useState<string | null>(startMeal?.id ?? meals[0]?.id ?? null);
+  const sm = meals.find(m => m.id === mealId);
   const [workoutId, setWorkoutId] = useState<string | null>(start?.id ?? workouts[0]?.id ?? null);
   const [badge, setBadge] = useState<string | null>(badges[0]?.key ?? null);
   const [body, setBody] = useState(start ? workoutDraft(preview(start)) : '');
@@ -82,7 +96,8 @@ function Composer({ workouts, badges, initialWorkout, suggestion }: {
     const uploaded: string[] = [];
     try {
       for (const p of photos) uploaded.push(await uploadPhoto(me.id, 'posts', p));
-      await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null, visibility, photos: uploaded });
+      await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null,
+        mealId: kind === 'recipe' ? mealId : null, visibility, photos: uploaded });
       flashNext(tx('Zveřejněno ✓'));
       router.back();
     } catch (e) {
@@ -95,12 +110,13 @@ function Composer({ workouts, badges, initialWorkout, suggestion }: {
     { value: 'text', label: tx('Jen text') },
     ...(workouts.length ? [{ value: 'workout' as Kind, label: tx('Trénink') }] : []),
     ...(badges.length ? [{ value: 'badge' as Kind, label: tx('Odznak') }] : []),
+    ...(meals.length ? [{ value: 'recipe' as Kind, label: tx('Recept') }] : []),
   ];
 
   return (
     <Screen edges={['bottom']} footer={
       <Button kind="primary" block title={tx('Zveřejnit')} onPress={publish} loading={busy}
-        disabled={(kind === 'text' && !body.trim() && photos.length === 0) || (kind === 'workout' && !workoutId) || (kind === 'badge' && !badge)} />
+        disabled={(kind === 'text' && !body.trim() && photos.length === 0) || (kind === 'workout' && !workoutId) || (kind === 'badge' && !badge) || (kind === 'recipe' && !mealId)} />
     }>
       <Flash text={err} kind="bad" />
       <Field label={tx('Co chceš sdílet?')} value={body} onChangeText={setBody} multiline maxLength={1000}
@@ -124,6 +140,11 @@ function Composer({ workouts, badges, initialWorkout, suggestion }: {
         <P small muted style={{ marginTop: 6 }}>{tx('Čísla a rekordy spočítá Posilka z tvého zápisu.')}</P>
       </>}
       {kind === 'badge' && <Chips options={badges.map(b => ({ value: b.key, label: achName(b.key as never) }))} value={badge} onChange={setBadge} />}
+      {kind === 'recipe' && <>
+        <Chips options={meals.map(m => ({ value: m.id, label: m.name }))} value={mealId} onChange={setMealId} />
+        {sm && <RecipeBox r={recipePreview(sm)} detail />}
+        <P small muted style={{ marginTop: 6 }}>{tx('Přátelé si recept uloží k sobě jedním klepnutím. Pozdější úprava receptu příspěvek nezmění.')}</P>
+      </>}
 
       <H2>{tx('Kdo to uvidí')}</H2>
       <Chips options={[{ value: 'friends', label: tx('Přátelé') }, { value: 'public', label: tx('Všichni') }]} value={visibility} onChange={setVisibility} />
