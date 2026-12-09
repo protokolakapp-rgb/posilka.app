@@ -1,5 +1,6 @@
 import { tx } from '@/lib/i18n';
 import { removeMedia } from '@/lib/media';
+import type { MealItem } from '@/lib/meals';
 import type { ReportReason } from '@/lib/social';
 import { supabase } from '@/lib/supabase';
 
@@ -17,10 +18,14 @@ export type WorkoutRef = {
   names: string[]; records: { name: string; weight: number }[];
 };
 export type BadgeRef = { key: string; tier: number; tiers: number };
+/** Kopie receptu v příspěvku; kcal a makra na 1 porci */
+export type RecipeRef = {
+  title: string; servings: number; note: string | null; items: MealItem[]; kcal: number; protein: number; carbs: number; fat: number; grams: number;
+};
 
 export type Post = {
   id: string; author_id: string; nick: string; name: string; avatar: string | null; photos: string[]; title?: string | null;
-  kind: 'text' | 'workout' | 'badge'; body: string | null; ref: Partial<WorkoutRef & BadgeRef>;
+  kind: 'text' | 'workout' | 'badge' | 'recipe'; body: string | null; ref: Partial<WorkoutRef & BadgeRef & RecipeRef>;
   visibility: 'friends' | 'public'; created_at: string; edited_at: string | null;
   /** skryto moderátorem (vidí jen autor) */
   hidden: boolean;
@@ -46,8 +51,10 @@ export const getFeed = (scope: 'friends' | 'public', before?: string | null) =>
   rpc<Post[]>('feed', { p_scope: scope, p_before: before ?? null, p_limit: 20 });
 export const userPosts = (id: string) => rpc<Post[]>('user_posts', { p_user: id });
 export const getPost = (id: string) => rpc<Post>('get_post', { p_id: id });
-export const createPost = (p: { kind: Post['kind']; body: string; workoutId?: string | null; badge?: string | null; visibility: Post['visibility']; photos?: string[] }) =>
-  rpc<string>('create_post', { p_kind: p.kind, p_body: p.body, p_workout: p.workoutId ?? null, p_badge: p.badge ?? null, p_visibility: p.visibility, p_photos: p.photos ?? [] });
+export const createPost = (p: { kind: Post['kind']; body: string; workoutId?: string | null; badge?: string | null; mealId?: string | null; visibility: Post['visibility']; photos?: string[] }) =>
+  rpc<string>('create_post', { p_kind: p.kind, p_body: p.body, p_workout: p.workoutId ?? null, p_badge: p.badge ?? null, p_visibility: p.visibility, p_photos: p.photos ?? [], p_meal: p.mealId ?? null });
+/** Uložit si recept z příspěvku do svých uložených jídel */
+export const saveRecipe = (postId: string) => rpc<string>('save_recipe', { p_post: postId });
 /** Smaže příspěvek i jeho fotky z úložiště */
 export async function deletePost(id: string) {
   const photos = await rpc<string[] | null>('delete_post', { p_id: id });

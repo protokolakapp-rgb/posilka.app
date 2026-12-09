@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.26 – uložená jídla a recepty** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.27 – sdílení receptů** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,13 +104,20 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Sdílení receptů (v0.27, bez nového APK) – fáze 5d plánu (2. část)
+- [x] **Uložené jídlo → Sdílet s přáteli** (nebo + Příspěvek → příloha **Recept**): text, fotky, komu (přátelé / všichni) jako u ostatních příspěvků
+- [x] Ve feedu karta receptu: název, počet porcí, kcal a makra na porci, suroviny (prvních 5, v detailu všechny) a postup v detailu
+- [x] **Uložit k sobě**: recept od přítele se jedním klepnutím přidá do tvých Uložených jídel (pak ho přidáš do jídelníčku jako svůj)
+- [x] Příspěvek nese kopii receptu – pozdější úprava receptu ho nezmění; odkazy v postupu nejdou (spam); nahlášení a moderování jako u jiných příspěvků
+- [ ] Hledání receptů v komunitě, oblíbené recepty
+
 ### Uložená jídla a recepty (v0.26, bez nového APK) – fáze 5d plánu (1. část)
 - [x] **Stejně jako den předtím**: u prázdného chodu (třeba snídaně) oranžové tlačítko se seznamem a kaloriemi z předchozího dne – jedním klepnutím se zkopíruje
 - [x] **Uložit jako jídlo**: pod každým chodem, který něco obsahuje – otevře editor s těmi potravinami, stačí pojmenovat
 - [x] **Uložené jídlo / recept**: název, počet porcí (recept na celý hrnec → do jídelníčku jen tvoje porce), suroviny z hledání, skeneru, vlastních i naposledy snězených potravin, postup; kalorie a makra na porci i celý recept
 - [x] **Přidat jídlo → Uložená jídla** (nahoře, naposledy použité první, hledá se i podle názvu): klepnutí → kolik porcí (½ – 3) → přidá se jako **jedna položka** s kaloriemi a makry
 - [x] Upravit a smazat uložené jídlo; nejvýš 200 na člověka; vidí je jen autor
-- [ ] Sdílet recept ve feedu a uložit si recept od přítele (2. část fáze 5d)
+- [x] Sdílet recept ve feedu a uložit si recept od přítele (v0.27)
 - [ ] Týdenní přehled a graf kalorií
 
 ### Míry těla a časová osa (v0.25, bez nového APK) – fáze 5c plánu

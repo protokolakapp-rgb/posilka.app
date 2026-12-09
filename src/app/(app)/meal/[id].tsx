@@ -11,6 +11,7 @@ import { tx } from '@/lib/i18n';
 import { deleteMeal, itemFromEntry, itemFromFood, mealPortion, mealTotals, saveMeal, savedMeal, type MealItem } from '@/lib/meals';
 import { getDay, mealLabel, type Meal } from '@/lib/nutrition';
 import { useMe } from '@/lib/auth';
+import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 
@@ -43,6 +44,7 @@ function Editor({ initial, isNew }: { initial: { id: string; name: string; servi
   const [busy, setBusy] = useState(false);
   const [armed, setArmed] = useState(false);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' | 'warn' } | null>(null);
+  const { on } = useModules();
 
   const n = Math.round(parseNum(servings));
   const sv = n >= 1 && n <= 50 ? n : 1;
@@ -132,6 +134,10 @@ function Editor({ initial, isNew }: { initial: { id: string; name: string; servi
         placeholder={tx('např. Vločky zalij mlékem, povař 3 minuty, přidej banán.')} style={{ marginTop: 16 }} />
 
       <Button kind="primary" title={tx('Uložit jídlo')} onPress={save} loading={busy && !armed} block />
+      {!isNew && on.social && (
+        <Button title={tx('Sdílet s přáteli')} onPress={() => router.push({ pathname: '/post-new', params: { meal: initial.id } })}
+          block style={{ marginTop: 10 }} />
+      )}
       {!isNew && (
         <Button kind={armed ? 'bad' : 'default'} title={armed ? tx('Opravdu smazat?') : tx('Smazat uložené jídlo')} onPress={remove}
           loading={busy && armed} block style={{ marginTop: 10 }} />
