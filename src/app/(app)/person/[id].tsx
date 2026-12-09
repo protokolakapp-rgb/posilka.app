@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { PersonSkills } from '@/components/Skills';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
@@ -65,6 +66,7 @@ export default function PersonPage() {
       <View style={{ height: 8 }} />
 
       {p.xp && <LevelBlock xp={p.xp} compact />}
+      {p.xp && <PersonSkills id={p.id} />}
 
       {p.badges && p.badges.length > 0 && <>
         <H2>{tx('Odznaky · {n}', { n: p.badges.length })}</H2>

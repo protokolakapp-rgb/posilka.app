@@ -10,11 +10,14 @@ import {
   type Cosmetic, type Look, type Slot, type Wallet,
 } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
+import { branch, NODES } from '@/lib/skills';
 import { flashNext } from '@/lib/flash';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
+
+const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
 
 /** Moje postava: vzhled po částech, předměty zdarma / za železo / od úrovně, uložení */
 export default function AvatarScreen() {
@@ -38,7 +41,8 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' | 'warn' } | null>(null);
 
   const owned = new Set(wallet.owned);
-  const has = (c: Cosmetic) => (c.price === 0 && c.min_level <= wallet.level) || owned.has(c.key);
+  const skills = new Set(wallet.skills ?? []);
+  const has = (c: Cosmetic) => (c.skill_node ? skills.has(c.skill_node) : (c.price === 0 && c.min_level <= wallet.level) || owned.has(c.key));
   const byKey = new Map(items.map(c => [c.key, c]));
   const list = items.filter(c => c.slot === slot);
   const sel = byKey.get(look[slot] ?? '');
@@ -86,19 +90,21 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
           const mine = has(c);
           const picked = look[slot] === c.key;
           const locked = c.min_level > wallet.level;
+          const tree = !!c.skill_node;
           return (
             <Pressable key={c.key} onPress={() => { setLook(l => ({ ...l, [slot]: c.key })); setMsg(null); }}
               accessibilityRole="button" accessibilityState={{ selected: picked }}
-              accessibilityLabel={`${itemName(c.key)}, ${mine ? tx('máš') : locked ? tx('od úrovně {n}', { n: c.min_level }) : ironText(c.price)}`}
+              accessibilityLabel={`${itemName(c.key)}, ${mine ? tx('máš') : tree ? tx('ze stromu dovedností') : locked ? tx('od úrovně {n}', { n: c.min_level }) : ironText(c.price)}`}
               style={{ width: '31.5%', borderWidth: picked ? 3 : 2, borderColor: picked ? colors.accent : colors.ink, padding: picked ? 3 : 4, alignItems: 'center',
                 backgroundColor: picked ? colors.surface2 : 'transparent' }}>
               <View style={{ opacity: mine ? 1 : 0.55 }}><AvatarSvg look={{ ...look, [slot]: c.key }} size={84} /></View>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.ink, marginTop: 3, textAlign: 'center' }} numberOfLines={1}>{itemName(c.key)}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                {!mine && !locked && <Ionicons name="barbell" size={12} color={colors.ink} />}
-                {!mine && locked && <Ionicons name="lock-closed" size={11} color={colors.ink} />}
+                {!mine && tree && <Ionicons name="git-branch" size={12} color={colors.ink} />}
+                {!mine && !tree && !locked && <Ionicons name="barbell" size={12} color={colors.ink} />}
+                {!mine && !tree && locked && <Ionicons name="lock-closed" size={11} color={colors.ink} />}
                 <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, letterSpacing: 0.5, color: mine ? colors.muted : colors.ink }}>
-                  {mine ? (c.price ? '✓' : tx('ZDARMA')) : locked ? tx('ÚR. {n}', { n: c.min_level }) : c.price}
+                  {mine ? (c.price || tree ? '✓' : tx('ZDARMA')) : tree ? tx('STROM') : locked ? tx('ÚR. {n}', { n: c.min_level }) : c.price}
                 </Text>
               </View>
             </Pressable>
@@ -108,7 +114,12 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
 
       {sel && !has(sel) && (
         <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 12, gap: 8 }}>
-          {sel.min_level > wallet.level ? (
+          {sel.skill_node ? (
+            <>
+              <P>{tx('{name} odemkneš ve stromu dovedností ({branch}, {n}. políčko).', { name: itemName(sel.key), branch: branch(nodeOf(sel.skill_node).branch).name, n: nodeOf(sel.skill_node).tier })}</P>
+              <Button kind="primary" title={tx('Strom dovedností')} onPress={() => router.push('/skills')} style={{ alignSelf: 'flex-start' }} />
+            </>
+          ) : sel.min_level > wallet.level ? (
             <P>{tx('{name} se odemkne na úrovni {n}. Sbírej XP – tréninky, úkoly a odznaky.', { name: itemName(sel.key), n: sel.min_level })}</P>
           ) : wallet.iron < sel.price ? (
             <P>{tx('{name} stojí {price}. Chybí ti {n} železa – to je asi {xp} XP.', { name: itemName(sel.key), price: ironText(sel.price), n: sel.price - wallet.iron, xp: (sel.price - wallet.iron) * 10 })}</P>

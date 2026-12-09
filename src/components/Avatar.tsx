@@ -80,6 +80,49 @@ function Background({ k }: { k: string }) {
         ))}
       </G>
     );
+    // ---------- strom dovedností ----------
+    case 'bg_str': return (
+      <G>
+        <Rect width={100} height={100} fill="#2B2B2B" />
+        <Rect x={0} y={47} width={100} height={4} fill="#8A8A8A" />
+        {[4, 88].map(x => <Rect key={x} x={x} y={22} width={8} height={54} rx={2} fill="#D7263D" stroke={INK} strokeWidth={1.5} />)}
+        {[-2, 96].map(x => <Rect key={x} x={x} y={32} width={6} height={34} rx={2} fill="#D7263D" stroke={INK} strokeWidth={1.5} />)}
+      </G>
+    );
+    case 'bg_end': return (
+      <G>
+        <Rect width={100} height={100} fill="#C4452C" />
+        {[30, 48, 66, 84].map(y => <Path key={y} d={`M-10 ${y + 20} Q50 ${y - 18} 110 ${y + 20}`} fill="none" stroke="#FFFFFF" strokeWidth={1.6} opacity={0.85} />)}
+      </G>
+    );
+    case 'bg_dis': return (
+      <G>
+        <Rect width={100} height={100} fill="#E9E4FF" />
+        {[0, 1, 2, 3, 4, 5, 6].flatMap(r => [0, 1, 2, 3, 4, 5, 6].map(c => (
+          <Rect key={`${r}-${c}`} x={3 + c * 14} y={3 + r * 14} width={10} height={10} fill={(r * 7 + c) % 3 ? '#C9BFFF' : '#6C5CE7'} />
+        )))}
+      </G>
+    );
+    case 'bg_nut': return (
+      <G>
+        <Rect width={100} height={100} fill="#DFF3E2" />
+        {[[10, 14], [86, 18], [14, 70], [88, 66], [50, 8]].map(([x, y]) => (
+          <G key={`${x}`}>
+            <Circle cx={x} cy={y} r={6} fill="#E63946" stroke={INK} strokeWidth={1.2} />
+            <Path d={`M${x} ${y - 6} Q${x + 4} ${y - 12} ${x + 7} ${y - 9} Q${x + 3} ${y - 6} ${x} ${y - 6} Z`} fill="#2FA84F" stroke={INK} strokeWidth={1} />
+          </G>
+        ))}
+      </G>
+    );
+    case 'bg_con': return (
+      <G>
+        <Defs><LinearGradient id="avCon" x1="0" y1="1" x2="0" y2="0">
+          <Stop offset="0" stopColor={ORANGE} /><Stop offset="1" stopColor="#FFB347" />
+        </LinearGradient></Defs>
+        <Rect width={100} height={100} fill="url(#avCon)" />
+        {[0, 22, 44, 66, 88].map(y => <Path key={y} d={`M0 ${y + 18} L50 ${y} L100 ${y + 18}`} fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.35} />)}
+      </G>
+    );
     default: return <Rect width={100} height={100} fill="#E4E6EA" />;
   }
 }
@@ -137,6 +180,46 @@ function Top({ k, skin }: { k: string; skin: string }) {
         <Path d="M42.5 75 L50 85 L57.5 75" fill={skin} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
         <Path d="M24 101 L34 80 M30 101 L38 82" stroke="#FFF3C4" strokeWidth={2.4} />
         <SvgText x={50} y={99} fontSize={12} fontWeight="bold" fill={INK} textAnchor="middle">1</SvgText>
+      </G>
+    );
+    case 'top_str': return (
+      <G>
+        {body(skin)}
+        <Path d="M27 101 C27 89 33 80 38 76.5 L42.5 76.5 Q50 90 57.5 76.5 L62 76.5 C67 80 73 89 73 101 Z" fill="#D7263D" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+        <Rect x={30} y={94} width={40} height={7} fill="#262626" stroke={INK} strokeWidth={1.6} />
+        <Rect x={46} y={94.5} width={8} height={6} fill={GOLD} stroke={INK} strokeWidth={1.2} />
+      </G>
+    );
+    case 'top_end': return (
+      <G>
+        {body('#56A8F5')}
+        <Path d="M42 75.5 Q50 83 58 75.5" fill="none" stroke={INK} strokeWidth={2} />
+        <Path d="M20 101 L66 77 L74 80 L30 101 Z" fill="#FFFFFF" opacity={0.9} />
+      </G>
+    );
+    case 'top_dis': return (
+      <G>
+        {body('#5B6B3A')}
+        <Path d="M42 75 L50 83 L58 75" fill="#4A582F" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+        <Path d="M50 83 L50 101" stroke={INK} strokeWidth={1.6} />
+        {[87, 93, 99].map(y => <Circle key={y} cx={50} cy={y} r={1.3} fill={GOLD} />)}
+        <Rect x={30} y={85} width={12} height={9} fill="#4A582F" stroke={INK} strokeWidth={1.4} />
+        <Rect x={58} y={85} width={12} height={9} fill="#4A582F" stroke={INK} strokeWidth={1.4} />
+      </G>
+    );
+    case 'top_nut': return (
+      <G>
+        {body('#FFFFFF')}
+        <Path d="M38 77 L62 77 L64 101 L36 101 Z" fill="#2FA84F" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+        <Path d="M38 77 L44 75.5 M62 77 L56 75.5" stroke={INK} strokeWidth={1.6} />
+        <Rect x={44} y={88} width={12} height={7} fill="#25883F" stroke={INK} strokeWidth={1.2} />
+      </G>
+    );
+    case 'top_con': return (
+      <G>
+        {body('#262626')}
+        <Path d="M35 79 C36 70 44 71 50 76 C56 71 64 70 65 79 C60 76 55 77 50 81 C45 77 40 76 35 79 Z" fill="#3A3A3A" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+        <Path d="M50 84 C54 88 56 91 54.5 95 C53.5 97.5 46.5 97.5 45.5 95 C44 91 47 89 48 86 C49 89 50.5 89 50 84 Z" fill={ORANGE} stroke={INK} strokeWidth={1.4} strokeLinejoin="round" />
       </G>
     );
     default: return <G>{body('#C9CDD2')}<Path d="M42 75.5 Q50 83 58 75.5" fill="none" stroke={INK} strokeWidth={2} /></G>;
@@ -227,6 +310,12 @@ function AccHead({ k }: { k: string }) {
         <Circle cx={50} cy={23} r={2} fill={ORANGE} /><Circle cx={41} cy={25} r={1.5} fill="#3A7BD5" /><Circle cx={59} cy={25} r={1.5} fill="#3A7BD5" />
       </G>
     );
+    case 'acc_nut': return (
+      <G stroke={INK} strokeWidth={2} strokeLinejoin="round">
+        <Path d="M36 33 C28 30 30 16 39 18 C40 9 60 9 61 18 C70 16 72 30 64 33 Z" fill="#FFFFFF" />
+        <Rect x={36} y={30} width={28} height={7} fill="#FFFFFF" />
+      </G>
+    );
     default: return null;
   }
 }
@@ -246,6 +335,34 @@ function AccChest({ k }: { k: string }) {
         <Path d="M39 76.5 Q50 93 61 76.5" fill="none" stroke={GOLD} strokeWidth={3} />
         <Path d="M39 76.5 Q50 93 61 76.5" fill="none" stroke={INK} strokeWidth={0.8} strokeDasharray="2 2" />
         <Rect x={46.5} y={86} width={7} height={8} rx={1} fill={GOLD} stroke={INK} strokeWidth={1.4} />
+      </G>
+    );
+    case 'acc_str': return (
+      <G>
+        <Path d="M39 76.5 Q50 91 61 76.5" fill="none" stroke="#9A9A9A" strokeWidth={2.4} />
+        <Rect x={44} y={88.5} width={12} height={2.4} fill="#9A9A9A" stroke={INK} strokeWidth={1} />
+        <Rect x={42} y={85.5} width={3.5} height={8.5} rx={1} fill={INK} />
+        <Rect x={54.5} y={85.5} width={3.5} height={8.5} rx={1} fill={INK} />
+      </G>
+    );
+    case 'acc_end': return (
+      <G>
+        <Rect x={39} y={84} width={22} height={14} fill="#FFFFFF" stroke={INK} strokeWidth={1.6} />
+        <SvgText x={50} y={95} fontSize={10} fontWeight="bold" fill={INK} textAnchor="middle">42</SvgText>
+        <Circle cx={41.5} cy={86.5} r={0.9} fill={INK} /><Circle cx={58.5} cy={86.5} r={0.9} fill={INK} />
+      </G>
+    );
+    case 'acc_dis': return (
+      <G>
+        <Path d="M42 75.5 L50 88 L58 75.5" fill="none" stroke="#6C5CE7" strokeWidth={1.8} />
+        <Path d="M46 88 L56 88 L56 94 L50 94 Q46 94 46 91 Z" fill="#C0C0C0" stroke={INK} strokeWidth={1.4} strokeLinejoin="round" />
+        <Circle cx={49} cy={91} r={1.2} fill={INK} />
+      </G>
+    );
+    case 'acc_con': return (
+      <G>
+        <Circle cx={60} cy={88} r={7} fill={GOLD} stroke={INK} strokeWidth={1.6} />
+        <Path d="M60 82.5 C63 85.5 64.5 88 63.3 91 C62.5 93 57.5 93 56.7 91 C55.5 88 57.8 86.5 58.6 84.5 C59.3 86.6 60.3 86.6 60 82.5 Z" fill={ORANGE} stroke={INK} strokeWidth={1} />
       </G>
     );
     default: return null;

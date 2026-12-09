@@ -28,6 +28,16 @@ export const TITLES: TitleDef[] = [
   { key: 'new_year', get label() { return tx('Novoroční@titul'); }, get how() { return tx('skrytý odznak'); } },
   { key: 'challenger', get label() { return tx('Lovec výzev@titul'); }, get how() { return tx('5 splněných výzev s přáteli'); } },
   { key: 'buddy', get label() { return tx('Parťák'); }, get how() { return tx('10 přátel'); } },
+  ...([
+    ['str', () => tx('Síla'), () => tx('Zvedač'), () => tx('Mistr síly')],
+    ['end', () => tx('Vytrvalost'), () => tx('Vytrvalec'), () => tx('Mistr vytrvalosti')],
+    ['dis', () => tx('Disciplína'), () => tx('Disciplinovaný'), () => tx('Mistr disciplíny')],
+    ['nut', () => tx('Výživa'), () => tx('Kuchtík'), () => tx('Mistr výživy')],
+    ['con', () => tx('Konzistence'), () => tx('Stálice'), () => tx('Mistr konzistence')],
+  ] as const).flatMap(([b, name, small, master]): TitleDef[] => [
+    { key: `sk_${b}`, get label() { return small(); }, get how() { return tx('Strom dovedností: {branch}, {n}. políčko', { branch: name(), n: 2 }); } },
+    { key: `master_${b}`, get label() { return master(); }, get how() { return tx('Strom dovedností: {branch}, {n}. políčko', { branch: name(), n: 5 }); } },
+  ]),
 ];
 export const titleLabel = (key: string | null | undefined) => (key ? TITLES.find(t => t.key === key)?.label ?? null : null);
 
