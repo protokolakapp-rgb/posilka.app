@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.31 – hledám parťáka** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.32 – strom dovedností** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,19 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Strom dovedností (v0.32, bez nového APK) – fáze 8 plánu
+Modul Gamifikace. Rozhodnutí Nezmy (9. 12. 2026): volné body, přerozdělení jednou za 30 dní zdarma; AI trenér nebude.
+- [x] **Body**: 1 za každých 200 XP (všechno, co dává XP); rozděluješ je sám do 5 větví: **Síla, Vytrvalost, Disciplína, Výživa, Konzistence**
+- [x] Každá větev má 5 políček za 1–5 bodů, odemykají se po řadě; odměny: **pozadí** postavy → **titul** → **doplněk** → **oblečení** → mistrovský titul („Mistr síly“ …)
+- [x] **Mistrovské políčko** chce i skutečný výkon: Síla 100 t celkem, Vytrvalost 50 tréninků, Disciplína 30 splněných úkolů, Výživa 30 dní jídla v řadě, Konzistence série 8 týdnů
+- [x] Přehled a Odznaky: řádek **Strom dovedností** s volnými body (oranžově, když jde něco odemknout) → obrazovka Strom; klepnutím na políčko náhled odměny na tvé postavě a „Odemknout za N bodů“, nebo co chybí
+- [x] 15 nových předmětů pro postavu (Kotouče, Atletická dráha, Kalendář, Jablíčka, Plamen série; Řetízek s činkou, Startovní číslo, Píšťalka, Kuchařská čepice, Odznak série; Silový dres, Běžecké triko, Uniforma, Zástěra, Mikina série) – v Moje postava se štítkem STROM, koupit nejdou
+- [x] 10 nových titulů (Zvedač, Vytrvalec, Disciplinovaný, Kuchtík, Stálice + pět „Mistr …“)
+- [x] **Přerozdělit body** jednou za 30 dní: body zpět, předměty a titul ze stromu se sundají
+- [x] Na profilu člověka znaky větví „3/5“ (stejné soukromí jako úroveň)
+- [x] Žádné XP ani výhoda v žebříčku; všechno hlídá databáze (pořadí, body, výkon, přerozdělení)
+- [ ] Animace při odemčení, sdílení stromu do feedu
 
 ### Hledám parťáka (v0.31, bez nového APK) – fáze 7b plánu (2. část)
 Modul Sociální síť. Výchozí situace: jsi ve skupině a chceš s někým trénovat.

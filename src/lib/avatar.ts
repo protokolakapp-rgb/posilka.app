@@ -6,8 +6,8 @@ import { supabase } from './supabase';
 
 export type Slot = 'skin' | 'hair' | 'hair_color' | 'beard' | 'top' | 'bg' | 'acc';
 export type Look = Partial<Record<Slot, string>>;
-export type Cosmetic = { key: string; slot: Slot; price: number; min_level: number; sort: number };
-export type Wallet = { xp: number; earned: number; spent: number; iron: number; level: number; owned: string[]; look: Look | null };
+export type Cosmetic = { key: string; slot: Slot; price: number; min_level: number; sort: number; skill_node: string | null };
+export type Wallet = { xp: number; earned: number; spent: number; iron: number; level: number; owned: string[]; skills: string[]; look: Look | null };
 
 export const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'skin', get label() { return tx('Pleť'); } },
@@ -39,6 +39,9 @@ export function itemName(key: string): string {
     acc_none: () => tx('Nic'), acc_headband: () => tx('Čelenka'), acc_glasses: () => tx('Brýle'), acc_cap: () => tx('Kšiltovka'),
     acc_sunglasses: () => tx('Sluneční brýle'), acc_headphones: () => tx('Sluchátka'), acc_medal: () => tx('Medaile'),
     acc_chain: () => tx('Řetěz'), acc_crown: () => tx('Koruna'),
+    bg_str: () => tx('Kotouče'), bg_end: () => tx('Atletická dráha'), bg_dis: () => tx('Kalendář'), bg_nut: () => tx('Jablíčka'), bg_con: () => tx('Plamen série'),
+    acc_str: () => tx('Řetízek s činkou'), acc_end: () => tx('Startovní číslo'), acc_dis: () => tx('Píšťalka'), acc_nut: () => tx('Kuchařská čepice'), acc_con: () => tx('Odznak série'),
+    top_str: () => tx('Silový dres'), top_end: () => tx('Běžecké triko'), top_dis: () => tx('Uniforma'), top_nut: () => tx('Zástěra'), top_con: () => tx('Mikina série'),
   };
   return n[key]?.() ?? key;
 }
@@ -60,7 +63,7 @@ export async function setAvatarLook(me: string, look: Look | null) {
   return w;
 }
 export async function cosmetics(): Promise<Cosmetic[]> {
-  const { data, error } = await supabase.from('cosmetics').select('key, slot, price, min_level, sort').order('slot').order('sort');
+  const { data, error } = await supabase.from('cosmetics').select('key, slot, price, min_level, sort, skill_node').order('slot').order('sort');
   if (error) throw error;
   return data as Cosmetic[];
 }
