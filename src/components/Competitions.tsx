@@ -130,7 +130,7 @@ export function RankingSection() {
             <Row style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8, gap: 10,
               backgroundColor: r.me ? colors.accent : 'transparent', paddingHorizontal: r.me ? 8 : 0 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 28, width: 40, color: colors.ink }}>{r.rank}</Text>
-              <PersonAvatar name={r.name} path={r.avatar} size={36} />
+              <PersonAvatar name={r.name} path={r.avatar} size={36} id={r.user_id} />
               <View style={{ flex: 1 }}>
                 <P bold numberOfLines={1}>{r.name}{r.me ? tx(' (ty)') : ''}</P>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.27 – sdílení receptů** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.28 – postava a železo** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,16 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Postava a železo (v0.28, bez nového APK) – fáze 6 plánu
+Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** za XP, postava místo iniciál, když není fotka.
+- [x] **Železo**: 1 za každých 10 XP (všechno, co dává XP – tréninky, úkoly, odznaky, výzvy, sezóny); utrácí se jen za vzhled, **nikdy za peníze**
+- [x] **Moje postava** (Přehled pod úrovní, Odznaky, Profil a soukromí): velký náhled, části **Pleť, Účes, Barva vlasů, Vousy, Oblečení, Pozadí, Doplněk**, u každého předmětu náhled na tvé postavě
+- [x] 55 předmětů: zdarma (pleť, základní účesy, barvy, trika), za železo (30–600), některé až od úrovně (číro, dres, kimono, triko Posilka, pozadí oheň/zlaté, medaile, řetěz, koruna a zlatý dres na úrovni Legenda)
+- [x] U předmětu, který nemáš: „Koupit za …“, nebo kolik železa (≈ XP) chybí, nebo od které úrovně se odemkne; uložit jde jen odemčené
+- [x] **Postava místo iniciál** všude v komunitě (feed, komentáře, přátelé, zprávy, profil, výzvy, žebříček), když člověk nemá fotku profilu; fotka má přednost
+- [x] Databáze hlídá cenu, úroveň a zůstatek (dva nákupy naráz neprojdou); vzhled ostatních vidíš jen u lidí v komunitě, zablokovaní ne
+- [ ] Sezónní a výzvové předměty (nejdou koupit), další účesy a oblečení, animace při koupi
 
 ### Sdílení receptů (v0.27, bez nového APK) – fáze 5d plánu (2. část)
 - [x] **Uložené jídlo → Sdílet s přáteli** (nebo + Příspěvek → příloha **Recept**): text, fotky, komu (přátelé / všichni) jako u ostatních příspěvků

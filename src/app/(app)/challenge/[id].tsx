@@ -59,7 +59,7 @@ export default function GroupChallengePage() {
           <Row style={{ borderTopWidth: i ? 1 : 0, borderColor: colors.lineSoft, paddingVertical: 8, gap: 10,
             backgroundColor: m.me ? colors.accent : 'transparent', paddingHorizontal: m.me ? 8 : 0 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 24, width: 32, color: colors.ink }}>{i + 1}</Text>
-            <PersonAvatar name={m.name} path={m.avatar} size={34} />
+            <PersonAvatar name={m.name} path={m.avatar} size={34} id={m.id} />
             <View style={{ flex: 1 }}>
               <P bold numberOfLines={1}>{m.name}{m.me ? tx(' (ty)') : ''}</P>
               <P small muted={!m.me}>@{m.nick}{m.completed_at ? ` · ${tx('splněno ✓')}` : ''}</P>
@@ -86,7 +86,7 @@ export default function GroupChallengePage() {
                   <View style={{ width: 24, height: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                     {on && <Text style={{ color: colors.ink, fontSize: 14 }}>✓</Text>}
                   </View>
-                  <PersonAvatar name={f.name} path={f.avatar} size={30} />
+                  <PersonAvatar name={f.name} path={f.avatar} size={30} id={f.id} />
                   <P>{f.name} · @{f.nick}</P>
                 </Pressable>
               );

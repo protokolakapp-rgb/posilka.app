@@ -73,7 +73,7 @@ export default function GroupChallengeNew() {
               <View style={{ width: 24, height: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 {on && <Text style={{ color: colors.ink, fontSize: 14 }}>✓</Text>}
               </View>
-              <PersonAvatar name={f.name} path={f.avatar} size={30} />
+              <PersonAvatar name={f.name} path={f.avatar} size={30} id={f.id} />
               <P>{f.name} · @{f.nick}</P>
             </Pressable>
           );

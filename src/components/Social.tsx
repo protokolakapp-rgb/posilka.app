@@ -24,7 +24,7 @@ export function PersonRow({ p, right, first, onPress }: { p: Person; right?: Rea
     <Pressable onPress={onPress ?? (() => router.push({ pathname: '/person/[id]', params: { id: p.id } }))} accessibilityRole="button"
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
         borderTopWidth: first ? 0 : 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
-      <PersonAvatar name={p.name} path={p.avatar} />
+      <PersonAvatar name={p.name} path={p.avatar} id={p.id} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }} numberOfLines={1}>{p.name}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.muted }} numberOfLines={1}>

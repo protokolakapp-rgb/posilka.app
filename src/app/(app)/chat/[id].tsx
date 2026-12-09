@@ -135,7 +135,7 @@ export default function Chat() {
       {header}
       {msgs.length === 0 ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
-          <PersonAvatar name={info.other.name} path={info.other.avatar} size={72} />
+          <PersonAvatar name={info.other.name} path={info.other.avatar} size={72} id={info.other.id} />
           <P muted style={{ textAlign: 'center' }}>
             {info.can_write ? tx('Napiš {name} první zprávu 👋', { name: info.other.name }) : reasonText(info.reason)}
           </P>

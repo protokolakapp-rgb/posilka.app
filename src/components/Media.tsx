@@ -4,6 +4,8 @@ import { Image, Modal, Pressable, Text, View, type StyleProp, type ViewStyle } f
 import { initials } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { useMediaUrl, type Picked } from '@/lib/media';
+import { AvatarSvg } from '@/components/Avatar';
+import { useLook } from '@/lib/avatar';
 import { colors, fonts } from '@/theme';
 
 /** Fotka z úložiště (podepsaný odkaz); do načtení šedá plocha */
@@ -17,9 +19,13 @@ export function MediaImage({ path, style, contain }: { path: string; style?: Sty
 }
 
 /** Fotka profilu, nebo iniciály (oranžový čtverec) */
-export function PersonAvatar({ name, path, size = 42 }: { name: string; path?: string | null; size?: number }) {
+export function PersonAvatar({ name, path, size = 42, id }: { name: string; path?: string | null; size?: number;
+  /** id člověka – bez fotky se ukáže jeho kreslená postava (když si ji vytvořil) */
+  id?: string | null }) {
+  const look = useLook(path ? null : id);
   const box = { width: size, height: size, borderWidth: 2, borderColor: colors.ink };
   if (path) return <MediaImage path={path} style={box} />;
+  if (look) return <View style={[box, { overflow: 'hidden' }]} accessibilityLabel={name}><AvatarSvg look={look} size={size - 4} /></View>;
   return (
     <View style={[box, { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }]}>
       <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: Math.round(size * 0.43) }}>{initials(name)}</Text>

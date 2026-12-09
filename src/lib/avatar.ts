@@ -1,0 +1,108 @@
+/** Avatar (fáze 6): katalog předmětů, peněženka se železem, načítání vzhledu ostatních po dávkách.
+ *  Ceny a odemykání drží databáze (20261209210000_avatar.sql), vzhled kreslí components/Avatar.tsx. */
+import { useEffect, useState } from 'react';
+import { tx } from './i18n';
+import { supabase } from './supabase';
+
+export type Slot = 'skin' | 'hair' | 'hair_color' | 'beard' | 'top' | 'bg' | 'acc';
+export type Look = Partial<Record<Slot, string>>;
+export type Cosmetic = { key: string; slot: Slot; price: number; min_level: number; sort: number };
+export type Wallet = { xp: number; earned: number; spent: number; iron: number; level: number; owned: string[]; look: Look | null };
+
+export const SLOTS: { slot: Slot; label: string }[] = [
+  { slot: 'skin', get label() { return tx('Pleť'); } },
+  { slot: 'hair', get label() { return tx('Účes'); } },
+  { slot: 'hair_color', get label() { return tx('Barva vlasů'); } },
+  { slot: 'beard', get label() { return tx('Vousy'); } },
+  { slot: 'top', get label() { return tx('Oblečení'); } },
+  { slot: 'bg', get label() { return tx('Pozadí'); } },
+  { slot: 'acc', get label() { return tx('Doplněk'); } },
+];
+
+export const DEFAULT_LOOK: Look = { skin: 'skin_2', hair: 'hair_short', hair_color: 'hc_brown', beard: 'beard_none', top: 'top_tee', bg: 'bg_plain', acc: 'acc_none' };
+
+/** Název předmětu (barvy pleti se jmenují číslem) */
+export function itemName(key: string): string {
+  if (key.startsWith('skin_')) return tx('Odstín {n}', { n: key.slice(5) });
+  const n: Record<string, () => string> = {
+    hair_none: () => tx('Bez vlasů'), hair_buzz: () => tx('Na ježka'), hair_short: () => tx('Krátké'), hair_long: () => tx('Dlouhé'),
+    hair_ponytail: () => tx('Culík'), hair_bun: () => tx('Drdol'), hair_afro: () => tx('Afro'), hair_mohawk: () => tx('Číro'),
+    hc_black: () => tx('Černá'), hc_brown: () => tx('Hnědá'), hc_auburn: () => tx('Kaštanová'), hc_blond: () => tx('Blond'),
+    hc_red: () => tx('Zrzavá'), hc_grey: () => tx('Šedivá'), hc_blue: () => tx('Modrá'), hc_pink: () => tx('Růžová'),
+    hc_green: () => tx('Zelená'), hc_orange: () => tx('Posilka oranžová'),
+    beard_none: () => tx('Bez vousů'), beard_stubble: () => tx('Strniště'), beard_mustache: () => tx('Knír'), beard_full: () => tx('Plnovous'),
+    top_tee: () => tx('Šedé triko'), top_white: () => tx('Bílé triko'), top_tank: () => tx('Tílko'), top_hoodie: () => tx('Mikina'),
+    top_jacket: () => tx('Sportovní bunda'), top_jersey: () => tx('Dres se sedmičkou'), top_kimono: () => tx('Kimono'),
+    top_posilka: () => tx('Triko Posilka'), top_gold: () => tx('Zlatý dres'),
+    bg_plain: () => tx('Šedé'), bg_white: () => tx('Bílé'), bg_orange: () => tx('Oranžové'), bg_stripes: () => tx('Pruhy'),
+    bg_gym: () => tx('Posilovna'), bg_sunset: () => tx('Západ slunce'), bg_night: () => tx('Noc'), bg_fire: () => tx('Oheň'), bg_gold: () => tx('Zlaté'),
+    acc_none: () => tx('Nic'), acc_headband: () => tx('Čelenka'), acc_glasses: () => tx('Brýle'), acc_cap: () => tx('Kšiltovka'),
+    acc_sunglasses: () => tx('Sluneční brýle'), acc_headphones: () => tx('Sluchátka'), acc_medal: () => tx('Medaile'),
+    acc_chain: () => tx('Řetěz'), acc_crown: () => tx('Koruna'),
+  };
+  return n[key]?.() ?? key;
+}
+
+/** Železo: „12 železa“ */
+export const ironText = (n: number) => tx('{n} železa', { n });
+
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw error;
+  return data as T;
+}
+
+export const myWallet = () => rpc<Wallet>('my_wallet');
+export const buyCosmetic = (key: string) => rpc<Wallet>('buy_cosmetic', { p_key: key });
+export async function setAvatarLook(me: string, look: Look | null) {
+  const w = await rpc<Wallet>('set_avatar_look', { p: look });
+  cache.set(me, look); notify();
+  return w;
+}
+export async function cosmetics(): Promise<Cosmetic[]> {
+  const { data, error } = await supabase.from('cosmetics').select('key, slot, price, min_level, sort').order('slot').order('sort');
+  if (error) throw error;
+  return data as Cosmetic[];
+}
+
+// ---------- vzhled ostatních: dávkové načítání s pamětí ----------
+const cache = new Map<string, Look | null>();
+const waiting = new Set<string>();
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setTimeout> | null = null;
+const notify = () => listeners.forEach(l => l());
+
+function request(id: string) {
+  if (cache.has(id) || waiting.has(id)) return;
+  waiting.add(id);
+  if (timer) return;
+  timer = setTimeout(async () => {
+    timer = null;
+    const ids = [...waiting].slice(0, 200);
+    ids.forEach(i => waiting.delete(i));
+    try {
+      const rows = await rpc<{ id: string; look: Look }[]>('avatar_looks', { p_ids: ids });
+      ids.forEach(i => cache.set(i, null));
+      rows.forEach(r => cache.set(r.id, r.look));
+    } catch {
+      ids.forEach(i => cache.set(i, null));
+    }
+    notify();
+    if (waiting.size) { const next = [...waiting][0]; waiting.delete(next); request(next); }
+  }, 60);
+}
+
+/** Vzhled postavy člověka (null = nemá, undefined = ještě se načítá) */
+export function useLook(id: string | null | undefined): Look | null | undefined {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const l = () => force(x => x + 1);
+    listeners.add(l);
+    if (id) request(id);
+    return () => { listeners.delete(l); };
+  }, [id]);
+  return id ? cache.get(id) : null;
+}
+
+/** Po odhlášení zapomenout (jiný účet může vidět jiné lidi) */
+export const clearLooks = () => { cache.clear(); notify(); };
