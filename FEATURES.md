@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.32 – strom dovedností** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.33 – odměny za týmové výzvy** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -133,7 +133,9 @@ Modul Sociální síť. Výchozí situace: jsi ve skupině a chceš s někým tr
 - [x] Co se počítá: tréninky, aktivní dny, jídlo, voda, bílkoviny, tuny (stejně jako výzvy mezi přáteli); délka 7 / 14 / 30 / 60 dní, začátek dnes nebo od pondělí
 - [x] Detail: skóre, počty členů, nejlepší přispěvatelé každé strany (kdo vypnul žebříček skupiny, počítá se, ale jménem tam není); správce může výzvu zrušit
 - [x] Ochrana: nejvýš 3 běžící týmové výzvy na skupinu, délka 3–60 dní, start do 14 dní; všechno počítá databáze
-- [ ] XP a odznak za splněnou týmovou výzvu
+- [x] **Odměna (v0.33)**: splněný společný cíl nebo vyhraná bitva = **+50 XP** každému, kdo přispěl, a push „Týmová výzva splněna 🎉“ / „Vaše skupina vyhrála 🏆“; jen výzvy aspoň na 7 dní, kde přispěli aspoň 2 lidé (proti nahánění XP); remíza bez odměny
+- [x] Nový odznak **Týmový hráč** (1 / 5 / 10 týmových výzev) v Odznaky → Komunita
+- [x] Vyhodnocuje databáze: cíl hned po splnění, bitvy a neotevřené výzvy každou noc (pg_cron); každá výzva jen jednou
 - [x] „Hledám parťáka“ (v0.31)
 
 ### Skupiny (v0.29, bez nového APK) – fáze 7a plánu
