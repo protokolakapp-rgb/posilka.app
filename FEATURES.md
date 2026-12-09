@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.25 – míry těla a časová osa** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.26 – uložená jídla a recepty** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,15 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Uložená jídla a recepty (v0.26, bez nového APK) – fáze 5d plánu (1. část)
+- [x] **Stejně jako den předtím**: u prázdného chodu (třeba snídaně) oranžové tlačítko se seznamem a kaloriemi z předchozího dne – jedním klepnutím se zkopíruje
+- [x] **Uložit jako jídlo**: pod každým chodem, který něco obsahuje – otevře editor s těmi potravinami, stačí pojmenovat
+- [x] **Uložené jídlo / recept**: název, počet porcí (recept na celý hrnec → do jídelníčku jen tvoje porce), suroviny z hledání, skeneru, vlastních i naposledy snězených potravin, postup; kalorie a makra na porci i celý recept
+- [x] **Přidat jídlo → Uložená jídla** (nahoře, naposledy použité první, hledá se i podle názvu): klepnutí → kolik porcí (½ – 3) → přidá se jako **jedna položka** s kaloriemi a makry
+- [x] Upravit a smazat uložené jídlo; nejvýš 200 na člověka; vidí je jen autor
+- [ ] Sdílet recept ve feedu a uložit si recept od přítele (2. část fáze 5d)
+- [ ] Týdenní přehled a graf kalorií
 
 ### Míry těla a časová osa (v0.25, bez nového APK) – fáze 5c plánu
 - [x] **Pokrok → Míry**: pas, hrudník, boky, paže, stehno, krk a % tuku; obří číslo poslední hodnoty, rozdíl od prvního měření, graf, volba míry nahoře, tabulka „poslední · rozdíl“ všech měřených
@@ -392,9 +401,9 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Odznaky pro trenéry a sdílení odznaku (v0.8)
 
 ### Další na řadě
-- [ ] Jídlo: oblíbené potraviny a celé uložené jídlo (recept) jedním klepnutím
+- [x] Jídlo: celé uložené jídlo (recept) jedním klepnutím (v0.26)
 - [ ] Jídlo: týdenní přehled a graf kalorií
-- [ ] Jídlo: kopírovat včerejší snídani
+- [x] Jídlo: kopírovat včerejší snídani (v0.26)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu
