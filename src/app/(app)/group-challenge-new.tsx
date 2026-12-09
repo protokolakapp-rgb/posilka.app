@@ -70,7 +70,7 @@ export default function GroupChallengeNew() {
             <Pressable key={f.id} onPress={() => setInvite(p => (on ? p.filter(x => x !== f.id) : [...p, f.id]))}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-              <View style={{ width: 24, height: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 24, height: 24, borderWidth: 1.5, borderColor: on ? colors.accent : colors.lineStrong, borderRadius: 6, backgroundColor: on ? colors.accent : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
                 {on && <Text style={{ color: colors.ink, fontSize: 14 }}>✓</Text>}
               </View>
               <PersonAvatar name={f.name} path={f.avatar} size={30} id={f.id} />

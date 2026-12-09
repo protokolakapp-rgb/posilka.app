@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Buttons, Card, Flash, P, Toggle } from '@/components/ui';
+import { Button, Buttons, Card, Flash, ListCard, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { updateMyProfile, useLoad } from '@/lib/data';
 import { getLocal, setLocal } from '@/lib/local';
@@ -53,7 +53,7 @@ export function NotifyPrompt({ role }: { role: 'trainer' | 'client' }) {
     <Card panel style={{ marginTop: 12 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Ionicons name="notifications" size={26} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>{tx('Zapni upozornění')}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, flex: 1 }}>{tx('Zapni upozornění')}</Text>
       </View>
       <P style={{ marginTop: 6 }}>
         {role === 'trainer'
@@ -107,12 +107,12 @@ export function NotifySettings({ me }: { me: Profile }) {
       <P small>{tx('Upozornění zatím nejsou povolená.')}</P>
       <Buttons><Button kind="primary" title={tx('Zapnout upozornění')} onPress={enable} loading={asking} /></Buttons>
     </> : null}
-    <View style={{ marginTop: 8 }}>
+    <ListCard style={{ marginTop: 10 }}>
       {kinds.map(k => (
         <Toggle key={k.key} label={k.label} hint={k.key === 'badges' && !on.trainers ? tx('nový odznak') : k.hint}
           value={prefOn(prefs, k.key)} onChange={v => toggle(k.key, v)} />
       ))}
-    </View>
+    </ListCard>
     <Flash text={err} kind="bad" />
   </>;
 }

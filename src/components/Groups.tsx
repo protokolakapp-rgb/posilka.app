@@ -7,11 +7,11 @@ import { useLoad } from '@/lib/data';
 import { groupsList, joinGroupByCode, roleName, type Group } from '@/lib/groups';
 import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 export function GroupIconBox({ g, size = 44 }: { g: Pick<Group, 'icon'>; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={g.icon} size={Math.round(size * 0.55)} color={colors.ink} />
     </View>
   );
@@ -71,7 +71,7 @@ export function GroupsSection() {
       </View>
       <Flash text={note} kind="ok" />
       {code !== null && (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginBottom: 12 }}>
+        <View style={{ ...card, padding: 12, marginBottom: 12 }}>
           <Field label={tx('Kód pozvánky')} value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} maxLength={8} placeholder="ABCD2345" />
           <Flash text={err} kind="bad" />
           <Button kind="primary" title={tx('Přidat se')} loading={busy} onPress={join} disabled={code.trim().length < 8} />
@@ -98,7 +98,7 @@ export function GroupsSection() {
 /** Skupina skrytá moderátorem */
 export function HiddenGroupNote() {
   return (
-    <Row style={{ borderWidth: 2, borderColor: colors.bad, padding: 10, marginBottom: 10, gap: 8 }}>
+    <Row style={{ borderWidth: 1, borderColor: colors.badLine, backgroundColor: colors.badSoft, borderRadius: radius.md, padding: 10, marginBottom: 10, gap: 8 }}>
       <Ionicons name="eye-off" size={20} color={colors.bad} />
       <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.bad }}>{tx('Skupinu skryl moderátor – ostatní ji nenajdou a nové členy nepřijme.')}</Text>
     </Row>

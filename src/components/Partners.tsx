@@ -12,7 +12,7 @@ import {
   activity, LEVELS_P, partnerClose, partnerInterest, partnerInterested, partnerList, TIMES, type PartnerAd,
 } from '@/lib/partners';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 /** Kdy: „po, st · ráno, večer“ */
 export function whenText(a: Pick<PartnerAd, 'days' | 'times'>) {
@@ -61,13 +61,13 @@ function PartnerCard({ a, onChanged }: { a: PartnerAd; onChanged: () => void }) 
   }
 
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginBottom: 10, gap: 6 }}>
+    <View style={{ ...card, padding: 12, marginBottom: 10, gap: 6 }}>
       <Row style={{ gap: 10, alignItems: 'flex-start' }}>
-        <View style={{ width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={act.icon} size={22} color={colors.ink} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 22, color: colors.ink, textTransform: 'uppercase' }}>{act.label}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 22, color: colors.ink }}>{act.label}</Text>
           <P small>{whenText(a)}{a.place ? ` · ${a.place}` : ''}</P>
           <P small muted>{a.level === 'any' ? tx('jakákoli úroveň') : level.label.toLowerCase()} · {tx('do {d}', { d: fmtShort(localDay(a.expires_at)) })}</P>
         </View>

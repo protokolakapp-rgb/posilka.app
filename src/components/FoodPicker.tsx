@@ -9,7 +9,7 @@ import { fmtNum, parseNum } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { createFood, myFoods, portion, productByBarcode, recentFoods, searchOff, type FoodItem, type Nutrients } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 
 type Mode = 'search' | 'scan' | 'custom' | 'portion';
 
@@ -154,7 +154,7 @@ function Search({ local, onPick, onScan, onCustom, extra }: {
 
       {q.length >= 3 && <>
         <Row style={{ marginTop: 22, marginBottom: 6 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.ink, textTransform: 'uppercase' }}>{tx('Databáze výrobků')}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{tx('Databáze výrobků')}</Text>
           {searching && <ActivityIndicator color={colors.accent} />}
         </Row>
         {error && <P small bold style={{ color: colors.bad, marginBottom: 6 }}>{error}</P>}
@@ -179,13 +179,13 @@ function Scanner({ onCode, onCancel }: { onCode: (code: string) => Promise<void>
     <View>
       <P muted style={{ marginBottom: 10 }}>{tx('Namiř fotoaparát na čárový kód na obalu.')}</P>
       {!permission ? <ActivityIndicator color={colors.accent} /> : !permission.granted ? (
-        <View style={{ borderWidth: 3, borderColor: colors.ink, padding: 16, gap: 10 }}>
+        <View style={{ ...card, padding: 16, gap: 10 }}>
           <P bold>{tx('Posilka potřebuje přístup k fotoaparátu.')}</P>
           <Button kind="primary" title={tx('Povolit fotoaparát')} onPress={requestPermission} />
           {!permission.canAskAgain && <P small muted>{tx('Přístup je zakázaný. Povol ho v Nastavení telefonu → Aplikace → Posilka → Oprávnění.')}</P>}
         </View>
       ) : (
-        <View style={{ borderWidth: 3, borderColor: colors.ink, aspectRatio: 4 / 3, overflow: 'hidden', backgroundColor: colors.ink }}>
+        <View style={{ ...card, aspectRatio: 4 / 3, overflow: 'hidden', backgroundColor: colors.ink }}>
           <CameraView style={{ flex: 1 }} facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
             onBarcodeScanned={busy ? undefined : ({ data }) => {
@@ -195,7 +195,7 @@ function Scanner({ onCode, onCancel }: { onCode: (code: string) => Promise<void>
             }} />
           {busy && (
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.accent, padding: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{tx('Hledám výrobek…')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{tx('Hledám výrobek…')}</Text>
             </View>
           )}
         </View>
@@ -230,9 +230,9 @@ function CustomForm({ barcode, onSaved, onCancel }: { barcode: string | null; on
   return (
     <View>
       <Pressable onPress={onCancel} accessibilityRole="button"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 12, alignSelf: 'flex-start' }}>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, ...card, paddingHorizontal: 12, alignSelf: 'flex-start' }}>
         <Ionicons name="search" size={18} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink, textTransform: 'uppercase', letterSpacing: 1 }}>{tx('Hledat v databázi')}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink, textTransform: 'uppercase', letterSpacing: 0.9 }}>{tx('Hledat v databázi')}</Text>
       </Pressable>
       <H2>{tx('Vlastní potravina')}</H2>
       {barcode && <P small muted style={{ marginBottom: 8 }}>{tx('Čárový kód {code} – příště se načte sám.', { code: barcode })}</P>}
@@ -312,7 +312,7 @@ function Portion({ item, target, addLabel, onAdd, onCancel }: {
       <Button kind="primary" block title={saving ? tx('Ukládám…') : addLabel} onPress={add} loading={saving} style={{ marginTop: 14 }} />
       <Pressable onPress={onCancel} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 }} accessibilityRole="button">
         <Ionicons name="arrow-back" size={18} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink, textTransform: 'uppercase', letterSpacing: 1 }}>{tx('Jiná potravina')}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink, textTransform: 'uppercase', letterSpacing: 0.9 }}>{tx('Jiná potravina')}</Text>
       </Pressable>
     </View>
   );

@@ -8,7 +8,7 @@ import { flashNext } from '@/lib/flash';
 import { createGroup, deleteGroup, GROUP_ICONS, groupGet, updateGroup, type Group, type GroupIcon, type GroupKind } from '@/lib/groups';
 import { tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 
 /** Založení a úprava skupiny: název, popis, veřejná / soukromá, ikona; smazání (zakladatel) */
 export default function GroupEdit() {
@@ -59,7 +59,7 @@ function Form({ g }: { g: Group | null }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         {GROUP_ICONS.map(i => (
           <Pressable key={i} onPress={() => setIcon(i)} accessibilityRole="button" accessibilityState={{ selected: icon === i }} accessibilityLabel={i}
-            style={{ width: 48, height: 48, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center',
+            style={{ width: 48, height: 48, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center',
               backgroundColor: icon === i ? colors.accent : 'transparent' }}>
             <Ionicons name={i} size={24} color={colors.ink} />
           </Pressable>

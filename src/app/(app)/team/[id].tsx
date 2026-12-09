@@ -12,7 +12,7 @@ import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { teamAnswer, teamCancel, teamGet, type TeamTop } from '@/lib/teams';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, panelBox } from '@/theme';
 
 /** Týmová výzva: společný cíl (součet) nebo souboj skupin (průměr na člena), nejlepší přispěvatelé */
 export default function TeamScreen() {
@@ -73,7 +73,7 @@ export default function TeamScreen() {
       )}
 
       {t.status === 'pending' && t.admin_b && (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.accent, padding: 12, gap: 8, marginBottom: 12 }}>
+        <View style={{ ...panelBox, padding: 12, gap: 8, marginBottom: 12 }}>
           <P bold>{tx('Skupina {name} vás vyzývá. Přijmete?', { name: t.a.name })}</P>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button kind="primary" title={tx('Přijmout výzvu')} loading={busy} onPress={() => run(() => teamAnswer(t.id, true), tx('Výzva přijata – do toho! 💪'))} />

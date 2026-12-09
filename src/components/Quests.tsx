@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { thousandsL, tn, tx, u } from '@/lib/i18n';
 import { fmtNum } from '@/lib/format';
 import { QUEST_BONUS, QUEST_XP, questDef, type Quest, type RecapWeek } from '@/lib/quests';
-import { colors, fonts } from '@/theme';
+import { box, colors, fonts } from '@/theme';
 import { H2, P, Row } from './ui';
 
 /** Úkol splněný před chvílí (do 15 minut) se na přehledu zvýrazní */
@@ -20,25 +20,25 @@ function QuestRow({ q, now }: { q: Quest; now: number }) {
   return (
     <Pressable onPress={() => router.push(d.route as never)} accessibilityRole="button"
       accessibilityLabel={`${d.title}, ${done ? tx('splněno') : `${amount(q.progress)} / ${amount(q.target)}`}`}
-      style={({ pressed }) => [{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.lineSoft },
-        fresh && { backgroundColor: colors.accent, paddingHorizontal: 8, marginHorizontal: -8 }, pressed && { backgroundColor: colors.surface2 }]}>
+      style={({ pressed }) => [{ paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: 1, borderColor: colors.lineSoft },
+        fresh && { backgroundColor: colors.accentSoft }, pressed && { backgroundColor: colors.surface2 }]}>
       <Row style={{ gap: 10 }}>
-        <View style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink,
-          backgroundColor: done ? colors.accent : 'transparent' }}>
-          <Ionicons name={done ? 'checkmark' : d.icon} size={20} color={colors.ink} />
+        <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: done ? colors.accent : colors.surface2 }}>
+          <Ionicons name={done ? 'checkmark' : `${d.icon}-outline` as never} size={19} color={colors.ink} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: done && !fresh ? colors.muted : colors.ink, textDecorationLine: done && !fresh ? 'line-through' : 'none' }}>
             {d.title}{q.key === 'w_workouts' ? ` (${q.target})` : ''}
           </Text>
-          {fresh && <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.ink }}>{tx('Splněno! 🎉')}</Text>}
+          {fresh && <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.accentInk, marginTop: 1 }}>{tx('Splněno! 🎉')}</Text>}
           {!done && q.target > 1 && (
-            <View style={{ marginTop: 5, height: 5, backgroundColor: colors.lineSoft }}>
-              <View style={{ width: `${ratio * 100}%`, height: 5, backgroundColor: colors.ink }} />
+            <View style={{ marginTop: 7, height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.surface2 }}>
+              <View style={{ width: `${ratio * 100}%`, height: 5, borderRadius: 3, backgroundColor: colors.ink }} />
             </View>
           )}
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 16, color: done && !fresh ? colors.accent : colors.ink }}>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, color: done ? colors.accentInk : colors.ink }}>
           {done ? `+${QUEST_XP[q.period]} XP` : q.target > 1 ? `${num(Math.min(q.progress, q.target))} / ${amount(q.target)}` : `+${QUEST_XP[q.period]} XP`}
         </Text>
       </Row>
@@ -51,10 +51,10 @@ function Group({ title, list, period, now }: { title: string; list: Quest[]; per
   const done = list.filter(q => q.completed_at).length;
   const all = done === list.length;
   return (
-    <View style={{ marginBottom: 6 }}>
-      <Row style={{ marginTop: 10 }}>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>{title}</Text>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1, color: all ? colors.accent : colors.muted }}>
+    <View style={{ ...box, overflow: 'hidden', marginBottom: 10 }}>
+      <Row style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: all ? colors.accentInk : colors.muted }}>
           {all ? tx('Bonus +{n} XP ✓', { n: QUEST_BONUS[period] }) : tx('{done} / {all} · bonus +{n} XP', { done, all: list.length, n: QUEST_BONUS[period] })}
         </Text>
       </Row>
@@ -87,13 +87,13 @@ export function RecapCard({ week, title }: { week: RecapWeek; title: string }) {
     [`${week.quests_done}/${week.quests_total}`, tx('Úkolů')],
   ];
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 14, marginTop: 14 }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink }}>{title}</Text>
+    <View style={{ ...box, padding: 16, marginTop: 14 }}>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{title}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
         {cells.map(([v, l]) => (
           <View key={l} style={{ width: '33.3%', paddingVertical: 6 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.ink }}>{v}</Text>
-            <Text style={{ fontFamily: fonts.displaySemi, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted }}>{l}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{l}</Text>
           </View>
         ))}
       </View>

@@ -11,7 +11,7 @@ import { ACTIVITIES, BODY_GOALS, dailyNeeds, missingForNeeds, type Activity, typ
 import { getGoals, setGoals, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import type { Measurement, Profile } from '@/lib/types';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 
@@ -103,12 +103,12 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
           : tx('Počáteční váha se zapíše i do Pokroku → Váha.')}
       </P>
 
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.5, color: colors.muted, textTransform: 'uppercase', marginBottom: 6 }}>{tx('Aktivita')}</Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase', marginBottom: 6 }}>{tx('Aktivita')}</Text>
       {ACTIVITIES.map(a => {
         const on = activity === a.key;
         return (
           <Pressable key={a.key} onPress={() => setActivity(a.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-            style={{ paddingVertical: 9, paddingHorizontal: 12, borderWidth: 2, borderColor: colors.ink, marginBottom: 6, backgroundColor: on ? colors.accent : 'transparent' }}>
+            style={{ paddingVertical: 9, paddingHorizontal: 12, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.accent : colors.line, borderRadius: radius.md, marginBottom: 8, backgroundColor: on ? colors.accentSoft : colors.surface }}>
             <P bold style={{ fontSize: 15 }}>{a.label}</P>
             <P small>{a.hint}</P>
           </Pressable>
@@ -116,7 +116,7 @@ function Form({ me, p, last, goals }: { me: Profile; p: Profile; last: Measureme
       })}
 
       {needs ? <NeedsCard n={needs} /> : (
-        <View style={{ borderWidth: 2, borderColor: colors.line, padding: 14, marginVertical: 12 }}>
+        <View style={{ ...card, padding: 14, marginVertical: 12 }}>
           <P bold>{tx('Ještě doplň {what}', { what: missing.join(', ') })}</P>
           <P small muted>{self ? tx('Pak tu hned uvidíš, kolik kalorií, bílkovin, sacharidů, tuků a vody potřebuješ.') : tx('Pak tu hned uvidíš, kolik kalorií, bílkovin, sacharidů, tuků a vody klient potřebuje.')}</P>
         </View>

@@ -99,7 +99,7 @@ function Gate() {
         <Logo />
         <ActivityIndicator color={colors.accent} />
         {update === 'downloading' && (
-          <Text style={{ color: colors.muted, fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase' }}>{tx('Stahuji novou verzi…')}</Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 1.1, textTransform: 'uppercase' }}>{tx('Stahuji novou verzi…')}</Text>
         )}
         <SlowStart update={update} />
       </View>
@@ -158,8 +158,8 @@ function SlowStart({ update }: { update: 'idle' | 'downloading' }) {
 
 function RescueButtons() {
   const { resetLocal, retry } = useAuth();
-  const btn = { borderWidth: 2, borderColor: colors.ink, paddingVertical: 12, alignItems: 'center' as const };
-  const label = { fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase' as const, color: colors.ink };
+  const btn = { borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, borderRadius: 12, minHeight: 48, justifyContent: 'center' as const, alignItems: 'center' as const };
+  const label = { fontFamily: fonts.bodySemi, fontSize: 15.5, color: colors.ink };
   return (
     <View style={{ gap: 8, marginTop: 4 }}>
       <Pressable style={btn} accessibilityRole="button" onPress={retry}>
@@ -183,8 +183,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '800' }}>{tx('Něco se pokazilo')}</Text>
       <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>{error.name}: {error.message}</Text>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{tx('Chyba se odeslala k opravě. Verze: {v}', { v: versionLabel() })}</Text>
-      <Pressable onPress={retry} accessibilityRole="button" style={{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 12, alignItems: 'center' }}>
-        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700' }}>{tx('ZKUSIT ZNOVU')}</Text>
+      <Pressable onPress={retry} accessibilityRole="button" style={{ backgroundColor: colors.ink, borderRadius: 12, minHeight: 48, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ color: colors.inverse, fontSize: 16, fontWeight: '600' }}>{tx('ZKUSIT ZNOVU')}</Text>
       </Pressable>
     </View>
   );

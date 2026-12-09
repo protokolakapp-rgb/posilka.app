@@ -11,7 +11,7 @@ import {
 TIER_NAME, } from '@/lib/achievements';
 import { RarityLine } from '@/components/Titles';
 import type { RarityRow } from '@/lib/titles';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 
@@ -45,7 +45,7 @@ export function BadgeTile({ state, onPress, selected }: { state: BadgeState; onP
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={def.name}
       style={({ pressed }) => [{ width: '33.33%', padding: 6, alignItems: 'center' }, (pressed || selected) && { backgroundColor: colors.surface2 }]}>
       <BadgeIcon badgeKey={def.key} tier={tier} />
-      <Text numberOfLines={2} style={{ fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 16, textTransform: 'uppercase', color: colors.ink, textAlign: 'center', marginTop: 6 }}>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 16, textTransform: 'uppercase', color: colors.ink, textAlign: 'center', marginTop: 6 }}>
         {def.name}
       </Text>
       {level > 0 && thresholds.length > 1 && (
@@ -62,8 +62,8 @@ export function BadgeTile({ state, onPress, selected }: { state: BadgeState; onP
 export function BadgeDetail({ state, own, rarity }: { state: BadgeState; own: boolean; rarity?: RarityRow[] }) {
   const { def, thresholds, level, value } = state;
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, padding: 12, marginVertical: 8 }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink }}>{def.name}</Text>
+    <View style={{ ...card, padding: 12, marginVertical: 8 }}>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{def.name}</Text>
       <P small style={{ marginTop: 2 }}>{def.rule}</P>
       {value === 0 && def.needs && own ? <P small bold style={{ marginTop: 6 }}>{def.needs}</P> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
@@ -72,9 +72,9 @@ export function BadgeDetail({ state, own, rarity }: { state: BadgeState; own: bo
           const st = tierStyle(i + 1, thresholds.length);
           return (
             <View key={t} style={{
-              flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4,
-              borderWidth: 1.5, borderColor: done ? colors.ink : colors.lineSoft,
-              backgroundColor: done ? TIER_COLORS[st].bg : 'transparent',
+              flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
+              borderWidth: 1, borderColor: done ? 'transparent' : colors.line,
+              backgroundColor: done ? TIER_COLORS[st].bg : colors.surface,
             }}>
               {done && <Ionicons name="checkmark" size={14} color={TIER_COLORS[st].fg} />}
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? TIER_COLORS[st].fg : colors.muted }}>
@@ -88,9 +88,9 @@ export function BadgeDetail({ state, own, rarity }: { state: BadgeState; own: bo
       {rarity && <RarityLine rows={rarity} tier={Math.max(level, 1)} />}
       {own && level > 0 && (
         <Pressable onPress={() => share(shareText({ key: def.key, tier: level }, thresholds))} accessibilityRole="button" accessibilityLabel={tx('Sdílet odznak')}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 10, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, ...card, paddingHorizontal: 10, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
           <Ionicons name="share-social" size={18} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, textTransform: 'uppercase', color: colors.ink }}>{tx('Sdílet')}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, textTransform: 'uppercase', color: colors.ink }}>{tx('Sdílet')}</Text>
         </Pressable>
       )}
     </View>
@@ -108,9 +108,9 @@ export function NextBadgeCard({ state, onPress }: { state: BadgeState; onPress: 
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <BadgeIcon badgeKey={def.key} tier={null} size={52} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>{tx('Další odznak · {tier}', { tier: TIER_NAME[tier].toLowerCase() })}
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{tx('Další odznak · {tier}', { tier: TIER_NAME[tier].toLowerCase() })}
         </Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 22, textTransform: 'uppercase', color: colors.ink }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 22, color: colors.ink }}>{title}</Text>
         <View style={{ height: 6, backgroundColor: colors.surface2, marginTop: 6 }}>
           <View style={{ height: 6, width: `${Math.round(state.ratio * 100)}%`, backgroundColor: colors.accent }} />
         </View>
@@ -198,10 +198,10 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.accent }}>
       <View style={{ flex: 1, padding: 24, justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 16, letterSpacing: 3, textTransform: 'uppercase', color: colors.ink }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.ink }}>
           {kicker}
         </Text>
-        <View style={{ marginVertical: 24, alignSelf: 'flex-start', backgroundColor: colors.surface, padding: 10, borderWidth: 3, borderColor: colors.ink }}>
+        <View style={{ marginVertical: 24, alignSelf: 'flex-start', ...card, padding: 10 }}>
           <BadgeIcon badgeKey={earned.key} tier={tier} size={120} />
         </View>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: special ? 44 : 56, lineHeight: special ? 44 : 54, textTransform: 'uppercase', color: colors.ink }}>
@@ -218,19 +218,19 @@ function Celebration({ earned, thresholds, xp, rest, onNext, onAll }: {
       <View style={{ padding: 24, gap: 10 }}>
         <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel={tx('Pokračovat')}
           style={({ pressed }) => [{ backgroundColor: colors.ink, paddingVertical: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.inverse }}>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.inverse }}>
             {rest > 0 ? tx('Další ({rest})', { rest: rest }) : tx('Pokračovat')}
           </Text>
         </Pressable>
         <Pressable onPress={() => share(shareText(earned, thresholds))} accessibilityRole="button" accessibilityLabel={tx('Sdílet odznak')}
-          style={({ pressed }) => [{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, paddingVertical: 13 }, pressed && { opacity: 0.7 }]}>
+          style={({ pressed }) => [{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, ...card, paddingVertical: 13 }, pressed && { opacity: 0.7 }]}>
           <Ionicons name="share-social" size={20} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>{tx('Sdílet')}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{tx('Sdílet')}</Text>
         </Pressable>
         {rest > 0 && (
           <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel={tx('Zobrazit všechny odznaky')}
-            style={({ pressed }) => [{ borderWidth: 2, borderColor: colors.ink, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink }}>{tx('Zobrazit všechny')}</Text>
+            style={({ pressed }) => [{ ...card, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+            <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{tx('Zobrazit všechny')}</Text>
           </Pressable>
         )}
       </View>

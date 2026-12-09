@@ -40,10 +40,13 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 64, lineHeight: 62, marginTop: 40 }}>POSIL<Text style={{ color: colors.accent }}>KA</Text>
+      <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 36, marginBottom: 20 }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: colors.accent }}>P</Text>
+      </View>
+      <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: 56, lineHeight: 56 }}>POSIL<Text style={{ color: colors.accent }}>KA</Text>
       </Text>
-      <Kicker style={{ marginTop: 4 }}>{tx('Sportovní deník trenéra a klienta')}</Kicker>
-      <P muted style={{ marginTop: 10, marginBottom: 24 }}>{tx('Tréninky, pokrok a termíny na jednom místě – pro trenéry i jejich klienty.')}</P>
+      <Kicker style={{ marginTop: 6 }}>{tx('Sportovní deník trenéra a klienta')}</Kicker>
+      <P muted style={{ marginTop: 12, marginBottom: 28 }}>{tx('Tréninky, pokrok a termíny na jednom místě – pro trenéry i jejich klienty.')}</P>
 
       <Chips
         options={[{ value: 'in' as Mode, label: tx('Přihlášení') }, { value: 'up' as Mode, label: tx('Nový účet') }]}

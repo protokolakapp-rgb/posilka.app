@@ -11,14 +11,14 @@ import {
 } from '@/lib/challenges';
 import { dayOffset, fmtShort, localDay } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { box, colors, fonts, radius } from '@/theme';
 import { tn, tx } from '@/lib/i18n';
 
 /** Tenký pruh postupu (oranžová na šedé) */
 export function Bar({ ratio, height = 6, dark }: { ratio: number; height?: number; dark?: boolean }) {
   return (
-    <View style={{ height, backgroundColor: dark ? 'rgba(17,17,17,0.15)' : colors.surface2 }}>
-      <View style={{ height, width: `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`, backgroundColor: dark ? colors.ink : colors.accent }} />
+    <View style={{ height, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: dark ? 'rgba(21,23,26,0.12)' : colors.surface2 }}>
+      <View style={{ height, borderRadius: radius.pill, width: `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`, backgroundColor: dark ? colors.ink : colors.accent }} />
     </View>
   );
 }
@@ -31,7 +31,7 @@ export function LevelBlock({ xp, onPress, compact }: { xp: Xp; onPress?: () => v
   const body = (
     <View style={{ flex: 1 }}>
       <Row>
-        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 18 : 22, textTransform: 'uppercase', color: colors.ink }}>{tx('Úroveň {n} · {name}', { n: lv.index, name: lv.name })}
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: compact ? 18 : 22, color: colors.ink }}>{tx('Úroveň {n} · {name}', { n: lv.index, name: lv.name })}
         </Text>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink }}>{thousands(xp.total)} XP</Text>
       </Row>
@@ -41,12 +41,12 @@ export function LevelBlock({ xp, onPress, compact }: { xp: Xp; onPress?: () => v
       </P>
     </View>
   );
-  if (!onPress) return <View style={{ paddingVertical: 10 }}>{body}</View>;
+  if (!onPress) return <View style={{ ...box, padding: 16, marginBottom: 8 }}>{body}</View>;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx('Úroveň {index} {name}, {total} XP', { index: lv.index, name: lv.name, total: xp.total })}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }, pressed && { backgroundColor: colors.surface2 }]}>
+      style={({ pressed }) => [{ ...box, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, marginBottom: 8 }, pressed && { backgroundColor: colors.surface2 }]}>
       {body}
-      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
   );
 }
@@ -64,9 +64,9 @@ export function ClientChallengeCard({ c, optedIn, busy, onJoin, onLeave }: {
     <Card panel={!c.joined && left > 0}>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: c.joined ? colors.muted : colors.ink }}>{tx('Výzva od trenéra ·')} {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)}
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: c.joined ? colors.muted : colors.ink }}>{tx('Výzva od trenéra ·')} {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)}
           </Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{c.title}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 24, color: colors.ink, marginTop: 2 }}>{c.title}</Text>
           <P small style={{ marginTop: 2 }}>{tx('Cíl: {v}', { v: m.amount(c.target) })}</P>
         </View>
         {done && <BadgeIcon badgeKey="challenge" tier="gold" size={44} />}
@@ -85,7 +85,7 @@ export function ClientChallengeCard({ c, optedIn, busy, onJoin, onLeave }: {
       )}
       {c.joined && c.ranking && c.ranking.length > 1 && (
         <View style={{ marginTop: 8 }}>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted }}>{tx('Pořadí')}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{tx('Pořadí')}</Text>
           {c.ranking.slice(0, 5).map((r, i) => (
             <Row key={`${r.name}-${i}`} style={{ paddingVertical: 2 }}>
               <P small bold={r.me}>{i + 1}. {r.name}{r.me ? tx(' (ty)') : ''}</P>
@@ -114,18 +114,18 @@ export function TrainerChallengeCard({ c, onDelete, deleting }: { c: TrainerChal
     <Card>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>
             {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)} · {leftText(left)}
           </Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{c.title}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 24, color: colors.ink, marginTop: 2 }}>{c.title}</Text>
           <P small style={{ marginTop: 2 }}>{tx('Cíl: {v}', { v: m.amount(c.target) })} · {c.all_clients ? tx('pro všechny klienty') : tn(c.invited, 'pro {n} klienta|pro {n} klienty|pro {n} klientů')}</P>
           <P small bold style={{ marginTop: 2 }}>{tx('Přijalo {n} z {of} · splnilo {done}', { n: c.participants.length, of: c.invited, done })}</P>
         </View>
         <Pressable onPress={() => (confirm ? onDelete() : setConfirm(true))} disabled={deleting}
           accessibilityRole="button" accessibilityLabel={confirm ? tx('Opravdu smazat výzvu') : tx('Smazat výzvu')}
-          style={{ padding: 6, borderWidth: confirm ? 2 : 0, borderColor: colors.bad, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          style={{ padding: 6, borderWidth: confirm ? 1 : 0, borderColor: colors.bad, borderRadius: radius.sm, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name="trash-outline" size={20} color={confirm ? colors.bad : colors.ink} />
-          {confirm && <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, color: colors.bad, textTransform: 'uppercase' }}>{tx('Smazat?')}</Text>}
+          {confirm && <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.bad, textTransform: 'uppercase' }}>{tx('Smazat?')}</Text>}
         </Pressable>
       </Row>
       {c.participants.map(p => (
@@ -160,7 +160,7 @@ export function KudosForm({ clientId, onSent, onCancel }: { clientId: string; on
     catch (e) { setErr(errorText(e)); setBusy(false); }
   }
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, padding: 12, marginTop: 8 }}>
+    <View style={{ ...box, padding: 16, marginTop: 8 }}>
       <Chips label={tx('Pochvala')} options={[...KUDOS_PRESETS.map(k => ({ value: k, label: tx(k) })), { value: CUSTOM, label: tx('Vlastní…') }]}
         value={title} onChange={setTitle} />
       {title === CUSTOM && <Field label={tx('Název pochvaly')} value={custom} onChangeText={setCustom} maxLength={60} placeholder={tx('např. Nejlepší dřep měsíce')} />}

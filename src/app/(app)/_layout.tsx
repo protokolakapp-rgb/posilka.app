@@ -21,7 +21,7 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
+        headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 19 },
         headerShadowVisible: false,
         headerBackTitle: tx('Zpět'),
         contentStyle: { backgroundColor: colors.bg },

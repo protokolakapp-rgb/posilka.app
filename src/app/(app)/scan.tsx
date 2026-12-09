@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { joinTrainer, parseTrainerCode } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { parseFriendCode, personByCode } from '@/lib/social';
@@ -66,18 +66,18 @@ export default function Scan() {
       <Flash text={msg} kind="bad" />
 
       {!permission ? <Loading /> : !permission.granted ? (
-        <View style={{ borderWidth: 3, borderColor: colors.ink, padding: 16, gap: 10 }}>
+        <View style={{ ...card, padding: 16, gap: 10 }}>
           <P bold>{tx('Posilka potřebuje přístup k fotoaparátu.')}</P>
           <Button kind="primary" title={tx('Povolit fotoaparát')} onPress={requestPermission} />
           {!permission.canAskAgain && <P small muted>{tx('Přístup je zakázaný. Povol ho v Nastavení telefonu → Aplikace → Posilka → Oprávnění.')}</P>}
         </View>
       ) : (
-        <View style={{ borderWidth: 3, borderColor: colors.ink, aspectRatio: 1, overflow: 'hidden', backgroundColor: colors.ink }}>
+        <View style={{ ...card, aspectRatio: 1, overflow: 'hidden', backgroundColor: colors.ink }}>
           <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
             onBarcodeScanned={busy ? undefined : onScanned} />
           {busy && (
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.accent, padding: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{on.social ? tx('Hledám…') : tx('Připojuji…')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{on.social ? tx('Hledám…') : tx('Připojuji…')}</Text>
             </View>
           )}
         </View>

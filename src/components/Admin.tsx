@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, Card, ErrorBox, Field, Flash, Loading, P, Row, Stats, Toggle } from '@/components/ui';
+import { Button, Card, ErrorBox, Field, Flash, ListCard, Loading, P, Row, Stats, Toggle } from '@/components/ui';
 import {
   adminSeasons, adminSetAdmin, adminSetBan, adminSetModule, adminStats, adminUsers, useAdmin, type AdminUser,
 } from '@/lib/admin';
@@ -43,7 +43,7 @@ export function AdminOverview({ onReports }: { onReports: () => void }) {
       </P>
       {data.open_reports > 0 && (
         <Card panel onPress={onReports} style={{ marginTop: 12 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
             {tn(data.open_reports, '{n} otevřené nahlášení|{n} otevřená nahlášení|{n} otevřených nahlášení')}
           </Text>
           <P small>{tx('Klepni a vyřiď je.')}</P>
@@ -129,10 +129,10 @@ export function AdminSeasonsList() {
       {data.length === 0 && <P muted small>{tx('Zatím žádná sezóna.')}</P>}
       {data.map(s => (
         <Card key={s.id} onPress={() => router.push({ pathname: '/admin-season', params: { id: s.id } })} style={{ marginBottom: 10 }}>
-          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>
             {fmtShort(s.starts_on)} – {fmtShort(s.ends_on)} · {tn(s.members, '{n} účastník|{n} účastníci|{n} účastníků')}
           </Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink }}>{s.title.cs}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{s.title.cs}</Text>
           <P small>{s.goals.map(g => gcMetric(g.metric).amount(g.target)).join(' · ')}</P>
         </Card>
       ))}
@@ -157,7 +157,7 @@ export function AdminModules() {
   return (
     <View>
       <P small muted style={{ marginBottom: 8 }}>{tx('Platí pro celou aplikaci. Lidé změnu uvidí po návratu do aplikace.')}</P>
-      {items.map(i => <Toggle key={i.key} label={i.label} hint={i.hint} value={app[i.key]} onChange={v => { if (!busy) set(i.key, v); }} />)}
+      <ListCard>{items.map(i => <Toggle key={i.key} label={i.label} hint={i.hint} value={app[i.key]} onChange={v => { if (!busy) set(i.key, v); }} />)}</ListCard>
       <Flash text={err} kind="bad" />
     </View>
   );

@@ -6,7 +6,7 @@ import { tx } from '@/lib/i18n';
 import { useMediaUrl, type Picked } from '@/lib/media';
 import { AvatarSvg } from '@/components/Avatar';
 import { useLook } from '@/lib/avatar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 /** Fotka z úložiště (podepsaný odkaz); do načtení šedá plocha */
 export function MediaImage({ path, style, contain }: { path: string; style?: StyleProp<ViewStyle>; contain?: boolean }) {
@@ -18,17 +18,17 @@ export function MediaImage({ path, style, contain }: { path: string; style?: Sty
   );
 }
 
-/** Fotka profilu, nebo iniciály (oranžový čtverec) */
+/** Fotka profilu, nebo iniciály (oranžové kolečko) */
 export function PersonAvatar({ name, path, size = 42, id }: { name: string; path?: string | null; size?: number;
   /** id člověka – bez fotky se ukáže jeho kreslená postava (když si ji vytvořil) */
   id?: string | null }) {
   const look = useLook(path ? null : id);
-  const box = { width: size, height: size, borderWidth: 2, borderColor: colors.ink };
+  const box = { width: size, height: size, borderRadius: size / 2, overflow: 'hidden' as const };
   if (path) return <MediaImage path={path} style={box} />;
-  if (look) return <View style={[box, { overflow: 'hidden' }]} accessibilityLabel={name}><AvatarSvg look={look} size={size - 4} /></View>;
+  if (look) return <View style={[box, { overflow: 'hidden' }]} accessibilityLabel={name}><AvatarSvg look={look} size={size} /></View>;
   return (
-    <View style={[box, { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }]}>
-      <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: Math.round(size * 0.43) }}>{initials(name)}</Text>
+    <View style={[box, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}>
+      <Text style={{ color: colors.accentInk, fontFamily: fonts.displayBold, fontSize: Math.round(size * 0.4) }}>{initials(name)}</Text>
     </View>
   );
 }
@@ -43,7 +43,7 @@ export function PhotoGrid({ photos }: { photos: string[] }) {
       {photos.map((p, i) => (
         <Pressable key={p} onPress={() => setOpen(p)} accessibilityRole="imagebutton" accessibilityLabel={tx('Fotka {n} z {total}', { n: i + 1, total: photos.length })}
           style={{ width: one ? '100%' : '49.4%', aspectRatio: one ? 4 / 5 : 1 }}>
-          <MediaImage path={p} style={{ width: '100%', height: '100%', borderWidth: 2, borderColor: colors.ink }} />
+          <MediaImage path={p} style={{ width: '100%', height: '100%', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm }} />
         </Pressable>
       ))}
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
@@ -63,7 +63,7 @@ export function PickedThumbs({ items, onRemove }: { items: Picked[]; onRemove: (
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
       {items.map((p, i) => (
-        <View key={p.uri} style={{ width: 84, height: 84, borderWidth: 2, borderColor: colors.ink }}>
+        <View key={p.uri} style={{ width: 84, height: 84, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm }}>
           <Image source={{ uri: p.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
           <Pressable onPress={() => onRemove(i)} accessibilityRole="button" accessibilityLabel={tx('Odebrat fotku')} hitSlop={6}
             style={{ position: 'absolute', top: -2, right: -2, backgroundColor: colors.ink, width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}>

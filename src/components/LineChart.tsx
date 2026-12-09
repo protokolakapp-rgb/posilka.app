@@ -44,7 +44,7 @@ export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: num
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         {shown.map((m, i) => (
-          <Text key={`${m}-${i}`} style={{ fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1.1, color: colors.muted, textTransform: 'uppercase' }}>{m}</Text>
+          <Text key={`${m}-${i}`} style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{m}</Text>
         ))}
       </View>
     </View>

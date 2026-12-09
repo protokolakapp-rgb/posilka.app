@@ -8,7 +8,7 @@ import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { useAchievements } from './Badges';
 import { LineChart } from './LineChart';
-import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Kicker, ListEnd, Loading, P, Row, Tabs } from './ui';
+import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Kicker, ListCard, Loading, P, Row, Tabs } from './ui';
 import { tx, u } from '@/lib/i18n';
 
 const BODY = '__vaha'; // záložka tělesné váhy (nemůže se srazit s názvem cviku)
@@ -119,43 +119,41 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
 
       {measures && data.measures.length > 0 && (
         <View style={{ marginTop: 8 }}>
-          <P small muted>{tx('Poslední měření · rozdíl od prvního')}</P>
-          {kinds.map(k => {
+          <P small muted style={{ marginBottom: 8 }}>{tx('Poslední měření · rozdíl od prvního')}</P>
+          <ListCard>{kinds.map(k => {
             const rows = data.measures.filter(m => m[k] != null);
             const last = rows[rows.length - 1][k] as number;
             const d = rows.length > 1 ? last - (rows[0][k] as number) : null;
             return (
-              <Row key={k} style={{ paddingVertical: 6, borderTopWidth: 1, borderColor: colors.line }}>
+              <Row key={k} style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }}>
                 <P bold style={{ fontSize: 15, flex: 1 }}>{measureName(k)}</P>
                 <P style={{ fontSize: 15 }}>
                   {fmtNum(last)} {measureUnit(k)}{d ? `  (${d > 0 ? '+' : ''}${fmtNum(Math.round(d * 10) / 10)})` : ''}
                 </P>
               </Row>
             );
-          })}
-          <ListEnd />
+          })}</ListCard>
         </View>
       )}
 
       {!measures && <>
         <H2>{tx('Rekordy')}</H2>
         {Object.keys(prs).length === 0 && <Empty>{tx('Zatím nic – zapiš první trénink.')}</Empty>}
-        {Object.entries(prs).sort(([a], [b]) => a.localeCompare(b, 'cs')).map(([n, p]) => (
-          <Row key={n} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
+        {Object.keys(prs).length > 0 && <ListCard>{Object.entries(prs).sort(([a], [b]) => a.localeCompare(b, 'cs')).map(([n, p]) => (
+          <Row key={n} style={{ paddingVertical: 11, borderTopWidth: 1, borderColor: colors.line }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
               <P bold style={{ fontSize: 15 }}>{n}</P>
               {p.date >= weekAgo && (
-                <View style={{ backgroundColor: colors.accent, paddingHorizontal: 5, paddingVertical: 1 }}>
-                  <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, color: colors.ink }}>{tx('NOVÝ')}</Text>
+                <View style={{ backgroundColor: colors.accent, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999 }}>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.5, color: colors.ink }}>{tx('NOVÝ')}</Text>
                 </View>
               )}
             </View>
-            <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.ink }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink }}>
               {p.weight ? `${fmtNum(p.weight)} ${u('kg')}` : `${p.reps}×`}
             </Text>
           </Row>
-        ))}
-        {Object.keys(prs).length > 0 && <ListEnd />}
+        ))}</ListCard>}
       </>}
 
       <H2>{tx('Přidat měření')}</H2>

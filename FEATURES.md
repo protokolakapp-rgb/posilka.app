@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.33 – odměny za týmové výzvy** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.34 – vzhled Sportovní deník Pro** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -34,6 +34,21 @@ Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototyp
 - [x] **EAS Update**: každá změna v `main` dorazí do nainstalované aplikace (kanál preview), stačí ji zavřít a otevřít
 - [x] Při spuštění se nová verze stáhne a načte („Stahuji novou verzi…“), verze je vidět v Nastavení
 - [x] První sestavení samo založí projekt na expo.dev (tým protokolaks-team)
+
+### Vzhled – Sportovní deník Pro (v0.34, bez nového APK)
+Jádro návrhu C zůstává (černá + signální oranžová `#FF5A1F`, Barlow Condensed na velké nadpisy a čísla, černá spodní lišta s ikonami), celé UI je ale klidnější a profesionálnější. Všechno je v `src/theme.ts` (barvy, `radius`, `shadow`, `box`/`card`, `panelBox`, `iconCircle`) a `src/components/ui.tsx`.
+- [x] Teplé světlé pozadí `#F4F4F1`, bílé **karty se zaoblením** (14–18 px), jemná linka `#E4E4DF` a měkký stín místo tlustých černých rámů a ostrých hran
+- [x] Položky seznamů jako samostatné karty; souvislé seznamy (rekordy, makra, přepínače upozornění, přátelé) v jedné kartě `ListCard`
+- [x] Typografie: verzálky jen u velkých nadpisů obrazovek a malých popisků; nadpisy sekcí a karet v normálním písmu (Barlow Condensed Bold), tlačítka, čipy a záložky v Barlow SemiBold
+- [x] Tlačítka 48 px se zaoblením: hlavní černé, vedlejší bílé s jemným obrysem, mazání s červeným textem; čipy jako „pilulky“ (vybraný černý)
+- [x] Pole formuláře se zaoblením a zvýrazněním při psaní (černý obrys + oranžová záře)
+- [x] **Skutečné vypínače** (oranžová dráha s kolečkem) místo čtverečků se ✓
+- [x] Oranžové bloky („Čeká na tebe“, denní potřeba, sezóna, strom s volnými body) jako jemně oranžové karty; plná oranžová zůstává pro aktivní záložku, pruhy postupu a štítky NOVÝ
+- [x] Spodní lišta: neaktivní ikony jako bílý obrys, aktivní plná ikona v oranžové pilulce; výška podle bezpečné zóny telefonu
+- [x] Kulaté ikony úkolů, aktivity přátel a avatary s iniciálami; zaoblené pruhy postupu a dílky ukazatele kalorií; bubliny zpráv se zaoblením
+- [x] Přihlášení: znak aplikace nad logem, nové čipy a pole
+- [ ] Tmavý režim (barvy jsou připravené v jednom místě)
+- [ ] Ikona aplikace a splash ve stejném stylu
 
 ### Vzhled – návrh C „Sportovní deník“ (v0.3)
 - [x] Světle šedé pozadí, černá + signální oranžová `#FF5A1F`, ostré hrany

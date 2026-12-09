@@ -7,7 +7,7 @@ import { useMe } from '@/lib/auth';
 import { ironText, myWallet, useLook } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { tx } from '@/lib/i18n';
-import { colors, fonts } from '@/theme';
+import { box, colors, fonts } from '@/theme';
 
 /** Řádek pod úrovní: moje postava + kolik mám železa → Moje postava */
 export function AvatarStrip() {
@@ -18,16 +18,16 @@ export function AvatarStrip() {
   const label = look ? tx('Moje postava') : tx('Vytvoř si postavu');
   return (
     <Pressable onPress={() => router.push('/avatar')} accessibilityRole="button" accessibilityLabel={`${label}, ${ironText(data.iron)}`}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }, pressed && { backgroundColor: colors.surface2 }]}>
+      style={({ pressed }) => [{ ...box, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8 }, pressed && { backgroundColor: colors.surface2 }]}>
       <PersonAvatar name={me.name} id={me.id} size={44} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{label}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Ionicons name="barbell" size={14} color={colors.ink} />
-          <P small>{ironText(data.iron)}{look ? '' : ` · ${tx('vlasy, oblečení, doplňky')}`}</P>
+          <Ionicons name="barbell" size={14} color={colors.muted} />
+          <P small muted>{ironText(data.iron)}{look ? '' : ` · ${tx('vlasy, oblečení, doplňky')}`}</P>
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
   );
 }

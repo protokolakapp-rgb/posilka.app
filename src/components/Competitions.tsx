@@ -35,10 +35,10 @@ export function GcCard({ c, onChanged }: { c: GroupChallenge; onChanged?: (msg: 
   }
   return (
     <Card panel={invited} onPress={() => router.push({ pathname: '/challenge/[id]', params: { id: c.id } })} style={{ marginBottom: 10 }}>
-      <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: invited ? colors.ink : colors.muted }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: invited ? colors.ink : colors.muted }}>
         {invited ? tx('Pozvánka od @{nick}', { nick: c.creator_nick }) : c.mine ? tx('Tvoje výzva') : `@${c.creator_nick}`} · {fmtShort(c.starts_on)} – {fmtShort(c.ends_on)}
       </Text>
-      <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{c.title}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 24, color: colors.ink, marginTop: 2 }}>{c.title}</Text>
       <P small style={{ marginTop: 2 }}>
         {tx('Cíl: {v}', { v: m.amount(c.target) })} · {tn(c.joined, '{n} účastník|{n} účastníci|{n} účastníků')}
         {c.visibility === 'public' ? ` · ${tx('veřejná')}` : ''}
@@ -94,7 +94,7 @@ export function RankRows({ rows, category }: { rows: RankRow[]; category: RankCa
   return <>{rows.map(r => (
     <Pressable key={r.user_id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.user_id } })} accessibilityRole="button">
       <Row style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8, gap: 10,
-        backgroundColor: r.me ? colors.accent : 'transparent', paddingHorizontal: r.me ? 8 : 0 }}>
+        backgroundColor: r.me ? colors.accentSoft : 'transparent', paddingHorizontal: r.me ? 10 : 0, borderRadius: r.me ? 10 : 0 }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 28, width: 40, color: colors.ink }}>{r.rank}</Text>
         <PersonAvatar name={r.name} path={r.avatar} size={36} id={r.user_id} />
         <View style={{ flex: 1 }}>

@@ -8,7 +8,7 @@ import { weekdayShort } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { ACTIVITIES, LEVELS_P, partnerCreate, TIMES, type PartnerActivity, type PartnerLevel, type PartnerTime } from '@/lib/partners';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 /** Nový inzerát „Hledám parťáka“ ve skupině */
 export default function PartnerNew() {
@@ -32,8 +32,8 @@ export default function PartnerNew() {
     } catch (e) { setErr(errorText(e)); setBusy(false); }
   }
 
-  const box = (on: boolean) => ({ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 2, borderColor: colors.ink, backgroundColor: on ? colors.accent : 'transparent' });
-  const boxText = { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 0.5, color: colors.ink, textTransform: 'uppercase' as const };
+  const box = (on: boolean) => ({ paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: on ? colors.accent : colors.lineStrong, borderRadius: radius.pill, backgroundColor: on ? colors.accentSoft : colors.surface });
+  const boxText = { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink };
 
   return (
     <Screen edges={['bottom']} footer={<Button kind="primary" block title={tx('Zveřejnit ve skupině')} onPress={save} loading={busy} />}>
