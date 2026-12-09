@@ -4,6 +4,7 @@ import { Share, Text, View } from 'react-native';
 import { RankRows } from '@/components/Competitions';
 import { PostCard, postKey, ReportForm } from '@/components/Feed';
 import { GroupIconBox, groupMeta, HiddenGroupNote } from '@/components/Groups';
+import { GroupTeams } from '@/components/Teams';
 import { PersonAvatar } from '@/components/Media';
 import { IconBtn } from '@/components/Social';
 import { Button, Chips, Empty, ErrorBox, Flash, Loading, P, Row, Screen } from '@/components/ui';
@@ -19,7 +20,7 @@ import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 
-type Tab = 'posts' | 'ranking' | 'members';
+type Tab = 'posts' | 'teams' | 'ranking' | 'members';
 
 /** Skupina: popis, přidat se / pozvat / opustit, příspěvky, žebříček, členové */
 export default function GroupScreen() {
@@ -47,6 +48,7 @@ function GroupView({ g, reload }: { g: Group; reload: () => void }) {
 
   const tabs: { value: Tab; label: string }[] = [
     { value: 'posts', label: tx('Příspěvky') },
+    { value: 'teams', label: tx('Výzvy') },
     ...(on.gamification ? [{ value: 'ranking' as Tab, label: tx('Žebříček') }] : []),
     { value: 'members', label: tx('Členové') },
   ];
@@ -113,6 +115,7 @@ function GroupView({ g, reload }: { g: Group; reload: () => void }) {
       <View style={{ height: 14 }} />
       <Chips options={tabs} value={tab} onChange={setTab} />
       {tab === 'posts' && <GroupPosts g={g} />}
+      {tab === 'teams' && <GroupTeams g={g} />}
       {tab === 'ranking' && <GroupRankingView g={g} onChanged={reload} />}
       {tab === 'members' && <Members g={g} />}
       </>}
