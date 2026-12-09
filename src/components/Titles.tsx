@@ -13,7 +13,7 @@ export function TitleTag({ titleKey, style }: { titleKey?: string | null; style?
   const label = titleLabel(titleKey);
   if (!label) return null;
   return (
-    <Text style={[{ fontFamily: fonts.displayBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.ink,
+    <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.ink,
       backgroundColor: colors.accent, alignSelf: 'flex-start', paddingHorizontal: 5, paddingVertical: 1 }, style]} numberOfLines={1}>{label}</Text>
   );
 }
@@ -69,7 +69,7 @@ export function RarityLine({ rows, tier }: { rows: RarityRow[]; tier: number }) 
   const k = rarityOf(r.pct);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: '#fff', backgroundColor: RARITY[k].color, paddingHorizontal: 6, paddingVertical: 2 }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: '#fff', backgroundColor: RARITY[k].color, paddingHorizontal: 6, paddingVertical: 2 }}>
         {RARITY[k].label()}
       </Text>
       <P small>{tx('Má ho {pct} % sportovců', { pct: fmtNum(r.pct) })}</P>

@@ -106,7 +106,7 @@ export function ConnectWatchCard({ clientId, onConnected }: { clientId: string; 
     <Card style={{ marginTop: 12 }}>
       <Row style={{ gap: 10, justifyContent: 'flex-start' }}>
         <Ionicons name="watch" size={24} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>{tx('Máš chytré hodinky?')}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink, flex: 1 }}>{tx('Máš chytré hodinky?')}</Text>
       </Row>
       <P small style={{ marginTop: 4 }}>{tx('Propoj je a trenér uvidí tvoje kroky, spánek a cvičení mimo posilovnu.')}</P>
       <Buttons>
@@ -125,13 +125,13 @@ export function ActivitySummary({ list, onPress }: { list: ActivityDay[]; onPres
   const cell = (value: string, label: string) => (
     <View style={{ flex: 1 }}>
       <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.ink }}>{value}</Text>
-      <Text style={{ fontFamily: fonts.displaySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{label}</Text>
     </View>
   );
   return (
     <Card onPress={onPress}>
       <Row>
-        <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>{tx('Z hodinek ·')} {fmtShort(last.date)}
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{tx('Z hodinek ·')} {fmtShort(last.date)}
         </Text>
         {onPress && <Ionicons name="chevron-forward" size={18} color={colors.ink} />}
       </Row>

@@ -110,7 +110,7 @@ export function PendingPanel({ sessions, me, people, all, onChanged }: {
   if (!sessions.length) return null;
   return (
     <Card panel>
-      <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
         {me.role === 'trainer' ? tx('Čeká na tebe') : tx('Návrhy termínů')} · {sessions.length}
       </Text>
       {sessions.map((x, i) => (
@@ -142,7 +142,7 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted }: 
   return (
     <Card>
       <Row style={{ alignItems: 'flex-end' }}>
-        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 24, color: colors.ink, textTransform: 'uppercase' }}>
+        <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 24, color: colors.ink }}>
           {workout.title || tx('Trénink')}
         </Text>
         <Text style={[s.kicker, { fontSize: 14 }]}>{fmtDate(workout.date)}</Text>

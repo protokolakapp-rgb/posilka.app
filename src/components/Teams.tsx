@@ -11,7 +11,7 @@ import { dayOffset, fmtShort } from '@/lib/format';
 import type { Group } from '@/lib/groups';
 import { tx } from '@/lib/i18n';
 import { teamList, type TeamChallenge } from '@/lib/teams';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 
 /** Stav výzvy jedním řádkem */
 export function teamStatus(t: TeamChallenge) {
@@ -43,12 +43,12 @@ export function TeamCard({ t }: { t: TeamChallenge }) {
   const bLead = (t.b?.avg ?? 0) > (t.a.avg ?? 0);
   return (
     <Pressable onPress={() => router.push({ pathname: '/team/[id]', params: { id: t.id } })} accessibilityRole="button" accessibilityLabel={t.title}
-      style={({ pressed }) => [{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginBottom: 10, gap: 4,
+      style={({ pressed }) => [{ ...card, padding: 12, marginBottom: 10, gap: 4,
         backgroundColor: t.status === 'pending' && t.admin_b ? colors.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.muted }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>
         {t.kind === 'goal' ? tx('Společný cíl') : tx('Skupina proti skupině')} · {fmtShort(t.starts_on)} – {fmtShort(t.ends_on)}
       </Text>
-      <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 24, textTransform: 'uppercase', color: colors.ink }}>{t.title}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 24, color: colors.ink }}>{t.title}</Text>
       {t.kind === 'goal' && active && t.target != null && <>
         <P small>{gcProgress(t.metric, t.a.total ?? 0, t.target)} · {m.label.toLowerCase()}</P>
         <Bar ratio={(t.a.total ?? 0) / t.target} />

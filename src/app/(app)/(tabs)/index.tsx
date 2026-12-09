@@ -45,7 +45,7 @@ function Hello({ me }: { me: Profile }) {
   return (
     <View style={{ marginBottom: 18 }}>
       <Kicker>{dayName(today)} · {fmtDate(today)} · {me.name.split(' ')[0]}</Kicker>
-      <Text style={{ fontFamily: fonts.display, fontSize: 48, lineHeight: 46, color: colors.ink, textTransform: 'uppercase', marginTop: 6 }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: 42, lineHeight: 44, color: colors.ink, textTransform: 'uppercase', marginTop: 4 }}>
         {greeting()}
       </Text>
     </View>
@@ -133,7 +133,7 @@ function TrainerHome({ me }: { me: Profile }) {
           <View style={{ height: 12 }} />
           {data.maxClients != null && data.clients.length >= data.maxClients && (
             <Card panel style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Plná kapacita · {n} / {max}', { n: data.clients.length, max: data.maxClients })}
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Plná kapacita · {n} / {max}', { n: data.clients.length, max: data.maxClients })}
               </Text>
               <P small style={{ marginTop: 4 }}>
                 {data.requests.some(r => r.status === 'pending')
@@ -147,7 +147,7 @@ function TrainerHome({ me }: { me: Profile }) {
 
           {!data.listed && (
             <Card panel>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Ať tě klienti najdou')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Ať tě klienti najdou')}</Text>
               <P small style={{ marginTop: 4 }}>{tx('Vyplň veřejný profil – město, zaměření, cenu – a zobraz se v seznamu trenérů.')}</P>
               <Buttons><Button kind="primary" title={tx('Vyplnit profil')} onPress={() => router.push('/profile-edit')} /></Buttons>
             </Card>
@@ -155,7 +155,7 @@ function TrainerHome({ me }: { me: Profile }) {
 
           {data.clients.length === 0 && (
             <Card panel style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Tvůj kód trenéra')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Tvůj kód trenéra')}</Text>
               <Text style={{ fontFamily: fonts.display, fontSize: 44, letterSpacing: 6, color: colors.ink, marginVertical: 4 }}>{me.trainer_code}</Text>
               <P small>{tx('Ukaž klientovi QR kód v Profilu – naskenuje ho v Posilce a je připojený.')}</P>
             </Card>
@@ -304,18 +304,18 @@ function ClientHome({ me }: { me: Profile }) {
 
           {p.goal ? <>
             <Kicker style={{ marginTop: 16 }}>{tx('Tvůj cíl')}</Kicker>
-            <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, textTransform: 'uppercase', color: colors.ink, marginTop: 2 }}>{p.goal}</Text>
+            <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: colors.ink, marginTop: 2 }}>{p.goal}</Text>
           </> : null}
 
           {data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Žádost čeká na schválení')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Žádost čeká na schválení')}</Text>
               <P small style={{ marginTop: 4 }}>{tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}</P>
             </Card>
           )}
           {on.trainers && !p.trainer_id && !data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>{tx('Ještě nemáš trenéra')}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Ještě nemáš trenéra')}</Text>
               <P small style={{ marginTop: 4 }}>{tx('Najdi si ho v seznamu trenérů, nebo naskenuj QR kód, který ti ukáže.')}</P>
               <Buttons>
                 <Button kind="primary" title={tx('Najít trenéra')} onPress={() => router.push('/trainers')} />
@@ -344,7 +344,7 @@ function ClientHome({ me }: { me: Profile }) {
           {on.trainers && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
           <Buttons>
             {trainerId && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
-            <Button title={tx('+ Zapsat trénink')} onPress={() => router.push('/workout-new')} />
+            <Button kind="primary" title={tx('+ Zapsat trénink')} onPress={() => router.push('/workout-new')} />
           </Buttons>
 
           {data.badge && <>

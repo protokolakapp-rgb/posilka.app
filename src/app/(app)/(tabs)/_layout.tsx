@@ -2,8 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Tabs, useSegments } from 'expo-router';
 import { useMemo, type ComponentProps } from 'react';
 import { PanResponder, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMe } from '@/lib/auth';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadow } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { useAdmin } from '@/lib/admin';
@@ -11,9 +12,20 @@ import { useMessages } from '@/lib/messages';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Ikona záložky: bílá, na aktivní (oranžové) záložce černá. Název záložky čte čtečka obrazovky. */
+/**
+ * Ikona záložky: neaktivní bílý obrys (tlumeně), aktivní plná černá ikona v oranžové „pilulce“.
+ * Název záložky čte čtečka obrazovky.
+ */
 const icon = (name: IconName) => {
-  const TabIcon = ({ focused }: { focused: boolean }) => <Ionicons name={name} size={27} color={focused ? colors.ink : colors.inverse} />;
+  const outline = `${name}-outline` as IconName;
+  const TabIcon = ({ focused }: { focused: boolean }) => (
+    <View style={{
+      width: 56, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+      backgroundColor: focused ? colors.accent : 'transparent',
+    }}>
+      <Ionicons name={focused ? name : outline} size={23} color={focused ? colors.ink : 'rgba(255,255,255,0.72)'} />
+    </View>
+  );
   TabIcon.displayName = `TabIcon(${name})`;
   return TabIcon;
 };
@@ -25,7 +37,7 @@ const ORDER = {
 } as const;
 
 /**
- * Černá spodní lišta jen s ikonami; aktivní záložka má oranžové pozadí (návrh C).
+ * Černá spodní lišta jen s ikonami; aktivní záložka má oranžovou pilulku (návrh C Pro).
  * Mezi záložkami jde přecházet i tažením prstem doleva / doprava (svislé posouvání obsahu má přednost).
  * Gesto je přes PanResponder z React Native (bez nativní knihovny) – funguje v APK i v Expo Go.
  */
@@ -35,6 +47,7 @@ export default function TabsLayout() {
   const { on } = useModules();
   const admin = useAdmin();
   const { unread } = useMessages();
+  const insets = useSafeAreaInsets();
   // záložky vypnutých modulů: termíny a trenéři (trenéři), výzvy (gamifikace)
   const hidden = useMemo(() => new Set([
     ...(on.trainers ? [] : ['calendar', 'trainers']),
@@ -74,9 +87,12 @@ export default function TabsLayout() {
         tabBarShowLabel: false,
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.inverse,
-        tabBarActiveBackgroundColor: colors.accent,
-        tabBarStyle: { backgroundColor: colors.ink, borderTopWidth: 0, height: 60 },
-        tabBarItemStyle: { justifyContent: 'center' },
+        tabBarStyle: {
+          backgroundColor: colors.ink, borderTopWidth: 0, height: 64 + insets.bottom,
+          paddingTop: 6, paddingBottom: insets.bottom + 6, ...shadow.bar,
+        },
+        tabBarItemStyle: { justifyContent: 'center', alignItems: 'center' },
+        tabBarIconStyle: { width: 56, height: 36 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
@@ -85,7 +101,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined,
         tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.ink, fontFamily: fonts.display, borderWidth: 2, borderColor: colors.ink } }} />
+        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 11, borderWidth: 2, borderColor: colors.ink, minWidth: 18, height: 18, lineHeight: 15 } }} />
       <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />
@@ -94,7 +110,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="settings" options={{
         title: trainer ? tx('Profil') : tx('Nastavení'),
         tabBarAccessibilityLabel: trainer ? tx('Profil') : tx('Nastavení'),
-        tabBarIcon: icon(trainer ? 'person' : 'settings-sharp'),
+        tabBarIcon: icon(trainer ? 'person' : 'settings'),
       }} />
       <Tabs.Screen name="admin" options={{ title: tx('Admin'), tabBarAccessibilityLabel: tx('Admin'), tabBarIcon: icon('shield-checkmark'), href: hidden.has('admin') ? null : undefined }} />
     </Tabs>

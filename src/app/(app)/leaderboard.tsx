@@ -49,7 +49,7 @@ export default function Leaderboard() {
           <Empty>{client ? tx('Zatím tu nikdo není.') : tx('Zatím se do žebříčku nepřidal žádný klient. Přepínač mají v Nastavení → Žebříček.')}</Empty>
         ) : <View style={{ marginTop: 10 }}>
           {data.map(r => (
-            <Row key={`${r.rank}-${r.name}`} style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 10, backgroundColor: r.me ? colors.accent : 'transparent', paddingHorizontal: r.me ? 8 : 0 }}>
+            <Row key={`${r.rank}-${r.name}`} style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 10, backgroundColor: r.me ? colors.accentSoft : 'transparent', paddingHorizontal: r.me ? 10 : 0, borderRadius: r.me ? 10 : 0 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 30, width: 44, color: colors.ink }}>{r.rank}</Text>
               <View style={{ flex: 1 }}>
                 <P bold>{r.name}{r.me ? tx(' (ty)') : ''}</P>

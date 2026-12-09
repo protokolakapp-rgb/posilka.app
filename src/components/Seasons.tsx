@@ -34,10 +34,10 @@ export function SeasonCard({ s, onChanged, onDismiss }: { s: Season; onChanged: 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Ionicons name={(s.icon in Ionicons.glyphMap ? s.icon : 'snow') as IconName} size={26} color={colors.ink} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displaySemi, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.ink }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.ink }}>
             {tx('Sezóna')} · {fmtShort(s.starts_on)} – {fmtShort(s.ends_on)}
           </Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, textTransform: 'uppercase', color: colors.ink }}>{s.title}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: colors.ink }}>{s.title}</Text>
         </View>
         {onDismiss && !s.joined ? <IconBtn icon="close" label={tx('Teď ne')} onPress={onDismiss} /> : null}
       </View>

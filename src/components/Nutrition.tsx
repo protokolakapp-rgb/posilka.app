@@ -8,9 +8,9 @@ import { dayLabel, dayOffset, fmtNum, isoDate, parseDate } from '@/lib/format';
 import { addWater, deleteEntry, deleteWater, getDay, getGoals, MEALS, sum, type FoodEntry, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 import { useAchievements } from './Badges';
-import { Button, Empty, ErrorBox, Flash, Kicker, ListEnd, Loading, P, Row, s } from './ui';
+import { Button, Empty, ErrorBox, Flash, Kicker, ListCard, ListEnd, Loading, P, Row, s } from './ui';
 import { getLang, thousandsL, tx, u } from '@/lib/i18n';
 
 /** litry na setiny: 750 ml → „0,75“ */
@@ -21,18 +21,18 @@ const thousands = (n: number) => thousandsL(n);
 export function DaySwitcher({ date, onChange }: { date: string; onChange: (d: string) => void }) {
   const shift = (n: number) => { const d = parseDate(date); d.setDate(d.getDate() + n); onChange(isoDate(d)); };
   const today = dayOffset(0);
-  const btn = { width: 46, height: 46, borderWidth: 2, borderColor: colors.ink, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const btn = { width: 44, height: 44, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: 22, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <Row style={{ marginBottom: 14 }}>
       <Pressable onPress={() => shift(-1)} style={btn} accessibilityRole="button" accessibilityLabel={tx('Předchozí den')}>
-        <Ionicons name="chevron-back" size={24} color={colors.ink} />
+        <Ionicons name="chevron-back" size={20} color={colors.ink} />
       </Pressable>
       <Pressable onPress={() => onChange(today)} style={{ flex: 1, alignItems: 'center' }} accessibilityRole="button" accessibilityLabel={tx('Dnes')}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textTransform: 'uppercase' }}>{dayLabel(date)}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{dayLabel(date)}</Text>
       </Pressable>
       <Pressable onPress={() => shift(1)} disabled={date >= today} style={[btn, date >= today && { opacity: 0.25 }]}
         accessibilityRole="button" accessibilityLabel={tx('Další den')}>
-        <Ionicons name="chevron-forward" size={24} color={colors.ink} />
+        <Ionicons name="chevron-forward" size={20} color={colors.ink} />
       </Pressable>
     </Row>
   );
@@ -48,8 +48,8 @@ function Segments({ value, goal }: { value: number; goal: number }) {
         const filled = i < full;
         const partial = i === full && ratio < 1 && ratio * 10 - full > 0.05;
         return <View key={i} style={{
-          flex: 1, height: 14, borderWidth: 2, borderColor: ratio > 1 ? colors.bad : colors.ink,
-          backgroundColor: ratio > 1 ? colors.bad : filled ? colors.ink : partial ? colors.accent : 'transparent',
+          flex: 1, height: 12, borderRadius: 3,
+          backgroundColor: ratio > 1 ? colors.bad : filled ? colors.ink : partial ? colors.accent : colors.surface2,
         }} />;
       })}
     </View>
@@ -61,7 +61,7 @@ function MacroRow({ label, value, goal, max, unit = 'g' }: { label: string; valu
   const ratio = goal ? value / goal : 0;
   const over = !!goal && ratio > 1 && (max || ratio > 1.1);
   return (
-    <View style={{ paddingVertical: 7, borderTopWidth: 1, borderColor: colors.lineSoft }}>
+    <View style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }}>
       <Row>
         <P bold style={{ fontSize: 15 }}>{label}</P>
         <Text style={{ fontFamily: fonts.display, fontSize: 20, color: over ? colors.bad : colors.ink }}>
@@ -136,14 +136,13 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
       )}
 
       {/* makra */}
-      <View style={{ marginTop: 16 }}>
+      <ListCard style={{ marginTop: 16 }}>
         <MacroRow label={tx('Bílkoviny')} value={total.protein} goal={g?.protein} />
         <MacroRow label={tx('Sacharidy')} value={total.carbs} goal={g?.carbs} />
         <MacroRow label={tx('z toho cukry')} value={total.sugars} goal={g?.sugars_max} max />
         <MacroRow label={tx('Tuky')} value={total.fat} goal={g?.fat} />
         <MacroRow label={tx('Vláknina')} value={total.fiber} goal={g?.fiber} />
-        <ListEnd />
-      </View>
+      </ListCard>
 
       {/* voda */}
       <View style={{ marginTop: 8 }}>
@@ -188,10 +187,10 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
                 <Pressable onPress={() => act(`copy-${m.key}`, () => copyEntries(me.id, date, m.key, y))} disabled={busy === `copy-${m.key}`}
                   accessibilityRole="button" accessibilityLabel={tx('Stejně jako den předtím: {items}', { items: y.map(e => e.name).join(', ') })}
                   style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 10,
-                    borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.accent, marginBottom: 6 }, pressed && { opacity: 0.8 }]}>
+                    borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: colors.accent, marginBottom: 6 }, pressed && { opacity: 0.8 }]}>
                   <Ionicons name="copy" size={20} color={colors.ink} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, letterSpacing: 0.5, color: colors.ink, textTransform: 'uppercase' }}>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>
                       {busy === `copy-${m.key}` ? tx('Kopíruji…') : tx('Stejně jako den předtím')}
                     </Text>
                     <P small numberOfLines={1}>{`${y.map(e => e.name).join(', ')} · ${thousands(sum(y).kcal)} ${u('kcal')}`}</P>
@@ -204,7 +203,7 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
                 accessibilityRole="button" accessibilityLabel={tx('Uložit {label} jako jídlo na příště', { label: m.label })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
                 <Ionicons name="bookmark-outline" size={18} color={colors.muted} />
-                <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' }}>{tx('Uložit jako jídlo')}</Text>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Uložit jako jídlo')}</Text>
               </Pressable>
             )}
             {editable && (
@@ -212,7 +211,7 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
                 accessibilityRole="button" accessibilityLabel={tx('Přidat k jídlu {label}', { label: m.label })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }}>
                 <Ionicons name="add" size={22} color={colors.ink} />
-                <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, letterSpacing: 1, color: colors.ink, textTransform: 'uppercase' }}>{tx('Přidat')}</Text>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>{tx('Přidat')}</Text>
               </Pressable>
             )}
             {!editable && list.length > 0 && <ListEnd />}
@@ -237,8 +236,8 @@ function EntryRow({ e, editable, busy, onDelete }: { e: FoodEntry; editable: boo
       {editable && (
         <Pressable onPress={() => (armed ? onDelete() : setArmed(true))} disabled={busy}
           accessibilityRole="button" accessibilityLabel={armed ? tx('Opravdu smazat {name}', { name: e.name }) : tx('Smazat {name}', { name: e.name })}
-          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: armed ? colors.bad : colors.ink, backgroundColor: armed ? colors.badSoft : 'transparent' }}>
-          <Ionicons name={armed ? 'trash' : 'close'} size={20} color={armed ? colors.bad : colors.ink} />
+          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: armed ? colors.badSoft : colors.surface2 }}>
+          <Ionicons name={armed ? 'trash' : 'close'} size={18} color={armed ? colors.bad : colors.muted} />
         </Pressable>
       )}
     </Row>

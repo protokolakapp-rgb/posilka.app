@@ -13,7 +13,7 @@ import { getDay, mealLabel, type Meal } from '@/lib/nutrition';
 import { useMe } from '@/lib/auth';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 /** Uložené jídlo / recept: název, porce, suroviny (z hledání nebo z jídelníčku), postup */
 export default function MealEdit() {
@@ -90,7 +90,7 @@ function Editor({ initial, isNew }: { initial: { id: string; name: string; servi
           <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{Math.round(it.kcal)}</Text>
           <Pressable onPress={() => setItems(list => list.filter((_, k) => k !== i))} accessibilityRole="button"
             accessibilityLabel={tx('Odebrat {name}', { name: it.name })} hitSlop={6}
-            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink }}>
+            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm }}>
             <Ionicons name="close" size={20} color={colors.ink} />
           </Pressable>
         </Row>
@@ -98,7 +98,7 @@ function Editor({ initial, isNew }: { initial: { id: string; name: string; servi
       {items.length > 0 && <ListEnd />}
 
       {adding ? (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 6 }}>
+        <View style={{ ...card, padding: 12, marginTop: 6 }}>
           <Row style={{ marginBottom: 6 }}>
             <Kicker>{tx('Přidat surovinu')}</Kicker>
             {items.length > 0 && (

@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { fmtNum } from '@/lib/format';
 import type { Needs } from '@/lib/needs';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 import { Kicker, P, Row } from './ui';
 import { thousandsL, tn, tx } from '@/lib/i18n';
 
@@ -19,7 +19,7 @@ export function NeedsCard({ n, title = tx('Doporučená denní potřeba') }: { n
     [tx('Voda'), `${fmtNum(n.water_ml / 1000)} l`],
   ];
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 14, marginVertical: 12 }}>
+    <View style={{ ...card, padding: 14, marginVertical: 12 }}>
       <Kicker>{title}</Kicker>
       <Text style={{ fontFamily: fonts.display, fontSize: 56, lineHeight: 58, color: colors.ink }}>
         {thousands(n.kcal)}<Text style={{ fontSize: 22, color: colors.muted }}>{' '}{tx('KCAL')}</Text>

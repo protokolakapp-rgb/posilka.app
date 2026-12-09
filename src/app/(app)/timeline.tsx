@@ -10,7 +10,7 @@ import { useLoad } from '@/lib/data';
 import { fmtNum, fmtShort, monthName, parseDate } from '@/lib/format';
 import { tn, tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -123,7 +123,7 @@ function Item({ i, tiers, social }: { i: TimelineItem; tiers: Partial<Record<Ach
       <View style={{ width: 48, alignItems: 'center' }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 13, color: colors.muted, marginBottom: 4 }}>{fmtShort(i.day)}</Text>
         {badge ?? (
-          <View style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink,
+          <View style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm,
             backgroundColor: accent ? colors.accent : 'transparent' }}>
             <Ionicons name={icon} size={20} color={colors.ink} />
           </View>

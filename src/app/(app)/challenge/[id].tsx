@@ -57,7 +57,7 @@ export default function GroupChallengePage() {
       {joined.map((m, i) => (
         <Pressable key={m.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: m.id } })} accessibilityRole="button">
           <Row style={{ borderTopWidth: i ? 1 : 0, borderColor: colors.lineSoft, paddingVertical: 8, gap: 10,
-            backgroundColor: m.me ? colors.accent : 'transparent', paddingHorizontal: m.me ? 8 : 0 }}>
+            backgroundColor: m.me ? colors.accentSoft : 'transparent', paddingHorizontal: m.me ? 10 : 0, borderRadius: m.me ? 10 : 0 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 24, width: 32, color: colors.ink }}>{i + 1}</Text>
             <PersonAvatar name={m.name} path={m.avatar} size={34} id={m.id} />
             <View style={{ flex: 1 }}>
@@ -83,7 +83,7 @@ export default function GroupChallengePage() {
                 <Pressable key={f.id} onPress={() => setPicked(p => (on ? p.filter(x => x !== f.id) : [...p, f.id]))}
                   accessibilityRole="checkbox" accessibilityState={{ checked: on }}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-                  <View style={{ width: 24, height: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 24, height: 24, borderWidth: 1.5, borderColor: on ? colors.accent : colors.lineStrong, borderRadius: 6, backgroundColor: on ? colors.accent : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
                     {on && <Text style={{ color: colors.ink, fontSize: 14 }}>✓</Text>}
                   </View>
                   <PersonAvatar name={f.name} path={f.avatar} size={30} id={f.id} />

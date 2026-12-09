@@ -5,7 +5,7 @@ import { tx } from '@/lib/i18n';
 import { useModules, type ModuleKey } from '@/lib/modules';
 import { errorText, supabase } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
-import { Button, Flash, P, Screen, Toggle } from './ui';
+import { Button, Flash, ListCard, P, Screen, Toggle } from './ui';
 
 /** Trenérský účet, když jsou trenéři vypnutí: vysvětlení a přepnutí na sportovce */
 export function TrainersOff() {
@@ -58,10 +58,10 @@ export function ModuleToggles() {
   if (!keys.length) return null;
   return (
     <View>
-      {keys.map(k => (
+      <ListCard>{keys.map(k => (
         <Toggle key={k} label={LABELS[k].title} hint={LABELS[k].hint} value={on[k]}
           onChange={v => { setMsg(null); setUserModule(k, v).catch(e => setMsg(errorText(e))); }} />
-      ))}
+      ))}</ListCard>
       <P small muted style={{ marginTop: 4 }}>{tx('Vypnutá část zmizí z aplikace a nechodí z ní upozornění. Data zůstávají, zapnout ji můžeš kdykoli.')}</P>
       <Flash text={msg} kind="bad" />
     </View>

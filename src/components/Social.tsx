@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { PersonAvatar } from '@/components/Media';
-import { Button, Buttons, Card, Field, Flash, P, Toggle } from '@/components/ui';
+import { Button, Buttons, Card, Field, Flash, ListCard, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { achName, isKnown, levelFor } from '@/lib/achievements';
 import { dayLabel, fmtNum, localDay } from '@/lib/format';
@@ -15,7 +15,7 @@ import {
   cleanNick, friendQrValue, nickFree, nickValid, respondFriendRequest, socialJoin, type Activity, type Person,
 } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, iconCircle, radius } from '@/theme';
 
 /** Řádek člověka: iniciály, jméno, @přezdívka, úroveň; vpravo akce */
 export function PersonRow({ p, right, first, onPress }: { p: Person; right?: React.ReactNode; first?: boolean; onPress?: () => void }) {
@@ -61,7 +61,7 @@ export function IconBtn({ icon, label, onPress, primary, disabled }: {
 }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => [{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink,
+      style={({ pressed }) => [{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm,
         backgroundColor: primary ? colors.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { backgroundColor: colors.surface2 }]}>
       <Ionicons name={icon} size={22} color={colors.ink} />
     </Pressable>
@@ -72,7 +72,7 @@ export function IconBtn({ icon, label, onPress, primary, disabled }: {
 export function FriendQr({ code, nick }: { code: string; nick: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 8 }}>
-      <View style={{ backgroundColor: colors.inverse, padding: 12, borderWidth: 3, borderColor: colors.ink }}>
+      <View style={{ ...card, padding: 12 }}>
         <QRCode value={friendQrValue(code)} size={180} color={colors.ink} backgroundColor={colors.inverse} />
       </View>
       <Text style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: 5, color: colors.ink }}>{code}</Text>
@@ -117,7 +117,7 @@ export function JoinCommunity() {
 
   return (
     <Card panel>
-      <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textTransform: 'uppercase' }}>{tx('Cvič s přáteli')}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{tx('Cvič s přáteli')}</Text>
       <P small style={{ marginBottom: 10 }}>
         {tx('Založ si profil v komunitě: přátelé uvidí tvé tréninky, rekordy a odznaky – jen to, co jim dovolíš. Váha a jídlo zůstávají jen tvoje.')}
       </P>
@@ -169,7 +169,7 @@ export function FriendsCard({ joined, friends, activity }: { joined: boolean; fr
       <Card panel style={{ marginTop: 12 }}>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Ionicons name="people" size={26} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>{tx('Cvič s přáteli')}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, flex: 1 }}>{tx('Cvič s přáteli')}</Text>
           <IconBtn icon="close" label={tx('Teď ne')} onPress={() => { setHidden(true); setLocal(FRIENDS_PROMPT_KEY, '1'); }} />
         </View>
         <P style={{ marginTop: 6 }}>{tx('Přidej si kamarády, koukni na jejich rekordy a odznaky. Co uvidí oni, určuješ ty.')}</P>
@@ -182,7 +182,7 @@ export function FriendsCard({ joined, friends, activity }: { joined: boolean; fr
   if (incoming.length) {
     return (
       <Card panel onPress={() => router.push('/friends')} style={{ marginTop: 12 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase', color: colors.ink }}>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
           {tx('Žádosti o přátelství · {n}', { n: incoming.length })}
         </Text>
         <P small>{incoming.slice(0, 3).map(p => `${p.name} (@${p.nick})`).join(', ')}</P>
@@ -190,20 +190,20 @@ export function FriendsCard({ joined, friends, activity }: { joined: boolean; fr
     );
   }
   return (
-    <View>
+    <ListCard style={{ marginTop: 8 }}>
     <Pressable onPress={() => router.push('/friends')} accessibilityRole="button"
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}>
-      <Ionicons name="people" size={22} color={colors.ink} />
-      <Text style={{ fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', color: colors.ink, flex: 1 }}>
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderColor: colors.line }, pressed && { opacity: 0.7 }]}>
+      <View style={iconCircle(36)}><Ionicons name="people-outline" size={19} color={colors.ink} /></View>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink, flex: 1 }}>
         {count ? tx('Přátelé · {n}', { n: count }) : tx('Přidej si přátele')}
       </Text>
-      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
     {activity?.slice(0, 5).map((a, i) => <ActivityRow key={`${a.kind}${a.user_id}${a.at}${i}`} a={a} />)}
     {count > 0 && activity && activity.length === 0 ? (
-      <P small muted style={{ paddingVertical: 8 }}>{tx('Přátelé za poslední 2 týdny nic nesdíleli.')}</P>
+      <P small muted style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.lineSoft }}>{tx('Přátelé za poslední 2 týdny nic nesdíleli.')}</P>
     ) : null}
-    </View>
+    </ListCard>
   );
 }
 
@@ -225,8 +225,8 @@ function ActivityRow({ a }: { a: Activity }) {
   }
   return (
     <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: a.user_id } })} accessibilityRole="button"
-      style={({ pressed }) => [{ flexDirection: 'row', gap: 10, paddingVertical: 9, borderBottomWidth: 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
-      <Ionicons name={icon} size={20} color={colors.ink} style={{ marginTop: 2 }} />
+      style={({ pressed }) => [{ flexDirection: 'row', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderColor: colors.lineSoft }, pressed && { opacity: 0.7 }]}>
+      <View style={iconCircle(36)}><Ionicons name={`${icon}-outline` as never} size={18} color={colors.ink} /></View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink }} numberOfLines={1}>{a.name} · {text}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }} numberOfLines={2}>{[when, extra].filter(Boolean).join(' · ')}</Text>

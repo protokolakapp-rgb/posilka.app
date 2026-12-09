@@ -15,7 +15,7 @@ import { flashNext } from '@/lib/flash';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
 
@@ -71,13 +71,13 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
         : <Button kind="primary" block title={tx('Uložit postavu')} onPress={() => save()} loading={busy === 'save'} />
     }>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 12 }}>
-        <View style={{ borderWidth: 3, borderColor: colors.ink }}><AvatarSvg look={look} size={140} /></View>
+        <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={look} size={140} /></View>
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="barbell" size={22} color={colors.ink} />
             <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.ink }}>{wallet.iron}</Text>
           </View>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1, color: colors.ink, textTransform: 'uppercase' }}>{tx('Železo')}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>{tx('Železo')}</Text>
           <P small muted>{tx('Za každých 10 XP dostaneš 1 železo. Utrácíš ho jen za vzhled – za peníze nic.')}</P>
         </View>
       </View>
@@ -113,7 +113,7 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
       </View>
 
       {sel && !has(sel) && (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 12, gap: 8 }}>
+        <View style={{ ...card, padding: 12, marginTop: 12, gap: 8 }}>
           {sel.skill_node ? (
             <>
               <P>{tx('{name} odemkneš ve stromu dovedností ({branch}, {n}. políčko).', { name: itemName(sel.key), branch: branch(nodeOf(sel.skill_node).branch).name, n: nodeOf(sel.skill_node).tier })}</P>

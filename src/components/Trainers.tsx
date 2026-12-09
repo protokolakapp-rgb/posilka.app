@@ -4,7 +4,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { respondRequest, trainerQrValue } from '@/lib/data';
 import { errorText } from '@/lib/supabase';
 import type { TrainerPublic, TrainerRequest } from '@/lib/types';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts } from '@/theme';
 import { Button, Buttons, Card, P, Row, Tag } from './ui';
 import { tx } from '@/lib/i18n';
 
@@ -19,7 +19,7 @@ export function TrainerRow({ t, onPress }: { t: TrainerPublic; onPress: () => vo
   return (
     <Card onPress={onPress}>
       <Row style={{ alignItems: 'flex-start' }}>
-        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink, textTransform: 'uppercase' }}>{t.name}</Text>
+        <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: colors.ink }}>{t.name}</Text>
         {!t.accepting_clients && <Tag>{tx('Plno')}</Tag>}
       </Row>
       <P small muted style={{ marginTop: 2 }}>{[t.city, t.gym].filter(Boolean).join(' · ') || tx('Místo neuvedeno')}</P>
@@ -38,7 +38,7 @@ export function TrainerRow({ t, onPress }: { t: TrainerPublic; onPress: () => vo
 export function TrainerQr({ code }: { code: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 8 }}>
-      <View style={{ backgroundColor: colors.inverse, padding: 12, borderWidth: 3, borderColor: colors.ink }}>
+      <View style={{ ...card, padding: 12 }}>
         <QRCode value={trainerQrValue(code)} size={190} color={colors.ink} backgroundColor={colors.inverse} />
       </View>
       <Text style={{ fontFamily: fonts.display, fontSize: 34, letterSpacing: 6, color: colors.ink }}>{code}</Text>
@@ -55,7 +55,7 @@ export function RequestsPanel({ requests, onChanged }: {
   if (!pending.length) return null;
   return (
     <Card panel>
-      <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>{tx('Žádosti o trénink · {n}', { n: pending.length })}
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Žádosti o trénink · {n}', { n: pending.length })}
       </Text>
       {pending.map((r, i) => <RequestItem key={r.id} r={r} first={i === 0} onChanged={onChanged} />)}
     </Card>

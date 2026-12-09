@@ -19,7 +19,7 @@ import {
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, panelBox } from '@/theme';
 
 type Tab = 'posts' | 'teams' | 'partners' | 'ranking' | 'members';
 
@@ -63,7 +63,7 @@ function GroupView({ g, reload }: { g: Group; reload: () => void }) {
       <Row style={{ alignItems: 'flex-start', gap: 12 }}>
         <GroupIconBox g={g} size={64} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.ink, textTransform: 'uppercase' }}>{g.name}</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 28, color: colors.ink }}>{g.name}</Text>
           <P small muted>{groupMeta(g)}</P>
         </View>
         <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -81,7 +81,7 @@ function GroupView({ g, reload }: { g: Group; reload: () => void }) {
         </View>
       )}
       {menu === 'leave' && (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 10, gap: 8 }}>
+        <View style={{ ...card, padding: 12, marginTop: 10, gap: 8 }}>
           <P>{g.role === 'owner' ? tx('Odejít? Správu převezme nejdéle sloužící správce nebo člen. Když nikdo nezbude, skupina zanikne.') : tx('Opravdu opustit skupinu?')}</P>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button small kind="bad" title={tx('Opustit')} loading={busy} onPress={() => run(async () => { await leaveGroup(g.id); router.back(); })} />
@@ -95,7 +95,7 @@ function GroupView({ g, reload }: { g: Group; reload: () => void }) {
       )}
 
       {!g.role && g.requested ? (
-        <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 12, marginTop: 12, gap: 8 }}>
+        <View style={{ ...card, padding: 12, marginTop: 12, gap: 8 }}>
           <P>{tx('Tvoje žádost o vstup čeká na schválení správcem skupiny. Příspěvky a členy uvidíš, až tě přijme.')}</P>
           <Button small title={tx('Zrušit žádost')} loading={busy} onPress={() => run(async () => { await cancelGroupRequest(g.id); router.back(); })}
             style={{ alignSelf: 'flex-start' }} />
@@ -136,8 +136,8 @@ function Requests({ g, onChanged }: { g: Group; onChanged: () => void }) {
   }
   if (!data?.length) return null;
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.accent, padding: 12, marginTop: 12 }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase', marginBottom: 6 }}>
+    <View style={{ ...panelBox, padding: 12, marginTop: 12 }}>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink, marginBottom: 6 }}>
         {tx('Žádosti o vstup')}
       </Text>
       <Flash text={msg} kind="bad" />

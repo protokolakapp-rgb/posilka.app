@@ -25,7 +25,7 @@ export function SavedMealsList({ q, date, meal, onAdded }: { q: string; date: st
   return (
     <View>
       <Row style={{ marginTop: 18, alignItems: 'flex-end' }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.ink, textTransform: 'uppercase', marginBottom: 4 }}>{tx('Uložená jídla')}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, marginBottom: 4 }}>{tx('Uložená jídla')}</Text>
         <Pressable onPress={() => router.push({ pathname: '/meal/[id]', params: { id: 'new' } })} accessibilityRole="button"
           accessibilityLabel={tx('Nové uložené jídlo')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingBottom: 6 }}>
           <Ionicons name="add" size={20} color={colors.ink} />

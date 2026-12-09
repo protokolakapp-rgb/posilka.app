@@ -10,7 +10,7 @@ import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
 import { flashNext } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import type { Exercise } from '@/lib/types';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 import { getLang, tn, tx, u } from '@/lib/i18n';
 
 type Entry = { name: string; sets: string; reps: string; weight: string };
@@ -141,7 +141,7 @@ export default function WorkoutNew() {
             </Text>
           </Pressable>
           <Pressable onPress={() => setList(l => l.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel={tx('Odebrat {name}', { name: x.name })}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink }}>
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm }}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </Row>

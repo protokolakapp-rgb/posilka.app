@@ -5,15 +5,15 @@ import { P } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { tn, tx } from '@/lib/i18n';
 import { BRANCHES, branchLevel, canUnlockSomething, mySkills, skillLevels, type Branch } from '@/lib/skills';
-import { colors, fonts } from '@/theme';
+import { box, colors, fonts, radius } from '@/theme';
 
 /** Malý znak větve s číslem úrovně */
 export function BranchBadge({ b, level, size = 34 }: { b: Branch; level: number; size?: number }) {
   const def = BRANCHES.find(x => x.key === b)!;
   return (
     <View accessibilityLabel={`${def.name} ${level}`} style={{ alignItems: 'center', gap: 2 }}>
-      <View style={{ width: size, height: size, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: level ? def.color : 'transparent', opacity: level ? 1 : 0.4 }}>
+      <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: level ? def.color : colors.surface2, opacity: level ? 1 : 0.6 }}>
         <Ionicons name={def.icon} size={size * 0.55} color={level ? '#FFFFFF' : colors.ink} />
       </View>
       <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, color: colors.ink }}>{level}/5</Text>
@@ -30,21 +30,21 @@ export function SkillStrip() {
   const sub = data.free > 0 ? tn(data.free, '{n} volný bod|{n} volné body|{n} volných bodů') : tx('další bod za {n} XP', { n: data.next_in });
   return (
     <Pressable onPress={() => router.push('/skills')} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: ready ? 8 : 0 },
-        ready && { backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink }, pressed && { opacity: 0.7 }]}>
+      style={({ pressed }) => [{ ...box, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8 },
+        ready && { backgroundColor: colors.accentSoft, borderColor: colors.accentLine }, pressed && { opacity: 0.75 }]}>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {BRANCHES.map(b => {
           const lv = branchLevel(data.owned, b.key);
-          return <View key={b.key} style={{ width: 8, height: 44, borderWidth: 1.5, borderColor: colors.ink, justifyContent: 'flex-end' }}>
-            <View style={{ height: `${lv * 20}%`, backgroundColor: b.color }} />
+          return <View key={b.key} style={{ width: 7, height: 40, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surface2, justifyContent: 'flex-end' }}>
+            <View style={{ height: `${lv * 20}%`, backgroundColor: b.color, borderRadius: radius.pill }} />
           </View>;
         })}
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, textTransform: 'uppercase' }}>{label}</Text>
-        <P small bold={ready}>{sub}{ready ? ` · ${tx('můžeš odemknout')}` : ''}</P>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{label}</Text>
+        <P small bold={ready} style={ready ? { color: colors.accentInk } : { color: colors.muted }}>{sub}{ready ? ` · ${tx('můžeš odemknout')}` : ''}</P>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.ink} />
+      <Ionicons name="chevron-forward" size={18} color={ready ? colors.accentInk : colors.faint} />
     </Pressable>
   );
 }

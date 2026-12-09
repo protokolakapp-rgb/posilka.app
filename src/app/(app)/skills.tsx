@@ -12,7 +12,7 @@ import { useModules } from '@/lib/modules';
 import { BRANCHES, branchLevel, mySkills, NODES, skillReset, skillUnlock, type Branch, type Node, type Skills } from '@/lib/skills';
 import { errorText } from '@/lib/supabase';
 import { titleLabel } from '@/lib/titles';
-import { colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 /** Strom dovedností: 5 větví po 5 políčkách, body za XP, přerozdělení 1× za 30 dní */
 export default function SkillsScreen() {
@@ -52,7 +52,7 @@ function Tree({ initial, look }: { initial: Skills; look: Look }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 6 }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 52, lineHeight: 54, color: s.free ? colors.accent : colors.ink }}>{s.free}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1, color: colors.ink, textTransform: 'uppercase' }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>
             {tn(s.free, 'volný bod|volné body|volných bodů')}
           </Text>
           <P small muted>{tx('Za každých 200 XP 1 bod · další za {n} XP', { n: s.next_in })}</P>
@@ -67,7 +67,7 @@ function Tree({ initial, look }: { initial: Skills; look: Look }) {
           <View key={b.key} style={{ marginBottom: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <Ionicons name={b.icon} size={20} color={b.color} />
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, textTransform: 'uppercase' }}>{b.name}</Text>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{b.name}</Text>
               <P small muted style={{ flex: 1 }}>{b.about}</P>
               <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.ink }}>{lv}/5</Text>
             </View>
@@ -132,13 +132,13 @@ function Detail({ n, s, look, busy, onUnlock }: { n: Node; s: Skills; look: Look
   else state = <Button kind="primary" title={tx('Odemknout za {n}', { n: tn(n.cost, '{n} bod|{n} body|{n} bodů') })} loading={busy} onPress={() => onUnlock(n)} />;
 
   return (
-    <View style={{ borderWidth: 2, borderColor: colors.ink, padding: 10, marginTop: 8, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      {slot ? <View style={{ borderWidth: 2, borderColor: colors.ink }}><AvatarSvg look={{ ...look, [slot]: n.reward.key }} size={72} /></View>
-        : <View style={{ width: 72, height: 72, borderWidth: 2, borderColor: colors.ink, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ ...card, padding: 10, marginTop: 8, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+      {slot ? <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={{ ...look, [slot]: n.reward.key }} size={72} /></View>
+        : <View style={{ width: 72, height: 72, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="ribbon" size={36} color="#FFFFFF" />
           </View>}
       <View style={{ flex: 1, gap: 6 }}>
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, color: colors.ink, textTransform: 'uppercase' }}>{rewardName(n)}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink, textTransform: 'uppercase' }}>{rewardName(n)}</Text>
         {state}
         {own && slot && <Button small title={tx('Moje postava')} onPress={() => router.push('/avatar')} style={{ alignSelf: 'flex-start' }} />}
       </View>

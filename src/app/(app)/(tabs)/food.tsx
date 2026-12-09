@@ -49,7 +49,7 @@ export default function Food() {
     } catch (e) { flash.show(errorText(e), 'bad'); } finally { setBusy(false); }
   }
 
-  const title = { fontFamily: fonts.display, fontSize: 20, textTransform: 'uppercase' as const, color: colors.ink };
+  const title = { fontFamily: fonts.displayBold, fontSize: 20 as const, color: colors.ink };
   return (
     <Screen>
       <H1>{tx('Jídlo')}</H1>
