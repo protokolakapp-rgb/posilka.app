@@ -44,6 +44,7 @@ export default function AppLayout() {
       <Stack.Screen name="post/[id]" options={{ title: tx('PŘÍSPĚVEK') }} />
       <Stack.Screen name="team/[id]" options={{ title: '' }} />
       <Stack.Screen name="team-new" options={{ title: tx('TÝMOVÁ VÝZVA'), presentation: 'modal' }} />
+      <Stack.Screen name="partner-new" options={{ title: tx('HLEDÁM PARŤÁKA'), presentation: 'modal' }} />
       <Stack.Screen name="group/[id]" options={{ title: tx('SKUPINA') }} />
       <Stack.Screen name="group-edit" options={{ title: tx('SKUPINA'), presentation: 'modal' }} />
       <Stack.Screen name="avatar" options={{ title: tx('MOJE POSTAVA') }} />
