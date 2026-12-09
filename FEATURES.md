@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.24 – zprávy mezi přáteli** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.25 – míry těla a časová osa** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,15 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Míry těla a časová osa (v0.25, bez nového APK) – fáze 5c plánu
+- [x] **Pokrok → Míry**: pas, hrudník, boky, paže, stehno, krk a % tuku; obří číslo poslední hodnoty, rozdíl od prvního měření, graf, volba míry nahoře, tabulka „poslední · rozdíl“ všech měřených
+- [x] **Přidat měření**: volba **Váha / Míry (obvody, tuk)**; vyplní se jen to, co člověk měří, stejný den se přepíše; rada, jak měřit; kontrola nesmyslných čísel (obvody v cm, tuk 2–70 %)
+- [x] Míry jsou soukromé (jako váha): vidí je jen člověk sám (a jeho trenér, až se trenéři vrátí), nikde se nesdílí
+- [x] **Časová osa** (Pokrok → Časová osa): tréninky (cviky, tuny, 🏆 nové rekordy), vážení s rozdílem proti minulému, míry, odznaky a nové úrovně; po měsících, od nejnovějšího, „Načíst starší“
+- [x] U tréninku na časové ose ikona **sdílet** → připravený příspěvek pro přátele (jen s komunitou); odznaky a úrovně jen se zapnutou gamifikací
+- [x] Všechno počítá databáze (`my_timeline`), cizí časovou osu ani míry nejde načíst
+- [ ] Fotky pokroku (soukromé), připomínka měření jednou za měsíc, míry v Tělo a cíl (odhad % tuku z obvodů)
 
 ### Zprávy mezi přáteli (v0.24, bez nového APK) – fáze 5b plánu
 Modul Sociální síť. Psát si můžou **jen přátelé** (rozhodnutí Nezmy), zatím jen text a emoji, jen ve dvou.
@@ -405,7 +414,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Komentáře trenéra k tréninku klienta
 
 ### Pokrok
-- [ ] Další měření: obvody, % tuku, fotky pokroku (Supabase Storage)
+- [x] Další měření: obvody, % tuku (v0.25)
+- [ ] Fotky pokroku (Supabase Storage)
 - [ ] Porovnání období, cíle s termínem a ukazatel splnění
 
 ### Termíny

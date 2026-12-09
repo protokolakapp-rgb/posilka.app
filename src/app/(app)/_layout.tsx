@@ -42,6 +42,7 @@ export default function AppLayout() {
       <Stack.Screen name="social-profile" options={{ title: tx('MŮJ PROFIL') }} />
       <Stack.Screen name="post-new" options={{ title: tx('NOVÝ PŘÍSPĚVEK'), presentation: 'modal' }} />
       <Stack.Screen name="post/[id]" options={{ title: tx('PŘÍSPĚVEK') }} />
+      <Stack.Screen name="timeline" options={{ title: tx('ČASOVÁ OSA') }} />
       <Stack.Screen name="messages" options={{ title: tx('ZPRÁVY') }} />
       <Stack.Screen name="chat/[id]" options={{ title: '' }} />
       <Stack.Screen name="moderation" options={{ title: tx('NAHLÁŠENÍ') }} />

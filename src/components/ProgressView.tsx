@@ -1,27 +1,35 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { colors, fonts } from '@/theme';
+import { getBodyMeasures, MEASURE_KEYS, measureName, measureUnit, saveBodyMeasures, type MeasureKey } from '@/lib/body';
 import { createMeasurement, exerciseSeries, getMeasurements, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { dayOffset, fmtNum, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { useAchievements } from './Badges';
 import { LineChart } from './LineChart';
-import { Button, Empty, ErrorBox, Field, Flash, H2, Kicker, ListEnd, Loading, P, Row, Tabs } from './ui';
+import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Kicker, ListEnd, Loading, P, Row, Tabs } from './ui';
 import { tx, u } from '@/lib/i18n';
 
 const BODY = '__vaha'; // záložka tělesné váhy (nemůže se srazit s názvem cviku)
+const MEASURES = '__miry'; // záložka měr těla
 
-/** Pokrok klienta (návrh C): záložky cviků + Váha, obří číslo, graf, rekordy, nové měření. */
+/** Pokrok klienta (návrh C): záložky cviků + Váha + Míry, obří číslo, graf, rekordy, nové měření. */
 export function ProgressView({ clientId, me }: { clientId: string; me: Profile }) {
+  const own = clientId === me.id;
   const { data, error, loading, reload } = useLoad(async () => {
-    const [workouts, measurements] = await Promise.all([getWorkouts([clientId]), getMeasurements(clientId)]);
-    return { workouts, measurements };
+    const [workouts, measurements, measures] = await Promise.all([
+      getWorkouts([clientId]), getMeasurements(clientId), getBodyMeasures(clientId).catch(() => []),
+    ]);
+    return { workouts, measurements, measures };
   }, [clientId]);
   const achievements = useAchievements();
   const [picked, setPicked] = useState<string | null>(null);
+  const [kind, setKind] = useState<MeasureKey | null>(null);
+  const [form, setForm] = useState<'weight' | 'measures' | null>(null);
   const [date, setDate] = useState(dayOffset(0));
   const [weight, setWeight] = useState('');
+  const [vals, setVals] = useState<Partial<Record<MeasureKey, string>>>({});
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
 
@@ -30,81 +38,152 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
 
   const prs = personalRecords(data.workouts);
   const names = Object.keys(prs).filter(n => prs[n].weight > 0).sort((a, b) => a.localeCompare(b, 'cs'));
-  const tabs = [...names.map(n => ({ value: n, label: n })), { value: BODY, label: tx('Váha') }];
+  const tabs = [...names.map(n => ({ value: n, label: n })), { value: BODY, label: tx('Váha') }, { value: MEASURES, label: tx('Míry') }];
   const sel = picked && tabs.some(t => t.value === picked) ? picked : tabs[0].value;
   const body = sel === BODY;
+  const measures = sel === MEASURES;
 
-  const series = body
-    ? data.measurements.map(m => ({ x: m.date, y: Number(m.weight) }))
-    : exerciseSeries(data.workouts, sel);
-  const current = body ? series[series.length - 1]?.y : prs[sel]?.weight;
+  // Míry: druhy, které už mají aspoň jednu hodnotu
+  const kinds = MEASURE_KEYS.filter(k => data.measures.some(m => m[k] != null));
+  const mk = kind && kinds.includes(kind) ? kind : kinds[0] ?? null;
+
+  const series = measures
+    ? (mk ? data.measures.filter(m => m[mk] != null).map(m => ({ x: m.date, y: m[mk] as number })) : [])
+    : body
+      ? data.measurements.map(m => ({ x: m.date, y: Number(m.weight) }))
+      : exerciseSeries(data.workouts, sel);
+  const current = measures || body ? series[series.length - 1]?.y : prs[sel]?.weight;
+  const unit = measures && mk ? measureUnit(mk) : u('kg');
   const diff = series.length >= 2 ? series[series.length - 1].y - series[0].y : null;
   const weekAgo = dayOffset(-7);
+  const formKind = form ?? (measures ? 'measures' : 'weight');
 
   async function addMeasurement() {
-    const w = parseNum(weight);
-    if (!w) { setMsg({ text: tx('Zadej váhu v kg.'), kind: 'bad' }); return; }
     if (!isValidDate(date)) { setMsg({ text: tx('Datum zadej ve tvaru RRRR-MM-DD.'), kind: 'bad' }); return; }
     setSaving(true);
     try {
-      await createMeasurement({ client_id: clientId, created_by: me.id, date, weight: w });
-      achievements.check();
-      setWeight(''); setMsg({ text: tx('Měření uloženo.'), kind: 'ok' });
-      setPicked(BODY);
+      if (formKind === 'weight') {
+        const w = parseNum(weight);
+        if (!w) { setMsg({ text: tx('Zadej váhu v kg.'), kind: 'bad' }); setSaving(false); return; }
+        await createMeasurement({ client_id: clientId, created_by: me.id, date, weight: w });
+        achievements.check();
+        setWeight(''); setPicked(BODY);
+      } else {
+        const out: Partial<Record<MeasureKey, number>> = {};
+        for (const k of MEASURE_KEYS) {
+          const v = vals[k]?.trim();
+          if (!v) continue;
+          const n = parseNum(v);
+          if (!n) { setMsg({ text: tx('{name}: zadej číslo.', { name: measureName(k) }), kind: 'bad' }); setSaving(false); return; }
+          out[k] = n;
+        }
+        if (!Object.keys(out).length) { setMsg({ text: tx('Vyplň aspoň jednu míru.'), kind: 'bad' }); setSaving(false); return; }
+        await saveBodyMeasures(date, out);
+        setVals({}); setPicked(MEASURES);
+        setKind(Object.keys(out)[0] as MeasureKey);
+      }
+      setMsg({ text: tx('Měření uloženo.'), kind: 'ok' });
       reload();
     } catch (e) {
       setMsg({ text: errorText(e), kind: 'bad' });
     } finally { setSaving(false); }
   }
 
+  const kicker = measures ? (mk ? measureName(mk) : tx('Míry')) : body ? tx('Tělesná váha') : tx('Maximální váha');
   return (
     <View>
       <Tabs options={tabs} value={sel} onChange={setPicked} />
 
+      {measures && kinds.length > 1 && (
+        <Chips options={kinds.map(k => ({ value: k, label: measureName(k) }))} value={mk} onChange={setKind} />
+      )}
       {current !== undefined ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 6 }}>
           <View style={{ flexShrink: 1 }}>
-            <Kicker>{body ? tx('Tělesná váha') : tx('Maximální váha')}</Kicker>
+            <Kicker>{kicker}</Kicker>
             <Text style={{ fontFamily: fonts.display, fontSize: 88, lineHeight: 88, color: colors.ink, letterSpacing: -1.5 }}>
-              {fmtNum(current)}<Text style={{ fontSize: 30 }}> {u('kg').toUpperCase()}</Text>
+              {fmtNum(current)}<Text style={{ fontSize: 30 }}> {unit.toUpperCase()}</Text>
             </Text>
           </View>
           {diff !== null && diff !== 0 && (
             <View style={{ backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{diff > 0 ? '+' : ''}{fmtNum(diff)}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{diff > 0 ? '+' : ''}{fmtNum(Math.round(diff * 10) / 10)}</Text>
             </View>
           )}
         </View>
       ) : (
-        <Empty>{body ? tx('Zatím žádné měření. Přidej první níže.') : tx('Zatím žádné cviky se zátěží.')}</Empty>
+        <Empty>{measures ? tx('Zatím žádné míry. Změř si pas, hrudník nebo paže a zapiš je níže – uvidíš, jak se tělo mění, i když váha stojí.')
+          : body ? tx('Zatím žádné měření. Přidej první níže.') : tx('Zatím žádné cviky se zátěží.')}</Empty>
       )}
       {series.length > 0 && <LineChart points={series} />}
 
-      <H2>{tx('Rekordy')}</H2>
-      {Object.keys(prs).length === 0 && <Empty>{tx('Zatím nic – zapiš první trénink.')}</Empty>}
-      {Object.entries(prs).sort(([a], [b]) => a.localeCompare(b, 'cs')).map(([n, p]) => (
-        <Row key={n} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-            <P bold style={{ fontSize: 15 }}>{n}</P>
-            {p.date >= weekAgo && (
-              <View style={{ backgroundColor: colors.accent, paddingHorizontal: 5, paddingVertical: 1 }}>
-                <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, color: colors.ink }}>{tx('NOVÝ')}</Text>
-              </View>
-            )}
-          </View>
-          <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.ink }}>
-            {p.weight ? `${fmtNum(p.weight)} ${u('kg')}` : `${p.reps}×`}
-          </Text>
-        </Row>
-      ))}
-      {Object.keys(prs).length > 0 && <ListEnd />}
+      {measures && data.measures.length > 0 && (
+        <View style={{ marginTop: 8 }}>
+          <P small muted>{tx('Poslední měření · rozdíl od prvního')}</P>
+          {kinds.map(k => {
+            const rows = data.measures.filter(m => m[k] != null);
+            const last = rows[rows.length - 1][k] as number;
+            const d = rows.length > 1 ? last - (rows[0][k] as number) : null;
+            return (
+              <Row key={k} style={{ paddingVertical: 6, borderTopWidth: 1, borderColor: colors.line }}>
+                <P bold style={{ fontSize: 15, flex: 1 }}>{measureName(k)}</P>
+                <P style={{ fontSize: 15 }}>
+                  {fmtNum(last)} {measureUnit(k)}{d ? `  (${d > 0 ? '+' : ''}${fmtNum(Math.round(d * 10) / 10)})` : ''}
+                </P>
+              </Row>
+            );
+          })}
+          <ListEnd />
+        </View>
+      )}
+
+      {!measures && <>
+        <H2>{tx('Rekordy')}</H2>
+        {Object.keys(prs).length === 0 && <Empty>{tx('Zatím nic – zapiš první trénink.')}</Empty>}
+        {Object.entries(prs).sort(([a], [b]) => a.localeCompare(b, 'cs')).map(([n, p]) => (
+          <Row key={n} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+              <P bold style={{ fontSize: 15 }}>{n}</P>
+              {p.date >= weekAgo && (
+                <View style={{ backgroundColor: colors.accent, paddingHorizontal: 5, paddingVertical: 1 }}>
+                  <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, color: colors.ink }}>{tx('NOVÝ')}</Text>
+                </View>
+              )}
+            </View>
+            <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: colors.ink }}>
+              {p.weight ? `${fmtNum(p.weight)} ${u('kg')}` : `${p.reps}×`}
+            </Text>
+          </Row>
+        ))}
+        {Object.keys(prs).length > 0 && <ListEnd />}
+      </>}
 
       <H2>{tx('Přidat měření')}</H2>
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={tx('Datum')} value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" style={{ flex: 1 }} />
-        <Field label={tx('Váha (kg)')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder={tx('např. 72,5')} style={{ flex: 1 }} />
-      </Row>
+      {own && (
+        <Chips options={[{ value: 'weight' as const, label: tx('Váha') }, { value: 'measures' as const, label: tx('Míry (obvody, tuk)') }]}
+          value={formKind} onChange={v => { setForm(v); setMsg(null); }} />
+      )}
+      {formKind === 'weight' || !own ? <>
+        <Row style={{ alignItems: 'flex-start' }}>
+          <Field label={tx('Datum')} value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" style={{ flex: 1 }} />
+          <Field label={tx('Váha (kg)')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder={tx('např. 72,5')} style={{ flex: 1 }} />
+        </Row>
+      </> : <>
+        <Field label={tx('Datum')} value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" />
+        {[['waist', 'chest'], ['hips', 'arm'], ['thigh', 'neck'], ['body_fat']].map(pair => (
+          <Row key={pair[0]} style={{ alignItems: 'flex-start' }}>
+            {(pair as MeasureKey[]).map(k => (
+              <Field key={k} label={`${measureName(k)} (${measureUnit(k)})`} value={vals[k] ?? ''} keyboardType="decimal-pad"
+                onChangeText={t => setVals(v => ({ ...v, [k]: t }))} style={{ flex: 1 }} />
+            ))}
+            {pair.length === 1 && <View style={{ flex: 1 }} />}
+          </Row>
+        ))}
+        <P small muted style={{ marginBottom: 10 }}>
+          {tx('Vyplň jen to, co měříš. Měř ráno, páskou na holé kůži, vždy na stejném místě (pas v úrovni pupku, paže v nejširším místě). Stejný den se přepíše.')}
+        </P>
+      </>}
       <Button kind="primary" title={tx('Uložit měření')} onPress={addMeasurement} loading={saving} block />
     </View>
   );
