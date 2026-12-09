@@ -17,7 +17,7 @@ export const GC_METRICS: { key: GcMetric; label: string; amount: (v: number) => 
 export const gcMetric = (m: GcMetric) => GC_METRICS.find(x => x.key === m) ?? GC_METRICS[0];
 export const gcProgress = (m: GcMetric, value: number, target: number) =>
   m === 'tonnage' ? `${fmtNum(Math.min(value, target) / 1000)} / ${fmtNum(target / 1000)} t` : `${Math.min(value, target)} / ${target}`;
-export const gcValue = (m: GcMetric, value: number) => (m === 'tonnage' ? `${fmtNum(Math.round(value / 100) / 10)} t` : String(value));
+export const gcValue = (m: GcMetric, value: number) => (m === 'tonnage' ? `${fmtNum(Math.round(value / 100) / 10)} t` : fmtNum(value));
 
 export type GroupChallenge = {
   id: string; title: string; metric: GcMetric; target: number; starts_on: string; ends_on: string; visibility: 'friends' | 'public';
