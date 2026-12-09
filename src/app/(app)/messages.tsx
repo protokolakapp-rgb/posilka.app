@@ -60,7 +60,7 @@ function ThreadRow({ t, first }: { t: DmThread; first: boolean }) {
       accessibilityLabel={bold ? tx('{name}, nepřečtené: {n}', { name: t.name, n: t.unread }) : t.name}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12,
         borderTopWidth: first ? 0 : 1, borderColor: colors.lineSoft }, pressed && { backgroundColor: colors.surface2 }]}>
-      <PersonAvatar name={t.name} path={t.avatar} size={48} />
+      <PersonAvatar name={t.name} path={t.avatar} size={48} id={t.other} />
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
           <Text style={{ flex: 1, fontFamily: bold ? fonts.bodySemi : fonts.bodyMedium, fontSize: 16, color: colors.ink }} numberOfLines={1}>{t.name}</Text>

@@ -5,6 +5,7 @@ import { PersonAvatar } from '@/components/Media';
 import { CommunityRules, IconBtn } from '@/components/Social';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Row, Screen, Toggle } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
+import { useModules } from '@/lib/modules';
 import { getProfile, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { pickPhotos, removeMedia, uploadPhoto } from '@/lib/media';
@@ -29,6 +30,7 @@ export default function SocialProfile() {
 
 function Editor({ p, blocks, onChanged }: { p: Profile; blocks: { id: string; nick: string; name: string }[]; onChanged: () => void }) {
   const { refreshProfile } = useAuth();
+  const { on } = useModules();
   const [nick, setNick] = useState(p.nick ?? '');
   const [about, setAbout] = useState(p.about ?? '');
   const [privacy, setPrivacy] = useState<Privacy>({ ...DEFAULT_PRIVACY, ...(p.privacy ?? {}) });
@@ -78,7 +80,7 @@ function Editor({ p, blocks, onChanged }: { p: Profile; blocks: { id: string; ni
     <Screen edges={['bottom']} footer={<Button kind="primary" block title={tx('Uložit')} onPress={save} loading={busy} />}>
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <PersonAvatar name={p.name} path={avatar} size={88} />
+        <PersonAvatar name={p.name} path={avatar} size={88} id={p.id} />
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <IconBtn icon="camera" label={tx('Vyfotit fotku profilu')} onPress={() => changePhoto(true)} disabled={photoBusy} />
@@ -86,6 +88,9 @@ function Editor({ p, blocks, onChanged }: { p: Profile; blocks: { id: string; ni
             {avatar ? <IconBtn icon="trash-outline" label={tx('Odebrat fotku profilu')} onPress={() => changePhoto(null)} disabled={photoBusy} /> : null}
           </View>
           <P small muted>{photoBusy ? tx('Nahrávám…') : tx('Fotku profilu vidí lidé v komunitě.')}</P>
+          {on.gamification && !avatar && (
+            <Button small title={tx('Moje postava')} onPress={() => router.push('/avatar')} />
+          )}
         </View>
       </View>
       <Field label={tx('Přezdívka')} value={nick} onChangeText={setNick} autoCapitalize="none" autoCorrect={false} maxLength={21} />

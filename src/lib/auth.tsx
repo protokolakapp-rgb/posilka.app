@@ -1,5 +1,6 @@
 import type { Session as AuthSession } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { clearLooks } from './avatar';
 import { getMyProfile } from './data';
 import { unregisterToken } from './notifications';
 import { errorText, supabase } from './supabase';
@@ -78,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshProfile: () => loadProfile(session),
     stage,
     loadError,
-    signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); setProfile(null); },
+    signOut: async () => { await unregisterToken(); await supabase.auth.signOut(); clearLooks(); setProfile(null); },
     retry: () => {
       setLoadError(null); setStage('session');
       withTimeout(supabase.auth.getSession(), 25_000, tx('Přihlášení se nenačetlo (server neodpovídá).'))

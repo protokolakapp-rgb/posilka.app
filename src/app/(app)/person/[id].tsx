@@ -45,7 +45,7 @@ export default function PersonPage() {
     <Screen edges={['bottom']} onRefresh={reload} refreshing={loading}>
       <Stack.Screen options={{ title: `@${p.nick}` }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <PersonAvatar name={p.name} path={p.avatar} size={64} />
+        <PersonAvatar name={p.name} path={p.avatar} size={64} id={p.id} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, color: colors.ink, textTransform: 'uppercase' }}>{p.name}</Text>
           <P muted>@{p.nick} · {tn(p.friends, '{n} přítel|{n} přátelé|{n} přátel')}</P>

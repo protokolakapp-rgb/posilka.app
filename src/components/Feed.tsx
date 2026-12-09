@@ -140,7 +140,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: post.author_id } })} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <PersonAvatar name={post.name} path={post.avatar} />
+          <PersonAvatar name={post.name} path={post.avatar} id={post.author_id} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink, flexShrink: 1 }} numberOfLines={1}>{post.name}</Text>

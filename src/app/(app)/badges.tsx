@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { AvatarStrip } from '@/components/AvatarStrip';
 import { BadgeDetail, BadgeTile } from '@/components/Badges';
 import { TitlePicker } from '@/components/Titles';
 import { getRarity, type RarityRow } from '@/lib/titles';
@@ -46,6 +47,7 @@ export default function Badges() {
       <Stack.Screen options={{ title: own ? tx('ODZNAKY') : (data.client?.name ?? '').toUpperCase() }} />
       {!own && <H1>{tx('Odznaky')}</H1>}
       {!trainerView && <LevelBlock xp={data.progress.xp} />}
+      {own && !trainerView && <AvatarStrip />}
       {own && !trainerView && <TitlePicker />}
       <Stats items={[
         { value: String(kinds).padStart(2, '0'), label: tx('Odznaků z {length}', { length: shown.length }) },
