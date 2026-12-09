@@ -9,7 +9,7 @@ import { getRarity, type RarityRow } from '@/lib/titles';
 import { LevelBlock, SpecialList } from '@/components/Gamification';
 import { Button, Buttons, ErrorBox, H1, H2, Loading, P, Screen, Stats } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { badgeStates, getProgress, isSecret, isSpecial, SECTIONS, TRAINER_BOUND, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
+import { badgeStates, getProgress, isSecret, isSpecial, SECTIONS, SOCIAL_BOUND, TRAINER_BOUND, TRAINER_KEYS, TRAINER_SECTIONS, type AchKey } from '@/lib/achievements';
 import { getProfile, useLoad } from '@/lib/data';
 import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
@@ -30,9 +30,10 @@ export default function Badges() {
       on.gamification && !trainerView ? getRarity().catch(() => [] as RarityRow[]) : Promise.resolve([] as RarityRow[])]);
     // vypnutí trenéři: odznaky vázané na trenéra jen když už je klient má
     const states = badgeStates(progress, trainerView ? TRAINER_KEYS : undefined)
-      .filter(s => on.trainers || !TRAINER_BOUND.includes(s.def.key) || s.level > 0);
+      .filter(s => on.trainers || !TRAINER_BOUND.includes(s.def.key) || s.level > 0)
+      .filter(s => on.social || !SOCIAL_BOUND.includes(s.def.key) || s.level > 0);
     return { states, client, progress, rarity };
-  }, [clientId, trainerView, on.trainers, on.gamification]);
+  }, [clientId, trainerView, on.trainers, on.gamification, on.social]);
 
   if (error) return <Screen edges={[]}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={[]}>{loading ? <Loading /> : null}</Screen>;

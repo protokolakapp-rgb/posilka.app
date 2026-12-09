@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GroupRow } from '@/components/Groups';
+import { TeamReward } from '@/components/Teams';
 import { Button, Chips, Field, Flash, H2, P, Screen } from '@/components/ui';
 import { GC_METRICS, gcMetric, type GcMetric } from '@/lib/competitions';
 import { useLoad } from '@/lib/data';
@@ -9,6 +10,7 @@ import { flashNext } from '@/lib/flash';
 import { dayOffset, fmtShort, parseDate, parseNum } from '@/lib/format';
 import { groupsList, type Group } from '@/lib/groups';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 import { teamCreate } from '@/lib/teams';
 import { errorText } from '@/lib/supabase';
 
@@ -17,6 +19,7 @@ type Kind = 'goal' | 'battle';
 /** Nová týmová výzva skupiny: společný cíl nebo souboj s jinou skupinou */
 export default function TeamNew() {
   const { group } = useLocalSearchParams<{ group: string }>();
+  const { on } = useModules();
   const [kind, setKind] = useState<Kind>('goal');
   const [title, setTitle] = useState('');
   const [metric, setMetric] = useState<GcMetric>('workouts');
@@ -89,6 +92,7 @@ export default function TeamNew() {
           </>}
         </View>
       )}
+      {on.gamification && <TeamReward />}
     </Screen>
   );
 }

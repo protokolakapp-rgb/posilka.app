@@ -25,6 +25,16 @@ export function teamStatus(t: TeamChallenge) {
   return a === b ? tx('skončila · remíza') : tx('skončila · vyhrála skupina {name} 🏆', { name: a > b ? t.a.name : t.b!.name });
 }
 
+/** Odměna: +50 XP a odznak Týmový hráč (20261210150000_team_rewards.sql) */
+export function TeamReward() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: 8 }}>
+      <Ionicons name="ribbon-outline" size={16} color={colors.muted} />
+      <P small muted style={{ flex: 1 }}>{tx('Splněný cíl nebo výhra dá každému, kdo přispěl, +50 XP a postup k odznaku Týmový hráč. Platí pro výzvy aspoň na 7 dní, kde přispěli aspoň 2 lidé.')}</P>
+    </View>
+  );
+}
+
 /** Karta týmové výzvy ve skupině */
 export function TeamCard({ t }: { t: TeamChallenge }) {
   const m = gcMetric(t.metric);

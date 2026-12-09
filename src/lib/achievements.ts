@@ -17,6 +17,7 @@ export type AchKey =
   | 'goal_progress' | 'strength_ratio' | 'workouts_total' | 'loyal_months' | 'comeback'
   | 'fiber_days' | 'sugar_days' | 'breakfast_days'
   | 'new_year' | 'weekend_warrior' | 'challenge_hunter'
+  | 'team_player'
   | 'mentor' | 'full_calendar' | 'profile_card' | 'mover';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -47,6 +48,7 @@ export const SECTIONS: { title: string; keys: AchKey[] }[] = [
   { get title() { return tx('Termíny s trenérem'); }, keys: ['sessions_done', 'no_excuses', 'loyal_months'] },
   { get title() { return tx('Jídlo a voda'); }, keys: ['food_streak', 'protein_days', 'water_streak', 'kcal_weeks', 'fiber_days', 'sugar_days', 'breakfast_days', 'scanner'] },
   { get title() { return tx('Tělo'); }, keys: ['goal_progress', 'measure_weeks'] },
+  { get title() { return tx('Komunita'); }, keys: ['team_player'] },
   { get title() { return tx('Skryté'); }, keys: ['new_year', 'weekend_warrior', 'challenge_hunter'] },
 ];
 
@@ -106,6 +108,9 @@ export const ACHIEVEMENTS: Record<AchKey, AchDef> = {
     get rule() { return tx('Víkendy s tréninkem v sobotu i v neděli.'); }, amount: v => tn(v, 'víkend|víkendy|víkendů'), hidden: true },
   challenge_hunter: { key: 'challenge_hunter', get name() { return tx('Lovec výzev'); }, icon: 'ribbon', get rule() { return tx('Splněné výzvy od trenéra.'); },
     amount: v => tn(v, 'výzva|výzvy|výzev'), hidden: true },
+  team_player: { key: 'team_player', get name() { return tx('Týmový hráč'); }, icon: 'people-circle',
+    get rule() { return tx('Týmové výzvy skupiny, které jste splnili nebo vyhráli a ty jsi k nim přispěl/a (výzvy aspoň na 7 dní).'); },
+    amount: v => tn(v, 'týmová výzva|týmové výzvy|týmových výzev'), get needs() { return tx('Přidej se ke skupině v Komunitě → Skupiny a zapoj se do týmové výzvy.'); } },
   mentor: { key: 'mentor', get name() { return tx('Mentor'); }, icon: 'people', get rule() { return tx('Klienti, kteří s tebou trénují.'); },
     amount: v => tn(v, 'klient|klienti|klientů') },
   full_calendar: { key: 'full_calendar', get name() { return tx('Plný kalendář'); }, icon: 'calendar-number', get rule() { return tx('Aspoň 20 absolvovaných termínů v jednom měsíci.'); },
@@ -124,6 +129,8 @@ export const TRAINER_SECTIONS: { title: string; keys: AchKey[] }[] = [
 ];
 /** Odznaky, které dávají smysl jen s trenérem (při vypnutých trenérech se ukážou, jen když už jsou získané) */
 export const TRAINER_BOUND: AchKey[] = ['sessions_done', 'no_excuses', 'loyal_months', 'challenge_hunter'];
+/** Odznaky komunity (při vypnuté komunitě se ukážou, jen když už jsou získané) */
+export const SOCIAL_BOUND: AchKey[] = ['team_player'];
 
 export const TRAINER_KEYS = TRAINER_SECTIONS.flatMap(s => s.keys);
 

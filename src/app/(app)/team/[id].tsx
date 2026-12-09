@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Bar } from '@/components/Gamification';
 import { PersonAvatar } from '@/components/Media';
-import { SideHead, teamStatus } from '@/components/Teams';
+import { SideHead, TeamReward, teamStatus } from '@/components/Teams';
 import { Button, ErrorBox, Flash, H2, Kicker, Loading, P, Row, Screen } from '@/components/ui';
 import { gcMetric, gcProgress, gcValue } from '@/lib/competitions';
 import { useLoad } from '@/lib/data';
 import { fmtShort } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 import { teamAnswer, teamCancel, teamGet, type TeamTop } from '@/lib/teams';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
@@ -17,6 +18,7 @@ import { colors, fonts } from '@/theme';
 export default function TeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: t, error, reload } = useLoad(() => teamGet(id), [id]);
+  const { on } = useModules();
   const [busy, setBusy] = useState(false);
   const [armed, setArmed] = useState(false);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
@@ -84,6 +86,7 @@ export default function TeamScreen() {
         <Top title={t.b ? t.a.name : tx('Kdo nejvíc přispěl')} rows={t.top_a} metric={t.metric} />
         {t.b && <Top title={t.b.name} rows={t.top_b} metric={t.metric} />}
         <P small muted style={{ marginTop: 6 }}>{tx('Kdo ve skupině vypnul žebříček, do výsledku se počítá, ale jménem tu není.')}</P>
+        {on.gamification && <TeamReward />}
       </>}
 
       {t.admin_a && (t.status === 'active' || t.status === 'pending') && (
