@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useLoad } from '@/lib/data';
+import { copyEntries, prevDay } from '@/lib/meals';
 import { dayLabel, dayOffset, fmtNum, isoDate, parseDate } from '@/lib/format';
 import { addWater, deleteEntry, deleteWater, getDay, getGoals, MEALS, sum, type FoodEntry, type Goals } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
@@ -91,9 +92,10 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
-    const [day, goals] = await Promise.all([getDay(clientId, date), getGoals(clientId)]);
-    return { ...day, goals };
-  }, [clientId, date]);
+    const [day, goals, prev] = await Promise.all([getDay(clientId, date), getGoals(clientId),
+      editable ? getDay(clientId, prevDay(date)).then(d => d.food).catch(() => []) : Promise.resolve([])]);
+    return { ...day, goals, prev };
+  }, [clientId, date, editable]);
 
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!data) return loading ? <Loading /> : null;
@@ -179,6 +181,32 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
             {list.map(e => <EntryRow key={e.id} e={e} editable={editable} busy={busy === e.id}
               onDelete={() => act(e.id, () => deleteEntry(e.id))} />)}
             {list.length === 0 && !editable && <Empty>{tx('Nic zapsáno.')}</Empty>}
+            {editable && list.length === 0 && (() => {
+              const y = data.prev.filter(e => e.meal === m.key);
+              if (!y.length) return null;
+              return (
+                <Pressable onPress={() => act(`copy-${m.key}`, () => copyEntries(me.id, date, m.key, y))} disabled={busy === `copy-${m.key}`}
+                  accessibilityRole="button" accessibilityLabel={tx('Stejně jako den předtím: {items}', { items: y.map(e => e.name).join(', ') })}
+                  style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 10,
+                    borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.accent, marginBottom: 6 }, pressed && { opacity: 0.8 }]}>
+                  <Ionicons name="copy" size={20} color={colors.ink} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, letterSpacing: 0.5, color: colors.ink, textTransform: 'uppercase' }}>
+                      {busy === `copy-${m.key}` ? tx('Kopíruji…') : tx('Stejně jako den předtím')}
+                    </Text>
+                    <P small numberOfLines={1}>{`${y.map(e => e.name).join(', ')} · ${thousands(sum(y).kcal)} ${u('kcal')}`}</P>
+                  </View>
+                </Pressable>
+              );
+            })()}
+            {editable && list.length > 0 && (
+              <Pressable onPress={() => router.push({ pathname: '/meal/[id]', params: { id: 'new', from_date: date, from_meal: m.key } })}
+                accessibilityRole="button" accessibilityLabel={tx('Uložit {label} jako jídlo na příště', { label: m.label })}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
+                <Ionicons name="bookmark-outline" size={18} color={colors.muted} />
+                <Text style={{ fontFamily: fonts.displayBold, fontSize: 14, letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' }}>{tx('Uložit jako jídlo')}</Text>
+              </Pressable>
+            )}
             {editable && (
               <Pressable onPress={() => router.push({ pathname: '/food-add', params: { meal: m.key, date } })}
                 accessibilityRole="button" accessibilityLabel={tx('Přidat k jídlu {label}', { label: m.label })}
