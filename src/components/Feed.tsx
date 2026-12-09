@@ -147,7 +147,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
               <TitleTag titleKey={post.title} />
             </View>
             <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }} numberOfLines={1}>
-              @{post.nick} · {when(post.created_at)} · {post.visibility === 'public' ? tx('všichni') : tx('přátelé')}
+              @{post.nick} · {when(post.created_at)} · {post.group_name ?? (post.visibility === 'public' ? tx('všichni') : tx('přátelé'))}
             </Text>
           </View>
         </Pressable>

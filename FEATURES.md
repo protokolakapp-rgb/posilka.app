@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.28 – postava a železo** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.29 – skupiny** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -103,6 +103,17 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Obrazovka Odznaky: sekce „Od trenéra a výzvy“ (pochvaly se zprávou, splněné cíle a výzvy)
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
+
+### Skupiny (v0.29, bez nového APK) – fáze 7a plánu
+Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě, veřejné i soukromé skupiny, oficiální skupiny Posilky možná později.
+- [x] **Komunita → Skupiny**: moje skupiny, veřejné skupiny (podle počtu členů), hledání podle názvu a popisu, **+ Založit skupinu**, **Mám kód**
+- [x] Založení a úprava: název, popis, ikona, **Kdokoli** (veřejná) / **Se schválením** (soukromá); nejvýš 3 vlastní skupiny, člen nejvýš ve 30
+- [x] **Veřejná** skupina: najde ji každý v komunitě, vidí příspěvky a přidá se jedním klepnutím
+- [x] **Soukromá** skupina: v hledání není; kdo dostane kód pozvánky, pošle žádost (správci dostanou upozornění), správce ji přijme ✓ / odmítne ✕; do té doby žadatel vidí jen název a může žádost zrušit; po přijetí upozornění „Jsi ve skupině“
+- [x] Skupina: **Příspěvky** (+ Příspěvek do skupiny – vidí jen ti, kdo vidí skupinu; v hlavním feedu nejsou), **Žebříček** (týden / měsíc, stejné kategorie jako Komunita, dá se z něj vystoupit), **Členové**
+- [x] Pozvat (sdílení kódu), Opustit, Nahlásit skupinu (moderátor ji může skrýt)
+- [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
+- [ ] Týmové výzvy a „Hledám parťáka“ (fáze 7b), oficiální skupiny Posilky
 
 ### Postava a železo (v0.28, bez nového APK) – fáze 6 plánu
 Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** za XP, postava místo iniciál, když není fotka.

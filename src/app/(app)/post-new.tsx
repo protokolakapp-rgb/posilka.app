@@ -10,6 +10,7 @@ import { useMe } from '@/lib/auth';
 import { getWorkouts, useLoad } from '@/lib/data';
 import { createPost, shareSuggestion, workoutDraft, type Post, type ShareSuggestion, type WorkoutRef } from '@/lib/feed';
 import { flashNext } from '@/lib/flash';
+import { groupGet, type Group } from '@/lib/groups';
 import { mealPortion, mealTotals, savedMeals, type SavedMeal } from '@/lib/meals';
 import { pickPhotos, removeMedia, uploadPhoto, type Picked } from '@/lib/media';
 import { fmtShort } from '@/lib/format';
@@ -33,26 +34,27 @@ const basePreview = (w: Workout): WorkoutRef => ({
  */
 export default function PostNew() {
   const me = useMe();
-  const { workout, meal } = useLocalSearchParams<{ workout?: string; meal?: string }>();
+  const { workout, meal, group } = useLocalSearchParams<{ workout?: string; meal?: string; group?: string }>();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [workouts, earned, suggestion, meals] = await Promise.all([
+    const [workouts, earned, suggestion, meals, grp] = await Promise.all([
       getWorkouts([me.id]),
       supabase.from('achievements_earned').select('key, tier, earned_at').eq('client_id', me.id).order('earned_at', { ascending: false }).limit(40),
       workout ? shareSuggestion().catch(() => null) : Promise.resolve(null),
       savedMeals().catch(() => [] as SavedMeal[]),
+      group ? groupGet(group).catch(() => null) : Promise.resolve(null),
     ]);
     const mine = workouts.filter(w => w.created_by === me.id || w.client_id === me.id).slice(0, 6);
     const seen = new Set<string>();
     const badges = ((earned.data ?? []) as { key: string; tier: number }[])
       .filter(b => isKnown(b.key) && !['kudos', 'goal_done', 'challenge'].includes(b.key) && !seen.has(b.key) && seen.add(b.key))
       .slice(0, 8);
-    return { workouts: mine, badges, suggestion, meals };
-  }, [me.id, workout]);
+    return { workouts: mine, badges, suggestion, meals, grp };
+  }, [me.id, workout, group]);
 
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
   return <Composer workouts={data.workouts} badges={data.badges} initialWorkout={workout} suggestion={data.suggestion}
-    meals={data.meals} initialMeal={meal} />;
+    meals={data.meals} initialMeal={meal} group={data.grp} />;
 }
 
 /** Náhled receptu jako v příspěvku (stejné počty jako spočítá databáze) */
@@ -62,9 +64,9 @@ const recipePreview = (m: SavedMeal) => {
     protein: one.protein ?? 0, carbs: one.carbs ?? 0, fat: one.fat ?? 0, grams: Math.round(mealTotals(m.items).grams / m.servings) };
 };
 
-function Composer({ workouts, badges, initialWorkout, suggestion, meals, initialMeal }: {
+function Composer({ workouts, badges, initialWorkout, suggestion, meals, initialMeal, group }: {
   workouts: Workout[]; badges: { key: string; tier: number }[]; initialWorkout?: string; suggestion: ShareSuggestion | null;
-  meals: SavedMeal[]; initialMeal?: string;
+  meals: SavedMeal[]; initialMeal?: string; group: Group | null;
 }) {
   const me = useMe();
   // rekordy zná databáze (návrh po tréninku); u ostatních tréninků je dopočítá až při zveřejnění
@@ -97,7 +99,7 @@ function Composer({ workouts, badges, initialWorkout, suggestion, meals, initial
     try {
       for (const p of photos) uploaded.push(await uploadPhoto(me.id, 'posts', p));
       await createPost({ kind, body, workoutId: kind === 'workout' ? workoutId : null, badge: kind === 'badge' ? badge : null,
-        mealId: kind === 'recipe' ? mealId : null, visibility, photos: uploaded });
+        mealId: kind === 'recipe' ? mealId : null, groupId: group?.id ?? null, visibility, photos: uploaded });
       flashNext(tx('Zveřejněno ✓'));
       router.back();
     } catch (e) {
@@ -146,11 +148,16 @@ function Composer({ workouts, badges, initialWorkout, suggestion, meals, initial
         <P small muted style={{ marginTop: 6 }}>{tx('Přátelé si recept uloží k sobě jedním klepnutím. Pozdější úprava receptu příspěvek nezmění.')}</P>
       </>}
 
+      {group ? <>
+        <H2>{tx('Kdo to uvidí')}</H2>
+        <P small muted>{tx('Jen členové skupiny „{name}“.', { name: group.name })}</P>
+      </> : <>
       <H2>{tx('Kdo to uvidí')}</H2>
       <Chips options={[{ value: 'friends', label: tx('Přátelé') }, { value: 'public', label: tx('Všichni') }]} value={visibility} onChange={setVisibility} />
       <P small muted>{visibility === 'public'
         ? tx('Uvidí každý v komunitě (záložka Všichni). Smazat ho můžeš kdykoli.')
         : tx('Uvidí jen tvoji přátelé. Smazat ho můžeš kdykoli.')}</P>
+      </>}
     </Screen>
   );
 }
