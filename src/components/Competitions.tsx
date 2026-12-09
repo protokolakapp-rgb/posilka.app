@@ -10,7 +10,7 @@ import { Button, Card, Chips, Empty, ErrorBox, Flash, H2, Loading, P, Row } from
 import { daysLeft, leftText } from '@/lib/challenges';
 import {
   gcMetric, gcProgress, getRanking, joinGroupChallenge, listGroupChallenges, RANK_CATEGORIES, rankValue, setRanking,
-  type GroupChallenge, type RankCategory, type RankPeriod, type RankScope,
+  type GroupChallenge, type RankCategory, type RankPeriod, type RankRow, type RankScope,
 } from '@/lib/competitions';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/data';
@@ -89,6 +89,27 @@ export function ChallengesSection({ onMsg }: { onMsg: (m: string) => void }) {
 }
 
 /** Komunita → Žebříček: dobrovolná účast (Nikde / Přátelé / Celá Posilka), období a kategorie */
+/** Řádky žebříčku (pořadí, postava, jméno, hodnota); můj řádek oranžově */
+export function RankRows({ rows, category }: { rows: RankRow[]; category: RankCategory }) {
+  return <>{rows.map(r => (
+    <Pressable key={r.user_id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.user_id } })} accessibilityRole="button">
+      <Row style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8, gap: 10,
+        backgroundColor: r.me ? colors.accent : 'transparent', paddingHorizontal: r.me ? 8 : 0 }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 28, width: 40, color: colors.ink }}>{r.rank}</Text>
+        <PersonAvatar name={r.name} path={r.avatar} size={36} id={r.user_id} />
+        <View style={{ flex: 1 }}>
+          <P bold numberOfLines={1}>{r.name}{r.me ? tx(' (ty)') : ''}</P>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <P small muted={!r.me}>@{r.nick}</P>
+            <TitleTag titleKey={r.title} />
+          </View>
+        </View>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{rankValue(category, r.value)}</Text>
+      </Row>
+    </Pressable>
+  ))}</>;
+}
+
 export function RankingSection() {
   const me = useMe();
   const { refreshProfile } = useAuth();
@@ -125,23 +146,7 @@ export function RankingSection() {
         {error ? <ErrorBox error={error} onRetry={reload} /> : !data ? (loading ? <Loading /> : null) : data.length === 0 ? (
           <Empty>{period === 'season' ? tx('Sezónní žebříček je pro účastníky běžící sezóny – přidej se v Komunitě → Výzvy.')
             : category === 'progress' ? tx('Zlepšení se počítá, když máš tréninky v tomto i minulém období.') : tx('Zatím tu nikdo není.')}</Empty>
-        ) : data.map(r => (
-          <Pressable key={r.user_id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.user_id } })} accessibilityRole="button">
-            <Row style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8, gap: 10,
-              backgroundColor: r.me ? colors.accent : 'transparent', paddingHorizontal: r.me ? 8 : 0 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 28, width: 40, color: colors.ink }}>{r.rank}</Text>
-              <PersonAvatar name={r.name} path={r.avatar} size={36} id={r.user_id} />
-              <View style={{ flex: 1 }}>
-                <P bold numberOfLines={1}>{r.name}{r.me ? tx(' (ty)') : ''}</P>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <P small muted={!r.me}>@{r.nick}</P>
-                  <TitleTag titleKey={r.title} />
-                </View>
-              </View>
-              <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{rankValue(category, r.value)}</Text>
-            </Row>
-          </Pressable>
-        ))}
+        ) : <RankRows rows={data} category={category} />}
         {where === 'friends' && <P small muted style={{ marginTop: 10 }}>{tx('Celou Posilku uvidíš, když se do ní přidáš.')}</P>}
       </>}
     </View>
