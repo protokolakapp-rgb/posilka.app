@@ -19,6 +19,9 @@ const MONTHS: Record<string, string[]> = {
   ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
 };
 
+/** Zkratka dne v týdnu podle čísla 1 = pondělí … 7 = neděle */
+export const weekdayShort = (d: number) => DAYS[getLang()][d % 7];
+
 /** Zkratka měsíce (osa grafu) a celý název (žebříček) v aktuálním jazyce */
 export const monthShort = (m: number) => MONTHS_SHORT[getLang()][m];
 export const monthName = (m: number) => MONTHS[getLang()][m];

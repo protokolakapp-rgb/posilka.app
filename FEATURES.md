@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.30 – týmové výzvy** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.31 – hledám parťáka** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -104,6 +104,15 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Pravidla v databázi: XP, výzvy, účast i odznaky zapisuje jen databáze; cizí trenér nevidí výzvy ani žebříček; klient nevidí výzvy jiných trenérů ani výzvy určené jiným klientům; SQL testy
 - [x] Bez nového APK (jen EAS Update)
 
+### Hledám parťáka (v0.31, bez nového APK) – fáze 7b plánu (2. část)
+Modul Sociální síť. Výchozí situace: jsi ve skupině a chceš s někým trénovat.
+- [x] Skupina → **Parťák**: inzeráty „Hledám parťáka“ (vidí je každý, kdo vidí skupinu); člen dá **+ Hledám parťáka**
+- [x] Inzerát: co (posilovna, běh, kolo, plavání, kalistenika, doma / venku, jiné), které dny, ráno / odpoledne / večer, kde (jen město nebo čtvrť, nikdy adresa), úroveň parťáka, poznámka; platí 30 dní, nejvýš 3 otevřené
+- [x] **Mám zájem** (s pár slovy o sobě): autor dostane upozornění „Někdo chce trénovat s tebou“; znovu klepnout = zrušit zájem
+- [x] Autor vidí **zájemce** (jméno, poznámka) → otevře profil a pošle žádost o přátelství → pak si můžou psát (zprávy jsou jen mezi přáteli)
+- [x] Uzavřít může autor nebo správce skupiny; zablokovaní lidé se navzájem nevidí
+- [x] Ochrana: jen členové dávají inzeráty, nejvýš 20 reakcí za den, odkazy v textu nejdou, rada „na první trénink choďte na veřejné místo“; vše přes funkce v databázi, SQL testy
+
 ### Týmové výzvy skupin (v0.30, bez nového APK) – fáze 7b plánu (1. část)
 - [x] Skupina → **Výzvy**: týmové výzvy skupiny (běžící, čekající, skončené za 60 dní); zakládá správce (**+ Týmová výzva**)
 - [x] **Společný cíl**: všichni členové sbírají dohromady (např. 100 tréninků za měsíc, 50 tun); ukazatel postupu, po splnění „cíl splněn 🎉“
@@ -111,7 +120,8 @@ Návrh celého systému je v `claude/posilka-achievementy.md` (projekt Posilka).
 - [x] Co se počítá: tréninky, aktivní dny, jídlo, voda, bílkoviny, tuny (stejně jako výzvy mezi přáteli); délka 7 / 14 / 30 / 60 dní, začátek dnes nebo od pondělí
 - [x] Detail: skóre, počty členů, nejlepší přispěvatelé každé strany (kdo vypnul žebříček skupiny, počítá se, ale jménem tam není); správce může výzvu zrušit
 - [x] Ochrana: nejvýš 3 běžící týmové výzvy na skupinu, délka 3–60 dní, start do 14 dní; všechno počítá databáze
-- [ ] XP a odznak za splněnou týmovou výzvu, „Hledám parťáka“ (2. část fáze 7b)
+- [ ] XP a odznak za splněnou týmovou výzvu
+- [x] „Hledám parťáka“ (v0.31)
 
 ### Skupiny (v0.29, bez nového APK) – fáze 7a plánu
 Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě, veřejné i soukromé skupiny, oficiální skupiny Posilky možná později.
@@ -122,8 +132,8 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Skupina: **Příspěvky** (+ Příspěvek do skupiny – vidí jen ti, kdo vidí skupinu; v hlavním feedu nejsou), **Žebříček** (týden / měsíc, stejné kategorie jako Komunita, dá se z něj vystoupit), **Členové**
 - [x] Pozvat (sdílení kódu), Opustit, Nahlásit skupinu (moderátor ji může skrýt)
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
-- [x] Týmové výzvy (v0.30)
-- [ ] „Hledám parťáka“ (fáze 7b), oficiální skupiny Posilky
+- [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
+- [ ] Oficiální skupiny Posilky
 
 ### Postava a železo (v0.28, bez nového APK) – fáze 6 plánu
 Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** za XP, postava místo iniciál, když není fotka.
