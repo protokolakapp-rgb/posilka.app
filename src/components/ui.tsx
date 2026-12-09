@@ -154,6 +154,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
       <TextInput
         placeholderTextColor="#8A8D91"
         selectionColor={colors.accent}
+        accessibilityLabel={label}
         {...props}
         style={[s.input, props.multiline && { minHeight: 96, textAlignVertical: 'top' }]}
       />
