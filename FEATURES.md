@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.39.1 – výkon databáze** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.40 – posilovny** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,19 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Posilovny (v0.40, bez nového APK) – modul Komunita
+Rozhodnutí Nezmy (10. 12. 2026): seznam z **OpenStreetMap + doplnění od lidí** (schvaluje admin), moje posilovna na profilu, kdo z přátel tam cvičí, propojení s Hledám parťáka, hodnocení a vybavení. **Stylovaná mapa** (MapLibre + OpenFreeMap, barvy aplikace, tmavý režim) přijde s příštím APK.
+- [x] **Komunita → Posilovny** a **Přehled** (řádek „Najdi svou posilovnu“ / „Fitness Žižkov · 2 přátelé tu cvičí“): hledání podle názvu, města i ulice bez diakritiky; bez hledání moje posilovna a posilovny, kde cvičí přátelé
+- [x] **Detail posilovny**: adresa, otevírací doba a web z OSM, **Otevřít v mapách** (Mapy.cz / Google Maps v telefonu), **Tohle je moje posilovna**
+- [x] **Kdo tu cvičí**: přátelé, kteří ji mají jako svou (jen podle jejich soukromí); počet lidí z Posilky až od 3
+- [x] **Hodnocení** 1–5 hvězdiček (průměr a počet) a **vybavení** (rack, platforma, jednoručky nad 40 kg, stroje, kladky, kardio, funkční zóna, sprchy, sauna, parkování, nonstop, dámská zóna) – kdo má profil v komunitě, potvrdí, co tam opravdu je; číslo = kolik lidí
+- [x] **Hledám parťáka tady**: výběr skupiny → inzerát s posilovnou; v detailu posilovny inzeráty ze skupin, které vidíš; u inzerátu odkaz na posilovnu; ve formuláři volba „Moje: …“
+- [x] **Moje posilovna na profilu** („Cvičí v …“), v soukromí nová položka Moje posilovna (výchozí přátelé)
+- [x] **Přidat chybějící posilovnu** (název, město, ulice) → čeká na schválení, do té doby ji vidí jen autor; **Admin → Posilovny**: Schválit / Zamítnout; nejvýš 3 návrhy čekají, duplicity a odkazy neprojdou
+- [x] **Import z OpenStreetMap**: databáze sama stáhne posilovny v ČR (Overpass API přes pg_net), zpracuje do 10 minut, obnova 1. den v měsíci; co z OSM zmizí, schová se (hodnocení zůstávají); uvedení „© přispěvatelé OpenStreetMap“
+- [ ] **Mapa** se špendlíky ve stylu aplikace a **posilovny v okolí** podle polohy (nové APK: MapLibre + expo-location)
+- [ ] Fotky posiloven, upozornění, když se do mé posilovny přidá přítel
 
 ### Výkon databáze (v0.39.1, jen databáze)
 Podle Supabase Performance Advisor, chování aplikace se nemění (výstupy všech SQL testů stejné do řádku).

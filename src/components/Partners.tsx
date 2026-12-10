@@ -39,7 +39,7 @@ export function GroupPartners({ g }: { g: Group }) {
   );
 }
 
-function PartnerCard({ a, onChanged }: { a: PartnerAd; onChanged: () => void }) {
+export function PartnerCard({ a, onChanged }: { a: PartnerAd; onChanged: () => void }) {
   const act = activity(a.activity);
   const [open, setOpen] = useState<null | 'interest' | 'fans' | 'close'>(null);
   const [note, setNote] = useState('');
@@ -69,6 +69,11 @@ function PartnerCard({ a, onChanged }: { a: PartnerAd; onChanged: () => void }) 
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 22, color: colors.ink }}>{act.label}</Text>
           <P small>{whenText(a)}{a.place ? ` · ${a.place}` : ''}</P>
+          {a.gym ? (
+            <Pressable onPress={() => router.push({ pathname: '/gym/[id]', params: { id: a.gym!.id } })} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="barbell" size={13} color={colors.accentInk} /><P small style={{ color: colors.accentInk }}>{a.gym.name}</P>
+            </Pressable>
+          ) : null}
           <P small muted>{a.level === 'any' ? tx('jakákoli úroveň') : level.label.toLowerCase()} · {tx('do {d}', { d: fmtShort(localDay(a.expires_at)) })}</P>
         </View>
       </Row>

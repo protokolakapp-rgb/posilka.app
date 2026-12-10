@@ -12,6 +12,8 @@ export type PartnerAd = {
   level: PartnerLevel; note: string | null; created_at: string; expires_at: string;
   author: { id: string; name: string; nick: string | null; avatar: string | null };
   mine: boolean; interested: number; my_interest: boolean; can_close: boolean;
+  /** inzerát v konkrétní posilovně */
+  gym?: { id: string; name: string; city: string | null } | null;
 };
 export type PartnerFan = { id: string; name: string; nick: string | null; avatar: string | null; note: string | null; created_at: string; relation: string };
 
@@ -40,8 +42,8 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 export const partnerList = (group: string) => rpc<PartnerAd[]>('partner_list', { p_group: group });
-export const partnerCreate = (p: { group: string; activity: PartnerActivity; days: number[]; times: PartnerTime[]; place: string; level: PartnerLevel; note: string }) =>
-  rpc<string>('partner_create', { p_group: p.group, p_activity: p.activity, p_days: p.days, p_times: p.times, p_place: p.place, p_level: p.level, p_note: p.note });
+export const partnerCreate = (p: { group: string; activity: PartnerActivity; days: number[]; times: PartnerTime[]; place: string; level: PartnerLevel; note: string; gym?: string | null }) =>
+  rpc<string>('partner_create', { p_group: p.group, p_activity: p.activity, p_days: p.days, p_times: p.times, p_place: p.place, p_level: p.level, p_note: p.note, ...(p.gym ? { p_gym: p.gym } : {}) });
 export const partnerClose = (id: string) => rpc<void>('partner_close', { p_id: id });
 export const partnerInterest = (id: string, note: string) => rpc<boolean>('partner_interest_toggle', { p_id: id, p_note: note });
 export const partnerInterested = (id: string) => rpc<PartnerFan[]>('partner_interested', { p_id: id });

@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { PersonGym } from '@/components/Gyms';
 import { PersonSkills } from '@/components/Skills';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -63,6 +64,7 @@ export default function PersonPage() {
           {tx('Kdo co vidí: {items}', { items: PRIVACY_ITEMS.map(i => `${i.label} – ${privacyOptions().find(o => o.value === p.privacy![i.key])?.label.toLowerCase()}`).join(', ') })}
         </P>
       ) : null}
+      <PersonGym id={p.id} />
       <View style={{ height: 8 }} />
 
       {p.xp && <LevelBlock xp={p.xp} compact />}
