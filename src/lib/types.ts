@@ -107,6 +107,7 @@ export type Workout = {
   title: string;
   note: string | null;
   exercises: Exercise[];
+  duration_min?: number | null;
   created_at: string;
 };
 

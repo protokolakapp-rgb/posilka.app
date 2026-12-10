@@ -29,7 +29,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="client/[id]" options={{ title: tx('KLIENT') }} />
-      <Stack.Screen name="workout-new" options={{ title: tx('ZAPSAT TRÉNINK'), presentation: 'modal' }} />
+      <Stack.Screen name="workout-new" options={{ title: tx('TRÉNINK') }} />
       <Stack.Screen name="session-new" options={{ title: tx('TERMÍN'), presentation: 'modal' }} />
       <Stack.Screen name="trainer/[id]" options={{ title: '' }} />
       <Stack.Screen name="profile-edit" options={{ title: tx('VEŘEJNÝ PROFIL') }} />

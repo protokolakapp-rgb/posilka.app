@@ -47,7 +47,7 @@ export default function Timeline() {
       <P muted style={{ marginBottom: 8 }}>{tx('Všechno, co máš v Posilce za sebou, od nejnovějšího. Vidíš to jen ty.')}</P>
       {items.length === 0 && <>
         <Empty>{tx('Zatím tu nic není. Zapiš trénink nebo se zvaž a tvoje cesta začne.')}</Empty>
-        <Button kind="primary" title={tx('Zapsat trénink')} onPress={() => router.push('/workout-new')} />
+        <Button kind="primary" title={tx('Začít trénink')} onPress={() => router.push('/workout-new')} />
       </>}
       {items.map(i => {
         const d = parseDate(i.day);

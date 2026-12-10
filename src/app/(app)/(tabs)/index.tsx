@@ -344,7 +344,7 @@ function ClientHome({ me }: { me: Profile }) {
           {on.trainers && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
           <Buttons>
             {trainerId && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
-            <Button kind="primary" title={tx('+ Zapsat trénink')} onPress={() => router.push('/workout-new')} />
+            <Button kind="primary" title={tx('Začít trénink')} onPress={() => router.push('/workout-new')} />
           </Buttons>
 
           {data.badge && <>
@@ -367,7 +367,7 @@ function ClientHome({ me }: { me: Profile }) {
 
           {data.workouts[0] && <>
             <H2>{tx('Poslední trénink')}</H2>
-            <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} />
+            <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} meId={me.id} />
             <ListEnd />
           </>}
         </>;

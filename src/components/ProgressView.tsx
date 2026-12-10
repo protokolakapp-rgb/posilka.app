@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { colors, fonts } from '@/theme';
 import { getBodyMeasures, MEASURE_KEYS, measureName, measureUnit, saveBodyMeasures, type MeasureKey } from '@/lib/body';
+import { bestE1rm } from '@/lib/workouts';
 import { createMeasurement, exerciseSeries, getMeasurements, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { dayOffset, fmtNum, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
@@ -37,6 +38,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
   if (!data) return loading ? <Loading /> : null;
 
   const prs = personalRecords(data.workouts);
+  const e1 = bestE1rm(data.workouts);
   const names = Object.keys(prs).filter(n => prs[n].weight > 0).sort((a, b) => a.localeCompare(b, 'cs'));
   const tabs = [...names.map(n => ({ value: n, label: n })), { value: BODY, label: tx('Váha') }, { value: MEASURES, label: tx('Míry') }];
   const sel = picked && tabs.some(t => t.value === picked) ? picked : tabs[0].value;
@@ -149,9 +151,12 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
                 </View>
               )}
             </View>
-            <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink }}>
-              {p.weight ? `${fmtNum(p.weight)} ${u('kg')}` : `${p.reps}×`}
-            </Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 26, color: colors.ink }}>
+                {p.weight ? `${fmtNum(p.weight)} ${u('kg')}` : `${p.reps}×`}
+              </Text>
+              {p.weight && e1[n] && e1[n] > p.weight ? <P small muted>{tx('max ≈ {n} kg', { n: fmtNum(e1[n]) })}</P> : null}
+            </View>
           </Row>
         ))}</ListCard>}
       </>}
