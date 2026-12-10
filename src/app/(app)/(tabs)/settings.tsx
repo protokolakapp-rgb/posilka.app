@@ -162,7 +162,7 @@ export default function Settings() {
         <Buttons><Button title={tx('Aktivita z hodinek')} onPress={() => router.push('/activity')} /></Buttons>
       </>}
 
-      {me.role === 'client' && (app.gamification || app.social) && <>
+      {me.role === 'client' && (app.gamification || app.social || app.shop) && <>
         <H2>{tx('Části aplikace')}</H2>
         <ModuleToggles />
       </>}
