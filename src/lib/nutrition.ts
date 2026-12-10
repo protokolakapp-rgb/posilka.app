@@ -170,6 +170,18 @@ const normalizeEntry = (e: FoodEntry): FoodEntry => ({
   sugars: e.sugars == null ? null : Number(e.sugars), fat: e.fat == null ? null : Number(e.fat), fiber: e.fiber == null ? null : Number(e.fiber),
 });
 
+/** Součty kalorií a bílkovin po dnech (týdenní graf) */
+export async function weekFood(clientId: string, from: string, to: string) {
+  const rows = await unwrap<{ date: string; kcal: number; protein: number | null }[]>(
+    supabase.from('food_entries').select('date, kcal, protein').eq('client_id', clientId).gte('date', from).lte('date', to));
+  const out: Record<string, { kcal: number; protein: number }> = {};
+  for (const r of rows) {
+    const d = (out[r.date] ??= { kcal: 0, protein: 0 });
+    d.kcal += Number(r.kcal) || 0; d.protein += Number(r.protein) || 0;
+  }
+  return out;
+}
+
 export const getGoals = (clientId: string) =>
   unwrap<Goals | null>(supabase.from('nutrition_goals').select('*').eq('client_id', clientId).maybeSingle());
 

@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.36 – trénink 2.0 (šablony, živý trénink)** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.37 – týden v Jídle, oslava růstu postavy, sdílení postavy** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -165,6 +165,12 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
+### Drobnosti: týden v Jídle, oslava růstu postavy (v0.37, bez nového APK)
+- [x] **Jídlo → Týden** (pod jídelníčkem): kalorie za posledních 7 dní do vybraného dne, sloupec = den s počtem kcal, čárkovaná čára = cíl; oranžově den v cíli (±10 %), černě nad, světle pod; průměr za zapsané dny, kolik dní v cíli, průměr bílkovin. Klepnutím na sloupec otevřeš ten den
+- [x] **Oslava růstu postavy**: když postava postoupí na vyšší stupeň, na Přehledu se jednou ukáže okno – stará postava se přelije do nové, „Stupeň 4 · Atlet“, **Pochlubit se přátelům** / Pokračovat (poprvé po aktualizaci se jen zapamatuje současný stupeň, žádná oslava za staré tréninky)
+- [x] **Sdílení postavy do feedu** (modul Komunita): z oslavy nebo Moje postava → „Sdílet postavu s přáteli“; příspěvek nese snímek vzhledu, stupně a formy v okamžiku sdílení (pozdější změny ho nepřepíšou); databáze: druh příspěvku `avatar`
+- [ ] Tmavý režim (další PR)
+
 ### Trénink 2.0: šablony, živý trénink, úprava (v0.36, bez nového APK)
 Rozhodnutí Nezmy (10. 12. 2026): celý blok „trénink“ – šablony, živý trénink, úprava tréninku, různé váhy v sériích, odhad maxima.
 - [x] **Tréninky → Začít trénink**: cviky po sériích (kg × opakování); přidaný cvik se sám předvyplní sériemi z minula („Minule: 5×5 · 110 kg · max ≈ 128,5 kg“), nabídka cviků podle toho, co cvičíš nejčastěji
@@ -186,7 +192,8 @@ Modul Gamifikace. Rozhodnutí Nezmy (9.–10. 12. 2026): postava roste se **skut
 - [x] Moje postava: karta **Tělo** se stupněm, kolik chybí do dalšího (tréninky i tuny) a stav formy s radou
 - [x] Ve feedu, komentářích a zprávách výřez hlavy a ramen, velká postava na profilu a v Moje postava
 - [x] Ostatní vidí tvůj stupeň a formu jen se stejným soukromím jako úroveň (jinak neutrální postava); počítá databáze
-- [ ] Animace při postupu na vyšší stupeň, sdílení postavy do feedu, další účesy a oblečení
+- [x] Oslava při postupu na vyšší stupeň a sdílení postavy do feedu (v0.37)
+- [ ] Další účesy a oblečení
 
 ### Postava a železo (v0.28, bez nového APK) – fáze 6 plánu
 Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** za XP, postava místo iniciál, když není fotka.
@@ -212,7 +219,7 @@ Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** z
 - [x] **Přidat jídlo → Uložená jídla** (nahoře, naposledy použité první, hledá se i podle názvu): klepnutí → kolik porcí (½ – 3) → přidá se jako **jedna položka** s kaloriemi a makry
 - [x] Upravit a smazat uložené jídlo; nejvýš 200 na člověka; vidí je jen autor
 - [x] Sdílet recept ve feedu a uložit si recept od přítele (v0.27)
-- [ ] Týdenní přehled a graf kalorií
+- [x] Týdenní přehled a graf kalorií (v0.37)
 
 ### Míry těla a časová osa (v0.25, bez nového APK) – fáze 5c plánu
 - [x] **Pokrok → Míry**: pas, hrudník, boky, paže, stehno, krk a % tuku; obří číslo poslední hodnoty, rozdíl od prvního měření, graf, volba míry nahoře, tabulka „poslední · rozdíl“ všech měřených
@@ -503,7 +510,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 
 ### Další na řadě
 - [x] Jídlo: celé uložené jídlo (recept) jedním klepnutím (v0.26)
-- [ ] Jídlo: týdenní přehled a graf kalorií
+- [x] Jídlo: týdenní přehled a graf kalorií (v0.37)
 - [x] Jídlo: kopírovat včerejší snídani (v0.26)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů

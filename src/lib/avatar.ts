@@ -15,6 +15,10 @@ export type Wallet = { xp: number; earned: number; spent: number; iron: number; 
 export type PersonLook = { look: Look; stage: number | null; form: Form | null };
 
 /** Prahy stupňů postavy: tréninky celkem nebo zvednuto celkem (kg) – stejné jako _avatar_body v databázi */
+/** Název stupně postavy 1–5 */
+export function stageName(n: number) {
+  return [tx('Začátek'), tx('Rozjezd'), tx('Sportovec'), tx('Atlet'), tx('Legenda')][Math.max(0, Math.min(4, n - 1))];
+}
 export const STAGE_WORKOUTS = [0, 15, 50, 120, 250];
 export const STAGE_TONNAGE = [0, 15000, 75000, 250000, 600000];
 
