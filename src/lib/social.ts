@@ -3,7 +3,7 @@ import { tx } from '@/lib/i18n';
 
 /** Vztah ze strany přihlášeného: já / přítel / žádost mi / žádost ode mě / nic */
 export type Relation = 'me' | 'friend' | 'incoming' | 'outgoing' | 'none';
-export type PrivacyItem = 'level' | 'badges' | 'workouts' | 'weight';
+export type PrivacyItem = 'level' | 'badges' | 'workouts' | 'weight' | 'gym';
 export type PrivacyValue = 'public' | 'friends' | 'me';
 export type Privacy = Record<PrivacyItem, PrivacyValue>;
 
@@ -30,6 +30,7 @@ export const PRIVACY_ITEMS: { key: PrivacyItem; label: string }[] = [
   { key: 'badges', get label() { return tx('Odznaky'); } },
   { key: 'workouts', get label() { return tx('Tréninky a rekordy'); } },
   { key: 'weight', get label() { return tx('Váha'); } },
+  { key: 'gym', get label() { return tx('Moje posilovna'); } },
 ];
 
 export const privacyOptions = (): { value: PrivacyValue; label: string }[] => [
@@ -38,7 +39,7 @@ export const privacyOptions = (): { value: PrivacyValue; label: string }[] => [
   { value: 'me', label: tx('Jen já') },
 ];
 
-export const DEFAULT_PRIVACY: Privacy = { level: 'public', badges: 'friends', workouts: 'friends', weight: 'me' };
+export const DEFAULT_PRIVACY: Privacy = { level: 'public', badges: 'friends', workouts: 'friends', weight: 'me', gym: 'friends' };
 
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'fake' | 'other';
 export const reportReasons = (): { value: ReportReason; label: string }[] => [

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { AdminModules, AdminOverview, AdminSeasonsList, AdminUsers } from '@/components/Admin';
+import { AdminGyms } from '@/components/Gyms';
 import { ModerationQueue } from '@/components/Moderation';
 import { Chips, Empty, Flash, H1, Kicker, Screen } from '@/components/ui';
 import { useAdmin } from '@/lib/admin';
 import { useFlash } from '@/lib/flash';
 import { tx } from '@/lib/i18n';
 
-type Section = 'overview' | 'reports' | 'users' | 'seasons' | 'modules';
+type Section = 'overview' | 'reports' | 'users' | 'seasons' | 'gyms' | 'modules';
 
 /** Záložka Admin (jen v režimu Admin): přehled, nahlášení, uživatelé, sezóny, moduly (vlastník). */
 export default function Admin() {
@@ -19,6 +20,7 @@ export default function Admin() {
     { value: 'reports', label: tx('Nahlášení') },
     { value: 'users', label: tx('Uživatelé') },
     { value: 'seasons', label: tx('Sezóny') },
+    { value: 'gyms', label: tx('Posilovny') },
     ...(level === 'owner' ? [{ value: 'modules' as Section, label: tx('Moduly') }] : []),
   ];
   return (
@@ -31,6 +33,7 @@ export default function Admin() {
       {section === 'reports' && <ModerationQueue />}
       {section === 'users' && <AdminUsers />}
       {section === 'seasons' && <AdminSeasonsList />}
+      {section === 'gyms' && <AdminGyms />}
       {section === 'modules' && level === 'owner' && <AdminModules />}
     </Screen>
   );

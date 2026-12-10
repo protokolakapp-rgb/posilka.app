@@ -1,3 +1,4 @@
+import { GymsSection } from '@/components/Gyms';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -28,9 +29,9 @@ export default function Community() {
   );
 }
 
-type Section = 'feed' | 'groups' | 'challenges' | 'ranking';
+type Section = 'feed' | 'groups' | 'gyms' | 'challenges' | 'ranking';
 
-/** Komunita má části: Příspěvky, Skupiny, Výzvy, Žebříček */
+/** Komunita má části: Příspěvky, Skupiny, Posilovny, Výzvy, Žebříček */
 function Sections() {
   const { on } = useModules();
   const [section, setSection] = useState<Section>('feed');
@@ -38,6 +39,7 @@ function Sections() {
   const options: { value: Section; label: string }[] = [
     { value: 'feed', label: tx('Příspěvky') },
     { value: 'groups', label: tx('Skupiny') },
+    { value: 'gyms', label: tx('Posilovny') },
     { value: 'challenges', label: tx('Výzvy') },
     ...(on.gamification ? [{ value: 'ranking' as Section, label: tx('Žebříček') }] : []),
   ];
@@ -47,7 +49,7 @@ function Sections() {
       <H1>{tx('Komunita')}</H1>
       <Chips options={options} value={section} onChange={setSection} />
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
-      {section === 'groups' ? <GroupsSection /> : section === 'challenges' ? <ChallengesSection onMsg={m => flash.show(m)} /> : <RankingSection />}
+      {section === 'groups' ? <GroupsSection /> : section === 'gyms' ? <GymsSection /> : section === 'challenges' ? <ChallengesSection onMsg={m => flash.show(m)} /> : <RankingSection />}
     </Screen>
   );
 }

@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { AvatarStrip } from '@/components/AvatarStrip';
+import { MyGymStrip } from '@/components/Gyms';
 import { ShopStrip } from '@/components/Shop';
 import { SkillStrip } from '@/components/Skills';
 import { StageUp } from '@/components/StageUp';
@@ -303,6 +304,7 @@ function ClientHome({ me }: { me: Profile }) {
           {on.gamification && <SeasonHomeCards />}
           {on.social && data.joined && <ShareSuggestionCard />}
           {on.social && <FriendsCard joined={data.joined} friends={data.friends} activity={data.friendsAct} />}
+          {on.social && data.joined && <MyGymStrip />}
           {on.shop && <ShopStrip />}
           <NotifyPrompt role="client" />
 
