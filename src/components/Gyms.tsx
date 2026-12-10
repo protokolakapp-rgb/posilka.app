@@ -65,6 +65,7 @@ export function GymsSection() {
   const { data, error, loading } = useLoad(() => gymsSearch(query), [query]);
   return (
     <View>
+      <Button kind="primary" title={tx('Mapa posiloven')} onPress={() => router.push('/gym-map')} style={{ alignSelf: 'flex-start', marginBottom: 12 }} />
       <Field label={tx('Hledat posilovnu')} value={q} onChangeText={setQ} placeholder={tx('název, město nebo ulice')} autoCorrect={false} />
       {error ? <Flash text={errorText(error)} kind="bad" /> : null}
       {!data && loading ? <Loading /> : null}

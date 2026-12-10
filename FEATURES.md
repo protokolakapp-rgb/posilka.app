@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.40.1 – posilovny: obce a spolehlivý import** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.41 – mapa posiloven** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -165,6 +165,17 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
+### Mapa posiloven a vzhled podle telefonu (v0.41, **nové APK 0.6.0**)
+Rozhodnutí Nezmy (10. 12. 2026): mapa stylizovaná do vzhledu aplikace. MapLibre (open source) + podklady OpenFreeMap (zdarma, bez klíče a limitů), data © OpenStreetMap.
+- [x] **Komunita → Posilovny → Mapa posiloven**: celá ČR, posilovny se při oddálení slučují do černých kroužků s počtem (klepnutím přiblíží), oranžové body, **moje posilovna** černá s oranžovým okrajem, **posilovny přátel** s černým okrajem, od přiblížení 13 i názvy
+- [x] Styl mapy v barvách aplikace (teplé šedé pozadí, bílé silnice, dálnice jemně oranžové, tlumená zeleň a voda, názvy měst verzálkami), ve **tmavém režimu tmavá mapa**; úpravy stylu půjdou aktualizací bez nového APK
+- [x] Klepnutí na posilovnu → karta: název, obec, moje / cvičí tu přítel, **Detail**, **Navigovat** (Mapy.cz / Google Maps)
+- [x] **Kde jsem** (poloha jen na klepnutí, stačí i přibližná, nikam se neukládá): mapa přeletí k tobě a ukáže **3 nejbližší posilovny se vzdáleností**; **Celá republika** vrátí pohled
+- [x] Na webu místo mapy vysvětlení (mapa je v aplikaci v telefonu)
+- [x] **Vzhled → Podle telefonu**: světlý / tmavý režim se přepíná se systémem (APK od 0.6.0)
+- [x] Databáze: `gyms_map()` – všechny aktivní posilovny s polohou najednou (asi 50 kB pro celou ČR), příznak moje / přítel podle soukromí
+- [ ] Vlastní písmo Barlow i v popiscích mapy (podklady nabízejí Noto Sans), filtr na mapě (jen s hodnocením / vybavením), stažení mapy offline
+
 ### Posilovny (v0.40, bez nového APK) – modul Komunita
 Rozhodnutí Nezmy (10. 12. 2026): seznam z **OpenStreetMap + doplnění od lidí** (schvaluje admin), moje posilovna na profilu, kdo z přátel tam cvičí, propojení s Hledám parťáka, hodnocení a vybavení. **Stylovaná mapa** (MapLibre + OpenFreeMap, barvy aplikace, tmavý režim) přijde s příštím APK.
 - [x] **Komunita → Posilovny** a **Přehled** (řádek „Najdi svou posilovnu“ / „Fitness Žižkov · 2 přátelé tu cvičí“): hledání podle názvu, města i ulice bez diakritiky; bez hledání moje posilovna a posilovny, kde cvičí přátelé
@@ -177,7 +188,7 @@ Rozhodnutí Nezmy (10. 12. 2026): seznam z **OpenStreetMap + doplnění od lidí
 - [x] **Import z OpenStreetMap**: databáze sama stáhne posilovny v ČR (Overpass API přes pg_net), zpracuje do 10 minut, obnova 1. den v měsíci; co z OSM zmizí, schová se (hodnocení zůstávají); uvedení „© přispěvatelé OpenStreetMap“
 - [x] **Obec u každé posilovny (v0.40.1)**: OpenStreetMap má město v adrese jen u třetiny posiloven; import stahuje i města a obce ČR a chybějící obec dopočítá podle polohy a velikosti obce (okraj Prahy = Praha, ne sousední vesnice). Hledání „Praha“ / „Brno“ najde všechny
 - [x] **Spolehlivý import (v0.40.1)**: veřejný Overpass bývá přetížený – každých 10 minut kontrola, při chybě nový pokus za hodinu (střídá dva servery, nejvýš 12 pokusů za 2 dny); chybová stránka ani useknutá odpověď se nepoužijí; obnova, když je poslední úplný import starší než 30 dní
-- [ ] **Mapa** se špendlíky ve stylu aplikace a **posilovny v okolí** podle polohy (nové APK: MapLibre + expo-location)
+- [x] **Mapa** ve stylu aplikace a **posilovny v okolí** (v0.41, APK 0.6.0)
 - [ ] Fotky posiloven, upozornění, když se do mé posilovny přidá přítel
 
 ### Výkon databáze (v0.39.1, jen databáze)
@@ -199,7 +210,7 @@ Rozhodnutí Nezmy (10. 12. 2026): dropshipping e-shop na **Shoptetu**, v aplikac
 - [x] **Nastavení → Vzhled a jazyk → Světlý / Tmavý**: přepne celou aplikaci hned (jako jazyk), volba zůstává v telefonu i po zavření
 - [x] Stejná značka: tmavé pozadí a karty, oranžová zůstává; plná tlačítka a vybrané čipy jsou v tmavém režimu světlé s tmavým textem, oranžové bloky tmavě hnědé; spodní lišta a pruh pauzy v tréninku tmavé v obou režimech; QR kódy vždy černé na bílém (kvůli čtení)
 - [x] Barvy obou režimů na jednom místě (`src/theme.ts`, `setDarkColors`)
-- [ ] „Podle telefonu“ – potřebuje nové APK (`userInterfaceStyle: automatic` v app.json mění nativní část), přidat s příštím APK
+- [x] „Podle telefonu“ (v0.41, APK 0.6.0)
 
 ### Drobnosti: týden v Jídle, oslava růstu postavy (v0.37, bez nového APK)
 - [x] **Jídlo → Týden** (pod jídelníčkem): kalorie za posledních 7 dní do vybraného dne, sloupec = den s počtem kcal, čárkovaná čára = cíl; oranžově den v cíli (±10 %), černě nad, světle pod; průměr za zapsané dny, kolik dní v cíli, průměr bílkovin. Klepnutím na sloupec otevřeš ten den

@@ -13,7 +13,7 @@ export function LanguagePicker() {
 /** Světlý / tmavý vzhled (Nastavení). Změna překreslí celou aplikaci, volba zůstává v telefonu. */
 export function ThemePicker() {
   return (
-    <Chips label={tx('Vzhled')} options={[{ value: 'light', label: tx('Světlý') }, { value: 'dark', label: tx('Tmavý') }]}
+    <Chips label={tx('Vzhled')} options={[{ value: 'light', label: tx('Světlý') }, { value: 'dark', label: tx('Tmavý') }, { value: 'system', label: tx('Podle telefonu') }]}
       value={getTheme()} onChange={(t: Theme) => { if (t !== getTheme()) setTheme(t); }} />
   );
 }
