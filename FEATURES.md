@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.41 – mapa posiloven** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.42 – prohlížeč v aplikaci** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,12 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Prohlížeč v aplikaci (v0.42, **nové APK 0.6.1**)
+Rozhodnutí Nezmy (10. 12. 2026): e-shop zůstává na Shoptetu, ale otevírá se uvnitř aplikace.
+- [x] **Koupit v e-shopu** a **web posilovny** se otevřou v prohlížeči uvnitř aplikace (Chrome Custom Tab): panel přes aplikaci s ✕, tmavá lišta s oranžovými ovládacími prvky, po zavření zpět na stejném místě
+- [x] Funguje uložené přihlášení, vyplnění karty i ověření platby v bankovní aplikaci (prohlížeč přežije přepnutí do banky)
+- [x] Na webu nová karta; když by modul v APK chyběl, otevře se prohlížeč telefonu jako dřív
 
 ### Mapa posiloven a vzhled podle telefonu (v0.41, **nové APK 0.6.0**)
 Rozhodnutí Nezmy (10. 12. 2026): mapa stylizovaná do vzhledu aplikace. MapLibre (open source) + podklady OpenFreeMap (zdarma, bez klíče a limitů), data © OpenStreetMap.

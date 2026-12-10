@@ -2,7 +2,7 @@
   "expo": {
     "name": "Posilka",
     "slug": "posilka",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -58,7 +58,8 @@
           "microphonePermission": false
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "expo-web-browser"
     ],
     "scheme": "posilka",
     "runtimeVersion": {
