@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.39 – příprava Obchodu (modul vypnutý)** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.39.1 – výkon databáze** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,12 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Výkon databáze (v0.39.1, jen databáze)
+Podle Supabase Performance Advisor, chování aplikace se nemění (výstupy všech SQL testů stejné do řádku).
+- [x] Pravidla přístupu (22) zjišťují přihlášeného uživatele jednou na dotaz místo u každého řádku (`(select auth.uid())`); u obchodu i zapnutí modulu
+- [x] Indexy na 29 cizích klíčů bez indexu (rychlejší mazání účtu, dotazy podle autora / uživatele)
+- [ ] Před spuštěním: Supabase Pro (zálohy, bez uspání, 250 GB přenosu, 500 živých spojení); Expo Starter, až aktualizace bude stahovat víc než 1 000 telefonů měsíčně
 
 ### Obchod Posilky – příprava (v0.39, bez nového APK, modul **vypnutý**)
 Rozhodnutí Nezmy (10. 12. 2026): dropshipping e-shop na **Shoptetu**, v aplikaci jen katalog; sortiment **vybavení a doplňky stravy**. Plán, legislativa a kroky před spuštěním: `claude/posilka-eshop.md`.
