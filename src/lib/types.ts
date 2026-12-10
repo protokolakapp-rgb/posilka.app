@@ -41,7 +41,7 @@ export type Profile = {
   /** jazyk aplikace (kvůli upozorněním v jazyce příjemce) */
   lang?: 'cs' | 'en' | 'uk' | 'ru' | null;
   /** moduly, které si uživatel vypnul (gamification, social) */
-  modules_off?: ('gamification' | 'social')[] | null;
+  modules_off?: ('gamification' | 'social' | 'shop')[] | null;
   // komunita (modul Sociální síť); měnit jen přes funkce v src/lib/social.ts
   nick?: string | null;
   about?: string | null;

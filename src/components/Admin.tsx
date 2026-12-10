@@ -149,6 +149,7 @@ export function AdminModules() {
     { key: 'trainers', label: tx('Trenéři'), hint: tx('trenérské účty, klienti, termíny, seznam trenérů') },
     { key: 'gamification', label: tx('Gamifikace'), hint: tx('odznaky, XP, úkoly, výzvy, sezóny, žebříček') },
     { key: 'social', label: tx('Sociální síť'), hint: tx('profily, přátelé, příspěvky, výzvy s přáteli') },
+    { key: 'shop', label: tx('Obchod'), hint: tx('katalog z e-shopu (produkty v Supabase → shop_products)') },
   ];
   async function set(key: ModuleKey, v: boolean) {
     setBusy(true); setErr(null);

@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.38 – tmavý režim** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.39 – příprava Obchodu (modul vypnutý)** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,15 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Obchod Posilky – příprava (v0.39, bez nového APK, modul **vypnutý**)
+Rozhodnutí Nezmy (10. 12. 2026): dropshipping e-shop na **Shoptetu**, v aplikaci jen katalog; sortiment **vybavení a doplňky stravy**. Plán, legislativa a kroky před spuštěním: `claude/posilka-eshop.md`.
+- [x] Nový modul **Obchod** (`shop`): pro celou aplikaci zapíná vlastník v Admin → Moduly (teď vypnuto); každý si ho může skrýt v Nastavení → Části aplikace
+- [x] Katalog v databázi `shop_products` (vybavení / doplněk stravy, kategorie, cena, sleva, fotka, odkaz do e-shopu, skladem); vidí jen přihlášení se zapnutým modulem, z aplikace se nedá měnit; teď se plní v Supabase → Table editor
+- [x] **Obchod** (z Přehledu řádek „Obchod Posilky · n produktů · m ve slevě“): filtr Vše / Vybavení / Doplňky stravy, karta produktu se slevou v %, přeškrtnutou cenou a „Teď není skladem“, **Koupit v e-shopu** (odkaz s utm, žádné osobní údaje)
+- [x] Doplňky stravy: štítek „Doplněk stravy“ a povinné upozornění (nenahrazuje stravu, dávkování, mimo dosah dětí); patička: nákup a reklamace podle podmínek e-shopu, železo se v obchodě nepoužívá
+- [ ] Synchronizace katalogu z XML exportu Shoptetu (noční), zapnutí modulu po spuštění e-shopu
+- [ ] Doporučení vybavení podle tréninku, slevový kód za splněnou sezónu
 
 ### Tmavý režim (v0.38, bez nového APK)
 - [x] **Nastavení → Vzhled a jazyk → Světlý / Tmavý**: přepne celou aplikaci hned (jako jazyk), volba zůstává v telefonu i po zavření

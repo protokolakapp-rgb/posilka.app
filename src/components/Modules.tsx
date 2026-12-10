@@ -48,13 +48,17 @@ const LABELS: Record<ModuleKey, { title: string; hint: string }> = {
     get title() { return tx('Komunita'); },
     get hint() { return tx('profil, přátelé, příspěvky'); },
   },
+  shop: {
+    get title() { return tx('Obchod'); },
+    get hint() { return tx('vybavení a doplňky stravy z e-shopu Posilky'); },
+  },
 };
 
 /** Profil → Moduly: co si uživatel může vypnout (jen moduly zapnuté pro celou aplikaci) */
 export function ModuleToggles() {
   const { app, on, setUserModule } = useModules();
   const [msg, setMsg] = useState<string | null>(null);
-  const keys = (['gamification', 'social'] as ModuleKey[]).filter(k => app[k]);
+  const keys = (['gamification', 'social', 'shop'] as ModuleKey[]).filter(k => app[k]);
   if (!keys.length) return null;
   return (
     <View>
