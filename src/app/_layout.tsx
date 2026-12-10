@@ -26,7 +26,7 @@ import { useStartupUpdate, versionLabel } from '@/lib/updates';
 import { reportError } from '@/crashlog';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { colors, fonts, isDark, setCyrillicFonts, setDarkColors } from '@/theme';
-import { loadTheme, onThemeChange, type Theme } from '@/lib/appearance';
+import { effectiveDark, getTheme, loadTheme, onSystemSchemeChange, onThemeChange, type Theme } from '@/lib/appearance';
 import { rebuildStyles } from '@/components/ui';
 import { getLang, loadLang, onLangChange, tx, type Lang } from '@/lib/i18n';
 import { ModulesProvider } from '@/lib/modules';
@@ -41,11 +41,13 @@ export default function RootLayout() {
   });
   // jazyk (uložený, jinak podle telefonu) a vzhled (světlý / tmavý); změna kteréhokoli překreslí celou aplikaci (key)
   const [lang, setLangState] = useState<Lang | null>(null);
-  const [theme, setThemeState] = useState<Theme | null>(null);
+  // klíč kořene: zvolený vzhled + skutečný režim (u „podle telefonu“ se mění se systémem)
+  const [theme, setThemeState] = useState<string | null>(null);
   useEffect(() => {
     const applyLang = (l: Lang) => { setCyrillicFonts(l === 'uk' || l === 'ru'); rebuildStyles(); setLangState(l); };
     const applyTheme = (t: Theme) => {
-      setDarkColors(t === 'dark'); rebuildStyles(); setThemeState(t);
+      const dark = effectiveDark(t);
+      setDarkColors(dark); rebuildStyles(); setThemeState(`${t}:${dark ? 'dark' : 'light'}`);
       // pozadí pod aplikací (při přechodech a otáčení)
       SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
     };
@@ -53,7 +55,8 @@ export default function RootLayout() {
     loadTheme().then(applyTheme, () => applyTheme('light'))
       .then(() => loadLang()).then(applyLang, () => applyLang(getLang()));
     const off1 = onLangChange(applyLang); const off2 = onThemeChange(applyTheme);
-    return () => { off1(); off2(); };
+    const off3 = onSystemSchemeChange(() => applyTheme(getTheme()));
+    return () => { off1(); off2(); off3(); };
   }, []);
 
   return (

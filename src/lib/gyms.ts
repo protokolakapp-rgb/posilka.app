@@ -74,3 +74,16 @@ export function openInMaps(g: Pick<Gym, 'name' | 'lat' | 'lon' | 'street' | 'cit
   if (Platform.OS === 'android') return Linking.openURL(`geo:0,0?q=${q}`);
   return Linking.openURL(`https://mapy.cz/zakladni?q=${q}`);
 }
+
+/** Posilovna na mapě: [id, název, obec, lat, lon, moje?, cvičí tu přítel?] (gyms_map – kompaktní pro celou ČR) */
+export type MapGym = { id: string; name: string; city: string | null; lat: number; lon: number; home: boolean; friends: boolean };
+export async function gymsMap(): Promise<MapGym[]> {
+  const rows = await rpc<[string, string, string | null, number, number, boolean, boolean][]>('gyms_map');
+  return rows.map(([id, name, city, lat, lon, home, friends]) => ({ id, name, city, lat: Number(lat), lon: Number(lon), home, friends }));
+}
+
+/** Vzdálenost v km (na pár desítek km stačí rovinná aproximace) */
+export function distKm(aLat: number, aLon: number, bLat: number, bLon: number) {
+  const x = (bLon - aLon) * Math.cos(((aLat + bLat) / 2) * Math.PI / 180);
+  return 111.32 * Math.sqrt((bLat - aLat) ** 2 + x ** 2);
+}
