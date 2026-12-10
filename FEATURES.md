@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.35 – rostoucí postava** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.36 – trénink 2.0 (šablony, živý trénink)** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,18 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Trénink 2.0: šablony, živý trénink, úprava (v0.36, bez nového APK)
+Rozhodnutí Nezmy (10. 12. 2026): celý blok „trénink“ – šablony, živý trénink, úprava tréninku, různé váhy v sériích, odhad maxima.
+- [x] **Tréninky → Začít trénink**: cviky po sériích (kg × opakování); přidaný cvik se sám předvyplní sériemi z minula („Minule: 5×5 · 110 kg · max ≈ 128,5 kg“), nabídka cviků podle toho, co cvičíš nejčastěji
+- [x] **Živý trénink**: sérii odškrtneš ✓ → spustí se **pauza** (60 s / 90 s / 2 min / 3 min, +15 s, přeskočit), počítá se délka tréninku; uloží se jen odškrtnuté série. Bez odškrtnutí = zpětný zápis (uloží se všechny vyplněné)
+- [x] **Různá váha v každé sérii** (60 × 10 · 70 × 8 · 80 × 5), série přidat / odebrat
+- [x] **Rozdělaný trénink přežije zavření aplikace** (uložený v telefonu): v Tréninky karta „Pokračovat / Zahodit“
+- [x] **Šablony** (Tréninky → Šablony): ▶ spustit jedním klepnutím (váhy z minula), upravit, smazat, + Nová, nebo „Uložit jako šablonu“ přímo z tréninku; vlastní pauza pro šablonu; nejvýš 50
+- [x] **Opakovat** a **Upravit** u tréninku v historii (upravit jen co jsi sám zapsal; přepočítají se odznaky)
+- [x] Historie a Přehled: série seskupené po cvicích, délka tréninku; Pokrok → Rekordy: **odhad maxima (1RM)** podle Epleyho
+- [x] Databáze: `workout_templates` (vidí jen autor), `update_workout`, `workouts.duration_min`; různé váhy = víc řádků stejného cviku, takže tuny, rekordy, odznaky, XP i postava počítají správně beze změny
+- [ ] Upozornění na konec pauzy, když je aplikace na pozadí; sdílení šablony ve feedu; týdenní plán (který den která šablona)
 
 ### Rostoucí postava (v0.35, bez nového APK)
 Modul Gamifikace. Rozhodnutí Nezmy (9.–10. 12. 2026): postava roste se **skutečným tréninkem**, **forma** při neaktivitě opadá, nikdy podle váhy; nový styl „sportovní plakát“ (ostré tvary, tvrdé stíny, bez obrysů).
@@ -498,17 +510,19 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Fotka trenéra v profilu
 - [ ] Ukazatel splnění cíle (cíl s číslem a termínem, např. dřep 100 kg do 31. 3.) – je v návrhu C
 - [ ] Počet čekajících návrhů na záložce Termíny (v návrhu C oranžové číslo)
-- [ ] Úprava existujícího tréninku (zatím jen smazat a zapsat znovu)
+- [x] Úprava existujícího tréninku (v0.36)
 - [ ] Nativní výběr data a času (kalendářový picker)
 - [ ] Obnova zapomenutého hesla
 - [ ] Ikona a úvodní obrazovka (splash) Posilky
 - [ ] Odebrání klienta trenérem
 
 ### Tréninky a plány
-- [ ] Šablony tréninků a opakované tréninkové plány (týdenní rozpis)
-- [ ] Různé váhy v jednotlivých sériích
+- [x] Šablony tréninků (v0.36)
+- [ ] Opakované tréninkové plány (týdenní rozpis)
+- [x] Různé váhy v jednotlivých sériích (v0.36)
 - [ ] Knihovna cviků s popisem a videem
-- [ ] Odhad 1RM a objem tréninku
+- [x] Odhad 1RM (v0.36)
+- [ ] Objem tréninku po týdnech
 - [ ] Komentáře trenéra k tréninku klienta
 
 ### Pokrok

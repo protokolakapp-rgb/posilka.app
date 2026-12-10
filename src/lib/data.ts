@@ -64,7 +64,7 @@ export async function updateClientPlan(clientId: string, goal: string, plan: str
   await unwrap(supabase.rpc('update_client_plan', { p_client: clientId, p_goal: goal, p_plan: plan }));
 }
 
-export async function createWorkout(w: { client_id: string; created_by: string; date: string; title: string; note: string; exercises: Exercise[] }) {
+export async function createWorkout(w: { client_id: string; created_by: string; date: string; title: string; note: string; exercises: Exercise[]; duration_min?: number }) {
   await unwrap(supabase.from('workouts').insert(w).select().single());
 }
 

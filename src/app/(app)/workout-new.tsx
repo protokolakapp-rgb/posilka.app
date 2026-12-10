@@ -1,170 +1,353 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, ListEnd, Loading, P, Row, Screen, s as ui } from '@/components/ui';
 import { useAchievements } from '@/components/Badges';
+import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Loading, P, Screen, s as ui } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { createWorkout, defaultExercises, getClients, getWorkouts, personalRecords, useLoad } from '@/lib/data';
-import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
 import { flashNext } from '@/lib/flash';
-import { errorText } from '@/lib/supabase';
-import type { Exercise } from '@/lib/types';
-import { colors, fonts, radius } from '@/theme';
+import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
 import { getLang, tn, tx, u } from '@/lib/i18n';
+import { errorText } from '@/lib/supabase';
+import type { Workout } from '@/lib/types';
+import {
+  bestE1rm, clearDraft, getTemplate, groupRows, lastSets, loadDraft, saveDraft, saveTemplate, setsText, toRows, touchTemplate, updateWorkout,
+  type Draft, type DraftGroup, type ExGroup,
+} from '@/lib/workouts';
+import { card, colors, fonts, radius } from '@/theme';
 
-type Entry = { name: string; sets: string; reps: string; weight: string };
-const emptyEntry: Entry = { name: '', sets: '', reps: '', weight: '' };
-
-const toExercise = (e: Entry): Exercise => ({
-  name: e.name.trim(),
-  sets: Math.max(1, Math.round(parseNum(e.sets)) || 1),
-  reps: Math.max(1, Math.round(parseNum(e.reps)) || 1),
-  weight: Math.max(0, parseNum(e.weight)),
-});
+type Mode = 'workout' | 'edit' | 'template';
+const REST = [60, 90, 120, 180];
+/** čas mimo render (pravidlo čistých komponent) */
+const nowMs = () => Date.now();
+const numStr = (v: number) => (v ? String(v).replace('.', ',') : '');
+const toDraft = (g: ExGroup[], done = false): DraftGroup[] => g.map(x => ({ name: x.name, sets: x.sets.map(s => ({ reps: s.reps ? String(s.reps) : '', weight: numStr(s.weight), done })) }));
 
 /**
- * Zápis tréninku: jeden formulář na cvik → „Přidat“ ho dá do seznamu → „Uložit trénink“ dole.
- * Klepnutím na cvik v seznamu se vrátí do formuláře k úpravě.
+ * Trénink: živě (série odškrtáváš, běží pauza), zpětný zápis, úprava uloženého tréninku i šablona.
+ * Parametry: ?template=<id> spustit šablonu · ?repeat=<id> zopakovat trénink · ?edit=<id> upravit · ?tpl=new|<id> upravit šablonu
  */
-export default function WorkoutNew() {
+export default function WorkoutEditor() {
   const me = useMe();
   const achievements = useAchievements();
-  const params = useLocalSearchParams<{ client?: string }>();
+  const p = useLocalSearchParams<{ client?: string; template?: string; repeat?: string; edit?: string; tpl?: string }>();
+  const mode: Mode = p.tpl ? 'template' : p.edit ? 'edit' : 'workout';
   const trainer = me.role === 'trainer';
-  const [clientId, setClientId] = useState<string | null>(trainer ? params.client ?? null : me.id);
-  const [date, setDate] = useState(dayOffset(0));
-  const [title, setTitle] = useState('');
-  const [note, setNote] = useState('');
-  const [entry, setEntry] = useState<Entry>(emptyEntry);
-  const [list, setList] = useState<Exercise[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const { data, error: loadError, loading, reload } = useLoad(async () => {
+  const { data, error, loading, reload } = useLoad(async () => {
     const clients = trainer ? await getClients(me.id) : [];
     const ids = trainer ? clients.map(c => c.id) : [me.id];
     const workouts = ids.length ? await getWorkouts(ids) : [];
-    return { clients, workouts };
-  }, [me.id]);
+    const template = p.template ? await getTemplate(p.template) : p.tpl && p.tpl !== 'new' ? await getTemplate(p.tpl) : null;
+    const draft = mode === 'workout' && !p.template && !p.repeat ? await loadDraft(me.id) : null;
+    return { clients, workouts, template, draft };
+  }, [me.id, p.template, p.repeat, p.edit, p.tpl]);
 
+  if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
+  if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
+  if (trainer && mode !== 'template' && data.clients.length === 0) return <Screen edges={['bottom']}><Empty>{tx('Zatím nemáš žádné klienty.')}</Empty></Screen>;
+  const editing = p.edit ? data.workouts.find(w => w.id === p.edit) : undefined;
+  if (mode === 'edit' && (!editing || editing.created_by !== me.id)) return <Screen edges={['bottom']}><Empty>{tx('Trénink nenalezen.')}</Empty></Screen>;
+  if (mode === 'template' && p.tpl !== 'new' && !data.template) return <Screen edges={['bottom']}><Empty>{tx('Šablona nenalezena.')}</Empty></Screen>;
+
+  // výchozí stav: rozdělaný trénink, šablona, opakování, úprava, nebo prázdný
+  const repeat = p.repeat ? data.workouts.find(w => w.id === p.repeat) : undefined;
+  const initial: Draft = data.draft ?? {
+    v: 1,
+    clientId: editing?.client_id ?? repeat?.client_id ?? (trainer ? p.client ?? data.clients[0]?.id ?? '' : me.id),
+    date: editing?.date ?? dayOffset(0),
+    title: editing?.title ?? data.template?.name ?? repeat?.title ?? '',
+    note: editing?.note ?? '',
+    groups: editing ? toDraft(groupRows(editing.exercises), true)
+      : data.template ? toDraft(groupRows(data.template.exercises).map(g => {
+        // šablona bez vah → doplní váhy z minula
+        const last = lastSets(data.workouts, g.name);
+        return { ...g, sets: g.sets.map((s, i) => ({ reps: s.reps, weight: s.weight || last?.[Math.min(i, last.length - 1)]?.weight || 0 })) };
+      }))
+      : repeat ? toDraft(groupRows(repeat.exercises)) : [],
+    startedAt: 0,
+    restSec: data.template?.rest_sec ?? 90,
+    templateId: data.template && mode === 'workout' ? data.template.id : null,
+  };
+  return <Editor key={`${mode}:${p.edit ?? p.tpl ?? p.template ?? p.repeat ?? ''}`} mode={mode} initial={initial} resumed={!!data.draft}
+    workouts={data.workouts} clients={data.clients} editId={editing?.id} templateId={mode === 'template' && p.tpl !== 'new' ? p.tpl! : null}
+    meId={me.id} trainer={trainer} onSaved={() => achievements.check()} />;
+}
+
+function Editor({ mode, initial, resumed, workouts, clients, editId, templateId, meId, trainer, onSaved }: {
+  mode: Mode; initial: Draft; resumed: boolean; workouts: Workout[]; clients: { id: string; name: string }[];
+  editId?: string; templateId: string | null; meId: string; trainer: boolean; onSaved: () => void;
+}) {
+  const [d, setD] = useState<Draft>(() => (initial.startedAt ? initial : { ...initial, startedAt: Date.now() }));
+  const [adding, setAdding] = useState(initial.groups.length === 0);
+  const [newName, setNewName] = useState('');
+  const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(resumed ? tx('Pokračuješ v rozdělaném tréninku.') : null);
+  const [armDiscard, setArmDiscard] = useState(false);
+  const live = mode === 'workout';
+
+  // rozdělaný trénink se průběžně ukládá v telefonu (přežije zavření aplikace)
+  const first = useRef(true);
+  useEffect(() => {
+    if (!live) return;
+    if (first.current && !resumed) { first.current = false; if (!d.groups.length) return; }
+    first.current = false;
+    saveDraft(meId, d);
+  }, [d, live, meId, resumed]);
+
+  const mine = useMemo(() => workouts.filter(w => w.client_id === d.clientId), [workouts, d.clientId]);
+  const e1 = useMemo(() => bestE1rm(mine), [mine]);
   const suggestions = useMemo(() => {
-    const set = new Set(defaultExercises());
-    data?.workouts.forEach(w => w.exercises.forEach(e => e.name && set.add(e.name)));
-    return [...set].sort((a, b) => a.localeCompare(b, getLang()));
-  }, [data]);
+    const count = new Map<string, number>();
+    mine.forEach(w => groupRows(w.exercises).forEach(g => count.set(g.name, (count.get(g.name) ?? 0) + 1)));
+    defaultExercises().forEach(n => { if (!count.has(n)) count.set(n, 0); });
+    return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], getLang())).map(([n]) => n);
+  }, [mine]);
 
-  const set = (patch: Partial<Entry>) => { setEntry(e => ({ ...e, ...patch })); setError(null); };
+  const patch = (f: (x: Draft) => Draft) => { setD(f); setErr(null); };
+  const setGroup = (gi: number, g: DraftGroup | null) => patch(x => ({ ...x, groups: g ? x.groups.map((o, i) => (i === gi ? g : o)) : x.groups.filter((_, i) => i !== gi) }));
 
-  function add() {
-    if (!entry.name.trim()) { setError(tx('Napiš název cviku, nebo ho vyber z nabídky.')); return; }
-    setList(l => [...l, toExercise(entry)]);
-    // série a opakování nechá – další cvik bývá podobný
-    setEntry(e => ({ ...e, name: '', weight: '' }));
-    setError(null);
+  function addExercise(name: string) {
+    const n = name.trim();
+    if (!n) { setErr(tx('Napiš název cviku, nebo ho vyber z nabídky.')); return; }
+    const last = lastSets(mine, n, editId);
+    const sets = last ? last.map(s => ({ reps: s.reps ? String(s.reps) : '', weight: numStr(s.weight), done: false }))
+      : [0, 1, 2].map(() => ({ reps: '', weight: '', done: false }));
+    patch(x => ({ ...x, groups: [...x.groups, { name: n, sets }] }));
+    setNewName(''); setAdding(false);
   }
 
-  function edit(i: number) {
-    const x = list[i];
-    setEntry({ name: x.name, sets: String(x.sets), reps: String(x.reps), weight: x.weight ? String(x.weight).replace('.', ',') : '' });
-    setList(l => l.filter((_, j) => j !== i));
+  function toggleDone(gi: number, si: number) {
+    const g = d.groups[gi]; const s = g.sets[si];
+    if (!s.done && !(Number(s.reps) > 0)) { setErr(tx('Doplň počet opakování.')); return; }
+    setGroup(gi, { ...g, sets: g.sets.map((o, i) => (i === si ? { ...o, done: !o.done } : o)) });
+    if (!s.done && live) setRestEnd(nowMs() + d.restSec * 1000);
   }
 
-  async function save() {
-    if (!clientId) { setError(tx('Vyber klienta.')); return; }
-    // rozepsaný cvik, který ještě nebyl přidaný, se uloží taky
-    const exercises = entry.name.trim() ? [...list, toExercise(entry)] : list;
-    if (!exercises.length) { setError(tx('Přidej aspoň jeden cvik.')); return; }
-    setSaving(true); setError(null);
+  /** Série k uložení: když něco odškrtáš, jen odškrtnuté; jinak všechny vyplněné */
+  function collect(forTemplate: boolean): ExGroup[] | string {
+    const anyDone = d.groups.some(g => g.sets.some(s => s.done));
+    const out: ExGroup[] = [];
+    for (const g of d.groups) {
+      const sets = [];
+      for (const s of g.sets) {
+        if (!forTemplate && anyDone && !s.done) continue;
+        const reps = Math.round(parseNum(s.reps)); const weight = Math.max(0, parseNum(s.weight));
+        if (!reps && !weight) continue;
+        if (!reps) return tx('{name}: doplň počet opakování.', { name: g.name });
+        sets.push({ reps, weight });
+      }
+      if (sets.length) out.push({ name: g.name, sets });
+    }
+    return out.length ? out : tx('Přidej aspoň jeden cvik se sérií.');
+  }
+
+  async function finish() {
+    const groups = collect(mode === 'template');
+    if (typeof groups === 'string') { setErr(groups); return; }
+    const exercises = toRows(groups);
+    setSaving(true); setErr(null);
     try {
-      const before = personalRecords((data?.workouts ?? []).filter(w => w.client_id === clientId));
-      await createWorkout({ client_id: clientId, created_by: me.id, date, title: title.trim() || tx('Trénink'), note: note.trim(), exercises });
-      achievements.check();
-      const prs = exercises.filter(e => e.weight > 0 && (!before[e.name] || e.weight > before[e.name].weight)).map(e => e.name);
-      flashNext(prs.length ? tx('Trénink uložen ✓ Nový rekord: {p0}!', { p0: prs.join(', ') }) : tx('Trénink uložen ✓'));
+      if (mode === 'template') {
+        if (!d.title.trim()) { setErr(tx('Pojmenuj šablonu.')); setSaving(false); return; }
+        await saveTemplate({ id: templateId ?? undefined, name: d.title, exercises, rest_sec: d.restSec });
+        flashNext(tx('Šablona uložená ✓'));
+        router.back(); return;
+      }
+      const minutes = Math.round((nowMs() - d.startedAt) / 60000);
+      const duration = live && d.groups.some(g => g.sets.some(s => s.done)) && minutes >= 1 && minutes <= 600 ? minutes : null;
+      const before = personalRecords(mine.filter(w => w.id !== editId));
+      if (mode === 'edit' && editId) {
+        await updateWorkout(editId, { date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, duration });
+      } else {
+        await createWorkout({ client_id: d.clientId, created_by: meId, date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, ...(duration ? { duration_min: duration } : {}) });
+        if (d.templateId) touchTemplate(d.templateId).catch(() => {});
+        await clearDraft(meId);
+      }
+      onSaved();
+      const prs = groups.filter(g => { const top = Math.max(...g.sets.map(s => s.weight)); return top > 0 && (!before[g.name] || top > before[g.name].weight); }).map(g => g.name);
+      flashNext(mode === 'edit' ? tx('Trénink upraven ✓') : prs.length ? tx('Trénink uložen ✓ Nový rekord: {p0}!', { p0: prs.join(', ') }) : tx('Trénink uložen ✓'));
       router.back();
     } catch (e) {
-      setError(tx('Neuloženo: {p0}', { p0: errorText(e) }));
+      setErr(tx('Neuloženo: {p0}', { p0: errorText(e) }));
       setSaving(false);
     }
   }
 
-  if (loadError) return <Screen edges={['bottom']}><ErrorBox error={loadError} onRetry={reload} /></Screen>;
-  if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
-  if (trainer && data.clients.length === 0) return <Screen edges={['bottom']}><Empty>{tx('Zatím nemáš žádné klienty.')}</Empty></Screen>;
+  async function saveAsTemplate() {
+    const groups = collect(true);
+    if (typeof groups === 'string') { setErr(groups); return; }
+    try {
+      await saveTemplate({ name: d.title.trim() || tx('Trénink'), exercises: toRows(groups), rest_sec: d.restSec });
+      setInfo(tx('Uloženo jako šablona „{name}“ – najdeš ji v Tréninky → Šablony.', { name: d.title.trim() || tx('Trénink') }));
+    } catch (e) { setErr(errorText(e)); }
+  }
 
-  const count = list.length + (entry.name.trim() ? 1 : 0);
+  async function discard() {
+    if (!armDiscard) { setArmDiscard(true); return; }
+    await clearDraft(meId);
+    router.back();
+  }
+
+  const doneSets = d.groups.reduce((a, g) => a + g.sets.filter(s => s.done).length, 0);
+  const title = mode === 'template' ? (templateId ? tx('UPRAVIT ŠABLONU') : tx('NOVÁ ŠABLONA')) : mode === 'edit' ? tx('UPRAVIT TRÉNINK') : tx('TRÉNINK');
+  const footerTitle = mode === 'template' ? tx('Uložit šablonu') : mode === 'edit' ? tx('Uložit změny')
+    : doneSets ? tx('Dokončit trénink ({n})', { n: tn(doneSets, 'série|série|sérií') }) : tx('Uložit trénink');
 
   return (
-    <Screen
-      edges={['bottom']}
-      footer={<>
-        {error ? <Flash text={error} kind="bad" /> : null}
-        <Button kind="primary" block loading={saving} onPress={save}
-          title={saving ? tx('Ukládám…') : count ? tx('Uložit trénink ({n})', { n: tn(count, 'cvik|cviky|cviků') }) : tx('Uložit trénink')} />
+    <Screen edges={['bottom']} footer={<>
+      {live && restEnd ? <RestBar end={restEnd} onAdd={() => setRestEnd(e => (e ?? nowMs()) + 15000)} onSkip={() => setRestEnd(null)} /> : null}
+      {err ? <Flash text={err} kind="bad" /> : null}
+      <Button kind="primary" block loading={saving} onPress={finish} title={saving ? tx('Ukládám…') : footerTitle} />
+    </>}>
+      <Stack.Screen options={{ title }} />
+      <Flash text={info} kind="ok" />
+
+      {mode === 'template' ? (
+        <Field label={tx('Název šablony')} value={d.title} onChangeText={t => patch(x => ({ ...x, title: t }))} placeholder={tx('např. Nohy')} maxLength={60} />
+      ) : <>
+        {trainer && mode === 'workout' && (
+          <Chips label={tx('Klient')} options={clients.map(c => ({ value: c.id, label: c.name }))} value={d.clientId} onChange={v => patch(x => ({ ...x, clientId: v }))} />
+        )}
+        <Chips label={tx('Kdy')}
+          options={[...new Set([...[0, -1, -2, -3, -4, -5, -6].map(n => dayOffset(n)), d.date])].map(iso => ({
+            value: iso, label: iso === dayOffset(0) ? tx('Dnes') : iso === dayOffset(-1) ? tx('Včera') : `${dayName(iso)} ${fmtShort(iso)}`,
+          }))}
+          value={d.date} onChange={v => patch(x => ({ ...x, date: v }))} />
+        <Field label={tx('Název tréninku')} value={d.title} onChangeText={t => patch(x => ({ ...x, title: t }))} placeholder={tx('např. Nohy')} maxLength={80} />
       </>}
-    >
-      {trainer && (
-        <Chips label={tx('Klient')} options={data.clients.map(c => ({ value: c.id, label: c.name }))} value={clientId} onChange={setClientId} />
+      {mode !== 'edit' && (
+        <Chips label={tx('Pauza mezi sériemi')} options={REST.map(s => ({ value: s, label: s < 120 ? `${s} s` : `${s / 60} min` }))}
+          value={d.restSec} onChange={v => patch(x => ({ ...x, restSec: v }))} />
       )}
-      <Chips
-        label={tx('Kdy')}
-        options={[0, -1, -2, -3, -4, -5, -6].map(d => {
-          const iso = dayOffset(d);
-          return { value: iso, label: d === 0 ? tx('Dnes') : d === -1 ? tx('Včera') : `${dayName(iso)} ${fmtShort(iso)}` };
-        })}
-        value={date}
-        onChange={setDate}
-      />
-      <Field label={tx('Název tréninku')} value={title} onChangeText={setTitle} placeholder={tx('např. Nohy')} />
+      {live && <Elapsed since={d.startedAt} show={doneSets > 0} />}
 
-      <H2>{tx('Cvik')}</H2>
-      <TextInput style={ui.input} value={entry.name} onChangeText={t => set({ name: t })}
-        placeholder={tx('Název cviku')} placeholderTextColor="#8A8D91" selectionColor={colors.accent} returnKeyType="next" />
-      <View style={{ height: 8 }} />
-      <Chips options={suggestions.map(n => ({ value: n, label: n }))} value={entry.name || null} onChange={n => set({ name: n })} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Num label={tx('Série@cvik')} value={entry.sets} onChange={t => set({ sets: t })} placeholder="3" />
-        <Num label={tx('Opak.')} value={entry.reps} onChange={t => set({ reps: t })} placeholder="10" />
-        <Num label={u('kg')} value={entry.weight} onChange={t => set({ weight: t })} placeholder="0" decimal />
-      </View>
-      <Button title={tx('+ Přidat cvik')} onPress={add} block style={{ marginTop: 10 }} />
-
-      <H2>{tx('Zapsané cviky')}{list.length ? ` · ${list.length}` : ''}</H2>
-      {list.length === 0 && <Empty>{tx('Zatím nic. Vyplň cvik nahoře a dej Přidat.')}</Empty>}
-      {list.map((x, i) => (
-        <Row key={`${x.name}-${i}`} style={{ borderTopWidth: 1, borderColor: colors.line, paddingVertical: 8 }}>
-          <Pressable onPress={() => edit(i)} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={tx('Upravit {name}', { name: x.name })}>
-            <P bold>{x.name}</P>
-            <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>
-              {x.sets}×{x.reps}{x.weight ? tx(' · {p0} kg', { p0: fmtNum(x.weight) }) : ''}
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setList(l => l.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel={tx('Odebrat {name}', { name: x.name })}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm }}>
-            <Ionicons name="close" size={22} color={colors.ink} />
-          </Pressable>
-        </Row>
+      {d.groups.map((g, gi) => (
+        <ExerciseCard key={`${g.name}-${gi}`} g={g} mode={mode} e1={e1[g.name]} last={mode === 'edit' ? null : lastSets(mine, g.name, editId)}
+          onChange={ng => setGroup(gi, ng)} onDone={si => toggleDone(gi, si)} />
       ))}
-      {list.length > 0 && <ListEnd />}
-      {list.length > 0 && <P muted small>{tx('Klepnutím na cvik ho upravíš.')}</P>}
 
-      <View style={{ height: 14 }} />
-      <Field label={tx('Poznámka')} value={note} onChangeText={setNote} multiline placeholder={tx('Jak se trénink cítil, co příště změnit…')} />
-      <P muted small>{tx('Váhu zadávej v kg, u cviků s vlastní vahou nech 0.')}</P>
+      {adding ? (
+        <View style={{ ...card, padding: 12, marginBottom: 12, gap: 8 }}>
+          <H2>{tx('Přidat cvik')}</H2>
+          <TextInput style={ui.input} value={newName} onChangeText={setNewName} placeholder={tx('Název cviku')} placeholderTextColor="#8A8D91"
+            selectionColor={colors.accent} returnKeyType="done" onSubmitEditing={() => addExercise(newName)} accessibilityLabel={tx('Název cviku')} />
+          <Chips options={suggestions.filter(n => !newName || n.toLowerCase().includes(newName.trim().toLowerCase())).slice(0, 18).map(n => ({ value: n, label: n }))}
+            value={null} onChange={n => addExercise(n)} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button kind="primary" title={tx('Přidat')} onPress={() => addExercise(newName)} style={{ flex: 1 }} />
+            {d.groups.length > 0 && <Button title={tx('Zrušit')} onPress={() => { setAdding(false); setNewName(''); }} />}
+          </View>
+        </View>
+      ) : (
+        <Button block title={tx('+ Přidat cvik')} onPress={() => setAdding(true)} style={{ marginBottom: 12 }} />
+      )}
+
+      {mode !== 'template' && (
+        <Field label={tx('Poznámka')} value={d.note} onChangeText={t => patch(x => ({ ...x, note: t }))} multiline placeholder={tx('Jak se trénink cítil, co příště změnit…')} />
+      )}
+      {live && <P muted small>{tx('Odškrtni sérii ✓, až ji odcvičíš – spustí se pauza. Když nic neodškrtneš, uloží se všechny vyplněné série (zpětný zápis).')}</P>}
+      {mode !== 'template' && d.groups.length > 0 && (
+        <Button small title={tx('Uložit jako šablonu')} onPress={saveAsTemplate} style={{ alignSelf: 'flex-start', marginTop: 10 }} />
+      )}
+      {live && d.groups.length > 0 && (
+        <Button small kind="bad" title={armDiscard ? tx('Opravdu zahodit?') : tx('Zahodit trénink')} onPress={discard} style={{ alignSelf: 'flex-start', marginTop: 10 }} />
+      )}
     </Screen>
   );
 }
 
-function Num({ label, value, onChange, placeholder, decimal }: {
-  label: string; value: string; onChange: (t: string) => void; placeholder: string; decimal?: boolean;
+function ExerciseCard({ g, mode, e1, last, onChange, onDone }: {
+  g: DraftGroup; mode: Mode; e1?: number; last: { reps: number; weight: number }[] | null; onChange: (g: DraftGroup | null) => void; onDone: (si: number) => void;
 }) {
+  const [armed, setArmed] = useState(false);
+  const setSet = (si: number, patch: Partial<DraftGroup['sets'][number]>) => onChange({ ...g, sets: g.sets.map((s, i) => (i === si ? { ...s, ...patch } : s)) });
+  const addSet = () => { const l = g.sets[g.sets.length - 1]; onChange({ ...g, sets: [...g.sets, { reps: l?.reps ?? '', weight: l?.weight ?? '', done: false }] }); };
+  const showDone = mode !== 'template';
   return (
-    <View style={{ flex: 1 }}>
-      <Text style={ui.label}>{label}</Text>
-      <TextInput style={[ui.input, { fontFamily: fonts.display, fontSize: 22, textAlign: 'center' }]} value={value} onChangeText={onChange}
-        placeholder={placeholder} placeholderTextColor="#8A8D91" selectionColor={colors.accent}
-        keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />
+    <View style={{ ...card, padding: 12, marginBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{g.name}</Text>
+        <Pressable onPress={() => (armed ? onChange(null) : setArmed(true))} accessibilityRole="button" accessibilityLabel={tx('Odebrat {name}', { name: g.name })}
+          style={{ height: 36, minWidth: 36, paddingHorizontal: armed ? 10 : 0, borderRadius: radius.sm, borderWidth: 1, borderColor: armed ? colors.bad : colors.lineStrong, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 }}>
+          <Ionicons name="trash-outline" size={18} color={armed ? colors.bad : colors.ink} />
+          {armed && <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.bad }}>{tx('Odebrat?')}</Text>}
+        </Pressable>
+      </View>
+      {(last || e1) && (
+        <P small muted style={{ marginTop: 2 }}>
+          {[last ? tx('Minule: {s}', { s: setsText(last, u('kg')) }) : null, e1 ? tx('max ≈ {n} kg', { n: fmtNum(e1) }) : null].filter(Boolean).join(' · ')}
+        </P>
+      )}
+      <View style={{ flexDirection: 'row', marginTop: 8, marginBottom: 2 }}>
+        <Text style={[ui.label, { width: 28 }]}>#</Text>
+        <Text style={[ui.label, { flex: 1, textAlign: 'center' }]}>{u('kg')}</Text>
+        <Text style={[ui.label, { flex: 1, textAlign: 'center' }]}>{tx('Opak.')}</Text>
+        <View style={{ width: showDone ? 92 : 44 }} />
+      </View>
+      {g.sets.map((s, si) => (
+        <View key={si} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, opacity: s.done ? 0.75 : 1 }}>
+          <Text style={{ width: 22, fontFamily: fonts.displayBold, fontSize: 18, color: colors.muted }}>{si + 1}</Text>
+          <TextInput style={[ui.input, { flex: 1, minWidth: 0, width: 0, paddingHorizontal: 4, textAlign: 'center', fontFamily: fonts.display, fontSize: 20, paddingVertical: 6 }, s.done && { backgroundColor: colors.accentSoft }]}
+            value={s.weight} onChangeText={t => setSet(si, { weight: t })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#8A8D91"
+            selectionColor={colors.accent} accessibilityLabel={tx('{name}, série {n}, kg', { name: g.name, n: si + 1 })} />
+          <TextInput style={[ui.input, { flex: 1, minWidth: 0, width: 0, paddingHorizontal: 4, textAlign: 'center', fontFamily: fonts.display, fontSize: 20, paddingVertical: 6 }, s.done && { backgroundColor: colors.accentSoft }]}
+            value={s.reps} onChangeText={t => setSet(si, { reps: t })} keyboardType="number-pad" placeholder="10" placeholderTextColor="#8A8D91"
+            selectionColor={colors.accent} accessibilityLabel={tx('{name}, série {n}, opakování', { name: g.name, n: si + 1 })} />
+          {showDone && (
+            <Pressable onPress={() => onDone(si)} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={tx('{name}, série {n} hotová', { name: g.name, n: si + 1 })}
+              style={{ width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: s.done ? colors.accent : 'transparent', borderWidth: 1, borderColor: s.done ? colors.accent : colors.lineStrong }}>
+              <Ionicons name="checkmark" size={24} color={s.done ? '#FFFFFF' : colors.ink} />
+            </Pressable>
+          )}
+          <Pressable onPress={() => onChange(g.sets.length > 1 ? { ...g, sets: g.sets.filter((_, i) => i !== si) } : null)} accessibilityRole="button"
+            accessibilityLabel={tx('Odebrat sérii {n}', { n: si + 1 })} style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="close" size={20} color={colors.muted} />
+          </Pressable>
+        </View>
+      ))}
+      <Button small title={tx('+ Série@cvik')} onPress={addSet} style={{ alignSelf: 'flex-start', marginTop: 2 }} />
+    </View>
+  );
+}
+
+/** Odpočet pauzy dole nad tlačítkem */
+function RestBar({ end, onAdd, onSkip }: { end: number; onAdd: () => void; onSkip: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
+  const left = Math.ceil((end - now) / 1000);
+  const over = left <= 0;
+  useEffect(() => { if (left < -8) onSkip(); }, [left, onSkip]);
+  const mm = Math.floor(Math.max(0, left) / 60); const ss = Math.max(0, left) % 60;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: over ? colors.accent : colors.ink }}>
+      <Ionicons name={over ? 'flash' : 'timer-outline'} size={22} color="#FFFFFF" />
+      <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 20, color: '#FFFFFF' }}>
+        {over ? tx('Pauza skončila – další série 💪') : tx('Pauza {t}', { t: `${mm}:${String(ss).padStart(2, '0')}` })}
+      </Text>
+      {!over && <Pressable onPress={onAdd} accessibilityRole="button" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: '#FFFFFF' }}>
+        <Text style={{ fontFamily: fonts.bodySemi, color: '#FFFFFF' }}>+15 s</Text>
+      </Pressable>}
+      <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel={tx('Přeskočit pauzu')} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="close" size={22} color="#FFFFFF" />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Jak dlouho trénink trvá (ukáže se po první odškrtnuté sérii) */
+function Elapsed({ since, show }: { since: number; show: boolean }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (!show) return null;
+  const m = Math.floor((now - since) / 60000);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+      <Ionicons name="stopwatch-outline" size={18} color={colors.muted} />
+      <P small muted>{tx('Trénuješ {n} min', { n: m })}</P>
     </View>
   );
 }

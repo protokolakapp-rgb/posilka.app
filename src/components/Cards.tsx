@@ -1,12 +1,14 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { colors, fonts } from '@/theme';
 import { conflicts, deleteWorkout, isPast, setSessionStatus, statusInfo } from '@/lib/data';
-import { dayLabel, fmtDate, fmtNum, fmtTime, localDay } from '@/lib/format';
+import { dayLabel, fmtDate, fmtTime, localDay } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile, Session, SessionStatus, Workout } from '@/lib/types';
 import { Badge, Button, Buttons, Card, P, Row, s } from './ui';
 import { tx, u } from '@/lib/i18n';
+import { groupRows, setsText } from '@/lib/workouts';
 
 /**
  * Termín jako řádek seznamu: vlevo velký čas, vpravo kdo, kde a stav.
@@ -122,11 +124,13 @@ export function PendingPanel({ sessions, me, people, all, onChanged }: {
   );
 }
 
-export function WorkoutCard({ workout, people, showClient = false, onDeleted }: {
+export function WorkoutCard({ workout, people, showClient = false, onDeleted, meId }: {
   workout: Workout;
   people: Record<string, Profile>;
   showClient?: boolean;
   onDeleted: () => void;
+  /** s id přihlášeného: tlačítka Opakovat a Upravit (upravit jen co sám zapsal) */
+  meId?: string;
 }) {
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,21 +153,28 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted }: 
       </Row>
       {showClient && <P bold small style={{ marginTop: 2 }}>{people[workout.client_id]?.name ?? '–'}</P>}
       <View style={{ marginTop: 8 }}>
-        {workout.exercises.map((e, i) => (
-          <Row key={i} style={{ paddingVertical: 5, borderTopWidth: 1, borderColor: colors.lineSoft }}>
-            <Text style={[s.p, { fontSize: 15, flex: 1 }]}>{e.name}</Text>
-            <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>
-              {e.sets}×{e.reps}{e.weight ? tx(' · {p0} kg', { p0: fmtNum(e.weight) }) : ''}
+        {groupRows(workout.exercises).map((g, i) => (
+          <Row key={i} style={{ paddingVertical: 5, borderTopWidth: 1, borderColor: colors.lineSoft, alignItems: 'flex-start' }}>
+            <Text style={[s.p, { fontSize: 15, flex: 1 }]}>{g.name}</Text>
+            <Text style={{ fontFamily: fonts.displayBold, fontSize: 17, color: colors.ink, flexShrink: 1, textAlign: 'right', maxWidth: '62%' }}>
+              {setsText(g.sets, u('kg'))}
             </Text>
           </Row>
         ))}
       </View>
+      {workout.duration_min ? <P small muted style={{ marginTop: 4 }}>{tx('Trvání {n} min', { n: workout.duration_min })}</P> : null}
       {workout.note ? <P small style={{ marginTop: 8 }}>„{workout.note}“</P> : null}
       {error && <P small bold style={{ color: colors.bad, marginTop: 4 }}>{error}</P>}
       <Row style={{ marginTop: 8 }}>
-        <P muted small>Zapsal/a: {people[workout.created_by]?.name ?? '–'}</P>
+        <P muted small>{tx('Zapsal/a: {name}', { name: people[workout.created_by]?.name ?? '–' })}</P>
         <Button small kind="bad" title={armed ? tx('Opravdu smazat?') : tx('Smazat')} loading={busy} onPress={remove} />
       </Row>
+      {meId && (
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <Button small title={tx('Opakovat')} onPress={() => router.push({ pathname: '/workout-new', params: { repeat: workout.id } })} />
+          {workout.created_by === meId && <Button small title={tx('Upravit')} onPress={() => router.push({ pathname: '/workout-new', params: { edit: workout.id } })} />}
+        </View>
+      )}
     </Card>
   );
 }
