@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.34 – vzhled Sportovní deník Pro** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.35 – rostoucí postava** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,17 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Rostoucí postava (v0.35, bez nového APK)
+Modul Gamifikace. Rozhodnutí Nezmy (9.–10. 12. 2026): postava roste se **skutečným tréninkem**, **forma** při neaktivitě opadá, nikdy podle váhy; nový styl „sportovní plakát“ (ostré tvary, tvrdé stíny, bez obrysů).
+- [x] **Nová kresba** všech 70 předmětů (6 pletí, 8 účesů, 10 barev vlasů, 4 vousy, 14 oblečení, 13 doplňků, 14 pozadí) – koupené a odemčené předměty zůstávají
+- [x] Postava od pasu nahoru s pažemi; **5 stupňů těla**: Začátek → Rozjezd (15 tréninků nebo 15 t) → Sportovec (50 / 75 t) → Atlet (120 / 250 t) → Legenda (250 / 600 t); rozhoduje vyšší z obou, tělo nikdy neubude
+- [x] Oblečení se tělu přizpůsobí samo (ořez podle trupu a paží); od stupně 3 se rýsuje hrudník, od 4 břicho
+- [x] **Forma** podle tréninků za posledních 14 dní: V plné formě (5+ – záblesky, úsměv), Normál (1–4), Po pauze (0 – zašedlé pozadí, přivřené oči, „z z“); první trénink ji vrátí
+- [x] Moje postava: karta **Tělo** se stupněm, kolik chybí do dalšího (tréninky i tuny) a stav formy s radou
+- [x] Ve feedu, komentářích a zprávách výřez hlavy a ramen, velká postava na profilu a v Moje postava
+- [x] Ostatní vidí tvůj stupeň a formu jen se stejným soukromím jako úroveň (jinak neutrální postava); počítá databáze
+- [ ] Animace při postupu na vyšší stupeň, sdílení postavy do feedu, další účesy a oblečení
 
 ### Postava a železo (v0.28, bez nového APK) – fáze 6 plánu
 Modul Gamifikace. Rozhodnutí Nezmy: plochý kreslený styl, měna **železo** za XP, postava místo iniciál, když není fotka.

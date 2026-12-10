@@ -7,17 +7,51 @@ import { Button, Chips, Empty, ErrorBox, Flash, Loading, P, Screen } from '@/com
 import { useMe } from '@/lib/auth';
 import {
   buyCosmetic, cosmetics, DEFAULT_LOOK, ironText, itemName, myWallet, setAvatarLook, SLOTS,
-  type Cosmetic, type Look, type Slot, type Wallet,
+  STAGE_TONNAGE, STAGE_WORKOUTS, type Body, type Cosmetic, type Look, type Slot, type Wallet,
 } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { branch, NODES } from '@/lib/skills';
 import { flashNext } from '@/lib/flash';
-import { tx } from '@/lib/i18n';
+import { fmtNum } from '@/lib/format';
+import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
 
 const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
+const HEAD_SLOTS: Slot[] = ['skin', 'hair', 'hair_color', 'beard'];
+
+/** Tělo roste se skutečným tréninkem, forma podle posledních 14 dní (20261210170000_avatar_growth.sql) */
+export function stageName(n: number) {
+  return [tx('Začátek'), tx('Rozjezd'), tx('Sportovec'), tx('Atlet'), tx('Legenda')][Math.max(0, Math.min(4, n - 1))];
+}
+function BodyPanel({ b }: { b: Body }) {
+  const next = b.stage < 5 ? b.stage : null;   // index dalšího stupně v prazích
+  const form = b.workouts === 0 ? tx('Tělo roste se skutečným tréninkem – zapiš první a začne to.')
+    : b.form === 'fire' ? tx('V plné formě 🔥 – {n} za posledních 14 dní.', { n: tn(b.recent, '{n} trénink|{n} tréninky|{n} tréninků') })
+    : b.form === 'rest' ? tx('Po pauze – za 14 dní žádný trénink. Stačí jeden a forma se vrátí.')
+    : tx('Forma: normál. Na plnou formu potřebuješ 5 tréninků za 14 dní (máš {n}).', { n: b.recent });
+  return (
+    <View style={{ ...card, padding: 12, marginBottom: 12, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Ionicons name="body" size={18} color={colors.ink} />
+        <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>
+          {tx('Tělo: stupeň {n} · {name}', { n: b.stage, name: stageName(b.stage) })}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={tx('Stupeň {n} z 5', { n: b.stage })}>
+        {[1, 2, 3, 4, 5].map(i => <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i <= b.stage ? colors.accent : colors.line }} />)}
+      </View>
+      {next !== null ? (
+        <P small>{tx('Další stupeň ({name}): {w} nebo {t} t zvednuto celkem. Teď máš {mw} a {mt} t.', {
+          name: stageName(b.stage + 1), w: tn(STAGE_WORKOUTS[next], '{n} trénink|{n} tréninky|{n} tréninků'),
+          t: fmtNum(STAGE_TONNAGE[next] / 1000), mw: tn(b.workouts, '{n} trénink|{n} tréninky|{n} tréninků'), mt: fmtNum(Math.floor(b.tonnage / 100) / 10),
+        })}</P>
+      ) : <P small>{tx('Nejvyšší stupeň – tělo už nikdy neubude.')}</P>}
+      <P small muted>{form}</P>
+    </View>
+  );
+}
 
 /** Moje postava: vzhled po částech, předměty zdarma / za železo / od úrovně, uložení */
 export default function AvatarScreen() {
@@ -71,7 +105,7 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
         : <Button kind="primary" block title={tx('Uložit postavu')} onPress={() => save()} loading={busy === 'save'} />
     }>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 12 }}>
-        <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={look} size={140} /></View>
+        <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={look} stage={wallet.body?.stage} form={wallet.body?.form} size={140} /></View>
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="barbell" size={22} color={colors.ink} />
@@ -81,6 +115,7 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
           <P small muted>{tx('Za každých 10 XP dostaneš 1 železo. Utrácíš ho jen za vzhled – za peníze nic.')}</P>
         </View>
       </View>
+      {wallet.body && <BodyPanel b={wallet.body} />}
       {me.avatar_path ? <P small muted style={{ marginBottom: 8 }}>{tx('Máš fotku profilu – ostatní uvidí ji. Postava se ukáže, když fotku odebereš.')}</P> : null}
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
@@ -97,7 +132,7 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
               accessibilityLabel={`${itemName(c.key)}, ${mine ? tx('máš') : tree ? tx('ze stromu dovedností') : locked ? tx('od úrovně {n}', { n: c.min_level }) : ironText(c.price)}`}
               style={{ width: '31.5%', borderWidth: picked ? 3 : 2, borderColor: picked ? colors.accent : colors.ink, padding: picked ? 3 : 4, alignItems: 'center',
                 backgroundColor: picked ? colors.surface2 : 'transparent' }}>
-              <View style={{ opacity: mine ? 1 : 0.55 }}><AvatarSvg look={{ ...look, [slot]: c.key }} size={84} /></View>
+              <View style={{ opacity: mine ? 1 : 0.55 }}><AvatarSvg look={{ ...look, [slot]: c.key }} stage={wallet.body?.stage} form={wallet.body?.form} crop={HEAD_SLOTS.includes(slot)} size={84} /></View>
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.ink, marginTop: 3, textAlign: 'center' }} numberOfLines={1}>{itemName(c.key)}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                 {!mine && tree && <Ionicons name="git-branch" size={12} color={colors.ink} />}
