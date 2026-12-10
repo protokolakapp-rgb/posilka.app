@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { AvatarStrip } from '@/components/AvatarStrip';
 import { SkillStrip } from '@/components/Skills';
+import { StageUp } from '@/components/StageUp';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
@@ -294,6 +295,7 @@ function ClientHome({ me }: { me: Profile }) {
 
           {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
           {data.xp && <AvatarStrip />}
+          {data.xp && <StageUp />}
           {data.xp && <SkillStrip />}
           {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
           <QuestsCard quests={data.quests} now={data.loadedAt} />

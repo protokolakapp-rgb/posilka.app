@@ -2,20 +2,22 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { AvatarSvg } from '@/components/Avatar';
 import { BadgeIcon } from '@/components/Badges';
 import { IconBtn } from '@/components/Social';
 import { TitleTag } from '@/components/Titles';
 import { PersonAvatar, PhotoGrid } from '@/components/Media';
 import { Button, Card, Chips, Field, Flash, P } from '@/components/ui';
 import { achName, isKnown, isSpecial, specialTier, tierStyle } from '@/lib/achievements';
+import { stageName } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
-import { deletePost, reactPost, REACTIONS, reportContent, saveRecipe, shareSuggestion, type Post, type ReactionKey, type RecipeRef, type WorkoutRef } from '@/lib/feed';
+import { deletePost, reactPost, REACTIONS, reportContent, saveRecipe, shareSuggestion, type AvatarRef, type Post, type ReactionKey, type RecipeRef, type WorkoutRef } from '@/lib/feed';
 import { getLocal, setLocal } from '@/lib/local';
 import { dayLabel, fmtNum, fmtTime, localDay } from '@/lib/format';
 import { tn, tx, u } from '@/lib/i18n';
 import { reportReasons, type ReportReason } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
-import { card, colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 /** Klíč příspěvku pro seznam: po obnovení feedu se karta překreslí s novými počty */
 export const postKey = (p: Post) => `${p.id}:${p.my_reaction}:${JSON.stringify(p.reactions)}:${p.comments}:${p.hidden}`;
@@ -77,6 +79,18 @@ export function RecipeBox({ r, detail, postId, mine }: { r: Partial<RecipeRef>; 
           ? <P small bold style={{ marginTop: 6 }}>{tx('Uloženo do tvých uložených jídel ✓')}</P>
           : <Button small kind="primary" title={tx('Uložit k sobě')} loading={state === 'busy'} onPress={save} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
       )}
+    </View>
+  );
+}
+
+/** Sdílená postava: velký obrázek + stupeň */
+export function AvatarBox({ a }: { a: AvatarRef }) {
+  return (
+    <View style={{ marginTop: 8, alignItems: 'center', gap: 6 }}>
+      <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={a.look} stage={a.stage} form={a.form} size={200} /></View>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, color: colors.ink, textTransform: 'uppercase' }}>
+        {tx('Stupeň {n} · {name}', { n: a.stage, name: stageName(a.stage) })}
+      </Text>
     </View>
   );
 }
@@ -160,6 +174,7 @@ export function PostCard({ post: initial, detail, onRemoved }: { post: Post; det
       {post.kind === 'workout' && <WorkoutBox w={post.ref} />}
       {post.kind === 'badge' && <BadgeBox b={post.ref} />}
       {post.kind === 'recipe' && <RecipeBox r={post.ref} detail={detail} postId={post.id} mine={post.mine} />}
+      {post.kind === 'avatar' && post.ref.look && <AvatarBox a={post.ref as AvatarRef} />}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, gap: 8, flexWrap: 'wrap' }}>
         <Reactions post={post} onChanged={setPost} />

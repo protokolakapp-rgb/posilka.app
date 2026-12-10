@@ -25,7 +25,7 @@ export type RecipeRef = {
 
 export type Post = {
   id: string; author_id: string; nick: string; name: string; avatar: string | null; photos: string[]; title?: string | null;
-  kind: 'text' | 'workout' | 'badge' | 'recipe'; body: string | null; ref: Partial<WorkoutRef & BadgeRef & RecipeRef>;
+  kind: 'text' | 'workout' | 'badge' | 'recipe' | 'avatar'; body: string | null; ref: Partial<WorkoutRef & BadgeRef & RecipeRef & AvatarRef>;
   visibility: 'friends' | 'public' | 'group'; created_at: string; edited_at: string | null;
   /** příspěvek ve skupině */
   group_id?: string | null; group_name?: string | null;
@@ -53,6 +53,9 @@ export const getFeed = (scope: 'friends' | 'public', before?: string | null) =>
   rpc<Post[]>('feed', { p_scope: scope, p_before: before ?? null, p_limit: 20 });
 export const userPosts = (id: string) => rpc<Post[]>('user_posts', { p_user: id });
 export const getPost = (id: string) => rpc<Post>('get_post', { p_id: id });
+/** Snímek postavy v příspěvku (20261210210000_avatar_posts.sql) */
+export type AvatarRef = { look: import('./avatar').Look; stage: number; form: 'fire' | 'normal' | 'rest' };
+
 export const createPost = (p: { kind: Post['kind']; body: string; workoutId?: string | null; badge?: string | null; mealId?: string | null; groupId?: string | null; visibility: Post['visibility']; photos?: string[] }) =>
   rpc<string>('create_post', { p_kind: p.kind, p_body: p.body, p_workout: p.workoutId ?? null, p_badge: p.badge ?? null, p_visibility: p.visibility, p_photos: p.photos ?? [], p_meal: p.mealId ?? null, p_group: p.groupId ?? null });
 /** Uložit si recept z příspěvku do svých uložených jídel */

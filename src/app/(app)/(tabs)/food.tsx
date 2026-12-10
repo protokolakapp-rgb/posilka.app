@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { needsLine } from '@/components/Needs';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
+import { WeekFood } from '@/components/WeekFood';
 import { Button, Buttons, Card, Flash, H1, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getBody, useLoad } from '@/lib/data';
@@ -77,6 +78,7 @@ export default function Food() {
       <NutritionDay key={`${date}-${version}`} clientId={me.id} me={me} date={date} editable
         onGoals={canSetGoals ? () => router.push({ pathname: '/nutrition-goals', params: { client: me.id } }) : undefined}
         onBody={openBody} />
+      <WeekFood clientId={me.id} date={date} goals={goals} onPick={setDate} />
     </Screen>
   );
 }

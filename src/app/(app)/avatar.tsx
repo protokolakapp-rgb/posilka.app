@@ -7,7 +7,7 @@ import { Button, Chips, Empty, ErrorBox, Flash, Loading, P, Screen } from '@/com
 import { useMe } from '@/lib/auth';
 import {
   buyCosmetic, cosmetics, DEFAULT_LOOK, ironText, itemName, myWallet, setAvatarLook, SLOTS,
-  STAGE_TONNAGE, STAGE_WORKOUTS, type Body, type Cosmetic, type Look, type Slot, type Wallet,
+  stageName, STAGE_TONNAGE, STAGE_WORKOUTS, type Body, type Cosmetic, type Look, type Slot, type Wallet,
 } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { branch, NODES } from '@/lib/skills';
@@ -22,9 +22,6 @@ const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
 const HEAD_SLOTS: Slot[] = ['skin', 'hair', 'hair_color', 'beard'];
 
 /** Tělo roste se skutečným tréninkem, forma podle posledních 14 dní (20261210170000_avatar_growth.sql) */
-export function stageName(n: number) {
-  return [tx('Začátek'), tx('Rozjezd'), tx('Sportovec'), tx('Atlet'), tx('Legenda')][Math.max(0, Math.min(4, n - 1))];
-}
 function BodyPanel({ b }: { b: Body }) {
   const next = b.stage < 5 ? b.stage : null;   // index dalšího stupně v prazích
   const form = b.workouts === 0 ? tx('Tělo roste se skutečným tréninkem – zapiš první a začne to.')
@@ -67,6 +64,7 @@ export default function AvatarScreen() {
 }
 
 function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] }) {
+  const { on } = useModules();
   const me = useMe();
   const [wallet, setWallet] = useState(initial);
   const [look, setLook] = useState<Look>({ ...DEFAULT_LOOK, ...(initial.look ?? {}) });
@@ -116,6 +114,9 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
         </View>
       </View>
       {wallet.body && <BodyPanel b={wallet.body} />}
+      {on.social && wallet.look && (
+        <Button small title={tx('Sdílet postavu s přáteli')} onPress={() => router.push({ pathname: '/post-new', params: { avatar: '1' } })} style={{ alignSelf: 'flex-start', marginBottom: 12 }} />
+      )}
       {me.avatar_path ? <P small muted style={{ marginBottom: 8 }}>{tx('Máš fotku profilu – ostatní uvidí ji. Postava se ukáže, když fotku odebereš.')}</P> : null}
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
