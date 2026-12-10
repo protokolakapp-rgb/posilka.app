@@ -204,7 +204,7 @@ export default function Chat() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
             <TextInput value={text} onChangeText={setText} placeholder={tx('Zpráva…')} placeholderTextColor={colors.muted}
               multiline maxLength={2000} accessibilityLabel={tx('Zpráva')}
-              style={{ flex: 1, minHeight: 44, maxHeight: 130, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: colors.inverse,
+              style={{ flex: 1, minHeight: 44, maxHeight: 130, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: colors.surface,
                 paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.body, fontSize: 16, color: colors.ink }} />
             <IconBtn icon="send" label={tx('Odeslat')} primary onPress={send} disabled={!text.trim()} />
           </View>

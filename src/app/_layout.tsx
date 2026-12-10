@@ -25,7 +25,8 @@ import { saveMyLang } from '@/lib/data';
 import { useStartupUpdate, versionLabel } from '@/lib/updates';
 import { reportError } from '@/crashlog';
 import type { ErrorBoundaryProps } from 'expo-router';
-import { colors, fonts, setCyrillicFonts } from '@/theme';
+import { colors, fonts, isDark, setCyrillicFonts, setDarkColors } from '@/theme';
+import { loadTheme, onThemeChange, type Theme } from '@/lib/appearance';
 import { rebuildStyles } from '@/components/ui';
 import { getLang, loadLang, onLangChange, tx, type Lang } from '@/lib/i18n';
 import { ModulesProvider } from '@/lib/modules';
@@ -38,27 +39,31 @@ export default function RootLayout() {
     Roboto_400Regular, Roboto_500Medium, Roboto_600SemiBold,
     RobotoCondensed_600SemiBold, RobotoCondensed_700Bold, RobotoCondensed_800ExtraBold,
   });
-  // jazyk: uložený, jinak podle telefonu; změna jazyka překreslí celou aplikaci (key)
+  // jazyk (uložený, jinak podle telefonu) a vzhled (světlý / tmavý); změna kteréhokoli překreslí celou aplikaci (key)
   const [lang, setLangState] = useState<Lang | null>(null);
+  const [theme, setThemeState] = useState<Theme | null>(null);
   useEffect(() => {
-    const apply = (l: Lang) => { setCyrillicFonts(l === 'uk' || l === 'ru'); rebuildStyles(); setLangState(l); };
-    loadLang().then(apply, () => apply(getLang()));
-    return onLangChange(apply);
-  }, []);
-
-  useEffect(() => {
-    // pozadí pod aplikací (při přechodech a otáčení) ve světlé barvě návrhu C
-    SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+    const applyLang = (l: Lang) => { setCyrillicFonts(l === 'uk' || l === 'ru'); rebuildStyles(); setLangState(l); };
+    const applyTheme = (t: Theme) => {
+      setDarkColors(t === 'dark'); rebuildStyles(); setThemeState(t);
+      // pozadí pod aplikací (při přechodech a otáčení)
+      SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+    };
+    // vzhled dřív než jazyk, ať se první obrazovka nevykreslí ve špatných barvách
+    loadTheme().then(applyTheme, () => applyTheme('light'))
+      .then(() => loadLang()).then(applyLang, () => applyLang(getLang()));
+    const off1 = onLangChange(applyLang); const off2 = onThemeChange(applyTheme);
+    return () => { off1(); off2(); };
   }, []);
 
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={isDark() ? 'light' : 'dark'} />
         {/* bez písem by se na chvíli ukázalo systémové; při chybě načtení jede aplikace dál se systémovým */}
         <ModulesProvider>
           <AdminProvider>
-            {(fontsLoaded || fontError) && lang ? <Gate key={lang} /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
+            {(fontsLoaded || fontError) && lang && theme ? <Gate key={`${lang}-${theme}`} /> : <View style={{ flex: 1, backgroundColor: colors.bg }} />}
           </AdminProvider>
         </ModulesProvider>
       </AuthProvider>

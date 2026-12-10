@@ -73,7 +73,7 @@ export function FriendQr({ code, nick }: { code: string; nick: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 8 }}>
       <View style={{ ...card, padding: 12 }}>
-        <QRCode value={friendQrValue(code)} size={180} color={colors.ink} backgroundColor={colors.inverse} />
+        <QRCode value={friendQrValue(code)} size={180} color="#15171A" backgroundColor="#FFFFFF" />
       </View>
       <Text style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: 5, color: colors.ink }}>{code}</Text>
       <Button title={tx('Pozvat přítele')} onPress={() => sharePerson(nick, code)} />

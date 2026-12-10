@@ -233,7 +233,7 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
       {adding ? (
         <View style={{ ...card, padding: 12, marginBottom: 12, gap: 8 }}>
           <H2>{tx('Přidat cvik')}</H2>
-          <TextInput style={ui.input} value={newName} onChangeText={setNewName} placeholder={tx('Název cviku')} placeholderTextColor="#8A8D91"
+          <TextInput style={ui.input} value={newName} onChangeText={setNewName} placeholder={tx('Název cviku')} placeholderTextColor={colors.faint}
             selectionColor={colors.accent} returnKeyType="done" onSubmitEditing={() => addExercise(newName)} accessibilityLabel={tx('Název cviku')} />
           <Chips options={suggestions.filter(n => !newName || n.toLowerCase().includes(newName.trim().toLowerCase())).slice(0, 18).map(n => ({ value: n, label: n }))}
             value={null} onChange={n => addExercise(n)} />
@@ -292,10 +292,10 @@ function ExerciseCard({ g, mode, e1, last, onChange, onDone }: {
         <View key={si} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, opacity: s.done ? 0.75 : 1 }}>
           <Text style={{ width: 22, fontFamily: fonts.displayBold, fontSize: 18, color: colors.muted }}>{si + 1}</Text>
           <TextInput style={[ui.input, { flex: 1, minWidth: 0, width: 0, paddingHorizontal: 4, textAlign: 'center', fontFamily: fonts.display, fontSize: 20, paddingVertical: 6 }, s.done && { backgroundColor: colors.accentSoft }]}
-            value={s.weight} onChangeText={t => setSet(si, { weight: t })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#8A8D91"
+            value={s.weight} onChangeText={t => setSet(si, { weight: t })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={colors.faint}
             selectionColor={colors.accent} accessibilityLabel={tx('{name}, série {n}, kg', { name: g.name, n: si + 1 })} />
           <TextInput style={[ui.input, { flex: 1, minWidth: 0, width: 0, paddingHorizontal: 4, textAlign: 'center', fontFamily: fonts.display, fontSize: 20, paddingVertical: 6 }, s.done && { backgroundColor: colors.accentSoft }]}
-            value={s.reps} onChangeText={t => setSet(si, { reps: t })} keyboardType="number-pad" placeholder="10" placeholderTextColor="#8A8D91"
+            value={s.reps} onChangeText={t => setSet(si, { reps: t })} keyboardType="number-pad" placeholder="10" placeholderTextColor={colors.faint}
             selectionColor={colors.accent} accessibilityLabel={tx('{name}, série {n}, opakování', { name: g.name, n: si + 1 })} />
           {showDone && (
             <Pressable onPress={() => onDone(si)} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={tx('{name}, série {n} hotová', { name: g.name, n: si + 1 })}
@@ -323,7 +323,7 @@ function RestBar({ end, onAdd, onSkip }: { end: number; onAdd: () => void; onSki
   useEffect(() => { if (left < -8) onSkip(); }, [left, onSkip]);
   const mm = Math.floor(Math.max(0, left) / 60); const ss = Math.max(0, left) % 60;
   return (
-    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: over ? colors.accent : colors.ink }}>
+    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: over ? colors.accent : colors.bar }}>
       <Ionicons name={over ? 'flash' : 'timer-outline'} size={22} color="#FFFFFF" />
       <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 20, color: '#FFFFFF' }}>
         {over ? tx('Pauza skončila – další série 💪') : tx('Pauza {t}', { t: `${mm}:${String(ss).padStart(2, '0')}` })}
