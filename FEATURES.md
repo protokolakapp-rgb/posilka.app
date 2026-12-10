@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.40 – posilovny** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.40.1 – posilovny: obce a spolehlivý import** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -175,6 +175,8 @@ Rozhodnutí Nezmy (10. 12. 2026): seznam z **OpenStreetMap + doplnění od lidí
 - [x] **Moje posilovna na profilu** („Cvičí v …“), v soukromí nová položka Moje posilovna (výchozí přátelé)
 - [x] **Přidat chybějící posilovnu** (název, město, ulice) → čeká na schválení, do té doby ji vidí jen autor; **Admin → Posilovny**: Schválit / Zamítnout; nejvýš 3 návrhy čekají, duplicity a odkazy neprojdou
 - [x] **Import z OpenStreetMap**: databáze sama stáhne posilovny v ČR (Overpass API přes pg_net), zpracuje do 10 minut, obnova 1. den v měsíci; co z OSM zmizí, schová se (hodnocení zůstávají); uvedení „© přispěvatelé OpenStreetMap“
+- [x] **Obec u každé posilovny (v0.40.1)**: OpenStreetMap má město v adrese jen u třetiny posiloven; import stahuje i města a obce ČR a chybějící obec dopočítá podle polohy a velikosti obce (okraj Prahy = Praha, ne sousední vesnice). Hledání „Praha“ / „Brno“ najde všechny
+- [x] **Spolehlivý import (v0.40.1)**: veřejný Overpass bývá přetížený – každých 10 minut kontrola, při chybě nový pokus za hodinu (střídá dva servery, nejvýš 12 pokusů za 2 dny); chybová stránka ani useknutá odpověď se nepoužijí; obnova, když je poslední úplný import starší než 30 dní
 - [ ] **Mapa** se špendlíky ve stylu aplikace a **posilovny v okolí** podle polohy (nové APK: MapLibre + expo-location)
 - [ ] Fotky posiloven, upozornění, když se do mé posilovny přidá přítel
 
