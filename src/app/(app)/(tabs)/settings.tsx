@@ -12,7 +12,7 @@ import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { versionLabel } from '@/lib/updates';
 import { tx } from '@/lib/i18n';
-import { LanguagePicker } from '@/components/Language';
+import { LanguagePicker, ThemePicker } from '@/components/Language';
 import { fmtNum } from '@/lib/format';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { useAdmin } from '@/lib/admin';
@@ -167,7 +167,8 @@ export default function Settings() {
         <ModuleToggles />
       </>}
 
-      <H2>{tx('Jazyk')}</H2>
+      <H2>{tx('Vzhled a jazyk')}</H2>
+      <ThemePicker />
       <LanguagePicker />
 
       <H2>{tx('Účet')}</H2>

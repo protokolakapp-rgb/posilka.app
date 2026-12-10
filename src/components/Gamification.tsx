@@ -17,7 +17,7 @@ import { tn, tx } from '@/lib/i18n';
 /** Tenký pruh postupu (oranžová na šedé) */
 export function Bar({ ratio, height = 6, dark }: { ratio: number; height?: number; dark?: boolean }) {
   return (
-    <View style={{ height, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: dark ? 'rgba(21,23,26,0.12)' : colors.surface2 }}>
+    <View style={{ height, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: dark ? colors.track : colors.surface2 }}>
       <View style={{ height, borderRadius: radius.pill, width: `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`, backgroundColor: dark ? colors.ink : colors.accent }} />
     </View>
   );

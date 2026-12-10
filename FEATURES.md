@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.37 – týden v Jídle, oslava růstu postavy, sdílení postavy** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.38 – tmavý režim** (APK 0.5.0) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -47,7 +47,7 @@ Jádro návrhu C zůstává (černá + signální oranžová `#FF5A1F`, Barlow C
 - [x] Spodní lišta: neaktivní ikony jako bílý obrys, aktivní plná ikona v oranžové pilulce; výška podle bezpečné zóny telefonu
 - [x] Kulaté ikony úkolů, aktivity přátel a avatary s iniciálami; zaoblené pruhy postupu a dílky ukazatele kalorií; bubliny zpráv se zaoblením
 - [x] Přihlášení: znak aplikace nad logem, nové čipy a pole
-- [ ] Tmavý režim (barvy jsou připravené v jednom místě)
+- [x] Tmavý režim (v0.38)
 - [ ] Ikona aplikace a splash ve stejném stylu
 
 ### Vzhled – návrh C „Sportovní deník“ (v0.3)
@@ -165,11 +165,17 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
+### Tmavý režim (v0.38, bez nového APK)
+- [x] **Nastavení → Vzhled a jazyk → Světlý / Tmavý**: přepne celou aplikaci hned (jako jazyk), volba zůstává v telefonu i po zavření
+- [x] Stejná značka: tmavé pozadí a karty, oranžová zůstává; plná tlačítka a vybrané čipy jsou v tmavém režimu světlé s tmavým textem, oranžové bloky tmavě hnědé; spodní lišta a pruh pauzy v tréninku tmavé v obou režimech; QR kódy vždy černé na bílém (kvůli čtení)
+- [x] Barvy obou režimů na jednom místě (`src/theme.ts`, `setDarkColors`)
+- [ ] „Podle telefonu“ – potřebuje nové APK (`userInterfaceStyle: automatic` v app.json mění nativní část), přidat s příštím APK
+
 ### Drobnosti: týden v Jídle, oslava růstu postavy (v0.37, bez nového APK)
 - [x] **Jídlo → Týden** (pod jídelníčkem): kalorie za posledních 7 dní do vybraného dne, sloupec = den s počtem kcal, čárkovaná čára = cíl; oranžově den v cíli (±10 %), černě nad, světle pod; průměr za zapsané dny, kolik dní v cíli, průměr bílkovin. Klepnutím na sloupec otevřeš ten den
 - [x] **Oslava růstu postavy**: když postava postoupí na vyšší stupeň, na Přehledu se jednou ukáže okno – stará postava se přelije do nové, „Stupeň 4 · Atlet“, **Pochlubit se přátelům** / Pokračovat (poprvé po aktualizaci se jen zapamatuje současný stupeň, žádná oslava za staré tréninky)
 - [x] **Sdílení postavy do feedu** (modul Komunita): z oslavy nebo Moje postava → „Sdílet postavu s přáteli“; příspěvek nese snímek vzhledu, stupně a formy v okamžiku sdílení (pozdější změny ho nepřepíšou); databáze: druh příspěvku `avatar`
-- [ ] Tmavý režim (další PR)
+- [x] Tmavý režim (v0.38)
 
 ### Trénink 2.0: šablony, živý trénink, úprava (v0.36, bez nového APK)
 Rozhodnutí Nezmy (10. 12. 2026): celý blok „trénink“ – šablony, živý trénink, úprava tréninku, různé váhy v sériích, odhad maxima.

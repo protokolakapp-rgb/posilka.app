@@ -23,7 +23,7 @@ const icon = (name: IconName) => {
       width: 56, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
       backgroundColor: focused ? colors.accent : 'transparent',
     }}>
-      <Ionicons name={focused ? name : outline} size={23} color={focused ? colors.ink : 'rgba(255,255,255,0.72)'} />
+      <Ionicons name={focused ? name : outline} size={23} color={focused ? colors.onAccent : colors.onBar} style={{ opacity: focused ? 1 : 0.72 }} />
     </View>
   );
   TabIcon.displayName = `TabIcon(${name})`;
@@ -37,7 +37,7 @@ const ORDER = {
 } as const;
 
 /**
- * Černá spodní lišta jen s ikonami; aktivní záložka má oranžovou pilulku (návrh C Pro).
+ * Tmavá spodní lišta (v obou režimech) jen s ikonami; aktivní záložka má oranžovou pilulku (návrh C Pro).
  * Mezi záložkami jde přecházet i tažením prstem doleva / doprava (svislé posouvání obsahu má přednost).
  * Gesto je přes PanResponder z React Native (bez nativní knihovny) – funguje v APK i v Expo Go.
  */
@@ -85,10 +85,10 @@ export default function TabsLayout() {
         headerShown: false,
         animation: 'shift',
         tabBarShowLabel: false,
-        tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.inverse,
+        tabBarActiveTintColor: colors.onAccent,
+        tabBarInactiveTintColor: colors.onBar,
         tabBarStyle: {
-          backgroundColor: colors.ink, borderTopWidth: 0, height: 64 + insets.bottom,
+          backgroundColor: colors.bar, borderTopWidth: 0, height: 64 + insets.bottom,
           paddingTop: 6, paddingBottom: insets.bottom + 6, ...shadow.bar,
         },
         tabBarItemStyle: { justifyContent: 'center', alignItems: 'center' },
@@ -101,7 +101,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined,
         tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.ink, fontFamily: fonts.bodySemi, fontSize: 11, borderWidth: 2, borderColor: colors.ink, minWidth: 18, height: 18, lineHeight: 15 } }} />
+        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onAccent, fontFamily: fonts.bodySemi, fontSize: 11, borderWidth: 2, borderColor: colors.bar, minWidth: 18, height: 18, lineHeight: 15 } }} />
       <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
       <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />

@@ -17,22 +17,23 @@ import { useModules } from '@/lib/modules';
 
 // ---------- odznak ----------
 
-const TIER_COLORS: Record<Tier, { bg: string; fg: string }> = {
+// funkce, ne konstanta: barvy se mění s režimem (světlý / tmavý)
+const TIER_COLORS = (t: Tier): { bg: string; fg: string } => ({
   bronze: { bg: colors.surface, fg: colors.ink },
   silver: { bg: colors.ink, fg: colors.inverse },
-  gold: { bg: colors.accent, fg: colors.ink },
-};
+  gold: { bg: colors.accent, fg: colors.onAccent },
+})[t];
 
 /** Čtverec s tlustým rámem a ikonou. Nezískaný = přerušovaný obrys, šedá ikona. */
 export function BadgeIcon({ badgeKey, tier, size = 64 }: { badgeKey: AnyKey; tier: Tier | null; size?: number }) {
-  const c = tier ? TIER_COLORS[tier] : null;
+  const c = tier ? TIER_COLORS(tier) : null;
   return (
     <View style={{
       width: size, height: size, alignItems: 'center', justifyContent: 'center',
       borderWidth: Math.max(2, Math.round(size / 20)), borderColor: tier ? colors.ink : colors.lineSoft,
       borderStyle: tier ? 'solid' : 'dashed', backgroundColor: c?.bg ?? 'transparent',
     }}>
-      <Ionicons name={achIcon(badgeKey)} size={Math.round(size * 0.5)} color={c?.fg ?? 'rgba(17,17,17,0.3)'} />
+      <Ionicons name={achIcon(badgeKey)} size={Math.round(size * 0.5)} color={c?.fg ?? colors.faint} />
     </View>
   );
 }
@@ -74,10 +75,10 @@ export function BadgeDetail({ state, own, rarity }: { state: BadgeState; own: bo
             <View key={t} style={{
               flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
               borderWidth: 1, borderColor: done ? 'transparent' : colors.line,
-              backgroundColor: done ? TIER_COLORS[st].bg : colors.surface,
+              backgroundColor: done ? TIER_COLORS(st).bg : colors.surface,
             }}>
-              {done && <Ionicons name="checkmark" size={14} color={TIER_COLORS[st].fg} />}
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? TIER_COLORS[st].fg : colors.muted }}>
+              {done && <Ionicons name="checkmark" size={14} color={TIER_COLORS(st).fg} />}
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? TIER_COLORS(st).fg : colors.muted }}>
                 {thresholds.length > 1 ? def.amount(t) : tx('splněno')}
               </Text>
             </View>

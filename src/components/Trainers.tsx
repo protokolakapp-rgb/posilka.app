@@ -39,7 +39,7 @@ export function TrainerQr({ code }: { code: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 8 }}>
       <View style={{ ...card, padding: 12 }}>
-        <QRCode value={trainerQrValue(code)} size={190} color={colors.ink} backgroundColor={colors.inverse} />
+        <QRCode value={trainerQrValue(code)} size={190} color="#15171A" backgroundColor="#FFFFFF" />
       </View>
       <Text style={{ fontFamily: fonts.display, fontSize: 34, letterSpacing: 6, color: colors.ink }}>{code}</Text>
     </View>

@@ -62,7 +62,7 @@ export function Card({ children, onPress, style, panel }: {
   const base = panel ? s.panel : s.item;
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { backgroundColor: panel ? '#FFE6D9' : colors.surface2 }, style]}>
+      <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { backgroundColor: panel ? colors.accentSoftPress : colors.surface2 }, style]}>
         {children}
       </Pressable>
     );
@@ -145,7 +145,7 @@ export function Button({ title, onPress, kind = 'default', small, block, disable
         s.btn,
         filled ? s.btnFilled : kind === 'bad' ? s.btnBad : s.btnOutline,
         small && s.btnSmall, block && { alignSelf: 'stretch' },
-        pressed && (filled ? { backgroundColor: '#2A2D31' } : { backgroundColor: colors.surface2 }),
+        pressed && (filled ? { backgroundColor: colors.inkPress } : { backgroundColor: colors.surface2 }),
         disabled && { opacity: 0.45 }, style,
       ]}
     >
