@@ -1,13 +1,22 @@
 /** Avatar (fáze 6): katalog předmětů, peněženka se železem, načítání vzhledu ostatních po dávkách.
  *  Ceny a odemykání drží databáze (20261209210000_avatar.sql), vzhled kreslí components/Avatar.tsx. */
 import { useEffect, useState } from 'react';
+import type { Form } from '@/components/avatarArt';
 import { tx } from './i18n';
 import { supabase } from './supabase';
 
 export type Slot = 'skin' | 'hair' | 'hair_color' | 'beard' | 'top' | 'bg' | 'acc';
 export type Look = Partial<Record<Slot, string>>;
 export type Cosmetic = { key: string; slot: Slot; price: number; min_level: number; sort: number; skill_node: string | null };
-export type Wallet = { xp: number; earned: number; spent: number; iron: number; level: number; owned: string[]; skills: string[]; look: Look | null };
+/** Tělo postavy podle skutečného tréninku (20261210170000_avatar_growth.sql) */
+export type Body = { stage: number; form: Form; workouts: number; tonnage: number; recent: number };
+export type Wallet = { xp: number; earned: number; spent: number; iron: number; level: number; owned: string[]; skills: string[]; look: Look | null; body?: Body };
+/** Vzhled jiného člověka: předměty + stupeň a forma (null, když je jeho úroveň skrytá) */
+export type PersonLook = { look: Look; stage: number | null; form: Form | null };
+
+/** Prahy stupňů postavy: tréninky celkem nebo zvednuto celkem (kg) – stejné jako _avatar_body v databázi */
+export const STAGE_WORKOUTS = [0, 15, 50, 120, 250];
+export const STAGE_TONNAGE = [0, 15000, 75000, 250000, 600000];
 
 export const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'skin', get label() { return tx('Pleť'); } },
@@ -59,7 +68,8 @@ export const myWallet = () => rpc<Wallet>('my_wallet');
 export const buyCosmetic = (key: string) => rpc<Wallet>('buy_cosmetic', { p_key: key });
 export async function setAvatarLook(me: string, look: Look | null) {
   const w = await rpc<Wallet>('set_avatar_look', { p: look });
-  cache.set(me, look); notify();
+  const prev = cache.get(me);
+  cache.set(me, look ? { look, stage: prev?.stage ?? w.body?.stage ?? null, form: prev?.form ?? w.body?.form ?? null } : null); notify();
   return w;
 }
 export async function cosmetics(): Promise<Cosmetic[]> {
@@ -69,7 +79,7 @@ export async function cosmetics(): Promise<Cosmetic[]> {
 }
 
 // ---------- vzhled ostatních: dávkové načítání s pamětí ----------
-const cache = new Map<string, Look | null>();
+const cache = new Map<string, PersonLook | null>();
 const waiting = new Set<string>();
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -84,9 +94,9 @@ function request(id: string) {
     const ids = [...waiting].slice(0, 200);
     ids.forEach(i => waiting.delete(i));
     try {
-      const rows = await rpc<{ id: string; look: Look }[]>('avatar_looks', { p_ids: ids });
+      const rows = await rpc<{ id: string; look: Look; stage: number | null; form: Form | null }[]>('avatar_looks', { p_ids: ids });
       ids.forEach(i => cache.set(i, null));
-      rows.forEach(r => cache.set(r.id, r.look));
+      rows.forEach(r => cache.set(r.id, { look: r.look, stage: r.stage, form: r.form }));
     } catch {
       ids.forEach(i => cache.set(i, null));
     }
@@ -96,7 +106,7 @@ function request(id: string) {
 }
 
 /** Vzhled postavy člověka (null = nemá, undefined = ještě se načítá) */
-export function useLook(id: string | null | undefined): Look | null | undefined {
+export function useLook(id: string | null | undefined): PersonLook | null | undefined {
   const [, force] = useState(0);
   useEffect(() => {
     const l = () => force(x => x + 1);

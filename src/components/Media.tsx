@@ -25,7 +25,7 @@ export function PersonAvatar({ name, path, size = 42, id }: { name: string; path
   const look = useLook(path ? null : id);
   const box = { width: size, height: size, borderRadius: size / 2, overflow: 'hidden' as const };
   if (path) return <MediaImage path={path} style={box} />;
-  if (look) return <View style={[box, { overflow: 'hidden' }]} accessibilityLabel={name}><AvatarSvg look={look} size={size} /></View>;
+  if (look) return <View style={[box, { overflow: 'hidden' }]} accessibilityLabel={name}><AvatarSvg look={look.look} stage={look.stage} form={look.form} crop={size < 80} size={size} /></View>;
   return (
     <View style={[box, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}>
       <Text style={{ color: colors.accentInk, fontFamily: fonts.displayBold, fontSize: Math.round(size * 0.4) }}>{initials(name)}</Text>

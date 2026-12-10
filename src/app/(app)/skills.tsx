@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarSvg } from '@/components/Avatar';
 import { Button, Empty, ErrorBox, Flash, Kicker, Loading, P, Screen } from '@/components/ui';
-import { DEFAULT_LOOK, itemName, myWallet, type Look } from '@/lib/avatar';
+import { DEFAULT_LOOK, itemName, myWallet, type Body, type Look } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { fmtShort, localDay } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
@@ -19,15 +19,15 @@ export default function SkillsScreen() {
   const { on } = useModules();
   const { data, error, reload } = useLoad(async () => {
     const [s, w] = await Promise.all([mySkills(), myWallet()]);
-    return { s, look: { ...DEFAULT_LOOK, ...(w.look ?? {}) } as Look };
+    return { s, look: { ...DEFAULT_LOOK, ...(w.look ?? {}) } as Look, body: w.body };
   }, []);
   if (!on.gamification) return <Screen edges={['bottom']}><Empty>{tx('Strom dovedností patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')}</Empty></Screen>;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}><Loading /></Screen>;
-  return <Tree initial={data.s} look={data.look} />;
+  return <Tree initial={data.s} look={data.look} body={data.body} />;
 }
 
-function Tree({ initial, look }: { initial: Skills; look: Look }) {
+function Tree({ initial, look, body }: { initial: Skills; look: Look; body?: Body }) {
   const [s, setS] = useState(initial);
   const [sel, setSel] = useState<Node | null>(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +91,7 @@ function Tree({ initial, look }: { initial: Skills; look: Look }) {
                 );
               })}
             </View>
-            {sel?.branch === b.key && <Detail n={sel} s={s} look={look} busy={busy} onUnlock={unlock} />}
+            {sel?.branch === b.key && <Detail n={sel} s={s} look={look} body={body} busy={busy} onUnlock={unlock} />}
           </View>
         );
       })}
@@ -116,7 +116,7 @@ function rewardName(n: Node) {
   return n.reward.kind === 'title' ? tx('titul „{t}“', { t: titleLabel(n.reward.key) ?? '' }) : itemName(n.reward.key);
 }
 
-function Detail({ n, s, look, busy, onUnlock }: { n: Node; s: Skills; look: Look; busy: boolean; onUnlock: (n: Node) => void }) {
+function Detail({ n, s, look, body, busy, onUnlock }: { n: Node; s: Skills; look: Look; body?: Body; busy: boolean; onUnlock: (n: Node) => void }) {
   const b = BRANCHES.find(x => x.key === n.branch)!;
   const own = s.owned.includes(n.key);
   const lv = branchLevel(s.owned, n.branch as Branch);
@@ -133,7 +133,7 @@ function Detail({ n, s, look, busy, onUnlock }: { n: Node; s: Skills; look: Look
 
   return (
     <View style={{ ...card, padding: 10, marginTop: 8, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      {slot ? <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={{ ...look, [slot]: n.reward.key }} size={72} /></View>
+      {slot ? <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={{ ...look, [slot]: n.reward.key }} stage={body?.stage} form={body?.form} size={72} /></View>
         : <View style={{ width: 72, height: 72, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="ribbon" size={36} color="#FFFFFF" />
           </View>}
