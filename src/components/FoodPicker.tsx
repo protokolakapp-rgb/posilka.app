@@ -2,17 +2,17 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { FitBadges, FitBar, HiddenToggle } from '@/components/FoodFit';
+import { ColorBar, colorLabel, colorOf, FitBadges, FitBar, HiddenToggle } from '@/components/FoodFit';
 import { Button, Chips, Empty, Field, Flash, H2, Kicker, ListEnd, P, Row, Tag } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/data';
-import { fitFood, rankFoods, remaining, type Fit, type Remaining } from '@/lib/foodFit';
+import { fitFood, foodColor, neededColor, rankFoods, remaining, type Fit, type FoodColor, type Remaining } from '@/lib/foodFit';
 import { fmtNum, parseNum } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { getLocal, setLocal } from '@/lib/local';
 import { createFood, getDay, getGoals, myFoods, portion, productByBarcode, recentFoods, searchOff, sum, type FoodItem, type Nutrients } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
-import { card, colors, fonts } from '@/theme';
+import { card, colors, fonts, radius } from '@/theme';
 
 type Mode = 'search' | 'scan' | 'custom' | 'portion';
 
@@ -24,8 +24,8 @@ export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
   /** text tlačítka („Přidat do snídaně“) */
   addLabel: (item: FoodItem) => string;
   onAdd: (item: FoodItem, grams: number) => Promise<void>;
-  /** navíc nad výsledky (uložená jídla) – dostane hledaný text a co dnes zbývá (null = nehodnotit) */
-  extra?: (q: string, rem: Remaining | null) => ReactNode;
+  /** navíc nad výsledky (uložená jídla) – dostane hledaný text, co dnes zbývá (null = nehodnotit) a vybranou barvu */
+  extra?: (q: string, rem: Remaining | null, color: FoodColor | null) => ReactNode;
   onNote?: (text: string | null) => void;
   /** den deníku → „Podle mých maker“ (hodnotí potraviny podle toho, co ten den zbývá do cílů); bez něj (recept) nic */
   day?: string;
@@ -71,7 +71,7 @@ export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
 
   return (
     <View>
-      {mode === 'search' && <Search local={local.data} onPick={pick} extra={extra} rem={rem} onScan={() => { note(null); setMode('scan'); }}
+      {mode === 'search' && <Search local={local.data} onPick={pick} extra={extra} rem={rem} needRem={day_.data?.rem ?? null} onScan={() => { note(null); setMode('scan'); }}
         onCustom={() => { setCustomBarcode(null); setMode('custom'); }}
         top={day_.data ? <FitBar rem={day_.data.rem} on={fitOn} onChange={changeFit} clientId={me.id} /> : null} />}
       {mode === 'scan' && <Scanner onCode={onBarcode} onCancel={back} />}
@@ -121,25 +121,68 @@ function MacroLine({ n }: { n: Nutrients }) {
 }
 
 /** Seznam potravin; s `rem` seřazený podle toho, jak sedí do dneška, a co se nevejde ani v malé porci, je schované */
-function FitList({ items, rem, onPick }: { items: FoodItem[]; rem: Remaining | null; onPick: (f: FoodItem) => void }) {
+function FitList({ items, rem, onPick, view }: { items: FoodItem[]; rem: Remaining | null; onPick: (f: FoodItem) => void; view: 'grid' | 'list' }) {
   const [showHidden, setShowHidden] = useState(false);
   const ranked = rankFoods(items, rem);
-  if (!ranked) return <>{items.map(f => <FoodRow key={f.key} f={f} onPress={() => onPick(f)} />)}</>;
+  const shown = ranked ? ranked.shown : items.map(item => ({ item, fit: undefined as Fit | undefined }));
+  const hidden = ranked?.hidden ?? [];
+  const render = (list: { item: FoodItem; fit?: Fit }[]) => view === 'grid'
+    ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingTop: 4 }}>
+        {list.map(({ item, fit }) => <FoodCard key={item.key} f={item} fit={fit} onPress={() => onPick(item)} />)}
+      </View>
+    : <>{list.map(({ item, fit }) => <FoodRow key={item.key} f={item} fit={fit} onPress={() => onPick(item)} />)}</>;
   return (
     <>
-      {ranked.shown.map(({ item, fit }) => <FoodRow key={item.key} f={item} fit={fit} onPress={() => onPick(item)} />)}
-      {ranked.hidden.length > 0 && <HiddenToggle n={ranked.hidden.length} open={showHidden} onToggle={() => setShowHidden(v => !v)} />}
-      {showHidden && ranked.hidden.map(({ item, fit }) => <FoodRow key={item.key} f={item} fit={fit} onPress={() => onPick(item)} />)}
+      {render(shown)}
+      {hidden.length > 0 && <HiddenToggle n={hidden.length} open={showHidden} onToggle={() => setShowHidden(v => !v)} />}
+      {showHidden && render(hidden)}
     </>
   );
 }
 
-function Search({ local, onPick, onScan, onCustom, extra, rem, top }: {
+/** Potravina jako karta (jako v MTG): rámeček a hlavička v barvě skupiny, kalorie na 100 g v kolečku, dole B / S / T */
+export function FoodCard({ f, onPress, fit }: { f: FoodItem; onPress: () => void; fit?: Fit }) {
+  const c = foodColor(f.per100);
+  const col = colorOf(c);
+  const stat = (label: string, x: number | null) => (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 22, color: colors.ink }}>{x == null ? '–' : fmtNum(Math.round(x * 10) / 10)}</Text>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted }}>{label}</Text>
+    </View>
+  );
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={f.name}
+      accessibilityHint={[c ? colorLabel(c) : null, tx('{kcal} kcal na 100 g', { kcal: Math.round(f.per100.kcal) })].filter(Boolean).join(', ')}
+      style={({ pressed }) => [{ width: '48.5%', borderWidth: 2, borderColor: col, borderRadius: radius.sm, backgroundColor: colors.surface, overflow: 'hidden', marginBottom: 8 }, pressed && { opacity: 0.8 }]}>
+      <View style={{ backgroundColor: col, paddingLeft: 8, paddingRight: 6, paddingVertical: 6, flexDirection: 'row', alignItems: 'flex-start', gap: 6, minHeight: 48 }}>
+        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 17, color: colors.inverse }}>{f.name}</Text>
+        <View style={{ minWidth: 34, height: 34, borderRadius: 17, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 15, color: colors.ink }}>{Math.round(f.per100.kcal)}</Text>
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: 8, paddingTop: 5, paddingBottom: 8 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: col, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+          {c ? colorLabel(c) : tx('Bez maker')}
+        </Text>
+        <P small muted numberOfLines={1}>{[f.brand, f.serving_g ? tx('porce {p0} g', { p0: fmtNum(f.serving_g) }) : null].filter(Boolean).join(' · ') || (f.source === 'custom' ? tx('vlastní') : tx('Open Food Facts'))}</P>
+        <View style={{ flexDirection: 'row', marginTop: 6, borderTopWidth: 1, borderColor: colors.lineSoft, paddingTop: 5 }}
+          accessibilityLabel={tx('Na 100 gramů: bílkoviny {p0}, sacharidy {p1}, tuky {p2} gramů', { p0: f.per100.protein ?? '–', p1: f.per100.carbs ?? '–', p2: f.per100.fat ?? '–' })}>
+          {stat(tx('B'), f.per100.protein)}{stat(tx('S'), f.per100.carbs)}{stat(tx('T'), f.per100.fat)}
+        </View>
+        {fit && <FitBadges fit={fit} />}
+      </View>
+    </Pressable>
+  );
+}
+
+function Search({ local, onPick, onScan, onCustom, extra, rem, needRem, top }: {
   local: { recent: FoodItem[]; mine: FoodItem[] } | null;
   onPick: (f: FoodItem) => void; onScan: () => void; onCustom: () => void;
-  extra?: (q: string, rem: Remaining | null) => ReactNode;
+  extra?: (q: string, rem: Remaining | null, color: FoodColor | null) => ReactNode;
   /** co dnes zbývá (zapnuté „Podle mých maker“), jinak null */
   rem: Remaining | null;
+  /** co dnes zbývá i s vypnutým přepínačem – jen kvůli „chybí X g“ u barvy */
+  needRem: Remaining | null;
   /** nad tlačítky: Zbývá dnes + přepínač */
   top?: ReactNode;
 }) {
@@ -164,9 +207,18 @@ function Search({ local, onPick, onScan, onCustom, extra, rem, top }: {
   }, [text]);
 
   const q = text.trim().toLowerCase();
-  const mineHits = (local?.mine ?? []).filter(f => !q || f.name.toLowerCase().includes(q) || (f.brand ?? '').toLowerCase().includes(q));
+  // barva (převažující makro) a zobrazení karty / seznam; zobrazení si telefon pamatuje
+  const [color, setColor] = useState<FoodColor | null>(null);
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  useEffect(() => { getLocal('foodView').then(v => { if (v === 'list') setView('list'); }); }, []);
+  const changeView = (v: 'grid' | 'list') => { setView(v); setLocal('foodView', v === 'grid' ? null : v); };
+  const inColor = (items: FoodItem[]) => (color ? items.filter(f => foodColor(f.per100) === color) : items);
+
+  const mineHits = inColor((local?.mine ?? []).filter(f => !q || f.name.toLowerCase().includes(q) || (f.brand ?? '').toLowerCase().includes(q)));
   // bez hledaného textu a s makry: naposledy + vlastní dohromady, seřazené podle dneška
-  const recommend = !q && rem ? dedupe([...(local?.recent ?? []), ...(local?.mine ?? [])]) : null;
+  const recommend = !q && rem ? inColor(dedupe([...(local?.recent ?? []), ...(local?.mine ?? [])])) : null;
+  const recent = inColor(local?.recent ?? []);
+  const found = results ? inColor(results) : null;
 
   return (
     <View>
@@ -177,23 +229,25 @@ function Search({ local, onPick, onScan, onCustom, extra, rem, top }: {
         <Button title={tx('+ Vlastní')} onPress={onCustom} style={{ flex: 1 }} />
       </View>
 
-      {extra?.(q, rem)}
+      <ColorBar value={color} onChange={setColor} needed={neededColor(needRem)} view={view} onView={changeView} />
+
+      {extra?.(q, rem, color)}
 
       {recommend && recommend.length > 0 && <>
         <H2>{tx('Doporučeno pro dnešek')}</H2>
-        <FitList items={recommend} rem={rem} onPick={onPick} />
+        <FitList items={recommend} rem={rem} onPick={onPick} view={view} />
         <ListEnd />
       </>}
 
-      {!recommend && !q && (local?.recent.length ?? 0) > 0 && <>
+      {!recommend && !q && recent.length > 0 && <>
         <H2>{tx('Naposledy')}</H2>
-        {local!.recent.map(f => <FoodRow key={f.key} f={f} onPress={() => onPick(f)} />)}
+        <FitList items={recent} rem={null} onPick={onPick} view={view} />
         <ListEnd />
       </>}
 
       {!recommend && mineHits.length > 0 && <>
         <H2>{tx('Moje potraviny')}</H2>
-        <FitList items={mineHits} rem={rem} onPick={onPick} />
+        <FitList items={mineHits} rem={rem} onPick={onPick} view={view} />
         <ListEnd />
       </>}
 
@@ -203,10 +257,14 @@ function Search({ local, onPick, onScan, onCustom, extra, rem, top }: {
           {searching && <ActivityIndicator color={colors.accent} />}
         </Row>
         {error && <P small bold style={{ color: colors.bad, marginBottom: 6 }}>{error}</P>}
-        {results && <FitList items={results} rem={rem} onPick={onPick} />}
-        {results && results.length > 0 && <ListEnd />}
+        {found && <FitList items={found} rem={rem} onPick={onPick} view={view} />}
+        {found && found.length > 0 && <ListEnd />}
         {results && results.length === 0 && !searching && !error && <Empty>{tx('Nic nenalezeno. Zkus jiný název, naskenuj kód, nebo přidej vlastní.')}</Empty>}
+        {color && results && results.length > 0 && found?.length === 0 && <Empty>{tx('Mezi výsledky nic v barvě {c}. Klepni na Vše.', { c: colorLabel(color) })}</Empty>}
       </>}
+      {color && !q && local && (recommend ?? [...recent, ...mineHits]).length === 0 && (
+        <Empty>{tx('Ze tvých potravin nic v barvě {c}. Napiš, co hledáš, nebo klepni na Vše.', { c: colorLabel(color) })}</Empty>
+      )}
       {!q && !local?.recent.length && !local?.mine.length && (
         <Empty>{tx('Napiš název potraviny, naskenuj čárový kód na obalu, nebo přidej vlastní.')}</Empty>
       )}

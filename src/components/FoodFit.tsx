@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { P, Toggle } from '@/components/ui';
-import type { Fit, FitKey, Remaining } from '@/lib/foodFit';
+import { FOOD_COLORS, type Fit, type FitKey, type FoodColor, type Remaining } from '@/lib/foodFit';
 import { fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 /** Nahoře v hledání: co dnes zbývá + přepínač „Podle mých maker“. Bez cílů jen odkaz na jejich nastavení. */
 export function FitBar({ rem, on, onChange, clientId }: { rem: Remaining | null; on: boolean; onChange: (v: boolean) => void; clientId: string }) {
@@ -77,5 +77,56 @@ export function HiddenToggle({ n, open, onToggle }: { n: number; open: boolean; 
       <P small muted style={{ flex: 1 }}>{tn(n, 'Skryta {n} položka – přešvihla by limit|Skryty {n} položky – přešvihly by limit|Skryto {n} položek – přešvihly by limit')}</P>
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink, textTransform: 'uppercase', letterSpacing: 0.9 }}>{open ? tx('Schovat') : tx('Ukázat')}</Text>
     </Pressable>
+  );
+}
+
+// ---------- barvy potravin ----------
+
+export const colorOf = (c: FoodColor | null) =>
+  c == null ? colors.lineStrong : { protein: colors.mProtein, carbs: colors.mCarbs, fat: colors.mFat, mixed: colors.mMixed, light: colors.mLight }[c];
+
+export const colorLabel = (c: FoodColor) =>
+  ({ protein: tx('Bílkoviny'), carbs: tx('Sacharidy'), fat: tx('Tuky'), mixed: tx('Vyvážené'), light: tx('Lehké') })[c];
+
+const colorHint = (c: FoodColor) => ({
+  protein: tx('Přes polovinu kalorií z bílkovin'), carbs: tx('Přes polovinu kalorií ze sacharidů'), fat: tx('Přes polovinu kalorií z tuků'),
+  mixed: tx('Žádné makro nepřevažuje'), light: tx('Do 50 kcal na 100 g'),
+})[c];
+
+/** Řada „barev“ pod hledáním: Vše · Bílkoviny · Sacharidy · Tuky · Vyvážené · Lehké; barva, která dnes nejvíc chybí, ukazuje kolik. Vpravo karty / seznam. */
+export function ColorBar({ value, onChange, needed, view, onView }: {
+  value: FoodColor | null; onChange: (c: FoodColor | null) => void;
+  needed: { color: FoodColor; g: number } | null;
+  view: 'grid' | 'list'; onView: (v: 'grid' | 'list') => void;
+}) {
+  const pill = (c: FoodColor | null) => {
+    const on = value === c;
+    const col = c ? colorOf(c) : colors.ink;
+    const need = c && needed?.color === c ? needed : null;
+    return (
+      <Pressable key={c ?? 'all'} onPress={() => onChange(on && c ? null : c)} accessibilityRole="button" accessibilityState={{ selected: on }}
+        accessibilityHint={c ? colorHint(c) : undefined}
+        style={({ pressed }) => [{
+          flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: radius.pill,
+          borderWidth: need && !on ? 2 : 1, borderColor: on ? col : need ? col : colors.lineStrong, backgroundColor: on ? col : colors.surface,
+        }, pressed && !on && { backgroundColor: colors.surface2 }]}>
+        {c && !on && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: col }} />}
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: on ? colors.inverse : colors.ink }}>
+          {c ? colorLabel(c) : tx('Vše')}{need ? ` · ${tx('chybí {g} g', { g: fmtNum(need.g) })}` : ''}
+        </Text>
+      </Pressable>
+    );
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }}>
+        {[null, ...FOOD_COLORS].map(pill)}
+      </ScrollView>
+      <Pressable onPress={() => onView(view === 'grid' ? 'list' : 'grid')} accessibilityRole="button" hitSlop={8}
+        accessibilityLabel={view === 'grid' ? tx('Zobrazit jako seznam') : tx('Zobrazit jako karty')}
+        style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={view === 'grid' ? 'list' : 'grid'} size={22} color={colors.ink} />
+      </Pressable>
+    </View>
   );
 }

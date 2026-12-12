@@ -46,6 +46,12 @@ const LIGHT = {
   onBar: '#FFFFFF',
   /** stopa ukazatele na oranžovém bloku */
   track: 'rgba(21,23,26,0.12)',
+  /** „barvy“ potravin podle převažujícího makra (karty v Přidat jídlo) */
+  mProtein: '#D7263D',
+  mCarbs: '#2E8B57',
+  mFat: '#2F6FD6',
+  mMixed: '#9C7A12',
+  mLight: '#6F747C',
 };
 
 /** Tmavý režim: stejná značka (oranžová + úzké písmo), „inkoust“ je světlý – plná tlačítka jsou světlá s tmavým textem. */
@@ -76,6 +82,11 @@ const DARK: typeof LIGHT = {
   bar: '#181A1D',
   onBar: '#F2F2EE',
   track: 'rgba(255,255,255,0.16)',
+  mProtein: '#FF5D6E',
+  mCarbs: '#4CC285',
+  mFat: '#6FA3FF',
+  mMixed: '#E3BE4A',
+  mLight: '#A3A8AF',
 };
 
 /** Barvy aktuálního režimu. Objekt se při přepnutí přepíše na místě (setDarkColors) a aplikace se překreslí. */

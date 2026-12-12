@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.42 – hledání jídla podle maker** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.43 – barvy potravin a karty** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,15 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Barvy potravin a karty (v0.43, bez nového APK)
+Nápad Nezmy (12. 12. 2026): potraviny rozdělené podle převažujícího makra, „jako hledat karty v MTG“. Vyhledávání zůstává (databáze má miliony výrobků), barvy ho doplňují.
+- [x] **5 barev** podle podílu kalorií z maker (B a S 4 kcal/g, T 9 kcal/g – sýr s 25 g B a 30 g T je tukový): 🔴 **Bílkoviny**, 🟢 **Sacharidy**, 🔵 **Tuky** (makro dává přes polovinu kalorií), 🟡 **Vyvážené** (žádné nepřevažuje), ⚪ **Lehké** (do 50 kcal na 100 g)
+- [x] **Řada barev** pod hledáním (Vše + 5 barev): klepnutím se zúží Doporučeno / Naposledy, Moje potraviny, výsledky z databáze i Uložená jídla; barva, které dnes nejvíc chybí (aspoň 20 % cíle), je obtažená s „chybí 127 g“
+- [x] **Potraviny jako karty** ve dvou sloupcích: hlavička v barvě skupiny s názvem, kalorie na 100 g v kolečku („mana“), skupina, značka / porce, dole velká čísla B / S / T a odznaky z Podle mých maker
+- [x] Ikonou vpravo od barev **karty ↔ seznam** (telefon si pamatuje); uložená jídla mají ikonu v barvě skupiny
+- [x] Platí i v editoru receptu (bez hodnocení maker)
+- [ ] Barva i u položek v jídelníčku, „sbírka“ snědených potravin
 
 ### Hledání jídla podle maker (v0.42, bez nového APK)
 - [x] **Přidat jídlo → Zbývá dnes**: kolik kalorií a B / S / T zbývá do denních cílů ve vybraném dni (přes limit červeně)
@@ -572,6 +581,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Jídlo: týdenní přehled a graf kalorií (v0.37)
 - [x] Jídlo: kopírovat včerejší snídani (v0.26)
 - [x] Jídlo: hledání podle zbývajících maker – co doplní, co přešvihne limit (v0.42)
+- [x] Jídlo: barvy potravin podle makra a karty (v0.43)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu
