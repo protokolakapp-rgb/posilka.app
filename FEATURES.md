@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.41 – mapa posiloven** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.42 – hledání jídla podle maker** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,18 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Hledání jídla podle maker (v0.42, bez nového APK)
+- [x] **Přidat jídlo → Zbývá dnes**: kolik kalorií a B / S / T zbývá do denních cílů ve vybraném dni (přes limit červeně)
+- [x] Přepínač **Podle mých maker** (výchozí zapnuto, telefon si ho pamatuje): výsledky hledání, Moje potraviny i Uložená jídla se seřadí podle toho, jak sedí do dneška
+  - nahoře je, co **doplní chybějící** bílkoviny a vlákninu (a sacharidy / tuky, dokud do cíle chybí): odznak „+45 g bílkovin“
+  - co by **přešvihlo limit** (kalorie, sacharidy, tuky = cíl + 10 % jako u odznaku V cíli; cukry = maximum), jde níž s odznakem „přes tuky · vejde se 20 g“
+  - co se nevejde ani v malé porci (30 g, u uloženého jídla ½ porce), je **schované** pod „Skryto N položek – přešvihly by limit“ (klepnutím ukázat)
+  - hodnotí se obvyklá porce potraviny, jinak 100 g; chybějící údaj (–) se nepočítá ani jako doplnění, ani jako překročení
+- [x] Bez hledaného textu místo Naposledy / Moje potraviny jeden seznam **Doporučeno pro dnešek**
+- [x] **Porce → Po přidání zbude**: kalorie a makra, které po přidání zůstanou; rychlá volba „vejde se X g“, když se celá porce do limitu nevejde
+- [x] Bez nastavených cílů jen odkaz „Nastav si denní cíle…“ (vede rovnou do Denních cílů); v editoru receptu se nehodnotí
+- [x] Logika v `src/lib/foodFit.ts` s testy (`npm test`)
 
 ### Mapa posiloven a vzhled podle telefonu (v0.41, **nové APK 0.6.0**)
 Rozhodnutí Nezmy (10. 12. 2026): mapa stylizovaná do vzhledu aplikace. MapLibre (open source) + podklady OpenFreeMap (zdarma, bez klíče a limitů), data © OpenStreetMap.
@@ -559,6 +571,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Jídlo: celé uložené jídlo (recept) jedním klepnutím (v0.26)
 - [x] Jídlo: týdenní přehled a graf kalorií (v0.37)
 - [x] Jídlo: kopírovat včerejší snídani (v0.26)
+- [x] Jídlo: hledání podle zbývajících maker – co doplní, co přešvihne limit (v0.42)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu
