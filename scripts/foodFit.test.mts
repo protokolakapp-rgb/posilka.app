@@ -61,3 +61,18 @@ assert.equal(fitFood(n(70, 12, 4, 0.5), 250, full).hidden, true);
 assert.equal(fitFood(n(0, 0, 0, 0), 250, full).fits, true);
 
 console.log('foodFit: OK');
+
+// ---------- barvy ----------
+import { foodColor, neededColor } from '../src/lib/foodFit.ts';
+assert.equal(foodColor(n(130, 18, 4, 4.5)), 'protein');      // tvaroh: 72 / (72+16+40,5) = 56 %
+assert.equal(foodColor(n(370, 13, 60, 7)), 'carbs');         // vločky
+assert.equal(foodColor(n(600, 25, 15, 50)), 'fat');          // arašídové máslo
+assert.equal(foodColor(n(350, 25, 1, 28)), 'fat');           // sýr: víc kalorií z tuku
+assert.equal(foodColor(n(250, 10, 30, 10)), 'mixed');        // nic přes polovinu
+assert.equal(foodColor(n(15, 0.7, 3, 0.1)), 'light');        // okurka
+assert.equal(foodColor(n(143, null, null, null)), null);     // bez maker
+// nejvíc chybí bílkoviny (127 ze 150), sacharidy 50 z 250 = 20 %
+assert.deepEqual(neededColor(rem), { color: 'protein', g: 70 });
+assert.equal(neededColor(remaining({ ...goals, protein: 80, carbs: 200 }, eaten)), null); // nic nechybí aspoň z 20 %
+assert.equal(neededColor(null), null);
+console.log('foodColor: OK');

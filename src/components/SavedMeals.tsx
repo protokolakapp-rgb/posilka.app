@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { FitBadges, HiddenToggle } from '@/components/FoodFit';
+import { colorOf, FitBadges, HiddenToggle } from '@/components/FoodFit';
 import { Button, Card, Chips, Flash, ListEnd, P, Row } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/data';
-import { fitFood, type Fit, type Remaining } from '@/lib/foodFit';
+import { fitFood, foodColor, type Fit, type FoodColor, type Remaining } from '@/lib/foodFit';
 import { fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
 import { addSavedMeal, mealPortion, savedMeals, type SavedMeal } from '@/lib/meals';
@@ -18,8 +18,10 @@ const PORTIONS = [0.5, 1, 1.5, 2, 3];
 const portionLabel = (p: number) => (p === 0.5 ? '½' : p === 1.5 ? '1½' : String(p));
 
 /** Uložená jídla v Přidat jídlo: klepnutím vybrat porce a přidat jako jednu položku */
-export function SavedMealsList({ q, date, meal, onAdded, rem }: {
+export function SavedMealsList({ q, date, meal, onAdded, rem, color }: {
   q: string; date: string; meal: Meal; onAdded: (name: string) => void;
+  /** jen jídla dané „barvy“ (převažující makro, počítá se na 100 g) */
+  color?: FoodColor | null;
   /** „Podle mých maker“: 1 porce jídla vůči tomu, co dnes zbývá – seřadit, označit, co se nevejde ani v půl porci, schovat */
   rem?: Remaining | null;
 }) {
@@ -27,8 +29,8 @@ export function SavedMealsList({ q, date, meal, onAdded, rem }: {
   const [open, setOpen] = useState<string | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   if (!data) return null;
-  const all = data.filter(m => !q || m.name.toLowerCase().includes(q));
-  if (q && all.length === 0) return null;
+  const all = data.filter(m => (!q || m.name.toLowerCase().includes(q)) && (!color || mealColor(m) === color));
+  if ((q || color) && all.length === 0) return null;
   // jídlo se hodnotí jako „100 g“ = 1 porce; schované, když se nevejde ani ½ porce
   const rated = all.map(m => ({ m, fit: rem ? fitFood(mealPortion(m, 1), 100, rem) : null }));
   const isHidden = (fit: Fit | null) => !!fit && !fit.fits && (fit.maxGrams ?? 0) < 50;
@@ -61,6 +63,15 @@ export function SavedMealsList({ q, date, meal, onAdded, rem }: {
   );
 }
 
+/** barva jídla z hodnot na 100 g */
+function mealColor(m: SavedMeal): FoodColor | null {
+  const one = mealPortion(m, 1);
+  if (!(one.grams > 0)) return null;
+  const k = 100 / one.grams;
+  const x = (v: number | null) => (v == null ? null : v * k);
+  return foodColor({ kcal: one.kcal * k, protein: x(one.protein), carbs: x(one.carbs), sugars: x(one.sugars), fat: x(one.fat), fiber: x(one.fiber) });
+}
+
 function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded }: {
   m: SavedMeal; fit: Fit | null; first: boolean; open: boolean; onToggle: () => void; date: string; meal: Meal; onAdded: (name: string) => void;
 }) {
@@ -79,7 +90,7 @@ function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded }: {
     <View style={{ borderTopWidth: first ? 0 : 1, borderColor: colors.line }}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={m.name}
         style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 }, pressed && { backgroundColor: colors.surface2 }]}>
-        <Ionicons name={m.servings > 1 ? 'restaurant' : 'bookmark'} size={20} color={colors.ink} />
+        <Ionicons name={m.servings > 1 ? 'restaurant' : 'bookmark'} size={20} color={mealColor(m) ? colorOf(mealColor(m)) : colors.ink} />
         <View style={{ flex: 1 }}>
           <P bold style={{ fontSize: 15 }}>{m.name}</P>
           <P small muted>

@@ -108,3 +108,39 @@ export function rankFoods<T extends Pick<FoodItem, 'per100' | 'serving_g'>>(item
   const byScore = (a: Ranked<T>, b: Ranked<T>) => Number(b.fit.fits) - Number(a.fit.fits) || b.fit.score - a.fit.score;
   return { shown: all.filter(x => !x.fit.hidden).sort(byScore), hidden: all.filter(x => x.fit.hidden) };
 }
+
+// ---------- „barvy“ potravin (jako barvy karet v MTG) ----------
+
+/** protein / carbs / fat = to makro dává přes polovinu kalorií z maker; mixed = žádné; light = do 50 kcal na 100 g */
+export type FoodColor = 'protein' | 'carbs' | 'fat' | 'mixed' | 'light';
+export const FOOD_COLORS: FoodColor[] = ['protein', 'carbs', 'fat', 'mixed', 'light'];
+export const LIGHT_KCAL = 50;
+export const DOMINANT_SHARE = 0.5;
+
+/**
+ * Skupina podle kalorií z maker (B a S 4 kcal/g, T 9 kcal/g), ne podle gramů – sýr s 25 g B a 30 g T je „tukový“.
+ * `per100` = hodnoty na 100 g; null = neznámé (bez maker a bez kalorií).
+ */
+export function foodColor(per100: Nutrients): FoodColor | null {
+  if (per100.kcal != null && per100.kcal < LIGHT_KCAL) return 'light';
+  const p = (per100.protein ?? 0) * 4, c = (per100.carbs ?? 0) * 4, f = (per100.fat ?? 0) * 9;
+  const total = p + c + f;
+  if (total <= 0) return null;
+  if (p / total > DOMINANT_SHARE) return 'protein';
+  if (c / total > DOMINANT_SHARE) return 'carbs';
+  if (f / total > DOMINANT_SHARE) return 'fat';
+  return 'mixed';
+}
+
+/** Barva, které dnes nejvíc chybí (podíl chybějícího z cíle, aspoň 20 %) – zvýrazní se v řadě barev */
+export function neededColor(rem: Remaining | null): { color: 'protein' | 'carbs' | 'fat'; g: number } | null {
+  if (!rem) return null;
+  let best: { color: 'protein' | 'carbs' | 'fat'; g: number; share: number } | null = null;
+  for (const k of ['protein', 'carbs', 'fat'] as const) {
+    const gap = rem.gap[k], goal = rem.goal[k];
+    if (gap == null || !goal || gap <= 0) continue;
+    const share = gap / goal;
+    if (share >= 0.2 && (!best || share > best.share)) best = { color: k, g: Math.round(gap), share };
+  }
+  return best && { color: best.color, g: best.g };
+}
