@@ -10,6 +10,7 @@ import { fitFood, foodColor, neededColor, rankFoods, remaining, type Fit, type F
 import { fmtNum, parseNum } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { getLocal, setLocal } from '@/lib/local';
+import { planTotals } from '@/lib/mealPlan';
 import { createFood, getDay, getGoals, myFoods, portion, productByBarcode, recentFoods, searchOff, sum, type FoodItem, type Nutrients } from '@/lib/nutrition';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
@@ -18,7 +19,7 @@ type Mode = 'search' | 'scan' | 'custom' | 'portion';
 
 /** Výběr potraviny: hledání (vlastní + naposledy + Open Food Facts), čárový kód, vlastní potravina → porce v gramech.
  *  Používá Přidat jídlo i editor uloženého jídla. */
-export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
+export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day, plan }: {
   /** nadpis nad kaloriemi porce („Do snídaně“) */
   target: string;
   /** text tlačítka („Přidat do snídaně“) */
@@ -29,6 +30,8 @@ export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
   onNote?: (text: string | null) => void;
   /** den deníku → „Podle mých maker“ (hodnotí potraviny podle toho, co ten den zbývá do cílů); bez něj (recept) nic */
   day?: string;
+  /** hodnotit podle plánu na `day` (Jídelníček), ne podle deníku */
+  plan?: boolean;
 }) {
   const me = useMe();
   const [mode, setMode] = useState<Mode>('search');
@@ -44,9 +47,9 @@ export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
   // co dnes zbývá do cílů; přepínač „Podle mých maker“ si telefon pamatuje (výchozí zapnuto)
   const day_ = useLoad(async () => {
     if (!day) return null;
-    const [goals, d] = await Promise.all([getGoals(me.id), getDay(me.id, day)]);
-    return { rem: remaining(goals, sum(d.food)) };
-  }, [me.id, day]);
+    const [goals, eaten] = await Promise.all([getGoals(me.id), plan ? planTotals(day) : getDay(me.id, day).then(d => sum(d.food))]);
+    return { rem: remaining(goals, eaten) };
+  }, [me.id, day, plan]);
   const [fitOn, setFitOn] = useState(true);
   useEffect(() => { getLocal('foodFit').then(v => { if (v === 'off') setFitOn(false); }); }, []);
   const changeFit = (v: boolean) => { setFitOn(v); setLocal('foodFit', v ? null : 'off'); };
@@ -73,7 +76,7 @@ export function FoodPicker({ target, addLabel, onAdd, extra, onNote, day }: {
     <View>
       {mode === 'search' && <Search local={local.data} onPick={pick} extra={extra} rem={rem} needRem={day_.data?.rem ?? null} onScan={() => { note(null); setMode('scan'); }}
         onCustom={() => { setCustomBarcode(null); setMode('custom'); }}
-        top={day_.data ? <FitBar rem={day_.data.rem} on={fitOn} onChange={changeFit} clientId={me.id} /> : null} />}
+        top={day_.data ? <FitBar rem={day_.data.rem} on={fitOn} onChange={changeFit} clientId={me.id} plan={plan} /> : null} />}
       {mode === 'scan' && <Scanner onCode={onBarcode} onCancel={back} />}
       {mode === 'custom' && <CustomForm barcode={customBarcode} onSaved={item => { local.reload(); pick(customBarcode ? { ...item, scanned: true } : item); }} onCancel={back} />}
       {mode === 'portion' && picked && (

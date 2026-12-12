@@ -8,7 +8,7 @@ import { tn, tx } from '@/lib/i18n';
 import { colors, fonts, radius } from '@/theme';
 
 /** Nahoře v hledání: co dnes zbývá + přepínač „Podle mých maker“. Bez cílů jen odkaz na jejich nastavení. */
-export function FitBar({ rem, on, onChange, clientId }: { rem: Remaining | null; on: boolean; onChange: (v: boolean) => void; clientId: string }) {
+export function FitBar({ rem, on, onChange, clientId, plan }: { rem: Remaining | null; on: boolean; onChange: (v: boolean) => void; clientId: string; plan?: boolean }) {
   if (!rem) {
     return (
       <Pressable onPress={() => router.push({ pathname: '/nutrition-goals', params: { client: clientId } })} accessibilityRole="button"
@@ -36,7 +36,7 @@ export function FitBar({ rem, on, onChange, clientId }: { rem: Remaining | null;
   ].filter(Boolean);
   return (
     <View style={{ borderWidth: 1, borderColor: on ? colors.accentLine : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface, borderRadius: 4, paddingHorizontal: 12, paddingTop: 10, marginBottom: 10 }}>
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, letterSpacing: 1, color: colors.muted }}>{tx('ZBÝVÁ DNES')}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 12, letterSpacing: 1, color: colors.muted }}>{plan ? tx('ZBÝVÁ V PLÁNU') : tx('ZBÝVÁ DNES')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 2, marginTop: 2, marginBottom: 8 }}>{parts}</View>
       <Toggle label={tx('Podle mých maker')} value={on} onChange={onChange}
         hint={on ? tx('Nahoře je, co doplní, co ti chybí. Co by přešvihlo limit, schovám.') : tx('Zapni a hledání se zařídí podle toho, co dnes zbývá.')} />

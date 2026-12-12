@@ -4,6 +4,7 @@
  *   gamification  – odznaky, XP, úrovně, výzvy, žebříček (později questy)
  *   social        – profily, přátelé, feed…
  *   shop          – Obchod Posilky (katalog, nákup v e-shopu na Shoptetu)
+ *   mealplan      – Jídelníček: plán jídel na týden, Doplň mi den, nákupní seznam (zapisování jídla je vždycky)
  * Vypínač pro celou aplikaci je v databázi (tabulka app_modules – mění správce v Supabase),
  * gamifikaci a sociální síť si navíc může vypnout každý sám v Profilu (profiles.modules_off).
  */
@@ -13,13 +14,13 @@ import { useAuth } from './auth';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 
-export type ModuleKey = 'trainers' | 'gamification' | 'social' | 'shop';
+export type ModuleKey = 'trainers' | 'gamification' | 'social' | 'shop' | 'mealplan';
 export type Modules = Record<ModuleKey, boolean>;
 
 /** Výchozí stav, než se načte databáze (a když není spojení) */
-const DEFAULT: Modules = { trainers: false, gamification: true, social: false, shop: false };
+const DEFAULT: Modules = { trainers: false, gamification: true, social: false, shop: false, mealplan: true };
 /** Moduly, které si uživatel může vypnout sám */
-export const USER_MODULES: ModuleKey[] = ['gamification', 'social', 'shop'];
+export const USER_MODULES: ModuleKey[] = ['gamification', 'social', 'shop', 'mealplan'];
 
 type Ctx = {
   /** zapnuto pro celou aplikaci */
@@ -66,6 +67,7 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
     gamification: app.gamification && !off.includes('gamification'),
     social: app.social && !off.includes('social'),
     shop: app.shop && !off.includes('shop'),
+    mealplan: app.mealplan && !off.includes('mealplan'),
   }), [app, off]);
 
   const setUserModule = useCallback(async (key: ModuleKey, enabled: boolean) => {

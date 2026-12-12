@@ -3,6 +3,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useLoad } from '@/lib/data';
+import { remaining } from '@/lib/foodFit';
+import { eatPlanned, planRange, type PlanItem } from '@/lib/mealPlan';
+import { useModules } from '@/lib/modules';
+import { worthFilling } from '@/lib/planLogic';
+import { DayFillLink, PlannedCard } from './MealPlan';
 import { copyEntries, prevDay } from '@/lib/meals';
 import { dayLabel, dayOffset, fmtNum, isoDate, parseDate } from '@/lib/format';
 import { addWater, deleteEntry, deleteWater, getDay, getGoals, MEALS, sum, type FoodEntry, type Goals } from '@/lib/nutrition';
@@ -91,11 +96,15 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
   const achievements = useAchievements();
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const { on } = useModules();
+  // Jídelníček: naplánované na tenhle den (jen vlastní deník se zapnutým modulem)
+  const withPlan = editable && on.mealplan && clientId === me.id;
   const { data, error, loading, reload } = useLoad(async () => {
-    const [day, goals, prev] = await Promise.all([getDay(clientId, date), getGoals(clientId),
-      editable ? getDay(clientId, prevDay(date)).then(d => d.food).catch(() => []) : Promise.resolve([])]);
-    return { ...day, goals, prev };
-  }, [clientId, date, editable]);
+    const [day, goals, prev, plan] = await Promise.all([getDay(clientId, date), getGoals(clientId),
+      editable ? getDay(clientId, prevDay(date)).then(d => d.food).catch(() => []) : Promise.resolve([]),
+      withPlan ? planRange(date, date).catch(() => [] as PlanItem[]) : Promise.resolve([] as PlanItem[])]);
+    return { ...day, goals, prev, plan };
+  }, [clientId, date, editable, withPlan]);
 
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!data) return loading ? <Loading /> : null;
@@ -143,6 +152,10 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
         <MacroRow label={tx('Tuky')} value={total.fat} goal={g?.fat} />
         <MacroRow label={tx('Vláknina')} value={total.fiber} goal={g?.fiber} />
       </ListCard>
+      {withPlan && date === dayOffset(0) && (() => {
+        const rem = remaining(g, total);
+        return rem && worthFilling(rem) ? <DayFillLink rem={rem} date={date} /> : null;
+      })()}
 
       {/* voda */}
       <View style={{ marginTop: 8 }}>
@@ -171,6 +184,7 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
       {MEALS.map(m => {
         const list = data.food.filter(e => e.meal === m.key);
         const kcal = sum(list).kcal;
+        const planned = data.plan.filter(p => p.meal === m.key && !p.done_entry);
         return (
           <View key={m.key} style={{ marginTop: 22 }}>
             <Row style={{ alignItems: 'flex-end', marginBottom: 4 }}>
@@ -180,7 +194,9 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
             {list.map(e => <EntryRow key={e.id} e={e} editable={editable} busy={busy === e.id}
               onDelete={() => act(e.id, () => deleteEntry(e.id))} />)}
             {list.length === 0 && !editable && <Empty>{tx('Nic zapsáno.')}</Empty>}
-            {editable && list.length === 0 && (() => {
+            {planned.length > 0 && <PlannedCard items={planned} date={date} busy={busy === `plan-${m.key}`}
+              onEat={() => act(`plan-${m.key}`, () => eatPlanned(me.id, planned))} />}
+            {editable && list.length === 0 && !planned.length && (() => {
               const y = data.prev.filter(e => e.meal === m.key);
               if (!y.length) return null;
               return (

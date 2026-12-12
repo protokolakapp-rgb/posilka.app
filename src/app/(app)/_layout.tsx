@@ -35,6 +35,10 @@ export default function AppLayout() {
       <Stack.Screen name="profile-edit" options={{ title: tx('VEŘEJNÝ PROFIL') }} />
       <Stack.Screen name="food-add" options={{ title: tx('PŘIDAT JÍDLO'), presentation: 'modal' }} />
       <Stack.Screen name="nutrition-goals" options={{ title: tx('DENNÍ CÍLE'), presentation: 'modal' }} />
+      <Stack.Screen name="meal-plan" options={{ title: tx('JÍDELNÍČEK') }} />
+      <Stack.Screen name="plan-add" options={{ title: tx('NAPLÁNOVAT JÍDLO'), presentation: 'modal' }} />
+      <Stack.Screen name="day-fill" options={{ title: tx('DOPLŇ MI DEN'), presentation: 'modal' }} />
+      <Stack.Screen name="shopping" options={{ title: tx('NÁKUPNÍ SEZNAM') }} />
       <Stack.Screen name="body" options={{ title: tx('TĚLO A CÍL') }} />
       <Stack.Screen name="scan" options={{ title: tx('NASKENOVAT QR'), presentation: 'modal' }} />
       <Stack.Screen name="friends" options={{ title: tx('PŘÁTELÉ') }} />
