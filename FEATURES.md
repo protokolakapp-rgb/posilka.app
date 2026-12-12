@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.43 – barvy potravin a karty** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.44 – modul Jídelníček** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,16 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Jídelníček – nový modul (v0.44, bez nového APK)
+Rozhodnutí Nezmy (12. 12. 2026): chytřejší jídelníček jako **samostatný modul** `mealplan` – **Doplň mi den**, **plán na týden**, **nákupní seznam**. Zapisování jídla zůstává vždycky; modul jde vypnout pro všechny (Admin → Moduly) i sám sobě (Nastavení → Části aplikace).
+- [x] **Jídlo → Jídelníček / Nákupní seznam** (dvě tlačítka nahoře, jen se zapnutým modulem)
+- [x] **Doplň mi den** (černá karta pod makry, ukáže se sama, když dnes zbývá aspoň 120 kcal nebo 12 g bílkovin): 1–3 návrhy složené z toho, co jíš (naposledy), vlastních potravin a uložených jídel v rozumných porcích (½ / 1 / 1½ obvyklé porce, nejvýš 400 g), které nejlíp dorovnají kalorie a makra a nepřešvihnou limity; když zbývá víc než na jedno jídlo (40 % kalorií), návrh je na jeden chod. Vybereš chod → **Přidat do deníku**
+- [x] **Plán na týden**: týden po dnech (‹ › mezi týdny, u dne naplánované kcal), den po chodech, souhrn kcal a B / S / T proti cílům; **+ Naplánovat** = stejné hledání jako Přidat jídlo (barvy, karty, Podle mých maker – „Zbývá v plánu“), uložená jídla po porcích; **Doplň den** i pro plán; smazat 🗑; plán 60 dní dopředu a 14 dní zpět
+- [x] **Snědeno ✓**: u položky plánu (dnes a dřív) nebo v Jídle u chodu karta **Podle plánu** → zapíše do deníku stejný den a chod; smazání záznamu v deníku vrátí položku do plánu
+- [x] **Nákupní seznam**: **Sestavit z plánu** sečte suroviny všeho nesnědeného na příštích 7 dní (u receptů suroviny podle porcí, stejné názvy dohromady, „2× v plánu“); vlastní položky; odškrtnutí → V košíku; **Aktualizovat z plánu** nechá odškrtnuté odškrtnuté a vlastní položky beze změny; Smazat odškrtnuté; **Sdílet seznam**
+- [x] Databáze: `meal_plan_items`, `shopping_items` (vidí jen autor a jen se zapnutým modulem; nejvýš 400 položek plánu, 300 na seznamu; staré plány nad 90 dní se uklidí); logika návrhů a seznamu v `src/lib/planLogic.ts` s testy
+- [ ] Opakovat týden (zkopírovat plán), upozornění „máš naplánovaný oběd“, množství v kusech a balení v nákupním seznamu
 
 ### Barvy potravin a karty (v0.43, bez nového APK)
 Nápad Nezmy (12. 12. 2026): potraviny rozdělené podle převažujícího makra, „jako hledat karty v MTG“. Vyhledávání zůstává (databáze má miliony výrobků), barvy ho doplňují.
@@ -582,6 +592,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Jídlo: kopírovat včerejší snídani (v0.26)
 - [x] Jídlo: hledání podle zbývajících maker – co doplní, co přešvihne limit (v0.42)
 - [x] Jídlo: barvy potravin podle makra a karty (v0.43)
+- [x] Jídlo: plán na týden, Doplň mi den, nákupní seznam – modul Jídelníček (v0.44)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu

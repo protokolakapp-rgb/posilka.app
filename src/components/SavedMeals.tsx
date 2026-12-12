@@ -18,8 +18,10 @@ const PORTIONS = [0.5, 1, 1.5, 2, 3];
 const portionLabel = (p: number) => (p === 0.5 ? '½' : p === 1.5 ? '1½' : String(p));
 
 /** Uložená jídla v Přidat jídlo: klepnutím vybrat porce a přidat jako jednu položku */
-export function SavedMealsList({ q, date, meal, onAdded, rem, color }: {
+export function SavedMealsList({ q, date, meal, onAdded, rem, color, onAdd }: {
   q: string; date: string; meal: Meal; onAdded: (name: string) => void;
+  /** místo přidání do deníku (Jídelníček: naplánovat) */
+  onAdd?: (m: SavedMeal, portions: number) => Promise<void>;
   /** jen jídla dané „barvy“ (převažující makro, počítá se na 100 g) */
   color?: FoodColor | null;
   /** „Podle mých maker“: 1 porce jídla vůči tomu, co dnes zbývá – seřadit, označit, co se nevejde ani v půl porci, schovat */
@@ -55,7 +57,7 @@ export function SavedMealsList({ q, date, meal, onAdded, rem, color }: {
       )}
       {hits.map(({ m, fit }, i) => (
         <MealRow key={m.id} m={m} fit={fit} first={i === 0} open={open === m.id} onToggle={() => setOpen(o => (o === m.id ? null : m.id))}
-          date={date} meal={meal} onAdded={onAdded} />
+          date={date} meal={meal} onAdded={onAdded} onAdd={onAdd} />
       ))}
       {hidden.length > 0 && <HiddenToggle n={hidden.length} open={showHidden} onToggle={() => setShowHidden(v => !v)} />}
       {all.length > 0 && <ListEnd />}
@@ -72,8 +74,9 @@ function mealColor(m: SavedMeal): FoodColor | null {
   return foodColor({ kcal: one.kcal * k, protein: x(one.protein), carbs: x(one.carbs), sugars: x(one.sugars), fat: x(one.fat), fiber: x(one.fiber) });
 }
 
-function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded }: {
+function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded, onAdd }: {
   m: SavedMeal; fit: Fit | null; first: boolean; open: boolean; onToggle: () => void; date: string; meal: Meal; onAdded: (name: string) => void;
+  onAdd?: (m: SavedMeal, portions: number) => Promise<void>;
 }) {
   const me = useMe();
   const [portions, setPortions] = useState(1);
@@ -83,7 +86,7 @@ function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded }: {
   const p = mealPortion(m, portions);
   async function add() {
     setBusy(true); setErr(null);
-    try { await addSavedMeal(me.id, date, meal, m, portions); onAdded(m.name); }
+    try { await (onAdd ? onAdd(m, portions) : addSavedMeal(me.id, date, meal, m, portions)); onAdded(m.name); }
     catch (e) { setErr(errorText(e)); setBusy(false); }
   }
   return (
@@ -109,7 +112,7 @@ function MealRow({ m, fit, first, open, onToggle, date, meal, onAdded }: {
             value={portions} onChange={setPortions} />
           <Flash text={err} kind="bad" />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button kind="primary" title={tx('Přidat · {kcal} kcal', { kcal: Math.round(p.kcal) })} loading={busy} onPress={add} style={{ flex: 1 }} />
+            <Button kind="primary" title={onAdd ? tx('Naplánovat · {kcal} kcal', { kcal: Math.round(p.kcal) }) : tx('Přidat · {kcal} kcal', { kcal: Math.round(p.kcal) })} loading={busy} onPress={add} style={{ flex: 1 }} />
             <Button title={tx('Upravit')} onPress={() => router.push({ pathname: '/meal/[id]', params: { id: m.id } })} />
           </View>
         </View>

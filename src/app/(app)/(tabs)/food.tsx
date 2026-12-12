@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
+import { PlanLinks } from '@/components/MealPlan';
 import { needsLine } from '@/components/Needs';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { WeekFood } from '@/components/WeekFood';
@@ -74,6 +75,7 @@ export default function Food() {
           </Card>
         )
       )}
+      {on.mealplan && <PlanLinks date={date} />}
       <DaySwitcher date={date} onChange={setDate} />
       <NutritionDay key={`${date}-${version}`} clientId={me.id} me={me} date={date} editable
         onGoals={canSetGoals ? () => router.push({ pathname: '/nutrition-goals', params: { client: me.id } }) : undefined}
