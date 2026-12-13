@@ -1,8 +1,8 @@
 # Posilka – přehled funkcí
 
-Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
+Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.47.1 – audit: ochrana dat** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47.2 – audit: zpráva neodejde dvakrát** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,7 +172,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
-- [ ] Dávka 2 (OTA): neopakovat ukládací požadavky po výpadku signálu, zápis tréninku přes RPC, drobnosti P3
+
+### Audit kódu – dávka 2: spolehlivé ukládání (v0.47.2, aktualizace do telefonu)
+Podle `claude/posilka-audit-2026-12-13.md` (P1-2, P3-1, P3-4, P3-5, P3-6, P3-7).
+- [x] **Po výpadku signálu se samo opakuje jen čtení** (seznam `REPEATABLE` v `src/lib/supabase.ts`) a zápisy, které napodruhé nic nezmění (nastavení, přečteno). Zpráva, skupina, výzva, inzerát, návrh posilovny ani přepínače (vybavení, zájem o parťáka) se znovu neposílají; `npm test` hlídá, že v seznamu jsou jen čtecí funkce
+- [x] **Zpráva odejde jen jednou**: každá zpráva má svůj klíč; když se odeslání ztratí a pošleš ji znovu (stejný text), uloží se jen jednou a druhý nedostane dvě upozornění
+- [x] Železo se nikdy neukáže v mínusu
+- [x] Obrazovka při přepnutí (jiný den, jiný člověk) neukáže na chvíli stará data
+- [x] Bílé barvy natvrdo nahrazené barvami motivu (odškrtnutá série, pauza, šablona); na barvách větví a vzácnosti pojmenovaná pevná barva
+- [x] Lint zná Node u konfigurace a skriptů; README odpovídá dnešní aplikaci
+- [ ] Zápis tréninku přes RPC `create_workout`: zatím ne – zápis do tabulky se po výpadku neopakuje a kontrolu dělá trigger z dávky 1
 - [ ] Dávka 3: obnova a změna hesla, potvrzení e-mailu, kontrola věku, zásady ochrany údajů
 - [ ] Dávka 4: CI pro PR, denní souhrn XP, úklid fotek na serveru
 

@@ -50,7 +50,7 @@ export function PhotoGrid({ photos }: { photos: string[] }) {
         <Pressable onPress={() => setOpen(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center' }}
           accessibilityRole="button" accessibilityLabel={tx('Zavřít')}>
           {open && <MediaImage path={open} contain style={{ width: '100%', height: '80%', backgroundColor: 'transparent' }} />}
-          <View style={{ position: 'absolute', top: 40, right: 20 }}><Ionicons name="close" size={34} color="#fff" /></View>
+          <View style={{ position: 'absolute', top: 40, right: 20 }}><Ionicons name="close" size={34} color="#fff" /* fotka je vždy na černém pozadí */ /></View>
         </Pressable>
       </Modal>
     </View>

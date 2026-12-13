@@ -100,7 +100,7 @@ function TemplateRow({ t, onChanged }: { t: Template; onChanged: () => void }) {
         <Pressable onPress={() => router.push({ pathname: '/workout-new', params: { template: t.id } })} accessibilityRole="button"
           accessibilityLabel={tx('Začít podle šablony {name}', { name: t.name })}
           style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="play" size={22} color="#FFFFFF" />
+          <Ionicons name="play" size={22} color={colors.onAccent} />
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{t.name}</Text>

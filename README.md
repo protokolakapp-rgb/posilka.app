@@ -1,6 +1,10 @@
 # Posilka
 
-Mobilní aplikace pro osobní trenéry a jejich klienty: zápis tréninků, sledování pokroku a domlouvání termínů.
+Fitness deník s prvky hry a komunitou: zápis tréninků (posilovna i sporty), jídla a vody, pokrok a míry,
+postava, která roste s tréninkem (XP, železo, strom dovedností, odznaky, úkoly), a volitelně přátelé, zprávy,
+skupiny, výzvy, posilovny na mapě a jídelníček. Části jsou moduly, které jde vypnout (aplikačně i každému zvlášť).
+Trenérská část je zatím vypnutá. Přehled hotového a plánovaného je v [`FEATURES.md`](FEATURES.md),
+poznámky pro vývoj v [`AGENTS.md`](AGENTS.md).
 
 - **Expo SDK 58** (React Native 0.88, Expo Router), TypeScript
 - **Supabase**: přihlášení e-mailem, databáze Postgres s pravidly přístupu (RLS)
@@ -38,7 +42,7 @@ Sestavení běží v cloudu Expa (EAS) a spouští se z GitHub Actions. Počíta
    Při prvním spuštění se na expo.dev sám založí projekt `posilka` (tým `protokolaks-team`) a jeho ID se uloží do `app.json`.
    Sestavení pak běží v EAS (cca 10–20 min). APK stáhneš na **expo.dev → posilka → Builds** a nainstaluješ.
 
-**Nové APK je potřeba po změně nativní části** – naposledy **0.4.0** (upozornění a hodinky přes Health Connect). Starší APK aktualizace pro novou verzi nedostane.
+**Nové APK je potřeba po změně nativní části** – naposledy **0.6.1** (zvuky a prohlížeč v aplikaci). Starší APK aktualizace pro novou verzi nedostane.
 
 ### 🔔 Upozornění (push) – jednou nastavit Firebase
 
@@ -109,9 +113,9 @@ npx expo start
 
 ### 4. První použití
 
-1. Zaregistruj se jako **trenér**. V Nastavení a v Klientech uvidíš svůj **6místný kód trenéra**.
-2. Klient si založí účet, zvolí **klient** a zadá tvůj kód. Kód jde zadat i později v Nastavení.
-3. Klient se ti objeví v seznamu klientů a můžete si zapisovat tréninky a domlouvat termíny.
+1. Zaregistruj se e-mailem a projdi krátké založení profilu.
+2. Zapiš první trénink nebo jídlo. Postava, odznaky a úkoly naskočí samy.
+3. Komunita (přátelé, zprávy, skupiny) se zapne až po založení veřejného profilu s přezdívkou.
 
 ---
 
@@ -122,13 +126,11 @@ src/
   app/                    obrazovky (Expo Router – každý soubor = obrazovka)
     _layout.tsx           přihlášení → onboarding → aplikace
     (auth)/index.tsx      přihlášení a registrace
-    onboarding.tsx        založení profilu (trenér / klient, kód trenéra)
-    (app)/(tabs)/         záložky: Přehled, Klienti, Tréninky, Pokrok, Termíny, Nastavení
-    (app)/client/[id].tsx detail klienta (pro trenéra)
-    (app)/workout-new.tsx zápis tréninku
-    (app)/session-new.tsx návrh termínu
-  components/             karty, graf, pokrok, UI prvky
-  lib/                    Supabase klient, přihlášení, dotazy, formátování
+    onboarding.tsx        založení profilu
+    (app)/(tabs)/         záložky (Přehled, Tréninky, Jídlo, Pokrok, Komunita, Nastavení, Admin; trenérské jsou vypnuté)
+    (app)/*.tsx           další obrazovky (zápis tréninku, sport, jídelníček, postava, zprávy…)
+  components/             části obrazovek a UI prvky (ui.tsx)
+  lib/                    Supabase klient, data, moduly, překlady (i18n), čistá logika s testy
 supabase/migrations/      databáze + pravidla přístupu (nasazuje integrace Supabase ↔ GitHub)
 supabase/config.jsonc     konfigurace Supabase CLI / integrace
 prototype/                webový prototyp v0.1
@@ -137,8 +139,10 @@ prototype/                webový prototyp v0.1
 ## Kontroly
 
 ```bash
-npx tsc --noEmit   # typy
-npx expo lint      # lint
+npx tsc --noEmit               # typy
+npx expo lint                  # lint
+npm test                       # testy čisté logiky (jídlo, jídelníček, časovač, opakování požadavků)
+node scripts/i18n-check.cjs    # překlady
 ```
 
 ## Sestavení do obchodů (později)

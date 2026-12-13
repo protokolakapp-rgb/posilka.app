@@ -38,7 +38,9 @@ export const dmThreads = () => rpc<DmThread[]>('dm_threads');
 export const dmThread = (id: string) => rpc<DmInfo>('dm_thread', { p_thread: id });
 export const dmMessages = (id: string, opts: { before?: string; after?: string; limit?: number } = {}) =>
   rpc<DmMessage[]>('dm_messages', { p_thread: id, p_before: opts.before ?? null, p_after: opts.after ?? null, p_limit: opts.limit ?? 40 });
-export const dmSend = (id: string, body: string) => rpc<string>('dm_send', { p_thread: id, p_body: body });
+/** clientId = klíč zprávy: druhé odeslání se stejným klíčem (po výpadku signálu) už nic nového neuloží */
+export const dmSend = (id: string, body: string, clientId: string) =>
+  rpc<string>('dm_send', { p_thread: id, p_body: body, p_client_id: clientId });
 export const dmRead = (id: string) => rpc<void>('dm_read', { p_thread: id });
 export const dmDelete = (messageId: string) => rpc<void>('dm_delete', { p_id: messageId });
 export const dmClear = (id: string) => rpc<void>('dm_clear', { p_thread: id });

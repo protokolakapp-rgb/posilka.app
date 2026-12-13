@@ -16,22 +16,34 @@ const TIMEOUT_MS = 20_000;
 const FIRST_TRY_MS = 12_000;
 
 /**
- * Funkce v databázi, které se NESMÍ samy opakovat (druhý pokus by mohl něco uložit dvakrát).
- * Ostatní RPC jen čtou, nebo dávají stejný výsledek i napodruhé.
+ * Funkce v databázi, které se SMÍ samy zopakovat: jen čtou, nebo dají napodruhé stejný výsledek
+ * (označit přečtené, otevřít konverzaci, uložit push token…). Všechno ostatní se neopakuje:
+ * druhý pokus by mohl uložit něco dvakrát (zpráva, skupina) nebo vrátit přepínač zpátky.
+ * Nová čtecí funkce, která má po výpadku spojení zkusit štěstí znovu, se musí dopsat sem.
  */
-const NOT_REPEATABLE = new Set([
-  'create_post', 'add_comment', 'create_group_challenge', 'invite_to_group_challenge', 'report_user', 'report_content',
-  'create_challenge', 'send_kudos', 'mark_goal_done', 'propose_session', 'request_trainer', 'delete_my_account',
-  'log_client_error', 'set_avatar', 'delete_post', 'delete_comment', 'delete_challenge', 'respond_friend_request',
-  'respond_trainer_request', 'mod_resolve',
+const REPEATABLE = new Set([
+  // čtení
+  'achievement_progress', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
+  'badge_rarity', 'client_challenges', 'dm_messages', 'dm_thread', 'dm_threads', 'dm_unread', 'feed', 'friends_activity',
+  'get_post', 'get_trainer', 'group_challenge', 'group_challenges_list', 'group_feed', 'group_get', 'group_members_list',
+  'group_ranking', 'group_requests_list', 'groups_list', 'gym_detail', 'gyms_map', 'gyms_search', 'leaderboard',
+  'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_friends', 'my_quests', 'my_skills',
+  'my_timeline', 'my_titles', 'my_wallet', 'nick_free', 'partner_interested', 'partner_list', 'person_belts',
+  'person_by_code', 'person_gym', 'person_profile', 'post_comments_list', 'ranking', 'search_people', 'search_trainers',
+  'seasons_list', 'team_get', 'team_list', 'trainer_challenges', 'trainer_cities', 'user_posts', 'weekly_recap',
+  // zápis, který napodruhé nic nezmění (nastaví stejnou hodnotu znovu)
+  'dm_open', 'dm_read', 'mark_achievements_seen', 'refresh_achievements', 'register_push_token', 'unregister_push_token',
+  'social_join', 'update_social_profile', 'set_nutrition_goals', 'set_body_profile', 'save_body_measures', 'set_home_gym',
+  'set_title', 'set_ranking', 'set_avatar_look',
 ]);
 
+/** Smí se požadavek po timeoutu zkusit znovu? GET ano, RPC jen ze seznamu, uložení do tabulky nikdy. */
 function repeatable(input: RequestInfo | URL, init?: RequestInit) {
   const method = (init?.method ?? 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD') return true;
   const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(u);
-  return method === 'POST' && !!m && !NOT_REPEATABLE.has(m[1]);
+  return method === 'POST' && !!m && REPEATABLE.has(m[1]);
 }
 
 /** Jeden pokus s časovým limitem; výsledek 'timeout', když vypršel náš limit (ne volající) */
@@ -59,7 +71,7 @@ async function attempt(input: RequestInfo | URL, init: RequestInit | undefined, 
 /**
  * fetch s časovým limitem – bez něj by aplikace při špatném signálu čekala donekonečna.
  * Po přepnutí Wi-Fi ↔ data může požadavek viset na starém (mrtvém) spojení: bezpečné požadavky
- * se proto po 12 s zkusí ještě jednou (dalších 12 s) na novém spojení. Uložení nového (trénink, příspěvek…) se neopakuje.
+ * se proto po 12 s zkusí ještě jednou (dalších 12 s) na novém spojení. Uložení čehokoli (trénink, zpráva, příspěvek…) se neopakuje.
  */
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const again = repeatable(input, init);

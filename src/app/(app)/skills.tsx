@@ -9,7 +9,7 @@ import { useLoad } from '@/lib/data';
 import { fmtShort, localDay } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
-import { BRANCHES, branchLevel, mySkills, NODES, skillReset, skillUnlock, type Branch, type Node, type Skills } from '@/lib/skills';
+import { BRANCHES, branchLevel, ON_BRANCH, mySkills, NODES, skillReset, skillUnlock, type Branch, type Node, type Skills } from '@/lib/skills';
 import { errorText } from '@/lib/supabase';
 import { titleLabel } from '@/lib/titles';
 import { card, colors, fonts, radius } from '@/theme';
@@ -84,7 +84,7 @@ function Tree({ initial, look, body }: { initial: Skills; look: Look; body?: Bod
                       style={{ width: 46, height: 46, borderRadius: n.tier === 5 ? 4 : 23, borderWidth: picked ? 4 : 2,
                         borderColor: picked ? colors.ink : own ? colors.ink : next ? b.color : colors.line,
                         backgroundColor: own ? b.color : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                      {own ? <Ionicons name={n.reward.kind === 'title' ? 'ribbon' : 'shirt'} size={20} color="#FFFFFF" />
+                      {own ? <Ionicons name={n.reward.kind === 'title' ? 'ribbon' : 'shirt'} size={20} color={ON_BRANCH} />
                         : <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: next ? colors.ink : colors.muted }}>{n.cost}</Text>}
                     </Pressable>
                   </View>
@@ -135,7 +135,7 @@ function Detail({ n, s, look, body, busy, onUnlock }: { n: Node; s: Skills; look
     <View style={{ ...card, padding: 10, marginTop: 8, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
       {slot ? <View style={{ borderRadius: radius.md, overflow: 'hidden' }}><AvatarSvg look={{ ...look, [slot]: n.reward.key }} stage={body?.stage} form={body?.form} size={72} /></View>
         : <View style={{ width: 72, height: 72, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="ribbon" size={36} color="#FFFFFF" />
+            <Ionicons name="ribbon" size={36} color={ON_BRANCH} />
           </View>}
       <View style={{ flex: 1, gap: 6 }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink, textTransform: 'uppercase' }}>{rewardName(n)}</Text>

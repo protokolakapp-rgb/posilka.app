@@ -5,7 +5,7 @@ import { useLoad } from '@/lib/data';
 import { fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
-import { myTitles, RARITY, RARITY_MIN_BASE, rarityOf, setTitle, titleLabel, TITLES, type RarityRow } from '@/lib/titles';
+import { myTitles, RARITY, RARITY_MIN_BASE, RARITY_TEXT, rarityOf, setTitle, titleLabel, TITLES, type RarityRow } from '@/lib/titles';
 import { colors, fonts } from '@/theme';
 
 /** Titul u jména (malé oranžové verzálky); nic, když titul není */
@@ -69,7 +69,7 @@ export function RarityLine({ rows, tier }: { rows: RarityRow[]; tier: number }) 
   const k = rarityOf(r.pct);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: '#fff', backgroundColor: RARITY[k].color, paddingHorizontal: 6, paddingVertical: 2 }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: RARITY_TEXT, backgroundColor: RARITY[k].color, paddingHorizontal: 6, paddingVertical: 2 }}>
         {RARITY[k].label()}
       </Text>
       <P small>{tx('Má ho {pct} % sportovců', { pct: fmtNum(r.pct) })}</P>

@@ -53,6 +53,9 @@ export async function setTitle(key: string | null) {
 
 // ---------- vzácnost ----------
 export type RarityKey = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
+/** Text na štítku vzácnosti – barvy vzácnosti jsou pevné (stejné v obou režimech) */
+export const RARITY_TEXT = '#FFFFFF';
+
 export const RARITY: Record<RarityKey, { label: () => string; color: string }> = {
   common: { label: () => tx('Běžný'), color: '#8A9099' },
   rare: { label: () => tx('Vzácný'), color: '#2F80ED' },

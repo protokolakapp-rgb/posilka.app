@@ -68,10 +68,12 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
-export const myWallet = () => rpc<Wallet>('my_wallet');
-export const buyCosmetic = (key: string) => rpc<Wallet>('buy_cosmetic', { p_key: key });
+/** Železo nikdy neukazujeme v mínusu (po resetu XP nebo odebraných trénincích může výpočet klesnout pod nulu) */
+const noDebt = (w: Wallet): Wallet => (w && w.iron < 0 ? { ...w, iron: 0 } : w);
+export const myWallet = () => rpc<Wallet>('my_wallet').then(noDebt);
+export const buyCosmetic = (key: string) => rpc<Wallet>('buy_cosmetic', { p_key: key }).then(noDebt);
 export async function setAvatarLook(me: string, look: Look | null) {
-  const w = await rpc<Wallet>('set_avatar_look', { p: look });
+  const w = noDebt(await rpc<Wallet>('set_avatar_look', { p: look }));
   const prev = cache.get(me);
   cache.set(me, look ? { look, stage: prev?.stage ?? w.body?.stage ?? null, form: prev?.form ?? w.body?.form ?? null } : null); notify();
   return w;
