@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.47 – zvuky a prohlížeč v aplikaci** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47.1 – audit: ochrana dat** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,17 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Audit kódu – dávka 1: ochrana dat (v0.47.1, jen databáze)
+Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
+- [x] **Trénink se kontroluje při každém zápisu**, nejen při úpravě: datum 2000 … zítra, u posilování 1–120 cviků, série 1–50, opakování 0–1000, váha 0–1000 kg; autor = přihlášený; nejvýš 10 tréninků na den; klient a autor se úpravou nezmění
+- [x] **XP za trénink jen za první 2 tréninky dne**, za vážení jednou za den (proti nafukování XP, železa, postavy a žebříčků)
+- [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
+- [x] `module_on` a `_has_top` nesmí volat nepřihlášený
+- [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+- [ ] Dávka 2 (OTA): neopakovat ukládací požadavky po výpadku signálu, zápis tréninku přes RPC, drobnosti P3
+- [ ] Dávka 3: obnova a změna hesla, potvrzení e-mailu, kontrola věku, zásady ochrany údajů
+- [ ] Dávka 4: CI pro PR, denní souhrn XP, úklid fotek na serveru
 
 ### Zvuky (v0.47, **nové APK 0.6.1**)
 Rozhodnutí Nezmy (13. 12. 2026): zvuky u časovače, pauzy, oslav i drobné zvuky rozhraní; APK hned spolu s prohlížečem. Zvuky jsou vlastní syntéza (`scripts/gen-sounds.py`), žádné cizí nahrávky.
