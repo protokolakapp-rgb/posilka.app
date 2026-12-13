@@ -13,6 +13,9 @@ export type Skills = {
 };
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
+/** Ikona na barvě větve – barvy větví jsou stejné ve světlém i tmavém režimu, proto i bílá je pevná */
+export const ON_BRANCH = '#FFFFFF';
+
 export const BRANCHES: { key: Branch; icon: IconName; color: string; name: string; about: string; gate: string }[] = [
   { key: 'str', icon: 'barbell', color: '#D7263D', get name() { return tx('Síla'); },
     get about() { return tx('tuny, rekordy, silové cviky'); }, get gate() { return tx('celkem zvednutých 100 t (odznak Tunový klub, 3. úroveň)'); } },

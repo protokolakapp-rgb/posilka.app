@@ -307,7 +307,7 @@ function ExerciseCard({ g, mode, e1, last, onChange, onDone }: {
           {showDone && (
             <Pressable onPress={() => onDone(si)} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={tx('{name}, série {n} hotová', { name: g.name, n: si + 1 })}
               style={{ width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: s.done ? colors.accent : 'transparent', borderWidth: 1, borderColor: s.done ? colors.accent : colors.lineStrong }}>
-              <Ionicons name="checkmark" size={24} color={s.done ? '#FFFFFF' : colors.ink} />
+              <Ionicons name="checkmark" size={24} color={s.done ? colors.onAccent : colors.ink} />
             </Pressable>
           )}
           <Pressable onPress={() => onChange(g.sets.length > 1 ? { ...g, sets: g.sets.filter((_, i) => i !== si) } : null)} accessibilityRole="button"
@@ -330,17 +330,18 @@ function RestBar({ end, onAdd, onSkip }: { end: number; onAdd: () => void; onSki
   useEffect(() => { if (left < -8) onSkip(); }, [left, onSkip]);
   useEffect(() => { if (over) { play('rest'); try { Vibration.vibrate([0, 300, 120, 300]); } catch { /* bez vibrací */ } } }, [over]);
   const mm = Math.floor(Math.max(0, left) / 60); const ss = Math.max(0, left) % 60;
+  const fg = over ? colors.onAccent : colors.onBar;
   return (
     <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: over ? colors.accent : colors.bar }}>
-      <Ionicons name={over ? 'flash' : 'timer-outline'} size={22} color="#FFFFFF" />
-      <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 20, color: '#FFFFFF' }}>
+      <Ionicons name={over ? 'flash' : 'timer-outline'} size={22} color={fg} />
+      <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 20, color: fg }}>
         {over ? tx('Pauza skončila – další série 💪') : tx('Pauza {t}', { t: `${mm}:${String(ss).padStart(2, '0')}` })}
       </Text>
-      {!over && <Pressable onPress={onAdd} accessibilityRole="button" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: '#FFFFFF' }}>
-        <Text style={{ fontFamily: fonts.bodySemi, color: '#FFFFFF' }}>+15 s</Text>
+      {!over && <Pressable onPress={onAdd} accessibilityRole="button" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: fg }}>
+        <Text style={{ fontFamily: fonts.bodySemi, color: fg }}>+15 s</Text>
       </Pressable>}
       <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel={tx('Přeskočit pauzu')} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="close" size={22} color="#FFFFFF" />
+        <Ionicons name="close" size={22} color={fg} />
       </Pressable>
     </View>
   );

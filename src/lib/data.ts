@@ -198,30 +198,32 @@ export const defaultExercises = () => DEFAULT_EXERCISES.map(e => tx(e));
 
 /** Načte data při každém zobrazení obrazovky; reload() načte znovu. Při změně `deps` se načte nanovo. */
 export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const key = JSON.stringify(deps);
+  // výsledek si pamatuje, ke kterému klíči patří: po změně klíče (jiný den, jiný člověk)
+  // se nesmí ukázat stará data, než dorazí nová
+  const [res, setRes] = useState<{ key: string; data: T | null; error: unknown }>({ key, data: null, error: null });
   const [loading, setLoading] = useState(true);
   const seq = useRef(0);
   const loaderRef = useRef(loader);
   useEffect(() => { loaderRef.current = loader; });
-  const key = JSON.stringify(deps);
 
   const reload = useCallback(async () => {
     const my = ++seq.current;
     setLoading(true);
     try {
       const d = await loaderRef.current();
-      if (my === seq.current) { setData(d); setError(null); }
+      if (my === seq.current) setRes({ key, data: d, error: null });
     } catch (e) {
-      if (my === seq.current) setError(e);
+      if (my === seq.current) setRes(r => ({ key, data: r.key === key ? r.data : null, error: e }));
     } finally {
       if (my === seq.current) setLoading(false);
     }
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]);
 
   useFocusEffect(useCallback(() => { reload(); }, [reload]));
 
-  return { data, error, loading, reload };
+  const fresh = res.key === key;
+  return { data: fresh ? res.data : null, error: fresh ? res.error : null, loading: loading || !fresh, reload };
 }
 
 /** Délky tréninků, ze kterých trenér vybírá v profilu (minuty) */

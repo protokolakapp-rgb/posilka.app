@@ -18,6 +18,7 @@ import {
   type DmInfo, type DmMessage,
 } from '@/lib/messages';
 import { errorText } from '@/lib/supabase';
+import { uuid } from '@/lib/uuid';
 import { colors, fonts, radius } from '@/theme';
 
 const PAGE = 40;
@@ -52,6 +53,7 @@ export default function Chat() {
   const [busy, setBusy] = useState(false);
   const focused = useRef(false);
   const tmp = useRef(0);
+  const unsent = useRef<{ body: string; key: string } | null>(null);
   const first = useRef(true);
 
   const markRead = useCallback(() => {
@@ -92,10 +94,14 @@ export default function Chat() {
     if (!body) return;
     const temp: DmMessage = { id: `tmp-${++tmp.current}`, sender_id: '', mine: true, body, created_at: new Date().toISOString(),
       deleted: false, hidden: false, pending: true };
+    // stejný text po chybě = stejná zpráva: pokud první pokus přece jen došel, neuloží se podruhé
+    const key = unsent.current?.body === body ? unsent.current.key : uuid();
+    unsent.current = { body, key };
     setText(''); setMsg(null);
     setMsgs(cur => merge(cur ?? [], [temp]));
     try {
-      await dmSend(id, body);
+      await dmSend(id, body, key);
+      unsent.current = null;
       setMsgs(cur => (cur ?? []).filter(m => m.id !== temp.id));
       await refresh();
     } catch (e) {

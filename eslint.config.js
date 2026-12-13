@@ -7,4 +7,11 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // skripty a konfigurace běží v Node, ne v aplikaci
+    files: ['*.js', 'scripts/**/*.{cjs,mjs,mts}'],
+    languageOptions: {
+      globals: { __dirname: 'readonly', __filename: 'readonly', require: 'readonly', module: 'writable', process: 'readonly', console: 'readonly' },
+    },
+  },
 ]);

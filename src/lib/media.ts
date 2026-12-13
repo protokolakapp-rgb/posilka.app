@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { tx } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
+import { uuid } from '@/lib/uuid';
 
 /**
  * Fotky (modul Sociální síť): výběr z galerie / fotoaparátu, zmenšení a nové uložení jako JPEG
@@ -45,11 +46,6 @@ async function prepare(p: Picked, maxSide = MAX_SIDE): Promise<string> {
   return out.uri;
 }
 
-const uuid = () =>
-  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
 
 /** Nahraje fotku do <uid>/<folder>/<uuid>.jpg a vrátí cestu */
 export async function uploadPhoto(userId: string, folder: 'posts' | 'avatar', p: Picked): Promise<string> {

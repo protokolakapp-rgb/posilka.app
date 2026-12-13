@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { P } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { tn, tx } from '@/lib/i18n';
-import { BRANCHES, branchLevel, canUnlockSomething, mySkills, skillLevels, type Branch } from '@/lib/skills';
+import { BRANCHES, branchLevel, ON_BRANCH, canUnlockSomething, mySkills, skillLevels, type Branch } from '@/lib/skills';
 import { box, colors, fonts, radius } from '@/theme';
 
 /** Malý znak větve s číslem úrovně */
@@ -14,7 +14,7 @@ export function BranchBadge({ b, level, size = 34 }: { b: Branch; level: number;
     <View accessibilityLabel={`${def.name} ${level}`} style={{ alignItems: 'center', gap: 2 }}>
       <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
         backgroundColor: level ? def.color : colors.surface2, opacity: level ? 1 : 0.6 }}>
-        <Ionicons name={def.icon} size={size * 0.55} color={level ? '#FFFFFF' : colors.ink} />
+        <Ionicons name={def.icon} size={size * 0.55} color={level ? ON_BRANCH : colors.ink} />
       </View>
       <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, color: colors.ink }}>{level}/5</Text>
     </View>
