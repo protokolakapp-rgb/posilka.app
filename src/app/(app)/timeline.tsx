@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { sportIcon, sportLine } from '@/components/Sport';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -76,7 +77,13 @@ function Item({ i, tiers, social }: { i: TimelineItem; tiers: Partial<Record<Ach
   let onPress: (() => void) | undefined;
   let share: (() => void) | undefined;
 
-  if (i.kind === 'workout') {
+  if (i.kind === 'workout' && i.data.kind === 'sport') {
+    icon = sportIcon(i.data.sport);
+    title = i.data.title;
+    detail = sportLine(i.data);
+    onPress = () => router.push('/workouts');
+    if (social) share = () => router.push({ pathname: '/post-new', params: { workout: i.ref } });
+  } else if (i.kind === 'workout') {
     icon = 'barbell';
     title = i.data.title;
     const parts = [tn(i.data.exercises, '{n} cvik|{n} cviky|{n} cviků')];

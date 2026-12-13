@@ -29,7 +29,8 @@ export default function FoodAdd() {
         target={tx('Do {meal}', { meal: mealGenitive(meal) })}
         addLabel={() => tx('Přidat do {p0}', { p0: mealGenitive(meal) })}
         onNote={setNote}
-        extra={q => <SavedMealsList q={q} date={date} meal={meal} onAdded={name => {
+        day={date}
+        extra={(q, rem, color) => <SavedMealsList q={q} date={date} meal={meal} rem={rem} color={color} onAdded={name => {
           achievements.check();
           flashNext(tx('{name} přidáno do {p1} ✓', { name, p1: mealGenitive(meal) }));
           router.back();

@@ -48,6 +48,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings scripts/foodFit.test.mts && node --experimental-strip-types --no-warnings scripts/planLogic.test.mts && node --experimental-strip-types --no-warnings scripts/roundTimer.test.mts",
     "lint": "expo lint"
   },
   "private": true,

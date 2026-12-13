@@ -4,7 +4,7 @@
  */
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
-import type { Exercise, Workout } from './types';
+import type { Combat, Exercise, Workout } from './types';
 
 export type SetRow = { reps: number; weight: number };
 export type ExGroup = { name: string; sets: SetRow[] };
@@ -102,8 +102,16 @@ export async function touchTemplate(id: string) {
 }
 
 // ---------- úprava tréninku ----------
-export async function updateWorkout(id: string, w: { date: string; title: string; note: string; exercises: Exercise[]; duration: number | null }) {
-  const { error } = await supabase.rpc('update_workout', { p_id: id, p_date: w.date, p_title: w.title, p_note: w.note, p_exercises: w.exercises, p_duration: w.duration });
+export async function updateWorkout(id: string, w: { date: string; title: string; note: string; exercises: Exercise[]; duration: number | null; rpe?: number | null }) {
+  const { error } = await supabase.rpc('update_workout', { p_id: id, p_date: w.date, p_title: w.title, p_note: w.note, p_exercises: w.exercises, p_duration: w.duration, p_rpe: w.rpe ?? null });
+  if (error) throw error;
+}
+
+/** Úprava sportovního tréninku (jen kdo ho zapsal) */
+export async function updateSportWorkout(id: string, w: { date: string; title: string; note: string; sport: string; duration: number; rpe: number | null; distance: number | null; combat?: Combat | null }) {
+  const { error } = await supabase.rpc('update_sport_workout', {
+    p_id: id, p_date: w.date, p_title: w.title, p_note: w.note, p_sport: w.sport, p_duration: w.duration, p_rpe: w.rpe, p_distance: w.distance, ...(w.combat !== undefined ? { p_combat: w.combat } : {}),
+  });
   if (error) throw error;
 }
 
@@ -113,6 +121,8 @@ export type DraftGroup = { name: string; sets: DraftSet[] };
 export type Draft = {
   v: 1; clientId: string; date: string; title: string; note: string; groups: DraftGroup[];
   startedAt: number; restSec: number; templateId: string | null;
+  /** náročnost 1–10 (nepovinná) */
+  rpe?: number | null;
 };
 const draftKey = (uid: string) => `liveWorkout:${uid}`;
 export async function loadDraft(uid: string): Promise<Draft | null> {

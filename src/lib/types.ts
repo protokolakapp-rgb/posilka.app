@@ -41,7 +41,7 @@ export type Profile = {
   /** jazyk aplikace (kvůli upozorněním v jazyce příjemce) */
   lang?: 'cs' | 'en' | 'uk' | 'ru' | null;
   /** moduly, které si uživatel vypnul (gamification, social) */
-  modules_off?: ('gamification' | 'social' | 'shop')[] | null;
+  modules_off?: ('gamification' | 'social' | 'shop' | 'mealplan' | 'sports')[] | null;
   // komunita (modul Sociální síť); měnit jen přes funkce v src/lib/social.ts
   nick?: string | null;
   about?: string | null;
@@ -108,8 +108,17 @@ export type Workout = {
   note: string | null;
   exercises: Exercise[];
   duration_min?: number | null;
+  /** posilování (cviky) / sport (druh sportu, délka, náročnost) */
+  kind?: 'strength' | 'sport';
+  sport?: string | null;
+  /** náročnost 1–10 (RPE) */
+  rpe?: number | null;
+  distance_km?: number | null;
+  /** bojové sporty (modul Sporty): kola, délka kola v minutách, kola sparingu, techniky */
+  combat?: Combat | null;
   created_at: string;
 };
+export type Combat = { rounds?: number; round_min?: number; sparring?: number; techniques?: string[] };
 
 export type Measurement = {
   id: string;

@@ -52,7 +52,7 @@ export default function PartnerNew() {
       <Flash text={err} kind="bad" />
       <Kicker style={{ marginBottom: 6 }}>{tx('Co chceš dělat')}</Kicker>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-        {ACTIVITIES.map(a => (
+        {ACTIVITIES.filter(a => a.key !== 'sparring' || on.sports).map(a => (
           <Pressable key={a.key} onPress={() => setAct(a.key)} accessibilityRole="button" accessibilityState={{ selected: act === a.key }}
             style={[box(act === a.key), { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
             <Ionicons name={a.icon} size={18} color={colors.ink} />

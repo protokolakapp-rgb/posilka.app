@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.42 – prohlížeč v aplikaci** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47 – prohlížeč v aplikaci** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -165,11 +165,69 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
-### Prohlížeč v aplikaci (v0.42, **nové APK 0.6.1**)
+### Prohlížeč v aplikaci (v0.47, **nové APK 0.6.1**)
 Rozhodnutí Nezmy (10. 12. 2026): e-shop zůstává na Shoptetu, ale otevírá se uvnitř aplikace.
 - [x] **Koupit v e-shopu** a **web posilovny** se otevřou v prohlížeči uvnitř aplikace (Chrome Custom Tab): panel přes aplikaci s ✕, tmavá lišta s oranžovými ovládacími prvky, po zavření zpět na stejném místě
 - [x] Funguje uložené přihlášení, vyplnění karty i ověření platby v bankovní aplikaci (prohlížeč přežije přepnutí do banky)
 - [x] Na webu nová karta; když by modul v APK chyběl, otevře se prohlížeč telefonu jako dřív
+
+### Modul Sporty – bojové sporty (v0.46, bez nového APK)
+Nový modul `sports` (zapnutý; vypnout v Admin → Moduly nebo Nastavení → Části aplikace). Zápis sportu zůstává v základu (v0.45).
+- [x] **Kolový časovač** (Tréninky → Kolový časovač, Nastavení → Bojové sporty, ze zápisu boje): předvolby Box 5×3:00/1:00, Thajský box 5×3:00/2:00, MMA 3×5:00/1:00, BJJ 6×6:00/1:00, Zápas 3×2:00/0:30, Tabata 8×0:20/0:10 nebo vlastní (kola, délka kola, pauza, příprava 10 s; poslední nastavení si pamatuje)
+  - celá obrazovka v barvě fáze (kolo oranžově, pauza tmavě), velký odpočet, „Pak pauza 1:00“, ukazatel celku; pozastavit / přeskočit / ukončit
+  - vibrace na začátku a konci kola a 3 s před koncem; displej během kola nezhasne; čas se počítá z hodin (neujede)
+  - po skončení **Uložit jako trénink** → zápis sportu s předvyplněnými minutami a koly
+- [x] **Kola a sparing** u bojových sportů: kola, minut na kolo, z toho sparing; **deník techniky** (štítky, nejčastější z minula jako rychlá volba); v historii „5 kol × 3:00 · sparing 2“ a „Technika: …“
+- [x] **Pásky** (Nastavení → Bojové sporty → Pásky): BJJ (bílý – černý + proužky 0–4), judo, karate, taekwondo (pásky + dan u černého); na profilu v komunitě podle soukromí „Tréninky a rekordy“
+- [x] Po tréninku BJJ / juda / karate / taekwonda bez vyplněného pásku karta „…: jaký máš pásek?“ (✕ = už nenabízet)
+- [x] Hledám parťáka: nová aktivita **Sparing**
+- [x] Databáze: `workouts.combat` (kontrola tvaru), `martial_belts` (jen vlastní, jen se zapnutým modulem), `person_belts` (soukromí tréninků, komunita, ne zablokovaní), `update_sport_workout(…, p_combat)`; logika časovače v `src/lib/roundTimer.ts` s testy
+- [ ] Rukavice a pásky pro postavu, větev „Bojovník“ ve stromu dovedností, boxerské kluby a dojo na mapě, zvuky gongu (potřebuje nové APK), pásky i pro další umění
+
+### Sport a tréninková zátěž (v0.45, bez nového APK)
+Rozhodnutí Nezmy (13. 12. 2026): Posilka i pro bojové a ostatní sporty. Krok 1 = sport v základu aplikace; bojové speciality (kola, sparing, pásky) přijdou jako modul **Sporty**.
+- [x] **Tréninky → Sport** (vedle Začít trénink): 29 sportů ve skupinách **Bojové sporty** (box, kickbox, thajský box, MMA, BJJ, judo, zápas, karate, taekwondo), **Vytrvalost** (běh, kolo, plavání, chůze, turistika, veslování, lyže), **Týmové** (fotbal, hokej, basketbal, volejbal, florbal), **Ostatní** (tenis, squash/badminton, lezení, kalistenika, kruhový trénink, jóga, tanec, jiný); po výběru zůstane jen zvolený a naposledy použité + „Všechny sporty“
+- [x] Kdy, **jak dlouho** (30 min – 2 h nebo vlastní minuty), **jak náročné to bylo** 1–10 (slovně: lehké … na maximum), u vytrvalosti vzdálenost, název, poznámka
+- [x] **Tréninková zátěž** = minuty × náročnost (session-RPE) – ukazuje se hned při zápisu; kde údaje chybí, odhad 60 min × 6
+- [x] U posilování nepovinná náročnost 1–10 (živý trénink si délku měří sám)
+- [x] Tréninky → **Tento týden**: počet tréninků a zátěž proti minulému týdnu
+- [x] Sportovní trénink se počítá všude jako trénink (XP, série týdnů, úkoly, postava, výzvy „tréninky“); tuny a rekordy dál jen z posilování
+- [x] V historii, časové ose, feedu a na profilu: ikona sportu, „Box · 90 min · těžké (8) · zátěž 720“; **Opakovat** a **Upravit** i u sportu
+- [x] Nové metriky výzev mezi přáteli a týmových výzev **Zátěž** a **Minuty**, žebříček **Zátěž** (férové pro posilování i sport); sezóny zatím jen původní metriky
+- [x] Databáze: `workouts.kind / sport / rpe / distance_km`, `_workout_load`, `update_sport_workout`, `update_workout(…, p_rpe)` (stará verze aplikace funguje dál)
+- [x] **Modul Sporty**: kolový časovač, kola a sparing, deník techniky, pásky, sparing parťák (v0.46)
+- [ ] Zátěž a minuty v sezónách, graf zátěže po týdnech, import běhů z hodinek
+
+### Jídelníček – nový modul (v0.44, bez nového APK)
+Rozhodnutí Nezmy (12. 12. 2026): chytřejší jídelníček jako **samostatný modul** `mealplan` – **Doplň mi den**, **plán na týden**, **nákupní seznam**. Zapisování jídla zůstává vždycky; modul jde vypnout pro všechny (Admin → Moduly) i sám sobě (Nastavení → Části aplikace).
+- [x] **Jídlo → Jídelníček / Nákupní seznam** (dvě tlačítka nahoře, jen se zapnutým modulem)
+- [x] **Doplň mi den** (černá karta pod makry, ukáže se sama, když dnes zbývá aspoň 120 kcal nebo 12 g bílkovin): 1–3 návrhy složené z toho, co jíš (naposledy), vlastních potravin a uložených jídel v rozumných porcích (½ / 1 / 1½ obvyklé porce, nejvýš 400 g), které nejlíp dorovnají kalorie a makra a nepřešvihnou limity; když zbývá víc než na jedno jídlo (40 % kalorií), návrh je na jeden chod. Vybereš chod → **Přidat do deníku**
+- [x] **Plán na týden**: týden po dnech (‹ › mezi týdny, u dne naplánované kcal), den po chodech, souhrn kcal a B / S / T proti cílům; **+ Naplánovat** = stejné hledání jako Přidat jídlo (barvy, karty, Podle mých maker – „Zbývá v plánu“), uložená jídla po porcích; **Doplň den** i pro plán; smazat 🗑; plán 60 dní dopředu a 14 dní zpět
+- [x] **Snědeno ✓**: u položky plánu (dnes a dřív) nebo v Jídle u chodu karta **Podle plánu** → zapíše do deníku stejný den a chod; smazání záznamu v deníku vrátí položku do plánu
+- [x] **Nákupní seznam**: **Sestavit z plánu** sečte suroviny všeho nesnědeného na příštích 7 dní (u receptů suroviny podle porcí, stejné názvy dohromady, „2× v plánu“); vlastní položky; odškrtnutí → V košíku; **Aktualizovat z plánu** nechá odškrtnuté odškrtnuté a vlastní položky beze změny; Smazat odškrtnuté; **Sdílet seznam**
+- [x] Databáze: `meal_plan_items`, `shopping_items` (vidí jen autor a jen se zapnutým modulem; nejvýš 400 položek plánu, 300 na seznamu; staré plány nad 90 dní se uklidí); logika návrhů a seznamu v `src/lib/planLogic.ts` s testy
+- [ ] Opakovat týden (zkopírovat plán), upozornění „máš naplánovaný oběd“, množství v kusech a balení v nákupním seznamu
+
+### Barvy potravin a karty (v0.43, bez nového APK)
+Nápad Nezmy (12. 12. 2026): potraviny rozdělené podle převažujícího makra, „jako hledat karty v MTG“. Vyhledávání zůstává (databáze má miliony výrobků), barvy ho doplňují.
+- [x] **5 barev** podle podílu kalorií z maker (B a S 4 kcal/g, T 9 kcal/g – sýr s 25 g B a 30 g T je tukový): 🔴 **Bílkoviny**, 🟢 **Sacharidy**, 🔵 **Tuky** (makro dává přes polovinu kalorií), 🟡 **Vyvážené** (žádné nepřevažuje), ⚪ **Lehké** (do 50 kcal na 100 g)
+- [x] **Řada barev** pod hledáním (Vše + 5 barev): klepnutím se zúží Doporučeno / Naposledy, Moje potraviny, výsledky z databáze i Uložená jídla; barva, které dnes nejvíc chybí (aspoň 20 % cíle), je obtažená s „chybí 127 g“
+- [x] **Potraviny jako karty** ve dvou sloupcích: hlavička v barvě skupiny s názvem, kalorie na 100 g v kolečku („mana“), skupina, značka / porce, dole velká čísla B / S / T a odznaky z Podle mých maker
+- [x] Ikonou vpravo od barev **karty ↔ seznam** (telefon si pamatuje); uložená jídla mají ikonu v barvě skupiny
+- [x] Platí i v editoru receptu (bez hodnocení maker)
+- [ ] Barva i u položek v jídelníčku, „sbírka“ snědených potravin
+
+### Hledání jídla podle maker (v0.42, bez nového APK)
+- [x] **Přidat jídlo → Zbývá dnes**: kolik kalorií a B / S / T zbývá do denních cílů ve vybraném dni (přes limit červeně)
+- [x] Přepínač **Podle mých maker** (výchozí zapnuto, telefon si ho pamatuje): výsledky hledání, Moje potraviny i Uložená jídla se seřadí podle toho, jak sedí do dneška
+  - nahoře je, co **doplní chybějící** bílkoviny a vlákninu (a sacharidy / tuky, dokud do cíle chybí): odznak „+45 g bílkovin“
+  - co by **přešvihlo limit** (kalorie, sacharidy, tuky = cíl + 10 % jako u odznaku V cíli; cukry = maximum), jde níž s odznakem „přes tuky · vejde se 20 g“
+  - co se nevejde ani v malé porci (30 g, u uloženého jídla ½ porce), je **schované** pod „Skryto N položek – přešvihly by limit“ (klepnutím ukázat)
+  - hodnotí se obvyklá porce potraviny, jinak 100 g; chybějící údaj (–) se nepočítá ani jako doplnění, ani jako překročení
+- [x] Bez hledaného textu místo Naposledy / Moje potraviny jeden seznam **Doporučeno pro dnešek**
+- [x] **Porce → Po přidání zbude**: kalorie a makra, které po přidání zůstanou; rychlá volba „vejde se X g“, když se celá porce do limitu nevejde
+- [x] Bez nastavených cílů jen odkaz „Nastav si denní cíle…“ (vede rovnou do Denních cílů); v editoru receptu se nehodnotí
+- [x] Logika v `src/lib/foodFit.ts` s testy (`npm test`)
 
 ### Mapa posiloven a vzhled podle telefonu (v0.41, **nové APK 0.6.0**)
 Rozhodnutí Nezmy (10. 12. 2026): mapa stylizovaná do vzhledu aplikace. MapLibre (open source) + podklady OpenFreeMap (zdarma, bez klíče a limitů), data © OpenStreetMap.
@@ -565,6 +623,9 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Jídlo: celé uložené jídlo (recept) jedním klepnutím (v0.26)
 - [x] Jídlo: týdenní přehled a graf kalorií (v0.37)
 - [x] Jídlo: kopírovat včerejší snídani (v0.26)
+- [x] Jídlo: hledání podle zbývajících maker – co doplní, co přešvihne limit (v0.42)
+- [x] Jídlo: barvy potravin podle makra a karty (v0.43)
+- [x] Jídlo: plán na týden, Doplň mi den, nákupní seznam – modul Jídelníček (v0.44)
 - [ ] Sdílitelný odkaz na trenéra (https), který otevře jeho stránku v aplikaci
 - [ ] Hodnocení trenérů od klientů
 - [ ] Fotka trenéra v profilu

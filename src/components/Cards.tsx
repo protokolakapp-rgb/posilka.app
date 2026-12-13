@@ -1,4 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { sportIcon, sportLine } from '@/components/Sport';
+import { loadText, rpeLabel, workoutLoad } from '@/lib/sports';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { colors, fonts } from '@/theme';
@@ -152,7 +155,16 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted, me
         <Text style={[s.kicker, { fontSize: 14 }]}>{fmtDate(workout.date)}</Text>
       </Row>
       {showClient && <P bold small style={{ marginTop: 2 }}>{people[workout.client_id]?.name ?? '–'}</P>}
-      <View style={{ marginTop: 8 }}>
+      {workout.kind === 'sport' && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+          <Ionicons name={sportIcon(workout.sport)} size={20} color={colors.ink} />
+          <P style={{ flex: 1 }}>{sportLine(workout)}</P>
+        </View>
+      )}
+      {workout.kind === 'sport' && workout.combat?.techniques?.length ? (
+        <P small muted style={{ marginTop: 4 }}>{tx('Technika: {t}', { t: workout.combat.techniques.join(', ') })}</P>
+      ) : null}
+      <View style={{ marginTop: workout.kind === 'sport' ? 0 : 8 }}>
         {groupRows(workout.exercises).map((g, i) => (
           <Row key={i} style={{ paddingVertical: 5, borderTopWidth: 1, borderColor: colors.lineSoft, alignItems: 'flex-start' }}>
             <Text style={[s.p, { fontSize: 15, flex: 1 }]}>{g.name}</Text>
@@ -162,7 +174,12 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted, me
           </Row>
         ))}
       </View>
-      {workout.duration_min ? <P small muted style={{ marginTop: 4 }}>{tx('Trvání {n} min', { n: workout.duration_min })}</P> : null}
+      {workout.kind !== 'sport' && (workout.duration_min || workout.rpe) ? (
+        <P small muted style={{ marginTop: 4 }}>
+          {[workout.duration_min ? tx('Trvání {n} min', { n: workout.duration_min }) : null, workout.rpe ? `${rpeLabel(workout.rpe)} (${workout.rpe})` : null,
+            loadText(workoutLoad(workout))].filter(Boolean).join(' · ')}
+        </P>
+      ) : null}
       {workout.note ? <P small style={{ marginTop: 8 }}>„{workout.note}“</P> : null}
       {error && <P small bold style={{ color: colors.bad, marginTop: 4 }}>{error}</P>}
       <Row style={{ marginTop: 8 }}>
@@ -171,8 +188,8 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted, me
       </Row>
       {meId && (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-          <Button small title={tx('Opakovat')} onPress={() => router.push({ pathname: '/workout-new', params: { repeat: workout.id } })} />
-          {workout.created_by === meId && <Button small title={tx('Upravit')} onPress={() => router.push({ pathname: '/workout-new', params: { edit: workout.id } })} />}
+          <Button small title={tx('Opakovat')} onPress={() => router.push({ pathname: workout.kind === 'sport' ? '/sport-new' : '/workout-new', params: { repeat: workout.id } })} />
+          {workout.created_by === meId && <Button small title={tx('Upravit')} onPress={() => router.push({ pathname: workout.kind === 'sport' ? '/sport-new' : '/workout-new', params: { edit: workout.id } })} />}
         </View>
       )}
     </Card>

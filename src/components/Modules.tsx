@@ -52,13 +52,21 @@ const LABELS: Record<ModuleKey, { title: string; hint: string }> = {
     get title() { return tx('Obchod'); },
     get hint() { return tx('vybavení a doplňky stravy z e-shopu Posilky'); },
   },
+  mealplan: {
+    get title() { return tx('Jídelníček'); },
+    get hint() { return tx('plán jídel na týden, Doplň mi den, nákupní seznam'); },
+  },
+  sports: {
+    get title() { return tx('Sporty'); },
+    get hint() { return tx('kolový časovač, kola a sparing, techniky, pásky, sparing parťák'); },
+  },
 };
 
 /** Profil → Moduly: co si uživatel může vypnout (jen moduly zapnuté pro celou aplikaci) */
 export function ModuleToggles() {
   const { app, on, setUserModule } = useModules();
   const [msg, setMsg] = useState<string | null>(null);
-  const keys = (['gamification', 'social', 'shop'] as ModuleKey[]).filter(k => app[k]);
+  const keys = (['gamification', 'social', 'shop', 'mealplan', 'sports'] as ModuleKey[]).filter(k => app[k]);
   if (!keys.length) return null;
   return (
     <View>
