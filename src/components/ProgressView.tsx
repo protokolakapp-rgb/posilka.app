@@ -8,6 +8,7 @@ import { dayOffset, fmtNum, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { useAchievements } from './Badges';
+import { DayChips } from './DayChips';
 import { LineChart } from './LineChart';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Kicker, ListCard, Loading, P, Row, Tabs } from './ui';
 import { tx, u } from '@/lib/i18n';
@@ -168,12 +169,10 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
           value={formKind} onChange={v => { setForm(v); setMsg(null); }} />
       )}
       {formKind === 'weight' || !own ? <>
-        <Row style={{ alignItems: 'flex-start' }}>
-          <Field label={tx('Datum')} value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" style={{ flex: 1 }} />
-          <Field label={tx('Váha (kg)')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder={tx('např. 72,5')} style={{ flex: 1 }} />
-        </Row>
+        <DayChips value={date} onChange={setDate} other />
+        <Field label={tx('Váha (kg)')} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder={tx('např. 72,5')} />
       </> : <>
-        <Field label={tx('Datum')} value={date} onChangeText={setDate} placeholder="RRRR-MM-DD" />
+        <DayChips value={date} onChange={setDate} other />
         {[['waist', 'chest'], ['hips', 'arm'], ['thigh', 'neck'], ['body_fat']].map(pair => (
           <Row key={pair[0]} style={{ alignItems: 'flex-start' }}>
             {(pair as MeasureKey[]).map(k => (

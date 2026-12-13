@@ -24,7 +24,7 @@ import { useMe } from '@/lib/auth';
 import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
 import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, isoDate, localDay } from '@/lib/format';
 import { useFlash } from '@/lib/flash';
-import type { Profile, Session, Workout } from '@/lib/types';
+import type { Profile, Session, TrainerRequest, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
 import { tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
@@ -215,8 +215,14 @@ function ClientHome({ me }: { me: Profile }) {
   const { check } = useAchievements();
   useFocusEffect(useCallback(() => { check(); }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
+    // trenérská data (termíny, žádosti, jména trenérů) jen se zapnutým modulem; jinak stačí vlastní profil z přihlášení
+    const trainers = on.trainers;
     const [profile, sessions, people, workouts, measurements, requests, progress, activity] = await Promise.all([
-      getProfile(me.id), getSessions(me), getPeople(), getWorkouts([me.id]), getMeasurements(me.id), getRequests(),
+      trainers ? getProfile(me.id) : Promise.resolve(me),
+      trainers ? getSessions(me) : Promise.resolve([] as Session[]),
+      trainers ? getPeople() : Promise.resolve({ [me.id]: me } as Record<string, Profile>),
+      getWorkouts([me.id]), getMeasurements(me.id),
+      trainers ? getRequests() : Promise.resolve([] as TrainerRequest[]),
       on.gamification ? getProgress(me.id).catch(() => null) : Promise.resolve(null), // odznaky nesmí zablokovat přehled
       // hodinky: synchronizace nejvýš jednou za 15 minut, chyba nevadí
       syncActivity(me.id).catch(() => null).then(() => getActivity(me.id, 14)).catch(() => []),
@@ -291,7 +297,7 @@ function ClientHome({ me }: { me: Profile }) {
         return <>
           <Stats items={[
             { value: two(data.workouts.length), label: tx('Tréninků') },
-            { value: two(Object.keys(personalRecords(data.workouts)).length), label: tx('Rekordů') },
+            { value: two(Object.keys(personalRecords(data.workouts)).length), label: tx('Cviků s rekordem') },
             { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
           ]} />
 

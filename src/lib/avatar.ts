@@ -70,7 +70,12 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 /** Železo nikdy neukazujeme v mínusu (po resetu XP nebo odebraných trénincích může výpočet klesnout pod nulu) */
 const noDebt = (w: Wallet): Wallet => (w && w.iron < 0 ? { ...w, iron: 0 } : w);
-export const myWallet = () => rpc<Wallet>('my_wallet').then(noDebt);
+/** Dvě části obrazovky, které chtějí peněženku naráz (postava + oslava růstu), dostanou jeden společný dotaz */
+let walletInFlight: Promise<Wallet> | null = null;
+export function myWallet() {
+  walletInFlight ??= rpc<Wallet>('my_wallet').then(noDebt).finally(() => { walletInFlight = null; });
+  return walletInFlight;
+}
 export const buyCosmetic = (key: string) => rpc<Wallet>('buy_cosmetic', { p_key: key }).then(noDebt);
 export async function setAvatarLook(me: string, look: Look | null) {
   const w = noDebt(await rpc<Wallet>('set_avatar_look', { p: look }));

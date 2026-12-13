@@ -8,6 +8,7 @@ import { Button, Buttons, Chips, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, 
 import { useAuth, useMe } from '@/lib/auth';
 import { BODY_GOALS } from '@/lib/needs';
 import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
+import type { Profile, TrainerRequest } from '@/lib/types';
 import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { versionLabel } from '@/lib/updates';
@@ -32,9 +33,14 @@ export default function Settings() {
   const [busy, setBusy] = useState<'profile' | 'join' | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
-    const [people, requests, fresh] = await Promise.all([getPeople(), getRequests(), getProfile(me.id)]);
+    // trenér a žádosti jen se zapnutým modulem Trenéři
+    const [people, requests, fresh] = await Promise.all([
+      on.trainers ? getPeople() : Promise.resolve({} as Record<string, Profile>),
+      on.trainers ? getRequests() : Promise.resolve([] as TrainerRequest[]),
+      getProfile(me.id),
+    ]);
     return { people, requests, fresh };
-  }, [me.id, me.trainer_id]);
+  }, [me.id, me.trainer_id, on.trainers]);
   const trainerId = data?.fresh?.trainer_id ?? me.trainer_id;
   const trainer = trainerId ? data?.people[trainerId] : null;
   const pending = data?.requests.filter(r => r.status === 'pending') ?? [];
@@ -186,8 +192,11 @@ export default function Settings() {
 
       <H2>{tx('Účet')}</H2>
       <Field label={tx('Jméno')} value={name} onChangeText={setName} />
-      <Field label={tx('Kontakt')} value={contact} onChangeText={setContact} />
-      <P muted small style={{ marginBottom: 10 }}>{tx('Přihlášen/a jako {email}', { email: session?.user.email })} · {me.role === 'trainer' ? tx('trenér') : tx('klient')}</P>
+      {/* kontakt a role mají smysl jen pro trenéry a jejich klienty */}
+      {on.trainers && <Field label={tx('Kontakt')} value={contact} onChangeText={setContact} />}
+      <P muted small style={{ marginBottom: 10 }}>
+        {tx('Přihlášen/a jako {email}', { email: session?.user.email })}{on.trainers ? ` · ${me.role === 'trainer' ? tx('trenér') : tx('klient')}` : ''}
+      </P>
       <Button title={tx('Uložit')} onPress={saveProfile} loading={busy === 'profile'} block />
       <ListEnd />
 
