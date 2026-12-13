@@ -131,6 +131,9 @@ export function JoinCommunity() {
         </Text>
       </Pressable>
       {rules && <CommunityRules />}
+      <Pressable onPress={() => router.push('/privacy')} accessibilityRole="link" style={{ paddingVertical: 6 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink, textDecorationLine: 'underline' }}>{tx('Ochrana osobních údajů')}</Text>
+      </Pressable>
       <Flash text={msg} kind="bad" />
       <Button kind="primary" block title={tx('Vstoupit do komunity')} onPress={join} loading={busy}
         disabled={!valid || free === false || !ok} style={{ marginTop: 8 }} />

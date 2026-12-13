@@ -20,6 +20,7 @@ import { useAdmin } from '@/lib/admin';
 import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
 import { SoundToggles } from '@/components/Sounds';
+import { ChangePassword } from '@/components/ChangePassword';
 
 const PARTS = ['profil', 'upozorneni', 'aplikace', 'ucet'] as const;
 type Part = typeof PARTS[number];
@@ -218,6 +219,7 @@ export default function Settings() {
       </P>
       <Button title={tx('Uložit')} onPress={saveProfile} loading={busy === 'profile'} block />
       <ListEnd />
+      <ChangePassword />
 
       <Button kind="bad" title={tx('Odhlásit se')} onPress={signOut} block style={{ marginTop: 16 }} />
       <DeleteAccount />
