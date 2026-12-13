@@ -93,9 +93,9 @@ export default function PersonPage() {
           <Row key={i} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: colors.lineSoft }}>
             <View style={{ flex: 1 }}>
               <P bold>{w.title}</P>
-              <P small muted>{fmtShort(w.date)} · {tn(w.exercises, '{n} cvik|{n} cviky|{n} cviků')}</P>
+              <P small muted>{w.exercises ? `${fmtShort(w.date)} · ${tn(w.exercises, '{n} cvik|{n} cviky|{n} cviků')}` : fmtShort(w.date)}</P>
             </View>
-            <P bold>{tons(w.tonnage)}</P>
+            {w.tonnage > 0 && <P bold>{tons(w.tonnage)}</P>}
           </Row>
         ))}
         {p.workouts.records.length > 0 && <>

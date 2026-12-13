@@ -32,7 +32,8 @@ export async function saveBodyMeasures(date: string, values: Partial<Record<Meas
 // ---------- časová osa ----------
 export type TimelineItem =
   | { kind: 'workout'; day: string; at: string; ref: string;
-      data: { title: string; tonnage: number; exercises: number; sets: number; records: { name: string; weight: number }[] } }
+      data: { title: string; tonnage: number; exercises: number; sets: number; records: { name: string; weight: number }[];
+        kind?: 'strength' | 'sport'; sport?: string | null; rpe?: number | null; distance?: number | null; duration?: number | null } }
   | { kind: 'weight'; day: string; at: string; ref: string; data: { weight: number; diff: number | null } }
   | { kind: 'measures'; day: string; at: string; ref: string; data: Partial<Record<MeasureKey, number>> }
   | { kind: 'badge'; day: string; at: string; ref: string; data: { key: string; tier: number; label: string | null } }

@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 /** Výzvy mezi přáteli a žebříčky přátel / celé Posilky (fáze 4a). Počítá databáze. */
 
-export type GcMetric = 'workouts' | 'active_days' | 'food_days' | 'water_days' | 'protein_days' | 'tonnage';
+export type GcMetric = 'workouts' | 'active_days' | 'food_days' | 'water_days' | 'protein_days' | 'tonnage' | 'load' | 'minutes';
 
 export const GC_METRICS: { key: GcMetric; label: string; amount: (v: number) => string; hint: string }[] = [
   { key: 'workouts', get label() { return tx('Tréninky'); }, amount: v => tn(v, 'trénink|tréninky|tréninků'), get hint() { return tx('zapsané tréninky'); } },
@@ -13,7 +13,11 @@ export const GC_METRICS: { key: GcMetric; label: string; amount: (v: number) => 
   { key: 'water_days', get label() { return tx('Voda'); }, amount: v => tn(v, '{n} den se splněnou vodou|{n} dny se splněnou vodou|{n} dní se splněnou vodou'), get hint() { return tx('dny se splněným cílem vody (každý podle svého cíle)'); } },
   { key: 'protein_days', get label() { return tx('Bílkoviny'); }, amount: v => tn(v, '{n} den se splněnými bílkovinami|{n} dny se splněnými bílkovinami|{n} dní se splněnými bílkovinami'), get hint() { return tx('dny se splněným cílem bílkovin (každý podle svého cíle)'); } },
   { key: 'tonnage', get label() { return tx('Tuny'); }, amount: v => `${fmtNum(v / 1000)} t`, get hint() { return tx('zvednuto celkem (série × opakování × kg)'); } },
+  { key: 'load', get label() { return tx('Zátěž'); }, amount: v => tx('zátěž {n}', { n: fmtNum(v) }), get hint() { return tx('minuty × náročnost 1–10 ze všech tréninků – férové pro každý sport'); } },
+  { key: 'minutes', get label() { return tx('Minuty'); }, amount: v => `${fmtNum(v)} min`, get hint() { return tx('minuty tréninku (posilování i sport)'); } },
 ];
+/** Sezóny zatím umí jen původní metriky */
+export const SEASON_METRICS = () => GC_METRICS.filter(m => m.key !== 'load' && m.key !== 'minutes');
 export const gcMetric = (m: GcMetric) => GC_METRICS.find(x => x.key === m) ?? GC_METRICS[0];
 export const gcProgress = (m: GcMetric, value: number, target: number) =>
   m === 'tonnage' ? `${fmtNum(Math.min(value, target) / 1000)} / ${fmtNum(target / 1000)} t` : `${Math.min(value, target)} / ${target}`;
@@ -32,13 +36,14 @@ export type GroupChallengeDetail = GroupChallenge & { members: GcMember[] };
 
 export type RankScope = 'friends' | 'public';
 export type RankPeriod = 'week' | 'month' | 'season';
-export type RankCategory = 'xp' | 'workouts' | 'active_days' | 'progress';
+export type RankCategory = 'xp' | 'workouts' | 'active_days' | 'progress' | 'load';
 export type RankRow = { rank: number; user_id: string; nick: string; name: string; avatar: string | null; value: number; me: boolean; title?: string | null };
 
 export const RANK_CATEGORIES: { value: RankCategory; label: string; hint: string }[] = [
   { value: 'xp', get label() { return tx('XP'); }, get hint() { return tx('body za tréninky, jídlo, odznaky, úkoly a výzvy'); } },
   { value: 'workouts', get label() { return tx('Tréninky'); }, get hint() { return tx('počet zapsaných tréninků'); } },
   { value: 'active_days', get label() { return tx('Pravidelnost'); }, get hint() { return tx('dny s tréninkem, jídlem nebo vážením'); } },
+  { value: 'load', get label() { return tx('Zátěž'); }, get hint() { return tx('minuty × náročnost ze všech tréninků – posilování i sport'); } },
   { value: 'progress', get label() { return tx('Zlepšení'); }, get hint() { return tx('o kolik % zvedáš víc (tuny za den) než v minulém období – šanci má i začátečník'); } },
 ];
 

@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.44 – modul Jídelníček** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.45 – sport a tréninková zátěž** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -164,6 +164,20 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Role: zakladatel jmenuje a odebírá správce, správce vyřizuje žádosti a odebírá členy; když zakladatel odejde, správu převezme nejdéle sloužící správce nebo člen, prázdná skupina zanikne
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
+
+### Sport a tréninková zátěž (v0.45, bez nového APK)
+Rozhodnutí Nezmy (13. 12. 2026): Posilka i pro bojové a ostatní sporty. Krok 1 = sport v základu aplikace; bojové speciality (kola, sparing, pásky) přijdou jako modul **Sporty**.
+- [x] **Tréninky → Sport** (vedle Začít trénink): 29 sportů ve skupinách **Bojové sporty** (box, kickbox, thajský box, MMA, BJJ, judo, zápas, karate, taekwondo), **Vytrvalost** (běh, kolo, plavání, chůze, turistika, veslování, lyže), **Týmové** (fotbal, hokej, basketbal, volejbal, florbal), **Ostatní** (tenis, squash/badminton, lezení, kalistenika, kruhový trénink, jóga, tanec, jiný); po výběru zůstane jen zvolený a naposledy použité + „Všechny sporty“
+- [x] Kdy, **jak dlouho** (30 min – 2 h nebo vlastní minuty), **jak náročné to bylo** 1–10 (slovně: lehké … na maximum), u vytrvalosti vzdálenost, název, poznámka
+- [x] **Tréninková zátěž** = minuty × náročnost (session-RPE) – ukazuje se hned při zápisu; kde údaje chybí, odhad 60 min × 6
+- [x] U posilování nepovinná náročnost 1–10 (živý trénink si délku měří sám)
+- [x] Tréninky → **Tento týden**: počet tréninků a zátěž proti minulému týdnu
+- [x] Sportovní trénink se počítá všude jako trénink (XP, série týdnů, úkoly, postava, výzvy „tréninky“); tuny a rekordy dál jen z posilování
+- [x] V historii, časové ose, feedu a na profilu: ikona sportu, „Box · 90 min · těžké (8) · zátěž 720“; **Opakovat** a **Upravit** i u sportu
+- [x] Nové metriky výzev mezi přáteli a týmových výzev **Zátěž** a **Minuty**, žebříček **Zátěž** (férové pro posilování i sport); sezóny zatím jen původní metriky
+- [x] Databáze: `workouts.kind / sport / rpe / distance_km`, `_workout_load`, `update_sport_workout`, `update_workout(…, p_rpe)` (stará verze aplikace funguje dál)
+- [ ] **Modul Sporty**: kolový časovač (3 min / 1 min), deník techniky a sparingu, pásky (BJJ, judo, karate) na profilu, větev stromu dovedností, rukavice a pásky pro postavu, „sparing parťák“, kluby a dojo na mapě
+- [ ] Zátěž a minuty v sezónách, graf zátěže po týdnech, import běhů z hodinek
 
 ### Jídelníček – nový modul (v0.44, bez nového APK)
 Rozhodnutí Nezmy (12. 12. 2026): chytřejší jídelníček jako **samostatný modul** `mealplan` – **Doplň mi den**, **plán na týden**, **nákupní seznam**. Zapisování jídla zůstává vždycky; modul jde vypnout pro všechny (Admin → Moduly) i sám sobě (Nastavení → Části aplikace).

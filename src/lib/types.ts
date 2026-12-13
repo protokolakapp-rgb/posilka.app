@@ -108,6 +108,12 @@ export type Workout = {
   note: string | null;
   exercises: Exercise[];
   duration_min?: number | null;
+  /** posilování (cviky) / sport (druh sportu, délka, náročnost) */
+  kind?: 'strength' | 'sport';
+  sport?: string | null;
+  /** náročnost 1–10 (RPE) */
+  rpe?: number | null;
+  distance_km?: number | null;
   created_at: string;
 };
 
