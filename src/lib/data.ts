@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { supabase } from './supabase';
 import type { Combat, Exercise, Measurement, Profile, Role, Session, SessionStatus, TrainerFilters, TrainerPublic, TrainerRequest, Workout } from './types';
 import { tx, u } from './i18n';
+import { dataVersion } from './dataVersion';
 
 // ---------- čtení ----------
 
@@ -39,6 +40,12 @@ export const getSessions = (user: Profile, clientId?: string) => {
 };
 
 /** Profily lidí, se kterými uživatel spolupracuje (pro jména u termínů a tréninků) */
+/** Souhrn pro Přehled sportovce (jedno malé jsonb místo celé historie tréninků) */
+export type HomeSummary = { workouts: number; week: number; exercises: number; last: Workout | null };
+/** weekStart = pondělí tohoto týdne (místní čas, RRRR-MM-DD) */
+export const homeSummary = (weekStart: string) =>
+  unwrap<HomeSummary>(supabase.rpc('home_summary', { p_week_start: weekStart }));
+
 export async function getPeople(): Promise<Record<string, Profile>> {
   const list = await unwrap<Profile[]>(supabase.from('profiles').select('*')); // RLS vrátí jen viditelné
   return Object.fromEntries(list.map(p => [p.id, p]));
@@ -197,6 +204,9 @@ export const defaultExercises = () => DEFAULT_EXERCISES.map(e => tx(e));
 // ---------- hook pro načítání dat ----------
 
 /** Načte data při každém zobrazení obrazovky; reload() načte znovu. Při změně `deps` se načte nanovo. */
+/** Data obrazovky jsou po načtení „čerstvá“ tak dlouho; návrat na záložku do té doby nic nestahuje */
+const FRESH_MS = 60_000;
+
 export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]) {
   const key = JSON.stringify(deps);
   // výsledek si pamatuje, ke kterému klíči patří: po změně klíče (jiný den, jiný člověk)
@@ -206,21 +216,30 @@ export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]) {
   const seq = useRef(0);
   const loaderRef = useRef(loader);
   useEffect(() => { loaderRef.current = loader; });
+  /** kdy a pro jaký klíč a verzi dat proběhlo poslední úspěšné načtení */
+  const last = useRef<{ key: string; at: number; version: number } | null>(null);
 
   const reload = useCallback(async () => {
     const my = ++seq.current;
+    const started = { key, at: Date.now(), version: dataVersion() };
     setLoading(true);
     try {
       const d = await loaderRef.current();
-      if (my === seq.current) setRes({ key, data: d, error: null });
+      if (my === seq.current) { setRes({ key, data: d, error: null }); last.current = started; }
     } catch (e) {
-      if (my === seq.current) setRes(r => ({ key, data: r.key === key ? r.data : null, error: e }));
+      if (my === seq.current) { setRes(r => ({ key, data: r.key === key ? r.data : null, error: e })); last.current = null; }
     } finally {
       if (my === seq.current) setLoading(false);
     }
   }, [key]);
 
-  useFocusEffect(useCallback(() => { reload(); }, [reload]));
+  // Návrat na obrazovku: znovu načíst, jen když je to potřeba – uběhla minuta, něco se uložilo
+  // (dataVersion) nebo se změnil klíč. Potažení dolů a reload() načítají vždycky.
+  useFocusEffect(useCallback(() => {
+    const l = last.current;
+    if (l && l.key === key && l.version === dataVersion() && Date.now() - l.at < FRESH_MS) return;
+    reload();
+  }, [reload, key]));
 
   const fresh = res.key === key;
   return { data: fresh ? res.data : null, error: fresh ? res.error : null, loading: loading || !fresh, reload };

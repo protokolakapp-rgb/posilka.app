@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 import { reportError } from '../crashlog';
+import { touchData } from './dataVersion';
 import { trError, tx } from './i18n';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
@@ -21,21 +22,26 @@ const FIRST_TRY_MS = 12_000;
  * druhý pokus by mohl uložit něco dvakrát (zpráva, skupina) nebo vrátit přepínač zpátky.
  * Nová čtecí funkce, která má po výpadku spojení zkusit štěstí znovu, se musí dopsat sem.
  */
-const REPEATABLE = new Set([
-  // čtení
+const READS = new Set([
   'achievement_progress', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
   'badge_rarity', 'client_challenges', 'dm_messages', 'dm_thread', 'dm_threads', 'dm_unread', 'feed', 'friends_activity',
   'get_post', 'get_trainer', 'group_challenge', 'group_challenges_list', 'group_feed', 'group_get', 'group_members_list',
-  'group_ranking', 'group_requests_list', 'groups_list', 'gym_detail', 'gyms_map', 'gyms_search', 'leaderboard',
+  'group_ranking', 'group_requests_list', 'groups_list', 'gym_detail', 'gyms_map', 'gyms_search', 'home_summary', 'leaderboard',
   'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_friends', 'my_quests', 'my_skills',
   'my_timeline', 'my_titles', 'my_wallet', 'nick_free', 'partner_interested', 'partner_list', 'person_belts',
   'person_by_code', 'person_gym', 'person_profile', 'post_comments_list', 'ranking', 'search_people', 'search_trainers',
   'seasons_list', 'team_get', 'team_list', 'trainer_challenges', 'trainer_cities', 'user_posts', 'weekly_recap',
-  // zápis, který napodruhé nic nezmění (nastaví stejnou hodnotu znovu)
+]);
+
+/** Zápisy, které napodruhé nic nezmění (nastaví stejnou hodnotu znovu) – smí se zopakovat */
+const SAFE_WRITES = new Set([
   'dm_open', 'dm_read', 'mark_achievements_seen', 'refresh_achievements', 'register_push_token', 'unregister_push_token',
   'social_join', 'update_social_profile', 'set_nutrition_goals', 'set_body_profile', 'save_body_measures', 'set_home_gym',
   'set_title', 'set_ranking', 'set_avatar_look',
 ]);
+
+/** Zápisy, po kterých se data obrazovek nemusí načítat znovu (hlášení chyb, push token, přepočet odznaků) */
+const QUIET = new Set(['log_client_error', 'register_push_token', 'unregister_push_token', 'refresh_achievements', 'mark_achievements_seen']);
 
 /** Smí se požadavek po timeoutu zkusit znovu? GET ano, RPC jen ze seznamu, uložení do tabulky nikdy. */
 function repeatable(input: RequestInfo | URL, init?: RequestInit) {
@@ -43,7 +49,17 @@ function repeatable(input: RequestInfo | URL, init?: RequestInit) {
   if (method === 'GET' || method === 'HEAD') return true;
   const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(u);
-  return method === 'POST' && !!m && REPEATABLE.has(m[1]);
+  return method === 'POST' && !!m && (READS.has(m[1]) || SAFE_WRITES.has(m[1]));
+}
+
+/** Byl to zápis, po kterém můžou být data na obrazovkách stará? */
+function changesData(input: RequestInfo | URL, init?: RequestInit) {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD') return false;
+  const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (/\/auth\/v1\/|\/storage\/v1\/object\/sign\//.test(u)) return false;   // přihlášení, podepsané odkazy na fotky
+  const m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(u);
+  return !m || !(READS.has(m[1]) || QUIET.has(m[1]));
 }
 
 /** Jeden pokus s časovým limitem; výsledek 'timeout', když vypršel náš limit (ne volající) */
@@ -76,12 +92,18 @@ async function attempt(input: RequestInfo | URL, init: RequestInit | undefined, 
 const fetchWithTimeout: typeof fetch = async (input, init) => {
   const again = repeatable(input, init);
   const first = await attempt(input, init, again ? FIRST_TRY_MS : TIMEOUT_MS);
-  if (first !== 'timeout') return first;
+  if (first !== 'timeout') {
+    if (first.ok && changesData(input, init)) touchData();
+    return first;
+  }
   const path = String(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).replace(/^https?:\/\/[^/]+/, '').split('?')[0];
   reportError(new Error(`timeout ${again ? 12 : 20} s: ${(init?.method ?? 'GET').toUpperCase()} ${path}`), false, 'network');
   if (again) {
     const second = await attempt(input, init, FIRST_TRY_MS);   // celkem 24 s – zhruba jako dřív jeden pokus
-    if (second !== 'timeout') return second;
+    if (second !== 'timeout') {
+      if (second.ok && changesData(input, init)) touchData();
+      return second;
+    }
   }
   const err = new Error('aborted: timeout');
   err.name = 'AbortError';

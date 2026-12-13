@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.47.3 – audit UI: rychlé opravy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47.4 – audit UI: rychlejší načítání** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,13 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Audit UI – dávka 2: rychlejší načítání (v0.47.4, databáze + aktualizace do telefonu)
+Podle `claude/posilka-audit-ui-2026-12-13.md` (V2, V3, V5).
+- [x] **Návrat na záložku bez čekání**: obrazovka si data pamatuje minutu; znovu je načte, až když minuta uběhne, když se mezitím něco uložilo (trénink, jídlo, měření, zpráva…) nebo rozdělaný trénink změnil, nebo potažením dolů
+- [x] Přepočet odznaků při návratu na Přehled jen po změně dat nebo po minutě (po uložení se přepočítá hned jako dřív)
+- [x] **Přehled nestahuje celou historii tréninků**: počet tréninků, cviky s rekordem, tréninky tento týden a poslední trénink přijdou jedním malým dotazem `home_summary` (při 577 trénincích asi 0,7 kB místo 330 kB)
+- [x] **Časová osa asi 10× rychlejší**: shrnutí tréninku (tuny, nové rekordy) se počítá jen pro tréninky na zobrazené stránce (při 577 trénincích 110 ms → 9–15 ms na testovací databázi, výstup stejný do řádku)
+
 ### Audit UI – dávka 1: rychlé opravy (v0.47.3, aktualizace do telefonu)
 Podle `claude/posilka-audit-ui-2026-12-13.md` (U1, V4, U5, U7, U10, U15).
 - [x] **Zprávy → Napsat příteli** ukazuje jen přátele, ne lidi s čekající žádostí (psát jim stejně nešlo)
@@ -181,7 +188,6 @@ Podle `claude/posilka-audit-ui-2026-12-13.md` (U1, V4, U5, U7, U10, U15).
 - [x] **Datum měření čipy** (Dnes, Včera, pá 11. 12. …) jako u tréninku; starší den přes **Jiné datum**; stejné čipy sdílí trénink, sport i měření
 - [x] Nastavení s vypnutými trenéry: bez pole Kontakt a bez „· klient“ u e-mailu
 - [x] Tréninky → **Zátěž ⓘ**: klepnutím vysvětlení (minuty × náročnost, odhad 60 × 6, porovnání s minulým týdnem)
-- [ ] Dávka 2: cache načítání (návrat na záložku bez dotazů), souhrn Přehledu jedním dotazem, rychlejší časová osa
 - [ ] Dávka 3: Tréninky jako rychlý seznam s detailem, akce nahoře na Přehledu, souhrn při mnoha odznacích
 - [ ] Dávka 4: Pokrok (NOVÝ, osa grafu), malé telefony, Nastavení po částech, sezóna s průběhem, ikona stromu, akce u chodu
 
