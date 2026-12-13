@@ -31,6 +31,7 @@ import { rebuildStyles } from '@/components/ui';
 import { getLang, loadLang, onLangChange, tx, type Lang } from '@/lib/i18n';
 import { ModulesProvider } from '@/lib/modules';
 import { AdminProvider } from '@/lib/admin';
+import { loadSoundPrefs } from '@/lib/sound';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -51,6 +52,7 @@ export default function RootLayout() {
       // pozadí pod aplikací (při přechodech a otáčení)
       SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
     };
+    loadSoundPrefs().catch(() => {});
     // vzhled dřív než jazyk, ať se první obrazovka nevykreslí ve špatných barvách
     loadTheme().then(applyTheme, () => applyTheme('light'))
       .then(() => loadLang()).then(applyLang, () => applyLang(getLang()));

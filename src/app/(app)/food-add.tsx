@@ -9,6 +9,7 @@ import { flashNext, useFlash } from '@/lib/flash';
 import { dayOffset } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { addEntry, MEALS, mealGenitive, type Meal } from '@/lib/nutrition';
+import { play } from '@/lib/sound';
 
 /** Přidání jídla: uložená jídla, hledání (vlastní + Open Food Facts), čárový kód, vlastní potravina → porce → uložit. */
 export default function FoodAdd() {
@@ -32,12 +33,14 @@ export default function FoodAdd() {
         day={date}
         extra={(q, rem, color) => <SavedMealsList q={q} date={date} meal={meal} rem={rem} color={color} onAdded={name => {
           achievements.check();
+          play('pop');
           flashNext(tx('{name} přidáno do {p1} ✓', { name, p1: mealGenitive(meal) }));
           router.back();
         }} />}
         onAdd={async (item, grams) => {
           await addEntry({ client_id: me.id, created_by: me.id, date, meal, item, grams });
           achievements.check();
+          play('pop');
           flashNext(tx('{name} přidáno do {p1} ✓', { name: item.name, p1: mealGenitive(meal) }));
           router.back();
         }} />

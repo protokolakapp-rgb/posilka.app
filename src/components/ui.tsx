@@ -226,7 +226,7 @@ export function Toggle({ label, hint, value, onChange }: {
   label: string; hint?: string; value: boolean; onChange: (v: boolean) => void;
 }) {
   return (
-    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }}
+    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }} aria-checked={value}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopWidth: 1, borderColor: colors.line }}>
       <View style={{ flex: 1 }}>
         <Text style={[s.p, s.bold]}>{label}</Text>

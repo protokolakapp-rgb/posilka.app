@@ -9,6 +9,7 @@ import { getLocal, setLocal } from '@/lib/local';
 import { mmss, phases, phaseStart, PRESETS, roundsDone, stateAt, totalSec, trainedMinutes, type TimerCfg } from '@/lib/roundTimer';
 import { sportOf } from '@/lib/sports';
 import { colors, fonts, radius } from '@/theme';
+import { play } from '@/lib/sound';
 
 /** Displej nezhasne, dokud časovač běží (expo-keep-awake je v APK s Expem; když chybí, nic se neděje) */
 const keepAwake = requireOptionalNativeModule<{ activate(tag: string): Promise<void>; deactivate(tag: string): Promise<void> }>('ExpoKeepAwake');
@@ -57,12 +58,17 @@ export default function RoundTimer() {
   useEffect(() => {
     if (!running && !(st.kind === 'done' && !stopped)) return;
     if (st.phaseIndex !== last.current.phase) {
-      if (last.current.phase >= 0) buzz(st.kind === 'done' ? [0, 600, 200, 600, 200, 600] : st.kind === 'round' ? [0, 500, 150, 500] : 700);
+      if (last.current.phase >= 0) {
+        buzz(st.kind === 'done' ? [0, 600, 200, 600, 200, 600] : st.kind === 'round' ? [0, 500, 150, 500] : 700);
+        // kolo začíná gongem, končí zvoncem (i na úplném konci)
+        play(st.kind === 'round' ? 'gong' : 'bell');
+      } else if (st.kind === 'round') play('gong');
       last.current = { phase: st.phaseIndex, beep: -1 };
       if (st.kind === 'done') awake(false);
-    } else if (st.left <= 3 && st.left > 0 && st.left !== last.current.beep && st.kind !== 'prep') {
+    } else if (st.left <= 3 && st.left > 0 && st.left !== last.current.beep) {
       last.current.beep = st.left;
       buzz(120);
+      play('beep');
     }
   }, [running, stopped, st.phaseIndex, st.left, st.kind]);
 
@@ -166,7 +172,7 @@ export default function RoundTimer() {
         <Text style={{ fontFamily: fonts.display, fontSize: 34, color: colors.ink }}>{mmss(totalSec(cfg))}</Text>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted }}>{tx('celkem · {n} × {r}, pauza {p}', { n: cfg.rounds, r: mmss(cfg.roundSec), p: mmss(cfg.restSec) })}</Text>
       </View>
-      <P small muted style={{ marginTop: 10 }}>{tx('Telefon zavibruje na začátku a konci každého kola a 3 s před koncem. Displej během kola nezhasne.')}</P>
+      <P small muted style={{ marginTop: 10 }}>{tx('Gong na začátku kola, zvonec na konci a pípání 3 s předem (zvuk jde vypnout v Nastavení). Displej během kola nezhasne.')}</P>
       <P small muted>{tx('Po skončení můžeš kola rovnou uložit jako trénink ({s}).', { s: sportOf(sport)?.label ?? '' })}</P>
     </Screen>
   );
