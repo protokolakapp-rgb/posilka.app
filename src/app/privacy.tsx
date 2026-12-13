@@ -1,0 +1,71 @@
+import { Stack } from 'expo-router';
+import { Linking, Text, View } from 'react-native';
+import { Flash, H2, P, Screen } from '@/components/ui';
+import { fmtDate } from '@/lib/format';
+import { tx } from '@/lib/i18n';
+import { OPERATOR, operatorFilled } from '@/lib/operator';
+import { colors } from '@/theme';
+
+/**
+ * Zásady ochrany osobních údajů a kontaktní místo podle DSA. Přístupné i bez přihlášení (registrace).
+ * Text popisuje, co aplikace opravdu dělá – při změně zpracování (nová služba, nový druh údajů) upravit
+ * i tady a posunout OPERATOR.effective.
+ */
+export default function Privacy() {
+  const mail = <Text onPress={() => Linking.openURL(`mailto:${OPERATOR.email}`).catch(() => {})} style={{ textDecorationLine: 'underline', color: colors.ink }}>{OPERATOR.email}</Text>;
+  const item = (t: string) => <P key={t} style={{ marginBottom: 4 }}>{'• '}{t}</P>;
+  return (
+    <Screen edges={['bottom']}>
+      <Stack.Screen options={{ title: tx('OCHRANA ÚDAJŮ') }} />
+      {!operatorFilled() && <Flash kind="warn" text={tx('Údaje provozovatele ještě nejsou doplněné. Před zveřejněním aplikace je doplníme.')} />}
+      <P small muted>{tx('Platné od {date}', { date: fmtDate(OPERATOR.effective) })}</P>
+
+      <H2>{tx('Kdo se o tvoje údaje stará')}</H2>
+      <P>{tx('Správce osobních údajů je {name}, IČO {ico}, {address}.', { name: OPERATOR.name, ico: OPERATOR.ico, address: OPERATOR.address })}</P>
+      <P>{tx('Kontakt:')} {mail}</P>
+
+      <H2>{tx('Jaké údaje zpracováváme')}</H2>
+      {[
+        tx('Účet: e-mail a heslo (heslo jen v nečitelné, zašifrované podobě).'),
+        tx('Profil: jméno, a když je vyplníš, pohlaví, rok narození, výška, cíl, přezdívka, popis, fotka a posilovna.'),
+        tx('Co do aplikace zapíšeš: tréninky, sporty, jídlo, vodu, váhu a míry těla, cíle, jídelníček a nákupní seznam.'),
+        tx('Hra: XP, odznaky, úkoly, postava a železo.'),
+        tx('Komunita (jen když do ní vstoupíš): přátelé, příspěvky, komentáře, reakce, zprávy, skupiny, výzvy a nahlášení.'),
+        tx('Technické údaje: token pro upozornění v telefonu a záznamy chyb aplikace (bez obsahu tvých zápisů).'),
+      ].map(item)}
+
+      <H2>{tx('Proč je zpracováváme')}</H2>
+      <P>{tx('Hlavně proto, aby ti aplikace fungovala – to je smlouva mezi námi, když si vytvoříš účet (čl. 6 odst. 1 písm. b GDPR). Váhu, míry a jídlo zapisuješ sám a používáme je jen pro tvoje přehledy a výpočty.')}</P>
+      <P>{tx('Záznamy chyb a ochranu proti zneužití (limity, moderování komunity) děláme z oprávněného zájmu na bezpečném provozu (čl. 6 odst. 1 písm. f GDPR).')}</P>
+      <P>{tx('Údaje neprodáváme a nepoužíváme je k reklamě.')}</P>
+
+      <H2>{tx('Kdo je uvidí')}</H2>
+      <P>{tx('Svoje údaje vidíš ty. V komunitě ostatní uvidí jen to, co povolíš v Profilu a soukromí – váha je ve výchozím stavu jen pro tebe a jídlo se nesdílí nikdy. Moderátoři uvidí obsah, který někdo nahlásí.')}</P>
+
+      <H2>{tx('Kdo nám pomáhá')}</H2>
+      {[
+        tx('Supabase – databáze, přihlášení a fotky; servery v EU (Irsko).'),
+        tx('Expo a Google Firebase – doručení upozornění do telefonu.'),
+        tx('Open Food Facts – hledání potravin; posílá se jen hledaný text nebo čárový kód.'),
+        tx('OpenFreeMap a OpenStreetMap – mapa posiloven; poloha se nikam neukládá.'),
+        tx('Shoptet – e-shop, jen když ho sám otevřeš.'),
+      ].map(item)}
+      <P small muted>{tx('Když služba zpracovává údaje mimo EU, děje se to se zárukami podle GDPR.')}</P>
+
+      <H2>{tx('Jak dlouho')}</H2>
+      <P>{tx('Dokud máš účet. Když účet smažeš (Nastavení → Účet), smaže se se vším, co jsi zapsal. Záznamy chyb a odeslaných upozornění mažeme po 30 dnech.')}</P>
+
+      <H2>{tx('Tvoje práva')}</H2>
+      <P>{tx('Můžeš chtít přístup ke svým údajům, jejich opravu, výmaz, omezení, přenesení nebo vznést námitku. Napiš nám na kontakt výše; většinu zvládneš i sám v aplikaci. Když nebudeš spokojený, můžeš si stěžovat u Úřadu pro ochranu osobních údajů (www.uoou.gov.cz).')}</P>
+
+      <H2>{tx('Věk')}</H2>
+      <P>{tx('Komunita (profil, přátelé, příspěvky, zprávy) je od 15 let.')}</P>
+
+      <H2>{tx('Kontaktní místo a nahlášení obsahu')}</H2>
+      <P>{tx('Pro úřady i uživatele (nařízení o digitálních službách, DSA):')} {mail} {tx('– píšeme česky a anglicky.')}</P>
+      <P>{tx('Nevhodný příspěvek, komentář, zprávu nebo účet nahlásíš přímo v aplikaci. Když obsah skryjeme, autor dostane upozornění s důvodem.')}</P>
+
+      <View style={{ height: 24 }} />
+    </Screen>
+  );
+}

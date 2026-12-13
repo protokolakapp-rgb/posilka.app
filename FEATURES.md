@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.48 – postava: víc obsahu, neutrální vzhled** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.49 – účty a ochrana údajů** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,19 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty a ochrana údajů (v0.49, databáze + aktualizace do telefonu) – audit kódu, dávka 3
+Podle `claude/posilka-audit-2026-12-13.md` (P1-3, P2-1, P2-2, P2-3). Rozhodnutí Nezmy (13. 12. 2026): název zůstává **Posilka**.
+- [x] **Zapomenuté heslo**: na přihlášení „Zapomenuté heslo?“ → e-mail → **kód z e-mailu** + nové heslo dvakrát → rovnou přihlášený/á s „Heslo je změněné ✓“
+- [x] **Změna hesla** v Nastavení → Účet
+- [x] **Potvrzení e-mailu kódem**: když je v Supabase zapnuté Confirm email, po registraci přijde obrazovka **Potvrď e-mail** (kód, Poslat kód znovu); přihlášení s nepotvrzeným e-mailem pošle nový kód a ukáže stejnou obrazovku
+- [x] Srozumitelné chyby: „Kód nesedí nebo už vypršel“, „Moc pokusů za sebou“, „Hesla se neshodují“
+- [x] **Komunita od 15 let i v databázi**: když rok narození (Tělo a cíl) říká méně než 15, vstup do komunity se odmítne
+- [x] **Ochrana osobních údajů** (i bez přihlášení: odkaz při registraci, ve vstupu do komunity a v Nastavení → Účet): správce, jaké údaje a proč, kdo je vidí, zpracovatelé (Supabase EU, Expo + Firebase, Open Food Facts, OpenFreeMap/OSM, Shoptet), jak dlouho, práva a ÚOOÚ, věk, **kontaktní místo podle DSA** a nahlašování obsahu
+- [x] Přihlašovací obrazovka: „Sportovní deník“ místo „deník trenéra a klienta“
+- [ ] **Doplnit údaje provozovatele** (`src/lib/operator.ts`) – do té doby zásady ukazují upozornění
+- [ ] **Nastavit v Supabase**: šablony e-mailů s kódem, vlastní SMTP, pak zapnout Confirm email (návod v README)
+- [ ] Zásady na veřejné adrese (Google Play ji chce), stažení vlastních dat jedním tlačítkem, právní kontrola textu (hlavně váha a míry jako údaje o zdraví)
 
 ### Postava: víc obsahu a neutrálnější vzhled (v0.48, databáze + aktualizace do telefonu)
 Proč postava vypadala mužsky: tělo rostlo do „V“ (ramena až 27 proti pasu 15,5), silný krk a trapézy, hranatá čelist, rovné tmavé obočí stažené ke kořeni nosu a na hrudi kreslené prsní svaly; výchozí byla krátké vlasy a hranatý obličej.

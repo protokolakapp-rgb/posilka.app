@@ -71,6 +71,31 @@ nativní části (nová knihovna s nativním kódem, ikona, oprávnění). Běž
 
 ---
 
+### ✉️ E-maily s kódem (obnova hesla, potvrzení e-mailu) – jednou nastavit v Supabase
+Aplikace místo odkazů v e-mailu používá **6místný kód** – e-mail jde otevřít kdekoli a nic se nemusí vracet do aplikace.
+Výchozí šablony Supabase ale kód neobsahují, takže je potřeba je jednou upravit:
+
+1. Supabase → **Authentication → Emails → Templates**.
+2. **Reset password** – předmět `Kód pro nové heslo do Posilky`, text:
+   ```html
+   <h2>Nové heslo do Posilky</h2>
+   <p>Tvůj kód: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
+   <p>Opiš ho v aplikaci na obrazovce Nové heslo. Kód platí hodinu. Když jsi o nové heslo nežádal/a, e-mail ignoruj.</p>
+   ```
+3. **Confirm signup** – předmět `Potvrď e-mail do Posilky`, text:
+   ```html
+   <h2>Vítej v Posilce</h2>
+   <p>Tvůj kód: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
+   <p>Opiš ho v aplikaci na obrazovce Potvrď e-mail.</p>
+   ```
+4. **Vlastní odesílání e-mailů (SMTP)** – vestavěný odesílač Supabase pošle jen pár e-mailů za hodinu.
+   Před spuštěním: Authentication → Emails → **SMTP Settings** (např. Brevo, Resend nebo Seznam Email Profi) a odesílatel `Posilka <noreply@…>`.
+5. Až bude SMTP: Authentication → Sign In / Providers → Email → zapnout **Confirm email**. Aplikace pak po registraci sama ukáže obrazovku s kódem.
+
+### ⚖️ Provozovatel a zásady
+Údaje provozovatele (jméno, IČO, místo podnikání, kontaktní e-mail) jsou na jednom místě v `src/lib/operator.ts`.
+Dokud jsou v hranatých závorkách, zásady (Nastavení → Účet → Ochrana osobních údajů) ukazují upozornění.
+
 ## Rozjetí na počítači (vývoj)
 
 ### 1. Supabase projekt

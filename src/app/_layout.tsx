@@ -139,6 +139,11 @@ function Gate() {
       <Stack.Protected guard={!!session && !!profile}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
+      {/* zásady jdou otevřít i bez přihlášení (registrace) */}
+      <Stack.Screen name="privacy" options={{
+        headerShown: true, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.ink,
+        headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 19 }, headerShadowVisible: false, title: tx('OCHRANA ÚDAJŮ'),
+      }} />
     </Stack>
   );
 }

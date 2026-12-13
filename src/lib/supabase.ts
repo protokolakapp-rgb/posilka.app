@@ -134,6 +134,9 @@ export function errorText(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
   const name = (e as { name?: string })?.name;
   if (name === 'AbortError' || /aborted|canceled|cancelled/i.test(msg)) return tx('Spojení trvá moc dlouho. Zkontroluj internet a zkus to znovu.');
+  if (/token has expired|otp.*(expired|invalid)|invalid.*otp/i.test(msg)) return tx('Kód nesedí nebo už vypršel. Pošli si nový.');
+  if (/rate limit|only request this after|too many requests/i.test(msg)) return tx('Moc pokusů za sebou. Zkus to za chvíli znovu.');
+  if (/should be different from the old password/i.test(msg)) return tx('Nové heslo musí být jiné než to staré.');
   if (/permission denied/i.test(msg)) return tx('Databáze to nepovolila ({msg}). Chybí oprávnění – dej vědět.', { msg: msg });
   const map: Record<string, string> = {
     'Invalid login credentials': tx('Špatný e-mail nebo heslo.'),
