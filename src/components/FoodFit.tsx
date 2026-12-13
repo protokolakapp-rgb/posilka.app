@@ -6,6 +6,7 @@ import { FOOD_COLORS, type Fit, type FitKey, type FoodColor, type Remaining } fr
 import { fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
 import { colors, fonts, radius } from '@/theme';
+import { noTabSwipe } from '@/lib/swipeGuard';
 
 /** Nahoře v hledání: co dnes zbývá + přepínač „Podle mých maker“. Bez cílů jen odkaz na jejich nastavení. */
 export function FitBar({ rem, on, onChange, clientId, plan }: { rem: Remaining | null; on: boolean; onChange: (v: boolean) => void; clientId: string; plan?: boolean }) {
@@ -119,7 +120,7 @@ export function ColorBar({ value, onChange, needed, view, onView }: {
   };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 6 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }} {...noTabSwipe}>
         {[null, ...FOOD_COLORS].map(pill)}
       </ScrollView>
       <Pressable onPress={() => onView(view === 'grid' ? 'list' : 'grid')} accessibilityRole="button" hitSlop={8}

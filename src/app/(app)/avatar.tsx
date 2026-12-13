@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarSvg } from '@/components/Avatar';
-import { Button, Chips, Empty, ErrorBox, Flash, Loading, P, Screen } from '@/components/ui';
+import { Button, Chips, ErrorBox, Flash, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import {
   buyCosmetic, cosmetics, DEFAULT_LOOK, ironText, itemName, myWallet, setAvatarLook, SLOTS,
@@ -17,6 +17,7 @@ import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
+import { ModuleOff } from '@/components/ModuleOff';
 
 const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
 const HEAD_SLOTS: Slot[] = ['skin', 'hair', 'hair_color', 'beard'];
@@ -57,7 +58,7 @@ export default function AvatarScreen() {
     const [wallet, items] = await Promise.all([myWallet(), cosmetics()]);
     return { wallet, items };
   }, []);
-  if (!on.gamification) return <Screen edges={['bottom']}><Empty>{tx('Postava a železo patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')}</Empty></Screen>;
+  if (!on.gamification) return <ModuleOff text={tx('Postava a železo patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')} />;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}><Loading /></Screen>;
   return <Editor wallet={data.wallet} items={data.items} />;

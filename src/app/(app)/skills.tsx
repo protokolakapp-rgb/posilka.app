@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarSvg } from '@/components/Avatar';
-import { Button, Empty, ErrorBox, Flash, Kicker, Loading, P, Screen } from '@/components/ui';
+import { Button, ErrorBox, Flash, Kicker, Loading, P, Screen } from '@/components/ui';
 import { DEFAULT_LOOK, itemName, myWallet, type Body, type Look } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { fmtShort, localDay } from '@/lib/format';
@@ -13,6 +13,7 @@ import { BRANCHES, branchLevel, ON_BRANCH, mySkills, NODES, skillReset, skillUnl
 import { errorText } from '@/lib/supabase';
 import { titleLabel } from '@/lib/titles';
 import { card, colors, fonts, radius } from '@/theme';
+import { ModuleOff } from '@/components/ModuleOff';
 
 /** Strom dovedností: 5 větví po 5 políčkách, body za XP, přerozdělení 1× za 30 dní */
 export default function SkillsScreen() {
@@ -21,7 +22,7 @@ export default function SkillsScreen() {
     const [s, w] = await Promise.all([mySkills(), myWallet()]);
     return { s, look: { ...DEFAULT_LOOK, ...(w.look ?? {}) } as Look, body: w.body };
   }, []);
-  if (!on.gamification) return <Screen edges={['bottom']}><Empty>{tx('Strom dovedností patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')}</Empty></Screen>;
+  if (!on.gamification) return <ModuleOff text={tx('Strom dovedností patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')} />;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}><Loading /></Screen>;
   return <Tree initial={data.s} look={data.look} body={data.body} />;

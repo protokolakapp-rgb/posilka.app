@@ -9,6 +9,7 @@ import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { useAdmin } from '@/lib/admin';
 import { useMessages } from '@/lib/messages';
+import { tabSwipeBlocked } from '@/lib/swipeGuard';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -69,7 +70,8 @@ export default function TabsLayout() {
     };
     return PanResponder.create({
       // jen zřetelně vodorovný tah (svislý pohyb nechá posouvání seznamu); zachytí se dřív než vnořené prvky
-      onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) > 35 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+      // ne nad vodorovnými seznamy (čipy, záložky, barvy jídla) – ty se posouvají samy
+      onMoveShouldSetPanResponderCapture: (_e, g) => !tabSwipeBlocked() && Math.abs(g.dx) > 35 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
       onPanResponderTerminationRequest: () => true,
       onPanResponderRelease: (_e, g) => {
         if (Math.abs(g.dx) < 70 && Math.abs(g.vx) < 0.5) return;

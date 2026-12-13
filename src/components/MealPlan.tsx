@@ -13,10 +13,10 @@ import { colors, fonts, radius } from '@/theme';
 export function PlanLinks({ date }: { date: string }) {
   const link = (icon: 'calendar-outline' | 'cart-outline', label: string, onPress: () => void) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40,
+      style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 10,
         borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface }, pressed && { backgroundColor: colors.surface2 }]}>
       <Ionicons name={icon} size={18} color={colors.ink} />
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink }}>{label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink }}>{label}</Text>
     </Pressable>
   );
   return (

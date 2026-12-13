@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
+import Svg, { Circle, Line } from 'react-native-svg';
 import { P } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { tn, tx } from '@/lib/i18n';
 import { BRANCHES, branchLevel, ON_BRANCH, canUnlockSomething, mySkills, skillLevels, type Branch } from '@/lib/skills';
-import { box, colors, fonts, radius } from '@/theme';
+import { box, colors, fonts } from '@/theme';
 
 /** Malý znak větve s číslem úrovně */
 export function BranchBadge({ b, level, size = 34 }: { b: Branch; level: number; size?: number }) {
@@ -18,6 +19,29 @@ export function BranchBadge({ b, level, size = 34 }: { b: Branch; level: number;
       </View>
       <Text style={{ fontFamily: fonts.displayBold, fontSize: 13, color: colors.ink }}>{level}/5</Text>
     </View>
+  );
+}
+
+/**
+ * Malý strom: kmen a pět větví v barvách větví dovedností. Odemčená větev má plný lístek
+ * (sytější s vyšší úrovní), neodemčená jen obrys – nevypadá jako načítací pruhy.
+ */
+export function TreeIcon({ levels, size = 44 }: { levels: { color: string; level: number }[]; size?: number }) {
+  // konce větví (v souřadnicích 0–40) a odkud z kmene vycházejí
+  const tips = [[7, 24, 30], [33, 24, 30], [9, 11, 22], [31, 11, 22], [20, 5, 14]];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40">
+      <Line x1={20} y1={39} x2={20} y2={12} stroke={colors.muted} strokeWidth={2.5} strokeLinecap="round" />
+      {tips.map(([x, y, from], i) => (
+        <Line key={`l${i}`} x1={20} y1={from} x2={x} y2={y} stroke={colors.muted} strokeWidth={1.8} strokeLinecap="round" />
+      ))}
+      {tips.map(([x, y], i) => {
+        const l = levels[i];
+        if (!l) return null;
+        return <Circle key={`c${i}`} cx={x} cy={y} r={4.8} fill={l.level ? l.color : colors.surface} fillOpacity={l.level ? 0.45 + l.level * 0.11 : 1}
+          stroke={l.level ? l.color : colors.lineStrong} strokeWidth={1.6} />;
+      })}
+    </Svg>
   );
 }
 
@@ -34,14 +58,7 @@ export function SkillStrip({ inline }: { inline?: boolean } = {}) {
       style={({ pressed }) => [inline ? { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }
         : { ...box, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8 },
         ready && { backgroundColor: colors.accentSoft, borderColor: colors.accentLine }, pressed && { opacity: 0.75 }]}>
-      <View style={{ flexDirection: 'row', gap: 3 }}>
-        {BRANCHES.map(b => {
-          const lv = branchLevel(data.owned, b.key);
-          return <View key={b.key} style={{ width: inline ? 6 : 7, height: inline ? 34 : 40, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surface2, justifyContent: 'flex-end' }}>
-            <View style={{ height: `${lv * 20}%`, backgroundColor: b.color, borderRadius: radius.pill }} />
-          </View>;
-        })}
-      </View>
+      <TreeIcon levels={BRANCHES.map(b => ({ color: b.color, level: branchLevel(data.owned, b.key) }))} size={inline ? 38 : 44} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, fontSize: inline ? 16 : 18, color: colors.ink }}>{inline ? tx('Strom') : label}</Text>
         <P small bold={ready} numberOfLines={inline ? 1 : undefined} style={ready ? { color: colors.accentInk } : { color: colors.muted }}>{sub}{ready && !inline ? ` · ${tx('můžeš odemknout')}` : ''}</P>
