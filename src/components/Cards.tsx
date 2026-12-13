@@ -161,6 +161,9 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted, me
           <P style={{ flex: 1 }}>{sportLine(workout)}</P>
         </View>
       )}
+      {workout.kind === 'sport' && workout.combat?.techniques?.length ? (
+        <P small muted style={{ marginTop: 4 }}>{tx('Technika: {t}', { t: workout.combat.techniques.join(', ') })}</P>
+      ) : null}
       <View style={{ marginTop: workout.kind === 'sport' ? 0 : 8 }}>
         {groupRows(workout.exercises).map((g, i) => (
           <Row key={i} style={{ paddingVertical: 5, borderTopWidth: 1, borderColor: colors.lineSoft, alignItems: 'flex-start' }}>

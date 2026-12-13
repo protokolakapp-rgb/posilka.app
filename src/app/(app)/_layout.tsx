@@ -31,6 +31,8 @@ export default function AppLayout() {
       <Stack.Screen name="client/[id]" options={{ title: tx('KLIENT') }} />
       <Stack.Screen name="workout-new" options={{ title: tx('TRÉNINK') }} />
       <Stack.Screen name="sport-new" options={{ title: tx('SPORT') }} />
+      <Stack.Screen name="round-timer" options={{ title: tx('KOLOVÝ ČASOVAČ') }} />
+      <Stack.Screen name="belts" options={{ title: tx('PÁSKY') }} />
       <Stack.Screen name="session-new" options={{ title: tx('TERMÍN'), presentation: 'modal' }} />
       <Stack.Screen name="trainer/[id]" options={{ title: '' }} />
       <Stack.Screen name="profile-edit" options={{ title: tx('VEŘEJNÝ PROFIL') }} />

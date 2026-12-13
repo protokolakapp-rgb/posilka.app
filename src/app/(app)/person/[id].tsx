@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { PersonGym } from '@/components/Gyms';
 import { PersonSkills } from '@/components/Skills';
+import { PersonBelts } from '@/components/Sport';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { BadgeIcon } from '@/components/Badges';
@@ -65,6 +66,7 @@ export default function PersonPage() {
         </P>
       ) : null}
       <PersonGym id={p.id} />
+      <PersonBelts id={p.id} />
       <View style={{ height: 8 }} />
 
       {p.xp && <LevelBlock xp={p.xp} compact />}

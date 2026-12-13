@@ -28,7 +28,7 @@ const basePreview = (w: Workout): WorkoutRef => ({
   sets: w.exercises.reduce((s, e) => s + (Number(e.sets) || 0), 0),
   tonnage: w.exercises.reduce((s, e) => s + (Number(e.sets) || 0) * (Number(e.reps) || 0) * (Number(e.weight) || 0), 0),
   names: groupRows(w.exercises).map(g => g.name), records: [],
-  kind: w.kind ?? 'strength', sport: w.sport ?? null, rpe: w.rpe ?? null, distance: w.distance_km ?? null, duration: w.duration_min ?? null,
+  kind: w.kind ?? 'strength', sport: w.sport ?? null, rpe: w.rpe ?? null, distance: w.distance_km ?? null, duration: w.duration_min ?? null, combat: w.combat ?? null,
 });
 
 /**

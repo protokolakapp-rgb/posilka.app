@@ -117,6 +117,15 @@ export default function Settings() {
         </P>
         <Buttons><Button title={tx('Tělo a cíl')} onPress={() => router.push('/body')} /></Buttons>
 
+        {on.sports && <>
+          <H2>{tx('Bojové sporty')}</H2>
+          <P small muted>{tx('Pásky a stupně na profil a kolový časovač na trénink.')}</P>
+          <Buttons>
+            <Button title={tx('Pásky')} onPress={() => router.push('/belts')} />
+            <Button title={tx('Kolový časovač')} onPress={() => router.push('/round-timer')} />
+          </Buttons>
+        </>}
+
         {on.gamification && <>
           <H2>{tx('Odznaky')}</H2>
           <P small muted>{on.trainers ? tx('Odznaky za pravidelný trénink, termíny, jídlo a vodu.') : tx('Odznaky za pravidelný trénink, jídlo a vodu.')}</P>
