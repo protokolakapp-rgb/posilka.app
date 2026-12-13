@@ -40,6 +40,19 @@ export const getSessions = (user: Profile, clientId?: string) => {
 };
 
 /** Profily lidí, se kterými uživatel spolupracuje (pro jména u termínů a tréninků) */
+/** Jedna stránka historie tréninků (nejnovější první) – záložka Tréninky načítá po 30 */
+export const WORKOUT_PAGE = 30;
+export const getWorkoutsPage = (clientId: string, offset: number, limit = WORKOUT_PAGE) =>
+  unwrap<Workout[]>(supabase.from('workouts').select('*').eq('client_id', clientId)
+    .order('date', { ascending: false }).order('created_at', { ascending: false }).range(offset, offset + limit - 1));
+
+export const getWorkout = (id: string) =>
+  unwrap<Workout | null>(supabase.from('workouts').select('*').eq('id', id).maybeSingle());
+
+/** Celkem zvednuto v tréninku (série × opakování × kg) */
+export const workoutTonnage = (w: Workout) =>
+  w.exercises.reduce((a, e) => a + (Number(e.sets) || 0) * (Number(e.reps) || 0) * (Number(e.weight) || 0), 0);
+
 /** Souhrn pro Přehled sportovce (jedno malé jsonb místo celé historie tréninků) */
 export type HomeSummary = { workouts: number; week: number; exercises: number; last: Workout | null };
 /** weekStart = pondělí tohoto týdne (místní čas, RRRR-MM-DD) */

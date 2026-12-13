@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { WorkoutCard } from '@/components/Cards';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { WorkoutRow } from '@/components/Cards';
 import { BeltPrompt } from '@/components/Sport';
-import { Button, Empty, ErrorBox, Flash, H1, H2, Loading, P, Row, Screen } from '@/components/ui';
+import { Button, Empty, ErrorBox, Flash, H1, H2, Loading, P, Row, s as ui } from '@/components/ui';
 import { useMe } from '@/lib/auth';
-import { getPeople, getWorkouts, useLoad } from '@/lib/data';
+import { getWorkouts, getWorkoutsPage, useLoad, WORKOUT_PAGE } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { dayOffset, fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
@@ -14,7 +15,7 @@ import { useModules } from '@/lib/modules';
 import { weekStart } from '@/lib/planLogic';
 import { workoutLoad } from '@/lib/sports';
 import { errorText } from '@/lib/supabase';
-import type { Profile, Workout } from '@/lib/types';
+import type { Workout } from '@/lib/types';
 import { clearDraft, deleteTemplate, groupRows, listTemplates, loadDraft, type Draft, type Template } from '@/lib/workouts';
 import { card, colors, fonts, radius } from '@/theme';
 
@@ -23,22 +24,39 @@ export default function MyWorkouts() {
   const { on } = useModules();
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    // jména autorů (trenér zapsal trénink) jen s modulem Trenéři; jinak je autor vždycky sám člověk
-    const [workouts, people, templates, draft] = await Promise.all([getWorkouts([me.id]),
-      on.trainers ? getPeople() : Promise.resolve({ [me.id]: me } as Record<string, Profile>), listTemplates(), loadDraft(me.id)]);
-    return { workouts, people, templates, draft };
-  }, [me.id, on.trainers]);
+    // první stránka historie + tréninky od minulého pondělí (zátěž týdne); další stránky až při posunu
+    const [page, week, templates, draft] = await Promise.all([
+      getWorkoutsPage(me.id, 0), getWorkouts([me.id], weekStart(dayOffset(-7))), listTemplates(), loadDraft(me.id),
+    ]);
+    return { page, week, templates, draft };
+  }, [me.id]);
 
-  return (
-    <Screen onRefresh={reload} refreshing={loading && !!data}>
+  // další stránky patří k právě načtené první stránce; po novém načtení se zahodí
+  const [extra, setExtra] = useState<{ base: Workout[] | null; rows: Workout[]; end: boolean; busy: boolean; err: string | null }>(
+    { base: null, rows: [], end: false, busy: false, err: null });
+  const ext = data && extra.base === data.page ? extra : { base: data?.page ?? null, rows: [] as Workout[], end: false, busy: false, err: null };
+  const rows = data ? [...data.page, ...ext.rows.filter(w => !data.page.some(p => p.id === w.id))] : [];
+  const end = !data || data.page.length < WORKOUT_PAGE || ext.end;
+
+  async function more() {
+    if (!data || end || ext.busy) return;
+    setExtra({ ...ext, busy: true, err: null });
+    try {
+      const next = await getWorkoutsPage(me.id, rows.length);
+      setExtra({ base: data.page, rows: [...ext.rows, ...next], end: next.length < WORKOUT_PAGE, busy: false, err: null });
+    } catch (e) { setExtra({ ...ext, busy: false, err: errorText(e) }); }
+  }
+
+  const header = (
+    <>
       <Row style={{ marginBottom: 8 }}>
         <H1>{tx('Moje tréninky')}</H1>
       </Row>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
-        <WeekLoad workouts={data.workouts} />
-        {on.sports && <BeltPrompt lastSport={data.workouts.find(w => w.kind === 'sport' && w.created_by === me.id)?.sport ?? null} />}
+        <WeekLoad workouts={data.week} />
+        {on.sports && <BeltPrompt lastSport={rows.find(w => w.kind === 'sport' && w.created_by === me.id)?.sport ?? null} />}
         {data.draft ? <DraftCard d={data.draft} onDiscard={async () => { await clearDraft(me.id); reload(); }} />
           : (
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
@@ -64,10 +82,37 @@ export default function MyWorkouts() {
           : data.templates.map(t => <TemplateRow key={t.id} t={t} onChanged={reload} />)}
 
         <H2>{tx('Historie')}</H2>
-        {data.workouts.map(w => <WorkoutCard key={w.id} workout={w} people={data.people} onDeleted={reload} meId={me.id} />)}
-        {data.workouts.length === 0 && <Empty>{tx('Zatím žádné tréninky.')}</Empty>}
       </>}
-    </Screen>
+    </>
+  );
+
+  // historie je virtualizovaný seznam: vykreslí se jen to, co je vidět (i při stovkách tréninků)
+  return (
+    <SafeAreaView style={ui.safe} edges={['top']}>
+      <FlatList
+        data={rows}
+        keyExtractor={w => w.id}
+        renderItem={({ item }) => (
+          <WorkoutRow workout={item} meId={me.id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: item.id } })} />
+        )}
+        ListHeaderComponent={header}
+        ListEmptyComponent={data ? <Empty>{tx('Zatím žádné tréninky.')}</Empty> : undefined}
+        ListFooterComponent={data && !end ? (
+          <View style={{ paddingVertical: 8, alignItems: 'center' }}>
+            {ext.busy ? <ActivityIndicator color={colors.accent} />
+              : <Button small title={tx('Načíst starší')} onPress={more} />}
+            {ext.err ? <P small style={{ color: colors.bad, marginTop: 6 }}>{ext.err}</P> : null}
+          </View>
+        ) : undefined}
+        onEndReached={more}
+        onEndReachedThreshold={0.5}
+        initialNumToRender={12}
+        windowSize={7}
+        contentContainerStyle={ui.content}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.accent} colors={[colors.accent]} />}
+      />
+    </SafeAreaView>
   );
 }
 

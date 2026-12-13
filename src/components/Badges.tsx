@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, Share, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, P } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -12,7 +12,7 @@ TIER_NAME, } from '@/lib/achievements';
 import { RarityLine } from '@/components/Titles';
 import type { RarityRow } from '@/lib/titles';
 import { card, colors, fonts } from '@/theme';
-import { tx } from '@/lib/i18n';
+import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { play } from '@/lib/sound';
 
@@ -161,13 +161,20 @@ export function AchievementsProvider({ children }: { children: ReactNode }) {
 
   const current = queue[0];
   const rest = queue.length - 1;
-  // fanfára u každé oslavy (jednou na odznak)
+  // víc než 3 odznaky naráz (třeba po prvním spočítání) = jeden souhrn místo série oslav
+  const many = queue.length > SUMMARY_FROM;
+  // fanfára u každé oslavy (jednou na odznak), u souhrnu jednou
   useEffect(() => { if (current?.id) play('fanfare'); }, [current?.id]);
 
   function next() {
     if (!current) return;
     markSeen([current.id]).catch(() => {});
     setQueue(q => q.slice(1));
+  }
+
+  function doneAll() {
+    markSeen(queue.map(q => q.id)).catch(() => {});
+    setQueue([]);
   }
 
   function showAll() {
@@ -179,13 +186,58 @@ export function AchievementsProvider({ children }: { children: ReactNode }) {
   return (
     <AchContext.Provider value={{ check }}>
       {children}
-      <Modal visible={!!current} animationType="fade" statusBarTranslucent onRequestClose={next}>
-        {current && (
+      <Modal visible={!!current} animationType="fade" statusBarTranslucent onRequestClose={many ? doneAll : next}>
+        {current && many ? (
+          <Summary list={queue} xp={profile?.role === 'trainer' ? 0 : queue.reduce((a, e) => a + badgeXp(e, tiers), 0)}
+            tiers={tiers} onDone={doneAll} onAll={showAll} />
+        ) : current && (
           <Celebration earned={current} thresholds={isSpecial(current.key) ? [] : tiers[current.key] ?? []}
             xp={profile?.role === 'trainer' ? 0 : badgeXp(current, tiers)} rest={rest} onNext={next} onAll={showAll} />
         )}
       </Modal>
     </AchContext.Provider>
+  );
+}
+
+const SUMMARY_FROM = 3;
+
+/** Souhrn při víc odznacích naráz: mřížka odznaků, XP celkem, Pokračovat / Zobrazit všechny */
+function Summary({ list, xp, tiers, onDone, onAll }: {
+  list: Earned[]; xp: number; tiers: Partial<Record<AchKey, number[]>>; onDone: () => void; onAll: () => void;
+}) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.accent }}>
+      <ScrollView contentContainerStyle={{ padding: 24, gap: 14 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.ink }}>{tx('Nové odznaky')}</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 46, textTransform: 'uppercase', color: colors.ink }}>
+          {tn(list.length, 'Získal/a jsi {n} odznak|Získal/a jsi {n} odznaky|Získal/a jsi {n} odznaků')}
+        </Text>
+        {xp > 0 && <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink }}>+{xp} XP</Text>}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {list.map(e => {
+            const th = isSpecial(e.key) ? [] : tiers[e.key] ?? [];
+            const tier: Tier = isSpecial(e.key) ? specialTier(e.key) : tierStyle(e.tier, Math.max(th.length, e.tier));
+            const name = isSpecial(e.key) ? (e.label || achName(e.key)) : achName(e.key);
+            return (
+              <View key={e.id} accessibilityLabel={name} style={{ width: 92, alignItems: 'center', gap: 4, ...card, padding: 8 }}>
+                <BadgeIcon badgeKey={e.key} tier={tier} size={56} />
+                <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 12, textAlign: 'center', color: colors.ink }}>{name}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <View style={{ padding: 24, gap: 10 }}>
+        <Pressable onPress={onDone} accessibilityRole="button" accessibilityLabel={tx('Pokračovat')}
+          style={({ pressed }) => [{ backgroundColor: colors.ink, paddingVertical: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.inverse }}>{tx('Pokračovat')}</Text>
+        </Pressable>
+        <Pressable onPress={onAll} accessibilityRole="button" accessibilityLabel={tx('Zobrazit všechny odznaky')}
+          style={({ pressed }) => [{ ...card, paddingVertical: 13, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{tx('Zobrazit všechny')}</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 

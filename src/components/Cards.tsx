@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import { sportIcon, sportLine } from '@/components/Sport';
 import { loadText, rpeLabel, workoutLoad } from '@/lib/sports';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { colors, fonts } from '@/theme';
-import { conflicts, deleteWorkout, isPast, setSessionStatus, statusInfo } from '@/lib/data';
-import { dayLabel, fmtDate, fmtTime, localDay } from '@/lib/format';
+import { Pressable, Text, View } from 'react-native';
+import { card, colors, fonts } from '@/theme';
+import { conflicts, deleteWorkout, isPast, setSessionStatus, statusInfo, workoutTonnage } from '@/lib/data';
+import { dayLabel, fmtDate, fmtNum, fmtTime, localDay } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile, Session, SessionStatus, Workout } from '@/lib/types';
 import { Badge, Button, Buttons, Card, P, Row, s } from './ui';
@@ -127,6 +127,30 @@ export function PendingPanel({ sessions, me, people, all, onChanged }: {
   );
 }
 
+/** Kompaktní řádek tréninku v historii: datum, název, cviky / sport; vpravo tuny nebo minuty. Klepnutím detail. */
+export function WorkoutRow({ workout, onPress, meId }: { workout: Workout; onPress: () => void; meId?: string }) {
+  const sport = workout.kind === 'sport';
+  const t = workoutTonnage(workout);
+  const big = sport ? (workout.duration_min ? `${workout.duration_min} ${u('min')}` : '–')
+    : t >= 1000 ? `${fmtNum(Math.round(t / 100) / 10)} ${u('t')}` : t > 0 ? `${fmtNum(Math.round(t))} ${u('kg')}` : '';
+  const sub = sport ? sportLine(workout) : groupRows(workout.exercises).map(g => g.name).join(' · ');
+  const title = workout.title || (sport ? '' : tx('Trénink'));
+  return (
+    <Pressable onPress={onPress} testID="workout-row" accessibilityRole="button" accessibilityLabel={`${fmtDate(workout.date)}, ${title || sub}${big ? `, ${big}` : ''}`}
+      style={({ pressed }) => [{ ...card, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.7 }]}>
+      {sport && <Ionicons name={sportIcon(workout.sport)} size={22} color={colors.ink} />}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[s.kicker, { fontSize: 12 }]}>{fmtDate(workout.date)}</Text>
+        {title ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 21, color: colors.ink }}>{title}</Text> : null}
+        <P small muted numberOfLines={1}>{sub}</P>
+        {meId && workout.created_by !== meId ? <P small muted>{tx('zapsal trenér')}</P> : null}
+      </View>
+      {big ? <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.ink }}>{big}</Text> : null}
+      <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+    </Pressable>
+  );
+}
+
 export function WorkoutCard({ workout, people, showClient = false, onDeleted, meId }: {
   workout: Workout;
   people: Record<string, Profile>;
@@ -183,7 +207,8 @@ export function WorkoutCard({ workout, people, showClient = false, onDeleted, me
       {workout.note ? <P small style={{ marginTop: 8 }}>„{workout.note}“</P> : null}
       {error && <P small bold style={{ color: colors.bad, marginTop: 4 }}>{error}</P>}
       <Row style={{ marginTop: 8 }}>
-        <P muted small>{tx('Zapsal/a: {name}', { name: people[workout.created_by]?.name ?? '–' })}</P>
+        {/* autora ukázat jen když trénink zapsal někdo jiný (trenér) */}
+        {meId && workout.created_by === meId ? <View /> : <P muted small>{tx('Zapsal/a: {name}', { name: people[workout.created_by]?.name ?? '–' })}</P>}
         <Button small kind="bad" title={armed ? tx('Opravdu smazat?') : tx('Smazat')} loading={busy} onPress={remove} />
       </Row>
       {meId && (
