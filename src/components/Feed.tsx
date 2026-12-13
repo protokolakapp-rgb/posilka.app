@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { sportIcon, sportLine } from '@/components/Sport';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -27,6 +28,17 @@ export const tons = (kg: number) => (kg >= 1000 ? `${fmtNum(Math.round(kg / 100)
 
 /** Shrnutí tréninku v příspěvku (počítá databáze) */
 export function WorkoutBox({ w }: { w: Partial<WorkoutRef> }) {
+  if (w.kind === 'sport') {
+    return (
+      <View style={{ ...card, padding: 12, marginTop: 8, gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Ionicons name={sportIcon(w.sport)} size={20} color={colors.ink} />
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink, flex: 1 }} numberOfLines={1}>{w.title}</Text>
+        </View>
+        <P small>{sportLine(w)}</P>
+      </View>
+    );
+  }
   return (
     <View style={{ ...card, padding: 12, marginTop: 8, gap: 2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

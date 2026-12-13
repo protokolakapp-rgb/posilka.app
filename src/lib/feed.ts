@@ -16,6 +16,8 @@ export const REACTIONS: { key: ReactionKey; emoji: string; label: string }[] = [
 export type WorkoutRef = {
   date: string; title: string; exercises: number; sets: number; tonnage: number;
   names: string[]; records: { name: string; weight: number }[];
+  /** sportovní trénink (20261213090000_sport_workouts.sql) */
+  kind?: 'strength' | 'sport'; sport?: string | null; rpe?: number | null; distance?: number | null; duration?: number | null; load?: number;
 };
 export type BadgeRef = { key: string; tier: number; tiers: number };
 /** Kopie receptu v příspěvku; kcal a makra na 1 porci */

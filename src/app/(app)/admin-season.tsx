@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { IconBtn } from '@/components/Social';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
 import { adminDeleteSeason, adminSaveSeason, adminSeasons, type AdminSeason, type LangText } from '@/lib/admin';
-import { GC_METRICS, type GcMetric } from '@/lib/competitions';
+import { SEASON_METRICS, type GcMetric } from '@/lib/competitions';
 import { useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
 import { dayOffset, isValidDate, parseNum } from '@/lib/format';
@@ -74,7 +74,7 @@ function Editor({ s }: { s: AdminSeason | null }) {
       <H2>{tx('Cíle')}</H2>
       {goals.map((g, i) => (
         <View key={i} style={{ marginBottom: 8 }}>
-          <Chips options={GC_METRICS.map(m => ({ value: m.key, label: m.label }))} value={g.metric}
+          <Chips options={SEASON_METRICS().map(m => ({ value: m.key, label: m.label }))} value={g.metric}
             onChange={m => setGoals(gs => gs.map((x, k) => (k === i ? { ...x, metric: m } : x)))} />
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
             <View style={{ flex: 1 }}>

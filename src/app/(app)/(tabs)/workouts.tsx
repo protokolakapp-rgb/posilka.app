@@ -7,7 +7,11 @@ import { Button, Empty, ErrorBox, Flash, H1, H2, Loading, P, Row, Screen } from 
 import { useMe } from '@/lib/auth';
 import { getPeople, getWorkouts, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
+import { dayOffset, fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
+import { workoutLoad } from '@/lib/sports';
+import { weekStart } from '@/lib/planLogic';
+import type { Workout } from '@/lib/types';
 import { errorText } from '@/lib/supabase';
 import { clearDraft, deleteTemplate, groupRows, listTemplates, loadDraft, type Draft, type Template } from '@/lib/workouts';
 import { card, colors, fonts, radius } from '@/theme';
@@ -28,8 +32,14 @@ export default function MyWorkouts() {
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
+        <WeekLoad workouts={data.workouts} />
         {data.draft ? <DraftCard d={data.draft} onDiscard={async () => { await clearDraft(me.id); reload(); }} />
-          : <Button kind="primary" block title={tx('Začít trénink')} onPress={() => router.push('/workout-new')} style={{ marginBottom: 14 }} />}
+          : (
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+              <Button kind="primary" title={tx('Začít trénink')} onPress={() => router.push('/workout-new')} style={{ flex: 1 }} />
+              <Button title={tx('Sport')} onPress={() => router.push('/sport-new')} style={{ flex: 1 }} />
+            </View>
+          )}
 
         <Row style={{ marginTop: 6 }}>
           <H2>{tx('Šablony')}</H2>
@@ -98,6 +108,30 @@ function TemplateRow({ t, onChanged }: { t: Template; onChanged: () => void }) {
         </Pressable>
       </View>
       {err && <P small style={{ color: colors.bad }}>{err}</P>}
+    </View>
+  );
+}
+
+/** Tento týden: tréninky (posilování + sport) a tréninková zátěž, porovnání s minulým týdnem */
+function WeekLoad({ workouts }: { workouts: Workout[] }) {
+  const ws = weekStart(dayOffset(0));
+  const prevWs = weekStart(dayOffset(-7));
+  const thisW = workouts.filter(w => w.date >= ws);
+  const prevW = workouts.filter(w => w.date >= prevWs && w.date < ws);
+  if (!thisW.length && !prevW.length) return null;
+  const load = (l: Workout[]) => l.reduce((a, w) => a + workoutLoad(w), 0);
+  const now = load(thisW), before = load(prevW);
+  return (
+    <View style={{ ...card, padding: 12, marginBottom: 12, flexDirection: 'row', gap: 12 }} accessibilityLabel={tx('Tento týden')}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Tento týden')}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink }}>{tn(thisW.length, '{n} trénink|{n} tréninky|{n} tréninků')}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Zátěž')}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink }}>{fmtNum(Math.round(now))}</Text>
+        {before > 0 && <P small muted>{tx('minulý týden {n}', { n: fmtNum(Math.round(before)) })}</P>}
+      </View>
     </View>
   );
 }

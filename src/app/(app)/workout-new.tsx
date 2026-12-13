@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { useAchievements } from '@/components/Badges';
@@ -10,6 +10,7 @@ import { flashNext } from '@/lib/flash';
 import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
 import { getLang, tn, tx, u } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
+import { RpeChips } from '@/components/Sport';
 import type { Workout } from '@/lib/types';
 import {
   bestE1rm, clearDraft, getTemplate, groupRows, lastSets, loadDraft, saveDraft, saveTemplate, setsText, toRows, touchTemplate, updateWorkout,
@@ -48,6 +49,7 @@ export default function WorkoutEditor() {
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
   if (trainer && mode !== 'template' && data.clients.length === 0) return <Screen edges={['bottom']}><Empty>{tx('Zatím nemáš žádné klienty.')}</Empty></Screen>;
   const editing = p.edit ? data.workouts.find(w => w.id === p.edit) : undefined;
+  if (editing?.kind === 'sport') return <Redirect href={{ pathname: '/sport-new', params: { edit: editing.id } }} />;
   if (mode === 'edit' && (!editing || editing.created_by !== me.id)) return <Screen edges={['bottom']}><Empty>{tx('Trénink nenalezen.')}</Empty></Screen>;
   if (mode === 'template' && p.tpl !== 'new' && !data.template) return <Screen edges={['bottom']}><Empty>{tx('Šablona nenalezena.')}</Empty></Screen>;
 
@@ -69,6 +71,7 @@ export default function WorkoutEditor() {
     startedAt: 0,
     restSec: data.template?.rest_sec ?? 90,
     templateId: data.template && mode === 'workout' ? data.template.id : null,
+    rpe: editing?.rpe ?? null,
   };
   return <Editor key={`${mode}:${p.edit ?? p.tpl ?? p.template ?? p.repeat ?? ''}`} mode={mode} initial={initial} resumed={!!data.draft}
     workouts={data.workouts} clients={data.clients} editId={editing?.id} templateId={mode === 'template' && p.tpl !== 'new' ? p.tpl! : null}
@@ -161,9 +164,9 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
       const duration = live && d.groups.some(g => g.sets.some(s => s.done)) && minutes >= 1 && minutes <= 600 ? minutes : null;
       const before = personalRecords(mine.filter(w => w.id !== editId));
       if (mode === 'edit' && editId) {
-        await updateWorkout(editId, { date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, duration });
+        await updateWorkout(editId, { date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, duration, rpe: d.rpe ?? null });
       } else {
-        await createWorkout({ client_id: d.clientId, created_by: meId, date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, ...(duration ? { duration_min: duration } : {}) });
+        await createWorkout({ client_id: d.clientId, created_by: meId, date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, ...(duration ? { duration_min: duration } : {}), ...(d.rpe ? { rpe: d.rpe } : {}) });
         if (d.templateId) touchTemplate(d.templateId).catch(() => {});
         await clearDraft(meId);
       }
@@ -246,6 +249,7 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
         <Button block title={tx('+ Přidat cvik')} onPress={() => setAdding(true)} style={{ marginBottom: 12 }} />
       )}
 
+      {mode !== 'template' && d.groups.length > 0 && <RpeChips value={d.rpe ?? null} onChange={v => patch(x => ({ ...x, rpe: v }))} optional />}
       {mode !== 'template' && (
         <Field label={tx('Poznámka')} value={d.note} onChangeText={t => patch(x => ({ ...x, note: t }))} multiline placeholder={tx('Jak se trénink cítil, co příště změnit…')} />
       )}
