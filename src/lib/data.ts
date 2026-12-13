@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { supabase } from './supabase';
-import type { Exercise, Measurement, Profile, Role, Session, SessionStatus, TrainerFilters, TrainerPublic, TrainerRequest, Workout } from './types';
+import type { Combat, Exercise, Measurement, Profile, Role, Session, SessionStatus, TrainerFilters, TrainerPublic, TrainerRequest, Workout } from './types';
 import { tx, u } from './i18n';
 
 // ---------- čtení ----------
@@ -66,7 +66,7 @@ export async function updateClientPlan(clientId: string, goal: string, plan: str
 
 export async function createWorkout(w: {
   client_id: string; created_by: string; date: string; title: string; note: string; exercises: Exercise[]; duration_min?: number;
-  kind?: 'strength' | 'sport'; sport?: string; rpe?: number; distance_km?: number;
+  kind?: 'strength' | 'sport'; sport?: string; rpe?: number; distance_km?: number; combat?: Combat;
 }) {
   await unwrap(supabase.from('workouts').insert(w).select().single());
 }

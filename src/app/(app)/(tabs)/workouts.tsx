@@ -3,21 +3,24 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { WorkoutCard } from '@/components/Cards';
+import { BeltPrompt } from '@/components/Sport';
 import { Button, Empty, ErrorBox, Flash, H1, H2, Loading, P, Row, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getPeople, getWorkouts, useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
 import { dayOffset, fmtNum } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
-import { workoutLoad } from '@/lib/sports';
+import { useModules } from '@/lib/modules';
 import { weekStart } from '@/lib/planLogic';
-import type { Workout } from '@/lib/types';
+import { workoutLoad } from '@/lib/sports';
 import { errorText } from '@/lib/supabase';
+import type { Workout } from '@/lib/types';
 import { clearDraft, deleteTemplate, groupRows, listTemplates, loadDraft, type Draft, type Template } from '@/lib/workouts';
 import { card, colors, fonts, radius } from '@/theme';
 
 export default function MyWorkouts() {
   const me = useMe();
+  const { on } = useModules();
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
     const [workouts, people, templates, draft] = await Promise.all([getWorkouts([me.id]), getPeople(), listTemplates(), loadDraft(me.id)]);
@@ -33,6 +36,7 @@ export default function MyWorkouts() {
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : <>
         <WeekLoad workouts={data.workouts} />
+        {on.sports && <BeltPrompt lastSport={data.workouts.find(w => w.kind === 'sport' && w.created_by === me.id)?.sport ?? null} />}
         {data.draft ? <DraftCard d={data.draft} onDiscard={async () => { await clearDraft(me.id); reload(); }} />
           : (
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
@@ -40,6 +44,14 @@ export default function MyWorkouts() {
               <Button title={tx('Sport')} onPress={() => router.push('/sport-new')} style={{ flex: 1 }} />
             </View>
           )}
+        {on.sports && (
+          <Pressable onPress={() => router.push('/round-timer')} accessibilityRole="button" accessibilityLabel={tx('Kolový časovač')}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, marginTop: -6, marginBottom: 8 }, pressed && { opacity: 0.6 }]}>
+            <Ionicons name="timer-outline" size={20} color={colors.ink} />
+            <P style={{ flex: 1 }}>{tx('Kolový časovač')}</P>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          </Pressable>
+        )}
 
         <Row style={{ marginTop: 6 }}>
           <H2>{tx('Šablony')}</H2>

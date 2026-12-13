@@ -1,6 +1,7 @@
 /** Míry těla (obvody, % tuku) a časová osa – 20261209150000_body_timeline.sql */
 import { tx } from './i18n';
 import { supabase } from './supabase';
+import type { Combat } from './types';
 
 export const MEASURE_KEYS = ['waist', 'chest', 'hips', 'arm', 'thigh', 'neck', 'body_fat'] as const;
 export type MeasureKey = (typeof MEASURE_KEYS)[number];
@@ -33,7 +34,7 @@ export async function saveBodyMeasures(date: string, values: Partial<Record<Meas
 export type TimelineItem =
   | { kind: 'workout'; day: string; at: string; ref: string;
       data: { title: string; tonnage: number; exercises: number; sets: number; records: { name: string; weight: number }[];
-        kind?: 'strength' | 'sport'; sport?: string | null; rpe?: number | null; distance?: number | null; duration?: number | null } }
+        kind?: 'strength' | 'sport'; sport?: string | null; rpe?: number | null; distance?: number | null; duration?: number | null; combat?: Combat | null } }
   | { kind: 'weight'; day: string; at: string; ref: string; data: { weight: number; diff: number | null } }
   | { kind: 'measures'; day: string; at: string; ref: string; data: Partial<Record<MeasureKey, number>> }
   | { kind: 'badge'; day: string; at: string; ref: string; data: { key: string; tier: number; label: string | null } }

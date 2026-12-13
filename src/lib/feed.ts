@@ -3,6 +3,7 @@ import { removeMedia } from '@/lib/media';
 import type { MealItem } from '@/lib/meals';
 import type { ReportReason } from '@/lib/social';
 import { supabase } from '@/lib/supabase';
+import type { Combat } from '@/lib/types';
 
 export type ReactionKey = 'muscle' | 'fire' | 'clap' | 'trophy' | 'leg';
 export const REACTIONS: { key: ReactionKey; emoji: string; label: string }[] = [
@@ -18,6 +19,7 @@ export type WorkoutRef = {
   names: string[]; records: { name: string; weight: number }[];
   /** sportovní trénink (20261213090000_sport_workouts.sql) */
   kind?: 'strength' | 'sport'; sport?: string | null; rpe?: number | null; distance?: number | null; duration?: number | null; load?: number;
+  combat?: Combat | null;
 };
 export type BadgeRef = { key: string; tier: number; tiers: number };
 /** Kopie receptu v příspěvku; kcal a makra na 1 porci */

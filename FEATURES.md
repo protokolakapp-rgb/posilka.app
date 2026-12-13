@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.45 – sport a tréninková zátěž** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.46 – modul Sporty** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -165,6 +165,19 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
+### Modul Sporty – bojové sporty (v0.46, bez nového APK)
+Nový modul `sports` (zapnutý; vypnout v Admin → Moduly nebo Nastavení → Části aplikace). Zápis sportu zůstává v základu (v0.45).
+- [x] **Kolový časovač** (Tréninky → Kolový časovač, Nastavení → Bojové sporty, ze zápisu boje): předvolby Box 5×3:00/1:00, Thajský box 5×3:00/2:00, MMA 3×5:00/1:00, BJJ 6×6:00/1:00, Zápas 3×2:00/0:30, Tabata 8×0:20/0:10 nebo vlastní (kola, délka kola, pauza, příprava 10 s; poslední nastavení si pamatuje)
+  - celá obrazovka v barvě fáze (kolo oranžově, pauza tmavě), velký odpočet, „Pak pauza 1:00“, ukazatel celku; pozastavit / přeskočit / ukončit
+  - vibrace na začátku a konci kola a 3 s před koncem; displej během kola nezhasne; čas se počítá z hodin (neujede)
+  - po skončení **Uložit jako trénink** → zápis sportu s předvyplněnými minutami a koly
+- [x] **Kola a sparing** u bojových sportů: kola, minut na kolo, z toho sparing; **deník techniky** (štítky, nejčastější z minula jako rychlá volba); v historii „5 kol × 3:00 · sparing 2“ a „Technika: …“
+- [x] **Pásky** (Nastavení → Bojové sporty → Pásky): BJJ (bílý – černý + proužky 0–4), judo, karate, taekwondo (pásky + dan u černého); na profilu v komunitě podle soukromí „Tréninky a rekordy“
+- [x] Po tréninku BJJ / juda / karate / taekwonda bez vyplněného pásku karta „…: jaký máš pásek?“ (✕ = už nenabízet)
+- [x] Hledám parťáka: nová aktivita **Sparing**
+- [x] Databáze: `workouts.combat` (kontrola tvaru), `martial_belts` (jen vlastní, jen se zapnutým modulem), `person_belts` (soukromí tréninků, komunita, ne zablokovaní), `update_sport_workout(…, p_combat)`; logika časovače v `src/lib/roundTimer.ts` s testy
+- [ ] Rukavice a pásky pro postavu, větev „Bojovník“ ve stromu dovedností, boxerské kluby a dojo na mapě, zvuky gongu (potřebuje nové APK), pásky i pro další umění
+
 ### Sport a tréninková zátěž (v0.45, bez nového APK)
 Rozhodnutí Nezmy (13. 12. 2026): Posilka i pro bojové a ostatní sporty. Krok 1 = sport v základu aplikace; bojové speciality (kola, sparing, pásky) přijdou jako modul **Sporty**.
 - [x] **Tréninky → Sport** (vedle Začít trénink): 29 sportů ve skupinách **Bojové sporty** (box, kickbox, thajský box, MMA, BJJ, judo, zápas, karate, taekwondo), **Vytrvalost** (běh, kolo, plavání, chůze, turistika, veslování, lyže), **Týmové** (fotbal, hokej, basketbal, volejbal, florbal), **Ostatní** (tenis, squash/badminton, lezení, kalistenika, kruhový trénink, jóga, tanec, jiný); po výběru zůstane jen zvolený a naposledy použité + „Všechny sporty“
@@ -176,7 +189,7 @@ Rozhodnutí Nezmy (13. 12. 2026): Posilka i pro bojové a ostatní sporty. Krok 
 - [x] V historii, časové ose, feedu a na profilu: ikona sportu, „Box · 90 min · těžké (8) · zátěž 720“; **Opakovat** a **Upravit** i u sportu
 - [x] Nové metriky výzev mezi přáteli a týmových výzev **Zátěž** a **Minuty**, žebříček **Zátěž** (férové pro posilování i sport); sezóny zatím jen původní metriky
 - [x] Databáze: `workouts.kind / sport / rpe / distance_km`, `_workout_load`, `update_sport_workout`, `update_workout(…, p_rpe)` (stará verze aplikace funguje dál)
-- [ ] **Modul Sporty**: kolový časovač (3 min / 1 min), deník techniky a sparingu, pásky (BJJ, judo, karate) na profilu, větev stromu dovedností, rukavice a pásky pro postavu, „sparing parťák“, kluby a dojo na mapě
+- [x] **Modul Sporty**: kolový časovač, kola a sparing, deník techniky, pásky, sparing parťák (v0.46)
 - [ ] Zátěž a minuty v sezónách, graf zátěže po týdnech, import běhů z hodinek
 
 ### Jídelníček – nový modul (v0.44, bez nového APK)

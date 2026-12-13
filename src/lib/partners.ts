@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { tx } from './i18n';
 import { supabase } from './supabase';
 
-export type PartnerActivity = 'gym' | 'run' | 'bike' | 'swim' | 'home' | 'calisthenics' | 'other';
+export type PartnerActivity = 'gym' | 'run' | 'bike' | 'swim' | 'home' | 'calisthenics' | 'sparring' | 'other';
 export type PartnerTime = 'morning' | 'afternoon' | 'evening';
 export type PartnerLevel = 'beginner' | 'intermediate' | 'advanced' | 'any';
 export type PartnerAd = {
@@ -25,6 +25,7 @@ export const ACTIVITIES: { key: PartnerActivity; icon: IconName; label: string }
   { key: 'swim', icon: 'water', get label() { return tx('Plavání'); } },
   { key: 'calisthenics', icon: 'body', get label() { return tx('Kalistenika'); } },
   { key: 'home', icon: 'home', get label() { return tx('Doma / venku'); } },
+  { key: 'sparring', icon: 'hand-left', get label() { return tx('Sparing'); } },
   { key: 'other', icon: 'ellipsis-horizontal', get label() { return tx('Jiné'); } },
 ];
 export const activity = (k: PartnerActivity) => ACTIVITIES.find(a => a.key === k) ?? ACTIVITIES[ACTIVITIES.length - 1];
