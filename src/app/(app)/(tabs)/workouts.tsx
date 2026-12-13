@@ -14,7 +14,7 @@ import { useModules } from '@/lib/modules';
 import { weekStart } from '@/lib/planLogic';
 import { workoutLoad } from '@/lib/sports';
 import { errorText } from '@/lib/supabase';
-import type { Workout } from '@/lib/types';
+import type { Profile, Workout } from '@/lib/types';
 import { clearDraft, deleteTemplate, groupRows, listTemplates, loadDraft, type Draft, type Template } from '@/lib/workouts';
 import { card, colors, fonts, radius } from '@/theme';
 
@@ -23,9 +23,11 @@ export default function MyWorkouts() {
   const { on } = useModules();
   const flash = useFlash();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [workouts, people, templates, draft] = await Promise.all([getWorkouts([me.id]), getPeople(), listTemplates(), loadDraft(me.id)]);
+    // jména autorů (trenér zapsal trénink) jen s modulem Trenéři; jinak je autor vždycky sám člověk
+    const [workouts, people, templates, draft] = await Promise.all([getWorkouts([me.id]),
+      on.trainers ? getPeople() : Promise.resolve({ [me.id]: me } as Record<string, Profile>), listTemplates(), loadDraft(me.id)]);
     return { workouts, people, templates, draft };
-  }, [me.id]);
+  }, [me.id, on.trainers]);
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
@@ -126,6 +128,7 @@ function TemplateRow({ t, onChanged }: { t: Template; onChanged: () => void }) {
 
 /** Tento týden: tréninky (posilování + sport) a tréninková zátěž, porovnání s minulým týdnem */
 function WeekLoad({ workouts }: { workouts: Workout[] }) {
+  const [info, setInfo] = useState(false);
   const ws = weekStart(dayOffset(0));
   const prevWs = weekStart(dayOffset(-7));
   const thisW = workouts.filter(w => w.date >= ws);
@@ -134,16 +137,27 @@ function WeekLoad({ workouts }: { workouts: Workout[] }) {
   const load = (l: Workout[]) => l.reduce((a, w) => a + workoutLoad(w), 0);
   const now = load(thisW), before = load(prevW);
   return (
-    <View style={{ ...card, padding: 12, marginBottom: 12, flexDirection: 'row', gap: 12 }} accessibilityLabel={tx('Tento týden')}>
+    <View style={{ ...card, padding: 12, marginBottom: 12 }}>
+    <View style={{ flexDirection: 'row', gap: 12 }} accessibilityLabel={tx('Tento týden')}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Tento týden')}</Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink }}>{tn(thisW.length, '{n} trénink|{n} tréninky|{n} tréninků')}</Text>
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Zátěž')}</Text>
+        <Pressable onPress={() => setInfo(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: info }}
+          accessibilityLabel={tx('Co je zátěž?')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Zátěž')}</Text>
+          <Ionicons name={info ? 'information-circle' : 'information-circle-outline'} size={16} color={colors.muted} />
+        </Pressable>
         <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.ink }}>{fmtNum(Math.round(now))}</Text>
         {before > 0 && <P small muted>{tx('minulý týden {n}', { n: fmtNum(Math.round(before)) })}</P>}
       </View>
+    </View>
+    {info && (
+      <P small muted style={{ marginTop: 8 }}>
+        {tx('Zátěž = minuty × náročnost (1–10). Hodina na 6 je 360. Když délka nebo náročnost chybí, počítá se 60 min × 6. Porovnávej s minulým týdnem: velký skok najednou zvyšuje riziko přetížení.')}
+      </P>
+    )}
     </View>
   );
 }

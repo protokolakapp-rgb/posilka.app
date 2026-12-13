@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useAchievements } from '@/components/Badges';
 import { RpeChips, SportPicker } from '@/components/Sport';
+import { DayChips } from '@/components/DayChips';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, Loading, Row, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { createWorkout, getWorkouts, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
-import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
+import { dayOffset, fmtNum, parseNum } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { isCombat, sportOf, workoutLoad } from '@/lib/sports';
@@ -107,11 +108,7 @@ function Form({ meId, edit, from, recent, initialSport, timer, techniques }: {
     </>}>
       <Stack.Screen options={{ title: edit ? tx('UPRAVIT TRÉNINK') : tx('SPORT') }} />
       <SportPicker value={sport} recent={recent} onChange={k => { setSport(k); setErr(null); }} />
-      <Chips label={tx('Kdy')}
-        options={[...new Set([...[0, -1, -2, -3, -4, -5, -6].map(n => dayOffset(n)), date])].map(iso => ({
-          value: iso, label: iso === dayOffset(0) ? tx('Dnes') : iso === dayOffset(-1) ? tx('Včera') : `${dayName(iso)} ${fmtShort(iso)}`,
-        }))}
-        value={date} onChange={setDate} />
+      <DayChips value={date} onChange={setDate} />
       <Chips label={tx('Jak dlouho')} options={MINUTES.map(m => ({ value: String(m), label: m < 60 || m % 60 ? `${m} min` : `${m / 60} h` }))}
         value={MINUTES.includes(min) ? String(min) : null} onChange={setMinutes} />
       <Field label={tx('Minuty')} value={minutes} onChangeText={setMinutes} keyboardType="number-pad" placeholder="60" />

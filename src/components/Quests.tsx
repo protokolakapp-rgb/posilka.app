@@ -87,7 +87,7 @@ export function RecapCard({ week, title }: { week: RecapWeek; title: string }) {
   const cells: [string, string][] = [
     [String(week.workouts), tx('Tréninků')],
     [week.tonnage >= 1000 ? `${fmtNum(week.tonnage / 1000)} ${u('t')}` : `${Math.round(week.tonnage)} ${u('kg')}`, tx('Zvednuto')],
-    [String(week.records), tx('Rekordů')],
+    [String(week.records), tx('Nových rekordů')],
     [String(week.food_days), tx('Dní s jídlem')],
     [`+${thousandsL(week.xp)}`, 'XP'],
     [`${week.quests_done}/${week.quests_total}`, tx('Úkolů')],

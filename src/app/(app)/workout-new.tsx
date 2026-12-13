@@ -3,11 +3,12 @@ import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, Vibration, View } from 'react-native';
 import { useAchievements } from '@/components/Badges';
+import { DayChips } from '@/components/DayChips';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Loading, P, Screen, s as ui } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { createWorkout, defaultExercises, getClients, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
-import { dayName, dayOffset, fmtNum, fmtShort, parseNum } from '@/lib/format';
+import { dayOffset, fmtNum, parseNum } from '@/lib/format';
 import { getLang, tn, tx, u } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
 import { RpeChips } from '@/components/Sport';
@@ -218,11 +219,7 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
         {trainer && mode === 'workout' && (
           <Chips label={tx('Klient')} options={clients.map(c => ({ value: c.id, label: c.name }))} value={d.clientId} onChange={v => patch(x => ({ ...x, clientId: v }))} />
         )}
-        <Chips label={tx('Kdy')}
-          options={[...new Set([...[0, -1, -2, -3, -4, -5, -6].map(n => dayOffset(n)), d.date])].map(iso => ({
-            value: iso, label: iso === dayOffset(0) ? tx('Dnes') : iso === dayOffset(-1) ? tx('Včera') : `${dayName(iso)} ${fmtShort(iso)}`,
-          }))}
-          value={d.date} onChange={v => patch(x => ({ ...x, date: v }))} />
+        <DayChips value={d.date} onChange={v => patch(x => ({ ...x, date: v }))} />
         <Field label={tx('Název tréninku')} value={d.title} onChangeText={t => patch(x => ({ ...x, title: t }))} placeholder={tx('např. Nohy')} maxLength={80} />
       </>}
       {mode !== 'edit' && (

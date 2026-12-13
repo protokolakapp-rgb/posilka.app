@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.47.2 – audit: zpráva neodejde dvakrát** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47.3 – audit UI: rychlé opravy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,18 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Audit UI – dávka 1: rychlé opravy (v0.47.3, aktualizace do telefonu)
+Podle `claude/posilka-audit-ui-2026-12-13.md` (U1, V4, U5, U7, U10, U15).
+- [x] **Zprávy → Napsat příteli** ukazuje jen přátele, ne lidi s čekající žádostí (psát jim stejně nešlo)
+- [x] **Méně dotazů při startu**: s vypnutými trenéry Přehled, Tréninky a Nastavení nenačítají termíny, žádosti trenérům ani cizí profily; Přehled bere profil z přihlášení; peněženku si postava a oslava růstu načtou jedním dotazem
+- [x] Přehled: **Cviků s rekordem** (kolik cviků má rekord) a ve shrnutí týdne **Nových rekordů** (kolikrát jsi rekord překonal) – dřív se obojí jmenovalo „Rekordů“
+- [x] **Datum měření čipy** (Dnes, Včera, pá 11. 12. …) jako u tréninku; starší den přes **Jiné datum**; stejné čipy sdílí trénink, sport i měření
+- [x] Nastavení s vypnutými trenéry: bez pole Kontakt a bez „· klient“ u e-mailu
+- [x] Tréninky → **Zátěž ⓘ**: klepnutím vysvětlení (minuty × náročnost, odhad 60 × 6, porovnání s minulým týdnem)
+- [ ] Dávka 2: cache načítání (návrat na záložku bez dotazů), souhrn Přehledu jedním dotazem, rychlejší časová osa
+- [ ] Dávka 3: Tréninky jako rychlý seznam s detailem, akce nahoře na Přehledu, souhrn při mnoha odznacích
+- [ ] Dávka 4: Pokrok (NOVÝ, osa grafu), malé telefony, Nastavení po částech, sezóna s průběhem, ikona stromu, akce u chodu
 
 ### Audit kódu – dávka 2: spolehlivé ukládání (v0.47.2, aktualizace do telefonu)
 Podle `claude/posilka-audit-2026-12-13.md` (P1-2, P3-1, P3-4, P3-5, P3-6, P3-7).

@@ -18,7 +18,9 @@ export default function Messages() {
   const flash = useFlash();
   const [err, setErr] = useState<string | null>(null);
   const { data, error, loading, reload } = useLoad(async () => {
-    const [threads, friends] = await Promise.all([dmThreads(), myFriends().catch(() => [] as Person[])]);
+    const [threads, all] = await Promise.all([dmThreads(), myFriends().catch(() => [] as Person[])]);
+    // my_friends vrací i čekající žádosti – psát jde jen přátelům
+    const friends = all.filter(f => f.relation === 'friend');
     return { threads, friends };
   }, []);
   useDmEvents(null, reload);
