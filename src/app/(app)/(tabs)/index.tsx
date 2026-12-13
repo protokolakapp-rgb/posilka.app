@@ -1,6 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AvatarStrip } from '@/components/AvatarStrip';
 import { MyGymStrip } from '@/components/Gyms';
 import { ShopStrip } from '@/components/Shop';
@@ -27,7 +28,7 @@ import { weekStart } from '@/lib/planLogic';
 import { dataVersion } from '@/lib/dataVersion';
 import { useFlash } from '@/lib/flash';
 import type { Profile, Session, TrainerRequest, Workout } from '@/lib/types';
-import { colors, fonts } from '@/theme';
+import { box, colors, fonts, radius } from '@/theme';
 import { tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { QuestsCard, RecapCard } from '@/components/Quests';
@@ -211,6 +212,25 @@ function TrainerHome({ me }: { me: Profile }) {
   );
 }
 
+/** Velké tlačítko akce na Přehledu: ikona nad krátkým slovem */
+function QuickAction({ icon, label, onPress, primary }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; primary?: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1 },
+        primary ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.line },
+        pressed && { opacity: 0.75 }]}>
+      <Ionicons name={icon} size={24} color={primary ? colors.onAccent : colors.ink} />
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: primary ? colors.onAccent : colors.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Chod podle denní doby (Přehled → Jídlo): do 10 snídaně, do 15 oběd, do 17 svačina, pak večeře */
+function mealByTime() {
+  const h = new Date().getHours();
+  return h < 10 ? 'snidane' : h < 15 ? 'obed' : h < 17 ? 'svacina' : 'vecere';
+}
+
 /** Pondělí tohoto týdne (místní čas) */
 const mondayIso = () => weekStart(dayOffset(0));
 
@@ -311,10 +331,25 @@ function ClientHome({ me }: { me: Profile }) {
             { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
           ]} />
 
-          {data.xp && <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} />}
-          {data.xp && <AvatarStrip />}
-          {data.xp && <StageUp />}
-          {data.xp && <SkillStrip />}
+          {/* hlavní akce hned nahoře */}
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            <QuickAction icon="barbell" label={tx('Trénink')} primary onPress={() => router.push('/workout-new')} />
+            <QuickAction icon="football" label={tx('Sport')} onPress={() => router.push('/sport-new')} />
+            <QuickAction icon="restaurant" label={tx('Jídlo')} onPress={() => router.push({ pathname: '/food-add', params: { meal: mealByTime() } })} />
+          </View>
+
+          {data.xp && <>
+            {/* hra v jedné kartě: úroveň nahoře, postava a strom vedle sebe */}
+            <View style={{ ...box, overflow: 'hidden', marginBottom: 8 }}>
+              <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} inline />
+              <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colors.lineSoft }}>
+                <AvatarStrip inline />
+                <View style={{ width: 1, backgroundColor: colors.lineSoft }} />
+                <SkillStrip inline />
+              </View>
+            </View>
+            <StageUp />
+          </>}
           {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
           <QuestsCard quests={data.quests} now={data.loadedAt} />
           {on.gamification && <SeasonHomeCards />}
@@ -366,7 +401,6 @@ function ClientHome({ me }: { me: Profile }) {
           {on.trainers && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
           <Buttons>
             {trainerId && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
-            <Button kind="primary" title={tx('Začít trénink')} onPress={() => router.push('/workout-new')} />
           </Buttons>
 
           {data.badge && <>

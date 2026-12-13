@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { thousandsL, tn, tx, u } from '@/lib/i18n';
 import { fmtNum } from '@/lib/format';
@@ -53,9 +53,13 @@ function QuestRow({ q, now }: { q: Quest; now: number }) {
 }
 
 function Group({ title, list, period, now }: { title: string; list: Quest[]; period: 'day' | 'week'; now: number }) {
+  const [open, setOpen] = useState(false);
   if (!list.length) return null;
   const done = list.filter(q => q.completed_at).length;
   const all = done === list.length;
+  // splněné úkoly (kromě čerstvě splněných) se sbalí do jednoho řádku – ať je Přehled kratší
+  const hidden = list.filter(q => q.completed_at && now - Date.parse(q.completed_at) >= FRESH_MS);
+  const shown = open ? list : list.filter(q => !hidden.includes(q));
   return (
     <View style={{ ...box, overflow: 'hidden', marginBottom: 10 }}>
       <Row style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10 }}>
@@ -64,7 +68,16 @@ function Group({ title, list, period, now }: { title: string; list: Quest[]; per
           {all ? tx('Bonus +{n} XP ✓', { n: QUEST_BONUS[period] }) : tx('{done} / {all} · bonus +{n} XP', { done, all: list.length, n: QUEST_BONUS[period] })}
         </Text>
       </Row>
-      {list.map(q => <QuestRow key={q.id} q={q} now={now} />)}
+      {shown.map(q => <QuestRow key={q.id} q={q} now={now} />)}
+      {hidden.length > 0 && (
+        <Pressable onPress={() => setOpen(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderTopWidth: 1, borderColor: colors.lineSoft },
+            pressed && { backgroundColor: colors.surface2 }]}>
+          <Ionicons name="checkmark-done" size={18} color={colors.muted} />
+          <P small muted style={{ flex: 1 }}>{open ? tx('Skrýt splněné') : tn(hidden.length, '{n} splněný úkol|{n} splněné úkoly|{n} splněných úkolů')}</P>
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+        </Pressable>
+      )}
     </View>
   );
 }

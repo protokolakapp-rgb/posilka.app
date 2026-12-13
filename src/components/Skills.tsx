@@ -22,7 +22,8 @@ export function BranchBadge({ b, level, size = 34 }: { b: Branch; level: number;
 }
 
 /** Řádek pod postavou (Přehled, Odznaky): strom dovedností + volné body → obrazovka Strom */
-export function SkillStrip() {
+/** inline = dlaždice uvnitř karty hry na Přehledu (bez vlastního rámečku) */
+export function SkillStrip({ inline }: { inline?: boolean } = {}) {
   const { data } = useLoad(mySkills, []);
   if (!data) return null;
   const ready = data.free > 0 && canUnlockSomething(data);
@@ -30,21 +31,22 @@ export function SkillStrip() {
   const sub = data.free > 0 ? tn(data.free, '{n} volný bod|{n} volné body|{n} volných bodů') : tx('další bod za {n} XP', { n: data.next_in });
   return (
     <Pressable onPress={() => router.push('/skills')} accessibilityRole="button" accessibilityLabel={`${label}, ${sub}`}
-      style={({ pressed }) => [{ ...box, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8 },
+      style={({ pressed }) => [inline ? { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }
+        : { ...box, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8 },
         ready && { backgroundColor: colors.accentSoft, borderColor: colors.accentLine }, pressed && { opacity: 0.75 }]}>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {BRANCHES.map(b => {
           const lv = branchLevel(data.owned, b.key);
-          return <View key={b.key} style={{ width: 7, height: 40, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surface2, justifyContent: 'flex-end' }}>
+          return <View key={b.key} style={{ width: inline ? 6 : 7, height: inline ? 34 : 40, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surface2, justifyContent: 'flex-end' }}>
             <View style={{ height: `${lv * 20}%`, backgroundColor: b.color, borderRadius: radius.pill }} />
           </View>;
         })}
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{label}</Text>
-        <P small bold={ready} style={ready ? { color: colors.accentInk } : { color: colors.muted }}>{sub}{ready ? ` · ${tx('můžeš odemknout')}` : ''}</P>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, fontSize: inline ? 16 : 18, color: colors.ink }}>{inline ? tx('Strom') : label}</Text>
+        <P small bold={ready} numberOfLines={inline ? 1 : undefined} style={ready ? { color: colors.accentInk } : { color: colors.muted }}>{sub}{ready && !inline ? ` · ${tx('můžeš odemknout')}` : ''}</P>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={ready ? colors.accentInk : colors.faint} />
+      {!inline && <Ionicons name="chevron-forward" size={18} color={ready ? colors.accentInk : colors.faint} />}
     </Pressable>
   );
 }

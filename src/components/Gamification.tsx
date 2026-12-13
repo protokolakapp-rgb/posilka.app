@@ -26,7 +26,7 @@ export function Bar({ ratio, height = 6, dark }: { ratio: number; height?: numbe
 // ---------- úroveň ----------
 
 /** Úroveň a XP: „ÚROVEŇ 2 · PRAVIDELNÝ“, pruh k další úrovni, XP za měsíc */
-export function LevelBlock({ xp, onPress, compact }: { xp: Xp; onPress?: () => void; compact?: boolean }) {
+export function LevelBlock({ xp, onPress, compact, inline }: { xp: Xp; onPress?: () => void; compact?: boolean; inline?: boolean }) {
   const lv = levelFor(xp.total);
   const body = (
     <View style={{ flex: 1 }}>
@@ -44,7 +44,8 @@ export function LevelBlock({ xp, onPress, compact }: { xp: Xp; onPress?: () => v
   if (!onPress) return <View style={{ ...box, padding: 16, marginBottom: 8 }}>{body}</View>;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tx('Úroveň {index} {name}, {total} XP', { index: lv.index, name: lv.name, total: xp.total })}
-      style={({ pressed }) => [{ ...box, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, marginBottom: 8 }, pressed && { backgroundColor: colors.surface2 }]}>
+      style={({ pressed }) => [inline ? { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }
+        : { ...box, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, marginBottom: 8 }, pressed && { backgroundColor: colors.surface2 }]}>
       {body}
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
