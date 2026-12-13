@@ -4,9 +4,16 @@ import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const src = readFileSync('src/lib/supabase.ts', 'utf8');
-const block = /const REPEATABLE = new Set\(\[([\s\S]*?)\]\);/.exec(src);
-assert.ok(block, 'REPEATABLE nenalezen');
-const names = [...block[1].matchAll(/'([a-z0-9_]+)'/g)].map(m => m[1]);
+const set = (name: string) => {
+  const block = new RegExp(`const ${name} = new Set\\(\\[([\\s\\S]*?)\\]\\);`).exec(src);
+  assert.ok(block, `${name} nenalezen`);
+  return [...block[1].matchAll(/'([a-z0-9_]+)'/g)].map(m => m[1]);
+};
+const reads = set('READS'), safeWrites = set('SAFE_WRITES'), quiet = set('QUIET');
+const names = [...reads, ...safeWrites];
+for (const n of safeWrites) assert.ok(!reads.includes(n), `${n} je v READS i SAFE_WRITES`);
+// tichý zápis (bez nového načtení obrazovek) musí být mimo READS
+for (const n of quiet) assert.ok(!reads.includes(n), `${n} je v READS i QUIET`);
 const IDEMPOTENT = new Set(['dm_open', 'dm_read', 'mark_achievements_seen', 'refresh_achievements', 'register_push_token',
   'unregister_push_token', 'my_quests', 'social_join', 'update_social_profile', 'set_nutrition_goals', 'set_body_profile',
   'save_body_measures', 'set_home_gym', 'set_title', 'set_ranking', 'set_avatar_look',
@@ -24,4 +31,4 @@ for (const n of names) {
 }
 assert.deepEqual(bad, [], 'tyhle funkce nejsou stable – opravdu jen čtou?');
 assert.ok(!names.includes('dm_send'), 'dm_send se nesmí opakovat');
-console.log(`repeatable: ${names.length} funkcí OK`);
+console.log(`repeatable: ${reads.length} čtení + ${safeWrites.length} bezpečných zápisů OK`);

@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { AvatarStrip } from '@/components/AvatarStrip';
 import { MyGymStrip } from '@/components/Gyms';
@@ -21,8 +21,10 @@ import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, ne
 import { clientChallenges, joinChallenge, leaveChallenge, recentBadges } from '@/lib/challenges';
 import { errorText } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
-import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
-import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, isoDate, localDay } from '@/lib/format';
+import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, homeSummary, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
+import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
+import { weekStart } from '@/lib/planLogic';
+import { dataVersion } from '@/lib/dataVersion';
 import { useFlash } from '@/lib/flash';
 import type { Profile, Session, TrainerRequest, Workout } from '@/lib/types';
 import { colors, fonts } from '@/theme';
@@ -209,19 +211,29 @@ function TrainerHome({ me }: { me: Profile }) {
   );
 }
 
+/** Pondělí tohoto týdne (místní čas) */
+const mondayIso = () => weekStart(dayOffset(0));
+
 function ClientHome({ me }: { me: Profile }) {
   const flash = useFlash();
   const { on } = useModules();
   const { check } = useAchievements();
-  useFocusEffect(useCallback(() => { check(); }, [check]));
+  // přepočet odznaků při návratu na Přehled jen po změně dat nebo po minutě (po uložení se volá i přímo)
+  const checked = useRef<{ at: number; version: number } | null>(null);
+  useFocusEffect(useCallback(() => {
+    const c = checked.current, now = Date.now();
+    if (c && c.version === dataVersion() && now - c.at < 60_000) return;
+    checked.current = { at: now, version: dataVersion() };
+    check();
+  }, [check]));
   const { data, error, loading, reload } = useLoad(async () => {
     // trenérská data (termíny, žádosti, jména trenérů) jen se zapnutým modulem; jinak stačí vlastní profil z přihlášení
     const trainers = on.trainers;
-    const [profile, sessions, people, workouts, measurements, requests, progress, activity] = await Promise.all([
+    const [profile, sessions, people, summary, measurements, requests, progress, activity] = await Promise.all([
       trainers ? getProfile(me.id) : Promise.resolve(me),
       trainers ? getSessions(me) : Promise.resolve([] as Session[]),
       trainers ? getPeople() : Promise.resolve({ [me.id]: me } as Record<string, Profile>),
-      getWorkouts([me.id]), getMeasurements(me.id),
+      homeSummary(mondayIso()), getMeasurements(me.id),
       trainers ? getRequests() : Promise.resolve([] as TrainerRequest[]),
       on.gamification ? getProgress(me.id).catch(() => null) : Promise.resolve(null), // odznaky nesmí zablokovat přehled
       // hodinky: synchronizace nejvýš jednou za 15 minut, chyba nevadí
@@ -246,7 +258,7 @@ function ClientHome({ me }: { me: Profile }) {
       loadedAt: Date.now(),
       joined, friends, friendsAct,
       quests, recap: recap ? { week: dow === 0 ? recap.this : recap.last, title: dow === 0 ? tx('Tvůj týden') : tx('Minulý týden') } : null,
-      profile: profile ?? me, sessions, people, workouts, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
+      profile: profile ?? me, sessions, people, summary, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
       activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
     };
   }, [me.id, on.gamification, on.trainers, on.social, me.nick, me.social_ok_at]);
@@ -255,11 +267,9 @@ function ClientHome({ me }: { me: Profile }) {
   // připomínka série na neděli 17:00 – přeplánuje se po každém načtení přehledu (i po uložení tréninku)
   useEffect(() => {
     if (!data) return;
-    const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    const from = isoDate(monday);
     scheduleStreakReminder({
       enabled: on.gamification && prefOn(data.profile.notify_prefs, 'streak'),
-      workoutsThisWeek: data.workouts.filter(w => w.date >= from).length,
+      workoutsThisWeek: data.summary.week,
       streakWeeks: data.streakWeeks,
     });
   }, [data, on.gamification]);
@@ -296,8 +306,8 @@ function ClientHome({ me }: { me: Profile }) {
         const lastWeight = data.measurements[data.measurements.length - 1];
         return <>
           <Stats items={[
-            { value: two(data.workouts.length), label: tx('Tréninků') },
-            { value: two(Object.keys(personalRecords(data.workouts)).length), label: tx('Cviků s rekordem') },
+            { value: two(data.summary.workouts), label: tx('Tréninků') },
+            { value: two(data.summary.exercises), label: tx('Cviků s rekordem') },
             { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
           ]} />
 
@@ -377,9 +387,9 @@ function ClientHome({ me }: { me: Profile }) {
             <ListEnd />
           </> : null}
 
-          {data.workouts[0] && <>
+          {data.summary.last && <>
             <H2>{tx('Poslední trénink')}</H2>
-            <WorkoutCard workout={data.workouts[0]} people={data.people} onDeleted={reload} meId={me.id} />
+            <WorkoutCard workout={data.summary.last} people={data.people} onDeleted={reload} meId={me.id} />
             <ListEnd />
           </>}
         </>;

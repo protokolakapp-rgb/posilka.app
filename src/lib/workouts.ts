@@ -2,6 +2,7 @@
  * Trénink 2.0 (20261210190000_workout_templates.sql): série s různou vahou, šablony, živý trénink, úprava tréninku.
  * Uložený formát cviků zůstává {name, sets, reps, weight}; různé váhy = víc řádků stejného cviku za sebou.
  */
+import { touchData } from './dataVersion';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 import type { Combat, Exercise, Workout } from './types';
@@ -130,5 +131,6 @@ export async function loadDraft(uid: string): Promise<Draft | null> {
   if (!s) return null;
   try { const d = JSON.parse(s) as Draft; return d?.v === 1 && Array.isArray(d.groups) ? d : null; } catch { return null; }
 }
-export const saveDraft = (uid: string, d: Draft) => setLocal(draftKey(uid), JSON.stringify(d));
-export const clearDraft = (uid: string) => setLocal(draftKey(uid), null);
+// rozdělaný trénink je vidět na záložce Tréninky → po změně ji při návratu načíst znovu
+export const saveDraft = async (uid: string, d: Draft) => { await setLocal(draftKey(uid), JSON.stringify(d)); touchData(); };
+export const clearDraft = async (uid: string) => { await setLocal(draftKey(uid), null); touchData(); };
