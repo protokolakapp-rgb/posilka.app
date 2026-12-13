@@ -5,7 +5,7 @@ import type { Form } from '@/components/avatarArt';
 import { tx } from './i18n';
 import { supabase } from './supabase';
 
-export type Slot = 'skin' | 'hair' | 'hair_color' | 'beard' | 'top' | 'bg' | 'acc';
+export type Slot = 'skin' | 'build' | 'face' | 'hair' | 'hair_color' | 'beard' | 'top' | 'bg' | 'acc';
 export type Look = Partial<Record<Slot, string>>;
 export type Cosmetic = { key: string; slot: Slot; price: number; min_level: number; sort: number; skill_node: string | null };
 /** Tělo postavy podle skutečného tréninku (20261210170000_avatar_growth.sql) */
@@ -24,6 +24,8 @@ export const STAGE_TONNAGE = [0, 15000, 75000, 250000, 600000];
 
 export const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'skin', get label() { return tx('Pleť'); } },
+  { slot: 'build', get label() { return tx('Postava'); } },
+  { slot: 'face', get label() { return tx('Obličej'); } },
   { slot: 'hair', get label() { return tx('Účes'); } },
   { slot: 'hair_color', get label() { return tx('Barva vlasů'); } },
   { slot: 'beard', get label() { return tx('Vousy'); } },
@@ -32,7 +34,17 @@ export const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'acc', get label() { return tx('Doplněk'); } },
 ];
 
-export const DEFAULT_LOOK: Look = { skin: 'skin_2', hair: 'hair_short', hair_color: 'hc_brown', beard: 'beard_none', top: 'top_tee', bg: 'bg_plain', acc: 'acc_none' };
+/** Výchozí postava je neutrální: vyrovnaná stavba, oválný obličej, jemné obočí */
+export const DEFAULT_LOOK: Look = { skin: 'skin_2', build: 'build_even', face: 'face_oval', hair: 'hair_short', hair_color: 'hc_brown', beard: 'beard_none', top: 'top_tee', bg: 'bg_plain', acc: 'acc_none' };
+
+/**
+ * Úplný vzhled k vykreslení. Postavy uložené dřív, než šla vybrat stavba a obličej (bez klíče build),
+ * zůstanou, jak byly (široká ramena, hranatý obličej) – nikomu se postava sama nezmění.
+ */
+export function fullLook(look: Look | null | undefined): Look {
+  if (look?.skin && !look.build) return { ...DEFAULT_LOOK, build: 'build_v', face: 'face_square', ...look };
+  return { ...DEFAULT_LOOK, ...(look ?? {}) };
+}
 
 /** Název předmětu (barvy pleti se jmenují číslem) */
 export function itemName(key: string): string {
@@ -42,7 +54,13 @@ export function itemName(key: string): string {
     hair_ponytail: () => tx('Culík'), hair_bun: () => tx('Drdol'), hair_afro: () => tx('Afro'), hair_mohawk: () => tx('Číro'),
     hc_black: () => tx('Černá'), hc_brown: () => tx('Hnědá'), hc_auburn: () => tx('Kaštanová'), hc_blond: () => tx('Blond'),
     hc_red: () => tx('Zrzavá'), hc_grey: () => tx('Šedivá'), hc_blue: () => tx('Modrá'), hc_pink: () => tx('Růžová'),
-    hc_green: () => tx('Zelená'), hc_orange: () => tx('Posilka oranžová'),
+    hc_green: () => tx('Zelená'), hc_orange: () => tx('Posilka oranžová'), hc_purple: () => tx('Fialová'), hc_platinum: () => tx('Platinová'),
+    build_even: () => tx('Vyrovnaná'), build_v: () => tx('Široká ramena'), build_narrow: () => tx('Útlá ramena'),
+    face_oval: () => tx('Oválný'), face_round: () => tx('Kulatý'), face_square: () => tx('Hranatý'),
+    hair_bob: () => tx('Mikádo'), hair_curly: () => tx('Kudrny'), hair_braids: () => tx('Copánky'), hair_sidepart: () => tx('S pěšinkou'),
+    top_polo: () => tx('Polokošile'), top_stripes: () => tx('Pruhované triko'), top_track: () => tx('Tepláková bunda'), top_rash: () => tx('Rashguard'),
+    acc_beanie: () => tx('Kulich'), acc_earrings: () => tx('Náušnice'), acc_gloves: () => tx('Boxerské rukavice'), acc_towel: () => tx('Ručník'),
+    bg_beach: () => tx('Pláž'), bg_mountains: () => tx('Hory'), bg_ring: () => tx('Ring'),
     beard_none: () => tx('Bez vousů'), beard_stubble: () => tx('Strniště'), beard_mustache: () => tx('Knír'), beard_full: () => tx('Plnovous'),
     top_tee: () => tx('Šedé triko'), top_white: () => tx('Bílé triko'), top_tank: () => tx('Tílko'), top_hoodie: () => tx('Mikina'),
     top_jacket: () => tx('Sportovní bunda'), top_jersey: () => tx('Dres se sedmičkou'), top_kimono: () => tx('Kimono'),

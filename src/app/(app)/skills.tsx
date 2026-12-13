@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarSvg } from '@/components/Avatar';
 import { Button, ErrorBox, Flash, Kicker, Loading, P, Screen } from '@/components/ui';
-import { DEFAULT_LOOK, itemName, myWallet, type Body, type Look } from '@/lib/avatar';
+import { fullLook, itemName, myWallet, type Body, type Look } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
 import { fmtShort, localDay } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
@@ -20,7 +20,7 @@ export default function SkillsScreen() {
   const { on } = useModules();
   const { data, error, reload } = useLoad(async () => {
     const [s, w] = await Promise.all([mySkills(), myWallet()]);
-    return { s, look: { ...DEFAULT_LOOK, ...(w.look ?? {}) } as Look, body: w.body };
+    return { s, look: fullLook(w.look), body: w.body };
   }, []);
   if (!on.gamification) return <ModuleOff text={tx('Strom dovedností patří ke gamifikaci. Zapneš ji v Nastavení → Části aplikace.')} />;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
