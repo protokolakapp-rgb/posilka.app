@@ -6,7 +6,7 @@ import { AvatarSvg } from '@/components/Avatar';
 import { Button, Chips, ErrorBox, Flash, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import {
-  buyCosmetic, cosmetics, DEFAULT_LOOK, ironText, itemName, myWallet, setAvatarLook, SLOTS,
+  buyCosmetic, cosmetics, fullLook, ironText, itemName, myWallet, setAvatarLook, SLOTS,
   stageName, STAGE_TONNAGE, STAGE_WORKOUTS, type Body, type Cosmetic, type Look, type Slot, type Wallet,
 } from '@/lib/avatar';
 import { useLoad } from '@/lib/data';
@@ -20,7 +20,7 @@ import { card, colors, fonts, radius } from '@/theme';
 import { ModuleOff } from '@/components/ModuleOff';
 
 const nodeOf = (key: string) => NODES.find(n => n.key === key)!;
-const HEAD_SLOTS: Slot[] = ['skin', 'hair', 'hair_color', 'beard'];
+const HEAD_SLOTS: Slot[] = ['skin', 'face', 'hair', 'hair_color', 'beard'];
 
 /** Tělo roste se skutečným tréninkem, forma podle posledních 14 dní (20261210170000_avatar_growth.sql) */
 function BodyPanel({ b }: { b: Body }) {
@@ -68,7 +68,7 @@ function Editor({ wallet: initial, items }: { wallet: Wallet; items: Cosmetic[] 
   const { on } = useModules();
   const me = useMe();
   const [wallet, setWallet] = useState(initial);
-  const [look, setLook] = useState<Look>({ ...DEFAULT_LOOK, ...(initial.look ?? {}) });
+  const [look, setLook] = useState<Look>(fullLook(initial.look));
   const [slot, setSlot] = useState<Slot>('hair');
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' | 'warn' } | null>(null);

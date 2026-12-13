@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.47.6 – audit UI: doladění** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.48 – postava: víc obsahu, neutrální vzhled** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,18 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Postava: víc obsahu a neutrálnější vzhled (v0.48, databáze + aktualizace do telefonu)
+Proč postava vypadala mužsky: tělo rostlo do „V“ (ramena až 27 proti pasu 15,5), silný krk a trapézy, hranatá čelist, rovné tmavé obočí stažené ke kořeni nosu a na hrudi kreslené prsní svaly; výchozí byla krátké vlasy a hranatý obličej.
+- [x] **Postava (stavba těla)**: Vyrovnaná (výchozí – ramena jen o kousek širší než pas, slabší krk a trapézy), Útlá ramena, Široká ramena (původní „V“). Svaly rostou se stupněm u všech, jen jinými proporcemi; prsní svaly jsou u vyrovnané a útlé stavby jen naznačené
+- [x] **Obličej**: Oválný (výchozí), Kulatý, Hranatý (původní); oválný a kulatý mají jemné, mírně klenuté obočí
+- [x] Obojí zdarma; **dřív uložené postavy se nezmění** (kreslí se dál se širokými rameny a hranatým obličejem, dokud si je člověk nepřepne)
+- [x] **Nové účesy**: S pěšinkou, Mikádo (zdarma), Kudrny (30), Copánky (50); mikádo zůstane vidět i pod kšiltovkou a kulichem
+- [x] **Barvy vlasů**: Fialová (50), Platinová (60, úroveň 2)
+- [x] **Oblečení**: Pruhované triko (60), Polokošile (70), Tepláková bunda (110, úr. 2), Rashguard (140, úr. 2)
+- [x] **Doplňky**: Náušnice (40), Ručník přes rameno (50), Kulich s bambulí (60), Boxerské rukavice na krku (150, úr. 2)
+- [x] **Pozadí**: Pláž, Hory (100, úr. 2), Ring (150, úr. 3)
+- [ ] Další: pásek na kimono podle páskového stupně, rukavice MMA, víc účesů (afro puff, dredy), sezónní předměty
 
 ### Audit UI – dávka 4: doladění (v0.47.6, databáze + aktualizace do telefonu)
 Podle `claude/posilka-audit-ui-2026-12-13.md` (U6, U8, U9, U11–U14).

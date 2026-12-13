@@ -4,7 +4,7 @@
  * forma (plná / normál / po pauze) mění výraz a pozadí. Čisté funkce bez Reactu – dají se testovat a vykreslit kdekoli.
  */
 export type Form = 'fire' | 'normal' | 'rest';
-export type ArtLook = { skin: string; hair: string; hair_color: string; beard: string; top: string; bg: string; acc: string };
+export type ArtLook = { skin: string; hair: string; hair_color: string; beard: string; top: string; bg: string; acc: string; build?: string; face?: string };
 
 const OR = '#FF5A1F'; const DK = '#1E1E1E'; const GOLD = '#E8B923'; const RED = '#E63946';
 export const SKIN: Record<string, string> = {
@@ -12,9 +12,28 @@ export const SKIN: Record<string, string> = {
 };
 export const HAIR: Record<string, string> = {
   hc_black: '#1C1C1C', hc_brown: '#5A3A22', hc_auburn: '#8B4A2B', hc_blond: '#E5C16A', hc_red: '#C8552A', hc_grey: '#A3A3A3',
-  hc_blue: '#3A7BD5', hc_pink: '#F06AA8', hc_green: '#3FB56B', hc_orange: OR,
+  hc_blue: '#3A7BD5', hc_pink: '#F06AA8', hc_green: '#3FB56B', hc_orange: OR, hc_purple: '#8E5BD8', hc_platinum: '#E9E1CF',
 };
-const FANCY = new Set(['#3A7BD5', '#F06AA8', '#3FB56B', OR]);
+const FANCY = new Set(['#3A7BD5', '#F06AA8', '#3FB56B', OR, '#8E5BD8']);
+
+/**
+ * Stavba těla: jak moc rostou ramena, krk a paže se stupněm. build_v = původní „V“ (široká ramena),
+ * build_even = vyrovnaná (výchozí), build_narrow = užší ramena. Svaly rostou u všech, jen jinými proporcemi.
+ */
+type Build = { sw: [number, number]; waist: [number, number]; arm: [number, number]; nw: [number, number]; trap: number; bic: number; pec: number };
+const BUILDS: Record<string, Build> = {
+  build_v: { sw: [15, 27], waist: [12.5, 15.5], arm: [5, 9], nw: [5, 7.8], trap: 4.5, bic: 2.6, pec: 1 },
+  build_even: { sw: [14, 20.5], waist: [12.5, 15.5], arm: [4.6, 7.6], nw: [4.6, 6.2], trap: 1.6, bic: 1.9, pec: 0.55 },
+  build_narrow: { sw: [13, 17.5], waist: [12.5, 14.5], arm: [4.3, 6.6], nw: [4.4, 5.6], trap: 0.6, bic: 1.4, pec: 0.3 },
+};
+
+/** Tvar obličeje: pravá polovina obrysu od temene po bradu (levá se zrcadlí) a tloušťka obočí */
+type Face = { half: Pt[]; chin: number; brow: 'bold' | 'soft' };
+const FACES: Record<string, Face> = {
+  face_square: { half: [[50, 4.5], [60, 8.5], [62, 17], [62, 27], [57.5, 34.5], [50, 38]], chin: 38, brow: 'bold' },
+  face_oval: { half: [[50, 4.5], [60, 8.5], [62, 17], [61.7, 24.5], [59.2, 30.8], [55, 35.4], [50, 37.2]], chin: 37.2, brow: 'soft' },
+  face_round: { half: [[50, 4.5], [60, 8.5], [62.3, 16.5], [62.6, 24], [61.2, 30], [57, 34.8], [50, 36.8]], chin: 36.8, brow: 'soft' },
+};
 
 type Pt = [number, number];
 const L = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -28,10 +47,12 @@ const path = (pts: Pt[], fill: string, op?: number) => `<path d="${P(pts)}" fill
 const mir = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [100 - x, y]);
 const txt = (x: number, y: number, size: number, fill: string, s: string, weight = '900') =>
   `<text x="${f(x)}" y="${f(y)}" font-size="${size}" font-weight="${weight}" font-family="sans-serif" fill="${fill}" text-anchor="middle">${s}</text>`;
+const circ = (cx: number, cy: number, r: number, fill: string, op?: number) =>
+  `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${fill}"${op !== undefined ? ` opacity="${op}"` : ''}/>`;
 const clip = (id: string, pts: Pt[]) => `<clipPath id="${id}"><path d="${P(pts)}"/></clipPath>`;
 const STRIPES = 'M-10 70 L70 -10 L85 -10 L5 70 Z M20 110 L110 20 L110 38 L38 110 Z';
 
-type Geo = { uid: string; stage: number; t: number; sy: number; sw: number; arm: number; waist: number; nw: number; bic: number; torso: Pt[]; arms: Pt[][]; skin: string };
+type Geo = { uid: string; stage: number; t: number; sy: number; sw: number; arm: number; waist: number; nw: number; bic: number; torso: Pt[]; arms: Pt[][]; skin: string; pec: number };
 
 // ---------------- vlasy a vousy ----------------
 function hairBack(k: string, c: string) {
@@ -42,6 +63,25 @@ function hairBack(k: string, c: string) {
     + path([[66, 10], [70, 20], [69, 34], [66, 44], [67, 30], [67.5, 19]], shade(c, 0.5)) + path([[61.5, 11.5], [65.5, 10.5], [66.2, 13], [62, 14]], RED);
   if (k === 'hair_bun') return path([[43, 2.5], [45, -4], [50, -6.5], [55, -4], [57, 2.5], [50, 4]], D)
     + path([[50, -6.5], [55, -4], [57, 2.5], [51, 2]], shade(c, 0.5)) + path([[44, 2.2], [56, 2.2], [55.5, 3.8], [44.5, 3.8]], RED);
+  if (k === 'hair_bob') return path([[36.5, 12], [34.6, 22], [34.8, 33], [38, 35.4], [44, 34], [56, 34], [62, 35.4], [65.2, 33], [65.4, 22], [63.5, 12], [50, 3]], D)
+    + path([[50, 3], [63.5, 12], [65.4, 22], [65.2, 33], [62, 35.4], [57, 34], [58, 20]], shade(c, 0.62));
+  if (k === 'hair_curly') return ([[38, 9, 5], [44, 3.6, 5.6], [50, 1.6, 6], [56, 3.6, 5.6], [62, 9, 5], [36.4, 16, 4.2], [63.6, 16, 4.2]] as [number, number, number][])
+    .map(([x, y, rr], i) => circ(x, y, rr, i >= 3 && i !== 5 ? shade(c, 0.78) : c)).join('')
+    + ([[41, 4, 1.6], [48, 0.2, 1.8]] as [number, number, number][]).map(([x, y, rr]) => circ(x, y, rr, shade(c, 1.3), 0.55)).join('');
+  if (k === 'hair_braids') {
+    let b = path([[36.5, 12], [35.8, 26], [40, 28.5], [60, 28.5], [64.2, 26], [63.5, 12], [50, 3]], D);
+    for (const side of [-1, 1]) {
+      const x0 = 50 + side * 11.4; const x1 = 50 + side * 12.6;
+      for (let i = 0; i < 7; i++) {
+        const y = 28 + i * 4.2; const x = L(x0, x1, i / 6);
+        b += path([[x - 2.7, y], [x, y - 2.5], [x + 2.7, y], [x, y + 2.5]], i % 2 ? shade(c, side > 0 ? 0.62 : 0.8) : (side > 0 ? D : c));
+      }
+      const ye = 28 + 7 * 4.2 - 1.6; const xe = x1;
+      b += path([[xe - 1.6, ye - 0.6], [xe + 1.6, ye - 0.6], [xe + 1.4, ye + 1.2], [xe - 1.4, ye + 1.2]], RED)
+        + path([[xe - 1.8, ye + 1.2], [xe + 1.8, ye + 1.2], [xe + 0.8, ye + 4.6], [xe - 0.8, ye + 4.6]], side > 0 ? D : c);
+    }
+    return b;
+  }
   if (k === 'hair_afro') return path([[33, 26], [30, 16], [31.5, 5], [38, -3], [50, -6], [62, -3], [68.5, 5], [70, 16], [67, 26], [62, 24], [38, 24]], c)
     + path([[50, -6], [62, -3], [68.5, 5], [70, 16], [67, 26], [62, 24], [63, 10], [56, -1]], shade(c, 0.72))
     + ([[36, 4], [42, -2], [33, 14], [47, -4]] as Pt[]).map(([x, y]) => path([[x, y], [x + 3, y - 1], [x + 2, y + 2]], shade(c, 1.3), 0.6)).join('');
@@ -57,6 +97,16 @@ function hairFront(k: string, c: string, skin: string) {
     case 'hair_long': return path([[37.6, 26], [37.2, 12], [41, 5], [50, 2.6], [59, 5], [62.8, 12], [62.4, 26], [60.6, 16], [57, 11.5], [51, 10.2], [46.5, 13.8], [41, 13.2], [39.2, 17]], c)
       + path([[51, 10.2], [57, 11.5], [60.6, 16], [62.4, 26], [62.8, 12], [59, 5], [52.5, 4]], D)
       + path([[42, 5.6], [49, 3.4], [45, 7.4], [41.5, 9.5]], H) + path([[46.5, 13.8], [51, 10.2], [49.5, 12.8]], D);
+    case 'hair_bob': return path([[35.8, 31], [36.4, 12], [41, 4.6], [50, 2.4], [59, 4.6], [63.6, 12], [64.2, 31], [60.2, 31.4], [60.4, 17.5], [57, 13.6], [50, 14.4], [43, 13.6], [39.6, 17.5], [39.8, 31.4]], c)
+      + path([[50, 2.4], [59, 4.6], [63.6, 12], [64.2, 31], [60.2, 31.4], [60.4, 17.5], [57, 13.6], [52, 14.2], [54, 6]], D)
+      + path([[42, 6], [48, 3.8], [44.5, 8]], H, 0.8);
+    case 'hair_curly': return path([[37.8, 17], [38.4, 9], [44, 5], [50, 4], [56, 5], [61.6, 9], [62.2, 17], [60.4, 13], [55.5, 11.6], [50, 12.4], [44.5, 11.6], [39.6, 13]], c)
+      + ([41, 45.5, 50, 54.5, 59] as number[]).map((x, i) => circ(x, i === 0 || i === 4 ? 12.2 : 11.4, 2.3, i >= 3 ? D : c)).join('')
+      + circ(43, 7, 1.4, H, 0.6) + circ(48.5, 6, 1.2, H, 0.6);
+    case 'hair_sidepart': return path([[37.8, 17.5], [38.4, 8.5], [43, 3.6], [50, 2.6], [57.5, 3.6], [62, 8.5], [62.3, 17.5], [60.8, 12.5], [56, 9.4], [47, 8.6], [41.2, 11.6], [39.4, 14.2]], c)
+      + path([[56, 9.4], [60.8, 12.5], [62.3, 17.5], [62, 8.5], [57.5, 3.6]], D)
+      + path([[43.6, 3.8], [44.6, 3.6], [42.6, 9.6], [41.8, 9.8]], D) + path([[47, 5], [56, 4.8], [50, 7]], H, 0.7);
+    case 'hair_braids':
     case 'hair_ponytail':
     case 'hair_bun': return path([[37.8, 17], [38.4, 9], [43, 4], [50, 2.8], [57, 4], [61.6, 9], [62.2, 17], [60.6, 12.4], [56, 9.6], [50, 9], [44, 9.6], [39.4, 12.4]], c)
       + path([[50, 2.8], [57, 4], [61.6, 9], [62.2, 17], [60.6, 12.4], [56, 9.6], [51.5, 5]], D)
@@ -99,8 +149,9 @@ function topSvg(k: string, G: Geo): [string, string] {
         + `<rect x="0" y="${f(sy - 12)}" width="100" height="${f(length + 12)}" fill="#000" opacity="${i ? 0.22 : 0.06}"/>${h}${extra ?? ''}</g>`);
     }
   };
-  const muscles = (op: number) => {
-    if (st < 3) return;
+  const muscles = (op0: number) => {
+    const op = op0 * G.pec;
+    if (st < 3 || op < 0.04) return;
     const d = (st - 3) / 2;
     for (const s of [-1, 1]) out.push(path([[50 + s, sy + 13], [50 + s * L(9, 13, d), sy + 14 - d], [50 + s * L(10, 14.5, d), sy + 11.5], [50 + s * 8, sy + 16 + d], [50 + s, sy + 15.5]], '#000', op));
   };
@@ -124,6 +175,19 @@ function topSvg(k: string, G: Geo): [string, string] {
       after.push(path([[42, sy + 7.5], [50 - nw - 0.8, sy - 5.5], [50 - nw + 0.6, sy - 5.5], [43.4, sy + 7.5]], '#2FA84F'));
       after.push(path([[58, sy + 7.5], [50 + nw + 0.8, sy - 5.5], [50 + nw - 0.6, sy - 5.5], [56.6, sy + 7.5]], '#2FA84F'));
     }
+  } else if (k === 'top_polo' || k === 'top_stripes') {
+    const c = k === 'top_polo' ? '#24406E' : '#F4F4F2';
+    const navy = '#23395B';
+    const band = k === 'top_stripes' ? [0, 6, 12].map(o => `<rect x="0" y="${f(sy + 3 + o)}" width="100" height="2.2" fill="${navy}"/>`).join('') : '';
+    sleeves(c, short, shade(c, 0.8), band);
+    torso(c);
+    if (k === 'top_stripes') out.push(`<g clip-path="url(#${u}t)">${Array.from({ length: 9 }, (_, i) => `<rect x="0" y="${f(sy + 3 + i * 6)}" width="100" height="2.4" fill="${navy}"/>`).join('')}</g>`);
+    muscles(0.16);
+    if (k === 'top_polo') {
+      vneck(shade(c, 0.8), 5);
+      out.push(path([[48.6, sy + 4], [51.4, sy + 4], [51.4, sy + 13], [48.6, sy + 13]], shade(c, 0.82)) + `<circle cx="50" cy="${f(sy + 7)}" r="0.7" fill="#FFFFFF"/><circle cx="50" cy="${f(sy + 10.5)}" r="0.7" fill="#FFFFFF"/>`);
+      after.push(path([[50 - nw - 2.6, sy - 6.4], [49, sy + 3.6], [50 - nw - 5.2, sy - 0.6]], shade(c, 1.25)) + path([[50 + nw + 2.6, sy - 6.4], [51, sy + 3.6], [50 + nw + 5.2, sy - 0.6]], shade(c, 1.05)));
+    } else crew(navy);
   } else if (k === 'top_jersey' || k === 'top_gold') {
     const c = k === 'top_jersey' ? OR : GOLD;
     sleeves(c, short, k === 'top_jersey' ? DK : '#FFF3C4');
@@ -143,9 +207,10 @@ function topSvg(k: string, G: Geo): [string, string] {
     for (const y of [8, 18, 28, 38]) out.push(`<circle cx="50" cy="${f(sy + y)}" r="0.9" fill="${GOLD}"/>`);
     vneck(shade(c, 0.75), 6);
     after.push(path([[50 - nw - 2.6, sy - 6.4], [49, sy + 4], [50 - nw - 5, sy - 1]], shade(c, 0.88)) + path([[50 + nw + 2.6, sy - 6.4], [51, sy + 4], [50 + nw + 5, sy - 1]], shade(c, 0.7)));
-  } else if (['top_hoodie', 'top_con', 'top_jacket', 'top_kimono'].includes(k)) {
-    const c = ({ top_hoodie: OR, top_con: DK, top_jacket: '#2E5AAC', top_kimono: '#F4F1EA' } as Record<string, string>)[k];
-    const stripes = k === 'top_jacket' ? path([[0, sy + 4], [100, sy + 4], [100, sy + 5.4], [0, sy + 5.4]], '#FFFFFF') + path([[0, sy + 7], [100, sy + 7], [100, sy + 8.4], [0, sy + 8.4]], '#FFFFFF') : '';
+  } else if (['top_hoodie', 'top_con', 'top_jacket', 'top_kimono', 'top_track', 'top_rash'].includes(k)) {
+    const c = ({ top_hoodie: OR, top_con: DK, top_jacket: '#2E5AAC', top_kimono: '#F4F1EA', top_track: '#1F8A5B', top_rash: '#22252B' } as Record<string, string>)[k];
+    const zip = k === 'top_jacket' || k === 'top_track';
+    const stripes = k === 'top_rash' ? `<rect x="0" y="${f(sy + 13)}" width="100" height="1.8" fill="${OR}"/>` : zip ? path([[0, sy + 4], [100, sy + 4], [100, sy + 5.4], [0, sy + 5.4]], '#FFFFFF') + path([[0, sy + 7], [100, sy + 7], [100, sy + 8.4], [0, sy + 8.4]], '#FFFFFF') : '';
     sleeves(c, 120, undefined, stripes); torso(c); muscles(0.15);
     if (k === 'top_hoodie' || k === 'top_con') {
       out.push(path([[50 - waist + 3, 101], [41, sy + 34], [59, sy + 34], [50 + waist - 3, 101]], shade(c, 0.85)));
@@ -159,9 +224,13 @@ function topSvg(k: string, G: Geo): [string, string] {
         out.push(path([[50.5, fy - 2], [52.5, fy + 2.5], [50, fy + 5], [48, fy + 3]], GOLD));
       }
     }
-    if (k === 'top_jacket') {
+    if (zip) {
       out.push(path([[49.4, sy + 2], [50.6, sy + 2], [50.6, 101], [49.4, 101]], '#C9CDD2'));
-      after.push(path([[50 - nw - 2.6, sy - 7], [50 - nw - 0.6, sy - 7.4], [49, sy + 3], [47, sy + 3]], '#1F3F7A') + path([[50 + nw + 2.6, sy - 7], [50 + nw + 0.6, sy - 7.4], [51, sy + 3], [53, sy + 3]], '#18305E'));
+      after.push(path([[50 - nw - 2.6, sy - 7], [50 - nw - 0.6, sy - 7.4], [49, sy + 3], [47, sy + 3]], shade(c, 0.68)) + path([[50 + nw + 2.6, sy - 7], [50 + nw + 0.6, sy - 7.4], [51, sy + 3], [53, sy + 3]], shade(c, 0.52)));
+    }
+    if (k === 'top_rash') {
+      out.push(`<g clip-path="url(#${u}t)">${path([[50 - sw + 1, sy + 4], [50 - sw + 4.6, sy + 4], [50 - waist + 3.4, 101], [50 - waist - 0.5, 101]], OR)}${path([[50 + sw - 1, sy + 4], [50 + sw - 4.6, sy + 4], [50 + waist - 3.4, 101], [50 + waist + 0.5, 101]], shade(OR, 0.75))}</g>`);
+      crew(OR);
     }
     if (k === 'top_kimono') {
       out.push(path([[50 - nw - 1, sy - 5], [50 - nw + 2, sy - 5], [50 + waist, 92], [50 + waist - 4, 92]], shade(c, 0.82)));
@@ -179,14 +248,14 @@ function topSvg(k: string, G: Geo): [string, string] {
     out.push(path([[50 - tk + strap, sy + 3], [50, vy], [50 + tk - strap, sy + 3], [50 + tk - strap / 2, sy + 3], [50, vy + 1.5], [50 - tk + strap / 2, sy + 3]], k === 'top_tank' ? OR : '#8E1424'));
     if (st >= 3) {
       const d = (st - 3) / 2;
-      for (const s of [-1, 1]) out.push(path([[50 + s, sy + 21], [50 + s * L(9, 13, d), sy + 22 - d], [50 + s * L(10, 14.5, d), sy + 19.5], [50 + s * 8, sy + 24 + d], [50 + s, sy + 23.5]], '#000', 0.45));
+      if (G.pec > 0.2) for (const s of [-1, 1]) out.push(path([[50 + s, sy + 21], [50 + s * L(9, 13, d), sy + 22 - d], [50 + s * L(10, 14.5, d), sy + 19.5], [50 + s * 8, sy + 24 + d], [50 + s, sy + 23.5]], '#000', 0.45 * G.pec));
       if (st >= 4) for (const y of [sy + 30, sy + 37, sy + 44]) out.push(path([[46.5, y], [49.2, y - 0.5], [49.2, y + 4.5], [46.8, y + 4.8]], '#000', 0.3) + path([[53.5, y], [50.8, y - 0.5], [50.8, y + 4.5], [53.2, y + 4.8]], '#000', 0.3));
     }
     if (k === 'top_str') out.push(path([[50 - waist - 1.5, 92], [50 + waist + 1.5, 92], [50 + waist + 1.5, 99], [50 - waist - 1.5, 99]], DK) + path([[46, 92.6], [54, 92.6], [54, 98.4], [46, 98.4]], GOLD) + path([[47.6, 94], [52.4, 94], [52.4, 97], [47.6, 97]], DK));
   }
   return [out.join(''), after.join('')];
 }
-const TOP_KEYS = new Set(['top_tee', 'top_white', 'top_tank', 'top_hoodie', 'top_jacket', 'top_jersey', 'top_kimono', 'top_posilka', 'top_gold', 'top_str', 'top_end', 'top_dis', 'top_nut', 'top_con']);
+const TOP_KEYS = new Set(['top_polo', 'top_stripes', 'top_track', 'top_rash', 'top_tee', 'top_white', 'top_tank', 'top_hoodie', 'top_jacket', 'top_jersey', 'top_kimono', 'top_posilka', 'top_gold', 'top_str', 'top_end', 'top_dis', 'top_nut', 'top_con']);
 
 // ---------------- doplňky ----------------
 function accSvg(k: string, G: Geo): [string, string] {
@@ -214,6 +283,16 @@ function accSvg(k: string, G: Geo): [string, string] {
       head.push(path([[35.6, 19], [36, 9], [42, 2.6], [50, 1], [58, 2.6], [64, 9], [64.4, 19], [62.4, 19], [62, 10], [57, 4.6], [50, 3.2], [43, 4.6], [38, 10], [37.6, 19]], DK));
       head.push(path([[33, 17], [37.6, 16], [37.6, 27], [33, 26]], OR) + path([[36.6, 17.4], [37.6, 17.2], [37.6, 26], [36.6, 25.6]], DK));
       head.push(path([[62.4, 17], [67, 16], [67, 27], [62.4, 26]], '#C8431A') + path([[62.4, 17.4], [63.4, 17.2], [63.4, 26], [62.4, 25.6]], DK)); break;
+    case 'acc_beanie': {
+      const c = '#3A4B6B';
+      head.push(path([[37.2, 16], [37.4, 8], [42, 2.4], [50, 0.6], [58, 2.4], [62.6, 8], [62.8, 16]], c) + path([[50, 0.6], [58, 2.4], [62.6, 8], [62.8, 16], [53, 16], [54, 5]], shade(c, 0.75)));
+      head.push(path([[36.6, 12.4], [63.4, 12.4], [63.6, 17.2], [36.4, 17.2]], shade(c, 1.25)) + [40, 44, 48, 52, 56, 60].map(x => path([[x, 12.8], [x + 0.9, 12.8], [x + 0.9, 16.8], [x, 16.8]], shade(c, 0.95), 0.7)).join(''));
+      head.push(circ(50, -0.6, 3.2, '#F4F4F4') + circ(51.2, 0.4, 2, '#D9DCE0'));
+      break;
+    }
+    case 'acc_earrings':
+      for (const x of [36.4, 63.6]) head.push(`<circle cx="${x}" cy="27.2" r="1.7" fill="none" stroke="${GOLD}" stroke-width="0.9"/>`);
+      break;
     case 'acc_crown':
       head.push(path([[40, 6], [40, -4], [44.5, 1], [50, -7], [55.5, 1], [60, -4], [60, 6]], GOLD) + path([[50, -7], [55.5, 1], [60, -4], [60, 6], [50, 6]], '#C99A12'));
       head.push(path([[40, 3.6], [60, 3.6], [60, 6], [40, 6]], '#C99A12') + path([[48.6, 0.4], [51.4, 0.4], [51.4, 3], [48.6, 3]], RED) + path([[42, 1.6], [43.6, 1.6], [43.6, 3], [42, 3]], '#3A7BD5') + path([[56.4, 1.6], [58, 1.6], [58, 3], [56.4, 3]], '#3FB56B')); break;
@@ -229,6 +308,27 @@ function accSvg(k: string, G: Geo): [string, string] {
       if (k === 'acc_chain') chest.push(path([[50, y2 - 1.4], [53.6, y2 + 1.2], [50, y2 + 6], [46.4, y2 + 1.2]], GOLD) + path([[50, y2 - 1.4], [53.6, y2 + 1.2], [50, y2 + 6]], '#C99A12'));
       if (k === 'acc_str') chest.push(path([[45, y2 + 1.4], [55, y2 + 1.4], [55, y2 + 2.8], [45, y2 + 2.8]], '#8E939A') + path([[43, y2 - 1.2], [46, y2 - 1.2], [46, y2 + 5.4], [43, y2 + 5.4]], DK) + path([[54, y2 - 1.2], [57, y2 - 1.2], [57, y2 + 5.4], [54, y2 + 5.4]], DK));
       if (k === 'acc_dis') chest.push(path([[47, y2 - 0.6], [55, y2 - 0.6], [55, y2 + 4], [49, y2 + 4], [47, y2 + 2]], '#C9CDD2') + path([[51, y2 - 0.6], [55, y2 - 0.6], [55, y2 + 4], [51, y2 + 4]], '#9DA3AA') + path([[48.6, y2 + 1], [50.2, y2 + 1], [50.2, y2 + 2.6], [48.6, y2 + 2.6]], DK));
+      break;
+    }
+    case 'acc_gloves': {
+      // boxerské rukavice pověšené na tkaničkách kolem krku
+      const gl = [[44, sy + 13, -1], [56.4, sy + 16, 1]] as [number, number, number][];
+      for (const [x, y] of gl) chest.push(path([[x < 50 ? 50 - nw : 50 + nw, sy - 5.4], [x < 50 ? 50 - nw + 0.9 : 50 + nw - 0.9, sy - 5.6], [x + 0.5, y - 4.8], [x - 0.4, y - 4.8]], '#F2F2F2'));
+      for (const [x, y, sd] of gl) {
+        const c = sd < 0 ? '#D7263D' : '#B01E30';
+        chest.push(path([[x - 4, y - 3], [x - 1, y - 5.4], [x + 3, y - 5], [x + 4.6, y - 1.6], [x + 4.4, y + 3], [x + 2, y + 5], [x - 2.6, y + 5], [x - 4.4, y + 2]], c)
+          + path([[x - 4.4 * sd, y - 1], [x - 6 * sd, y + 0.5], [x - 5.4 * sd, y + 3], [x - 3.6 * sd, y + 2.6]], shade(c, 0.85))
+          + path([[x - 3.4, y + 5], [x + 2.6, y + 5], [x + 2.4, y + 8], [x - 3, y + 8]], '#F2F2F2')
+          + path([[x - 1.6, y - 3.6], [x + 1.6, y - 3.8], [x + 0.4, y - 1.8]], '#FFFFFF', 0.45));
+      }
+      break;
+    }
+    case 'acc_towel': {
+      // ručník přes levé rameno
+      const { sw } = G;
+      chest.push(path([[50 - nw - 0.6, sy - 6.2], [50 - nw - 5, sy - 6.8], [50 - sw - 1.2, sy + 1], [50 - sw + 0.6, sy + 23], [50 - sw + 7.4, sy + 23], [50 - nw - 0.2, sy + 2.4]], '#F4F4F4'));
+      chest.push(path([[50 - sw + 0.4, sy + 17.4], [50 - sw + 7.4, sy + 17.4], [50 - sw + 7.4, sy + 19.6], [50 - sw + 0.5, sy + 19.6]], OR));
+      chest.push(path([[50 - nw - 0.2, sy + 2.4], [50 - sw + 7.4, sy + 23], [50 - sw + 4.6, sy + 23], [50 - nw - 2.4, sy + 1]], '#D9DCE0'));
       break;
     }
     case 'acc_end': {
@@ -311,6 +411,16 @@ function bgSvg(k: string) {
       }
       return s;
     }
+    case 'bg_beach': return R('#8FD3F4') + circ(82, 16, 8, '#FFE08A') + path([[-10, 52], [110, 52], [110, 70], [-10, 70]], '#2E86C1')
+      + path([[-10, 56], [30, 55], [70, 57], [110, 56], [110, 58], [-10, 58]], '#5DADE2', 0.7) + path([[-10, 68], [110, 66], [110, 110], [-10, 110]], '#F2D59B');
+    case 'bg_mountains': return R('#CFE8F5') + path([[-10, 110], [-10, 62], [14, 36], [30, 54], [52, 26], [72, 50], [90, 34], [110, 52], [110, 110]], '#9FB7C9')
+      + path([[47, 31.5], [52, 26], [57, 32], [54, 31], [52, 33], [49.5, 31]], '#FFFFFF') + path([[86, 38], [90, 34], [94, 38.5], [90, 37.6]], '#FFFFFF')
+      + path([[-10, 110], [-10, 76], [20, 56], [44, 74], [66, 60], [110, 80], [110, 110]], '#5C7A8E');
+    case 'bg_ring': {
+      let s = R('#1F2430') + path([[2, 20], [6, 20], [6, 110], [2, 110]], '#C8CCD2') + path([[94, 20], [98, 20], [98, 110], [94, 110]], '#C8CCD2');
+      for (const [y, c] of [[38, '#D7263D'], [52, '#F2F2F2'], [66, '#2E5AAC']] as [number, string][]) s += path([[-10, y], [110, y], [110, y + 2.4], [-10, y + 2.4]], c);
+      return s + path([[-10, 92], [110, 92], [110, 110], [-10, 110]], '#2B3140');
+    }
     case 'bg_con': return R('#FF8A2B') + [-14, 14, 42, 70].map(y => path([[-10, y + 20], [50, y], [110, y + 20], [110, y + 28], [50, y + 8], [-10, y + 28]], '#FFB347', 0.7)).join('');
     default: return R('#D9DCE0') + `<path d="${STRIPES}" fill="#CDD1D6"/>`;
   }
@@ -330,8 +440,10 @@ function figure(stage: number, look: ArtLook, form: Form) {
   const brow = FANCY.has(hc.toUpperCase()) ? '#3A2A20' : shade(hc, 0.85);
   const t = (stage - 1) / 4;
   const SK = skin; const SH = shade(skin, 0.76); const DP = shade(skin, 0.6);
-  const sw = L(15, 27, t); const waist = L(12.5, 15.5, t); const arm = L(5, 9, t); const nw = L(5, 7.8, t);
-  const trap = L(0, 4.5, t); const bic = L(0, 2.6, t);
+  const B = BUILDS[look.build ?? ''] ?? BUILDS.build_even;
+  const sw = L(B.sw[0], B.sw[1], t); const waist = L(B.waist[0], B.waist[1], t); const arm = L(B.arm[0], B.arm[1], t); const nw = L(B.nw[0], B.nw[1], t);
+  const trap = L(0, B.trap, t); const bic = L(0, B.bic, t);
+  const F = FACES[look.face ?? ''] ?? FACES.face_oval;
   const sy = L(51, 47.5, t) + (form === 'rest' ? 1.2 : 0);
   const p: string[] = []; const arms: Pt[][] = [];
   for (const side of [-1, 1]) {
@@ -356,7 +468,7 @@ function figure(stage: number, look: ArtLook, form: Form) {
   if (trap > 1) for (const s of [-1, 1]) p.push(path([[50 + s * (nw + 0.5), sy - 7.5 - trap * 0.3], [50 + s * (nw + 2 + trap * 1.2), sy - 3], [50 + s * (nw + 0.8), sy - 3.5]], DP, 0.7));
   p.push(path([[50 - sw * 0.58, sy + 0.5], [48, sy + 2.2], [48, sy + 3], [50 - sw * 0.58, sy + 1.4]], SH));
   p.push(path([[50 + sw * 0.58, sy + 0.5], [52, sy + 2.2], [52, sy + 3], [50 + sw * 0.58, sy + 1.4]], DP));
-  const G: Geo = { uid, stage, t, sy, sw, arm, waist, nw, bic, torso, arms, skin: SK };
+  const G: Geo = { uid, stage, t, sy, sw, arm, waist, nw, bic, torso, arms, skin: SK, pec: B.pec };
   const [clothes, collar] = topSvg(look.top, G);
   p.push(clothes);
   p.push(hairBack(look.hair, hc));   // dlouhé vlasy přes ramena, ale za krkem a hlavou
@@ -370,12 +482,18 @@ function figure(stage: number, look: ArtLook, form: Form) {
   p.push(accChest);
   // hlava
   p.push(path([[37.2, 17], [35, 19], [36, 25], [38, 26]], SK) + path([[62.8, 17], [65, 19], [64, 25], [62, 26]], SH) + path([[37, 19.5], [36, 21], [36.8, 24]], DP));
-  p.push(path([[38, 17], [40, 8.5], [50, 4.5], [60, 8.5], [62, 17], [62, 27], [57.5, 34.5], [50, 38], [42.5, 34.5], [38, 27]], SK));
-  p.push(path([[50, 4.5], [60, 8.5], [62, 17], [62, 27], [57.5, 34.5], [50, 38], [52.5, 30], [53.2, 20], [51.5, 12]], SH));
-  p.push(path([[38, 23], [42.5, 27], [41, 29.5], [38, 27]], SH, 0.8));
-  p.push(path([[42.5, 34.5], [50, 38], [57.5, 34.5], [54, 34.6], [50, 36.4], [46, 34.6]], DP, 0.6));
+  const headR = F.half; const headL = mir(headR.slice(1, -1)).reverse();
+  p.push(path([...headR, ...headL], SK));
+  p.push(path([...headR, [52.5, F.chin - 8], [53.2, 20], [51.5, 12]], SH));
+  p.push(path([[38, 23], [42.5, 27], [41, 29.5], [38.4, 27]], SH, 0.8));
+  const jaw = headR[headR.length - 2];
+  p.push(path([[100 - jaw[0], jaw[1]], [50, F.chin], jaw, [jaw[0] - 3.5, jaw[1] + 0.1], [50, F.chin - 1.6], [100 - jaw[0] + 3.5, jaw[1] + 0.1]], DP, 0.6));
   const by = form === 'rest' ? 17.4 : 16.6;
-  p.push(path([[40.5, by + 0.6], [47.5, by - 0.6], [47.7, by + 1.3], [40.7, by + 2.2]], brow) + path([[59.5, by + 0.6], [52.5, by - 0.6], [52.3, by + 1.3], [59.3, by + 2.2]], brow));
+  if (F.brow === 'bold') p.push(path([[40.5, by + 0.6], [47.5, by - 0.6], [47.7, by + 1.3], [40.7, by + 2.2]], brow) + path([[59.5, by + 0.6], [52.5, by - 0.6], [52.3, by + 1.3], [59.3, by + 2.2]], brow));
+  else { // jemné, mírně klenuté obočí
+    const bl: Pt[] = [[40.8, by + 1.5], [43.6, by + 0.1], [47.6, by + 0.3], [47.6, by + 1.3], [43.8, by + 1.1], [41, by + 2.3]];
+    p.push(path(bl, brow) + path(mir(bl), brow));
+  }
   p.push(path([[41, 19.4], [47.5, 18.8], [46.5, 20.4]], DP, 0.7));
   for (const cx of [44.4, 55.6]) {
     if (form === 'rest') p.push(path([[cx - 3, 21.3], [cx + 3, 21], [cx + 2.6, 22], [cx - 2.6, 22.2]], DK));
@@ -388,8 +506,8 @@ function figure(stage: number, look: ArtLook, form: Form) {
   else if (form === 'rest') p.push(path([[46.8, 31.9], [53.2, 31.6], [53, 32.4], [47, 32.7]], '#7A3A22'));
   else p.push(path([[46.2, 31.2], [50, 31.8], [53.8, 30.8], [53.2, 32.2], [50, 32.8], [46.8, 32.4]], '#7A3A22'));
   p.push(path([[48, 33.6], [52, 33.4], [50.5, 34.6]], SH));
-  const hat = look.acc === 'acc_cap' || look.acc === 'acc_nut';
-  if (!hat || look.hair === 'hair_long') p.push(hairFront(look.hair, hc, SK));
+  const hat = look.acc === 'acc_cap' || look.acc === 'acc_nut' || look.acc === 'acc_beanie';
+  if (!hat || look.hair === 'hair_long' || look.hair === 'hair_bob') p.push(hairFront(look.hair, hc, SK));
   p.push(accHead);
   if (form === 'rest') p.push(txt(76, 16, 9, '#8C939C', 'z', 'bold') + txt(83, 9, 7, '#A3A9B1', 'z', 'bold'));
   return p.join('');
