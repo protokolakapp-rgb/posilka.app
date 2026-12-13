@@ -1,10 +1,10 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { NotifySettings } from '@/components/Notifications';
 import { TrainerQr } from '@/components/Trainers';
 import { WatchPanel } from '@/components/Watch';
-import { Button, Buttons, Chips, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen } from '@/components/ui';
+import { Button, Buttons, Chips, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen, Tabs } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
 import { BODY_GOALS } from '@/lib/needs';
 import { getPeople, getProfile, getRequests, joinTrainer, updateMyProfile, useLoad } from '@/lib/data';
@@ -21,6 +21,11 @@ import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
 import { SoundToggles } from '@/components/Sounds';
 
+const PARTS = ['profil', 'upozorneni', 'aplikace', 'ucet'] as const;
+type Part = typeof PARTS[number];
+let lastPart: Part | null = null;
+const partLabel = (p: Part) => ({ profil: tx('Profil'), upozorneni: tx('Upozornění'), aplikace: tx('Aplikace'), ucet: tx('Účet') })[p];
+
 export default function Settings() {
   const me = useMe();
   const { session, refreshProfile, signOut } = useAuth();
@@ -32,6 +37,11 @@ export default function Settings() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'profile' | 'join' | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
+  // části Nastavení; odkaz /settings?part=aplikace otevře rovnou danou část
+  const params = useLocalSearchParams<{ part?: string }>();
+  // vybraná část přežije přepnutí vzhledu nebo jazyka (celá aplikace se při tom znovu vykreslí)
+  const [sel, setSel] = useState<{ from: string | undefined; v: Part } | null>(() => (lastPart && !params.part ? { from: params.part, v: lastPart } : null));
+  const part: Part = sel && sel.from === params.part ? sel.v : (PARTS as readonly string[]).includes(params.part ?? '') ? params.part as Part : 'profil';
   const { data, error, loading, reload } = useLoad(async () => {
     // trenér a žádosti jen se zapnutým modulem Trenéři
     const [people, requests, fresh] = await Promise.all([
@@ -74,7 +84,9 @@ export default function Settings() {
       <H1>{me.role === 'trainer' ? tx('Profil') : tx('Nastavení')}</H1>
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      <Tabs options={PARTS.map(k => ({ value: k, label: partLabel(k) }))} value={part} onChange={v => { lastPart = v; setSel({ from: params.part, v }); }} />
 
+      {part === 'profil' && <>
       {me.role === 'trainer' ? <>
         <H2>{tx('Veřejný profil')}</H2>
         <P small muted>
@@ -159,7 +171,9 @@ export default function Settings() {
         </Buttons>
       </>}
 
-      {admin.level && <>
+      </>}
+
+      {part === 'aplikace' && admin.level && <>
         <H2>{tx('Režim')}</H2>
         <Chips options={[{ value: 'athlete', label: tx('Sportovec') }, { value: 'admin', label: admin.level === 'owner' ? tx('Hlavní admin') : tx('Admin') }]}
           value={admin.mode} onChange={admin.setMode} />
@@ -169,15 +183,18 @@ export default function Settings() {
         </P>
       </>}
 
-      <H2>{tx('Upozornění')}</H2>
-      <NotifySettings me={me} />
+      {part === 'upozorneni' && <>
+        <H2>{tx('Upozornění')}</H2>
+        <NotifySettings me={me} />
 
-      {me.role === 'client' && <>
-        <H2>{tx('Hodinky')}</H2>
-        <WatchPanel clientId={me.id} />
-        <Buttons><Button title={tx('Aktivita z hodinek')} onPress={() => router.push('/activity')} /></Buttons>
+        {me.role === 'client' && <>
+          <H2>{tx('Hodinky')}</H2>
+          <WatchPanel clientId={me.id} />
+          <Buttons><Button title={tx('Aktivita z hodinek')} onPress={() => router.push('/activity')} /></Buttons>
+        </>}
       </>}
 
+      {part === 'aplikace' && <>
       {me.role === 'client' && (app.gamification || app.social || app.shop) && <>
         <H2>{tx('Části aplikace')}</H2>
         <ModuleToggles />
@@ -189,7 +206,9 @@ export default function Settings() {
 
       <H2>{tx('Zvuky')}</H2>
       <SoundToggles />
+      </>}
 
+      {part === 'ucet' && <>
       <H2>{tx('Účet')}</H2>
       <Field label={tx('Jméno')} value={name} onChangeText={setName} />
       {/* kontakt a role mají smysl jen pro trenéry a jejich klienty */}
@@ -202,6 +221,7 @@ export default function Settings() {
 
       <Button kind="bad" title={tx('Odhlásit se')} onPress={signOut} block style={{ marginTop: 16 }} />
       <DeleteAccount />
+      </>}
       <P muted small style={{ marginTop: 16 }}>Posilka {Constants.expoConfig?.version ?? ''} · {versionLabel()}</P>
     </Screen>
   );

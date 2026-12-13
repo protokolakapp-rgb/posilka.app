@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.47.5 – audit UI: Tréninky a Přehled** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47.6 – audit UI: doladění** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Audit UI – dávka 4: doladění (v0.47.6, databáze + aktualizace do telefonu)
+Podle `claude/posilka-audit-ui-2026-12-13.md` (U6, U8, U9, U11–U14).
+- [x] **Pokrok**: graf má u čárkovaných linek hodnoty („90 kg“, „100 kg“), rozdíl je s jednotkou a odkdy („+30 kg · od 1. 10.“); štítek NOVÝ jen u rekordů z posledních 7 dní (beze změny)
+- [x] **Malé telefony (320 px)**: v Komunitě se „+ Příspěvek“ zúží na „+“, Jídelníček / Nákupní seznam se nezalomí přes okraj
+- [x] **Nastavení po částech**: Profil · Upozornění · Aplikace · Účet; odkaz `/settings?part=aplikace` otevře rovnou danou část. Obrazovky vypnutých modulů (Posilovny, Postava, Strom, Přátelé) mají tlačítko **Otevřít Části aplikace**
+- [x] **Sezóna s průběhem i před přidáním**: u cílů pruh a „12 / 30“ (počítá se od začátku sezóny) a věta, že se započítá, co už máš
+- [x] **Ikona stromu dovedností**: malý strom s pěti větvemi v jejich barvách (plný lístek = odemčená, sytější s úrovní) místo pruhů, které vypadaly jako načítání
+- [x] **Jídlo**: „Uložit jako jídlo“ je ikona záložky v hlavičce chodu (vedle kalorií), pod chodem zůstalo jen „Přidat“
+- [x] **Tah mezi záložkami** už nepřepne záložku, když posouváš řadu čipů, záložek cviků nebo barev jídla (ověřit v APK na telefonu)
+
 ### Audit UI – dávka 3: Tréninky a Přehled (v0.47.5, aktualizace do telefonu)
 Podle `claude/posilka-audit-ui-2026-12-13.md` (V1, U3, U2, U4).
 - [x] **Tréninky → Historie jako rychlý seznam**: jeden řádek na trénink (datum, název, cviky nebo sport; vpravo tuny nebo minuty), načítá se po 30 a další při posunu dolů (nebo „Načíst starší“); seznam vykresluje jen to, co je vidět, takže i stovky tréninků jsou plynulé
@@ -198,7 +208,6 @@ Podle `claude/posilka-audit-ui-2026-12-13.md` (U1, V4, U5, U7, U10, U15).
 - [x] **Datum měření čipy** (Dnes, Včera, pá 11. 12. …) jako u tréninku; starší den přes **Jiné datum**; stejné čipy sdílí trénink, sport i měření
 - [x] Nastavení s vypnutými trenéry: bez pole Kontakt a bez „· klient“ u e-mailu
 - [x] Tréninky → **Zátěž ⓘ**: klepnutím vysvětlení (minuty × náročnost, odhad 60 × 6, porovnání s minulým týdnem)
-- [ ] Dávka 4: Pokrok (NOVÝ, osa grafu), malé telefony, Nastavení po částech, sezóna s průběhem, ikona stromu, akce u chodu
 
 ### Audit kódu – dávka 2: spolehlivé ukládání (v0.47.2, aktualizace do telefonu)
 Podle `claude/posilka-audit-2026-12-13.md` (P1-2, P3-1, P3-4, P3-5, P3-6, P3-7).

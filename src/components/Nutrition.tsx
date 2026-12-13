@@ -188,8 +188,18 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
         return (
           <View key={m.key} style={{ marginTop: 22 }}>
             <Row style={{ alignItems: 'flex-end', marginBottom: 4 }}>
-              <Text style={[s.h2, { marginTop: 0, marginBottom: 0 }]}>{m.label}</Text>
-              <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.muted }}>{thousands(kcal)} {u('kcal')}</Text>
+              <Text style={[s.h2, { marginTop: 0, marginBottom: 0, flexShrink: 1 }]}>{m.label}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                {/* uložit chod jako jídlo na příště: ikona v hlavičce chodu místo dalšího řádku pod ním */}
+                {editable && list.length > 0 && (
+                  <Pressable onPress={() => router.push({ pathname: '/meal/[id]', params: { id: 'new', from_date: date, from_meal: m.key } })}
+                    accessibilityRole="button" accessibilityLabel={tx('Uložit {label} jako jídlo na příště', { label: m.label })} hitSlop={8}
+                    style={({ pressed }) => [{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18 }, pressed && { backgroundColor: colors.surface2 }]}>
+                    <Ionicons name="bookmark-outline" size={20} color={colors.muted} />
+                  </Pressable>
+                )}
+                <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.muted }}>{thousands(kcal)} {u('kcal')}</Text>
+              </View>
             </Row>
             {list.map(e => <EntryRow key={e.id} e={e} editable={editable} busy={busy === e.id}
               onDelete={() => act(e.id, () => deleteEntry(e.id))} />)}
@@ -214,14 +224,6 @@ export function NutritionDay({ clientId, me, date, editable, onGoals, onBody }: 
                 </Pressable>
               );
             })()}
-            {editable && list.length > 0 && (
-              <Pressable onPress={() => router.push({ pathname: '/meal/[id]', params: { id: 'new', from_date: date, from_meal: m.key } })}
-                accessibilityRole="button" accessibilityLabel={tx('Uložit {label} jako jídlo na příště', { label: m.label })}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}>
-                <Ionicons name="bookmark-outline" size={18} color={colors.muted} />
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{tx('Uložit jako jídlo')}</Text>
-              </Pressable>
-            )}
             {editable && (
               <Pressable onPress={() => router.push({ pathname: '/food-add', params: { meal: m.key, date } })}
                 accessibilityRole="button" accessibilityLabel={tx('Přidat k jídlu {label}', { label: m.label })}

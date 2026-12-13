@@ -8,6 +8,7 @@ import { colors, fonts, radius, shadow } from '@/theme';
 import { initials } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import { tx } from '@/lib/i18n';
+import { noTabSwipe } from '@/lib/swipeGuard';
 
 // ---------- rozvržení ----------
 
@@ -182,7 +183,7 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
   return (
     <View style={{ marginBottom: 14 }}>
       {label ? <Text style={s.label}>{label}</Text> : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} {...noTabSwipe}>
         {options.map(o => {
           const on = o.value === value;
           return (
@@ -252,7 +253,7 @@ export function Tabs<T extends string>({ options, value, onChange }: {
 }) {
   return (
     <View style={s.tabsWrap}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 22 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 22 }} {...noTabSwipe}>
         {options.map(o => {
           const on = o.value === value;
           return (

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { IconBtn, IncomingActions, JoinCommunity, PersonRow, sharePerson } from '@/components/Social';
-import { Button, Buttons, Empty, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
+import { Button, Buttons, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
@@ -10,13 +10,14 @@ import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { cleanNick, myFriends, searchPeople, sendFriendRequest, type Person } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
+import { ModuleOff } from '@/components/ModuleOff';
 
 /** Přátelé: hledání podle přezdívky, žádosti, seznam přátel, pozvánka. */
 export default function Friends() {
   const me = useMe();
   const { on } = useModules();
   const joined = !!(me.nick && me.social_ok_at);
-  if (!on.social) return <Screen edges={['bottom']}><Empty>{tx('Komunita je vypnutá. Zapneš ji v Nastavení → Části aplikace.')}</Empty></Screen>;
+  if (!on.social) return <ModuleOff text={tx('Komunita je vypnutá. Zapneš ji v Nastavení → Části aplikace.')} />;
   if (!joined) return <Screen edges={['bottom']}><JoinCommunity /></Screen>;
   return <FriendsList />;
 }

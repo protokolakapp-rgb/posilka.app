@@ -4,7 +4,7 @@ import { colors, fonts } from '@/theme';
 import { getBodyMeasures, MEASURE_KEYS, measureName, measureUnit, saveBodyMeasures, type MeasureKey } from '@/lib/body';
 import { bestE1rm } from '@/lib/workouts';
 import { createMeasurement, exerciseSeries, getMeasurements, getWorkouts, personalRecords, useLoad } from '@/lib/data';
-import { dayOffset, fmtNum, isValidDate, parseNum } from '@/lib/format';
+import { dayOffset, fmtNum, fmtShort, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import { useAchievements } from './Badges';
@@ -110,7 +110,8 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
           </View>
           {diff !== null && diff !== 0 && (
             <View style={{ backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 10 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{diff > 0 ? '+' : ''}{fmtNum(Math.round(diff * 10) / 10)}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{diff > 0 ? '+' : ''}{fmtNum(Math.round(diff * 10) / 10)} {unit}</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.ink }}>{tx('od {date}', { date: fmtShort(series[0].x) })}</Text>
             </View>
           )}
         </View>
@@ -118,7 +119,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
         <Empty>{measures ? tx('Zatím žádné míry. Změř si pas, hrudník nebo paže a zapiš je níže – uvidíš, jak se tělo mění, i když váha stojí.')
           : body ? tx('Zatím žádné měření. Přidej první níže.') : tx('Zatím žádné cviky se zátěží.')}</Empty>
       )}
-      {series.length > 0 && <LineChart points={series} />}
+      {series.length > 0 && <LineChart points={series} unit={unit} />}
 
       {measures && data.measures.length > 0 && (
         <View style={{ marginTop: 8 }}>

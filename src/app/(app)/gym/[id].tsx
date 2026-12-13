@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { OsmNote, Stars } from '@/components/Gyms';
 import { PersonAvatar } from '@/components/Media';
 import { PartnerCard } from '@/components/Partners';
-import { Button, Card, Chips, Empty, ErrorBox, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
+import { Button, Card, Chips, ErrorBox, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import { useLoad } from '@/lib/data';
@@ -16,6 +16,7 @@ import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/theme';
+import { ModuleOff } from '@/components/ModuleOff';
 
 export default function GymScreen() {
   const { id, sent } = useLocalSearchParams<{ id: string; sent?: string }>();
@@ -28,7 +29,7 @@ export default function GymScreen() {
   const [pickGroup, setPickGroup] = useState(false);
   const groups = useLoad(() => (pickGroup ? groupsList() : Promise.resolve(null)), [pickGroup]);
 
-  if (!on.social) return <Screen edges={['bottom']}><Empty>{tx('Posilovny patří ke Komunitě. Zapneš ji v Nastavení → Části aplikace.')}</Empty></Screen>;
+  if (!on.social) return <ModuleOff text={tx('Posilovny patří ke Komunitě. Zapneš ji v Nastavení → Části aplikace.')} />;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!g) return <Screen edges={['bottom']}><Loading /></Screen>;
 

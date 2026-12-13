@@ -1,7 +1,8 @@
 import { GymsSection } from '@/components/Gyms';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ChallengesSection, RankingSection } from '@/components/Competitions';
 import { GroupsSection } from '@/components/Groups';
 import { PostCard, postKey, ShareSuggestionCard } from '@/components/Feed';
@@ -16,6 +17,7 @@ import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { myFriends } from '@/lib/social';
 import { errorText } from '@/lib/supabase';
+import { colors } from '@/theme';
 
 /** Komunita: příspěvky přátel / všech, nový příspěvek, přátelé. */
 export default function Community() {
@@ -68,6 +70,7 @@ function Feed({ header }: { header: React.ReactNode }) {
   }, [scope]);
 
   const posts = [...(data?.posts ?? []), ...more];
+  const narrow = useWindowDimensions().width < 360;
   async function loadMore() {
     const last = posts[posts.length - 1];
     if (!last) return;
@@ -80,11 +83,17 @@ function Feed({ header }: { header: React.ReactNode }) {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Row style={{ marginBottom: 8 }}>
-        <H1>{tx('Komunita')}</H1>
+      <Row style={{ marginBottom: 8, gap: 8 }}>
+        <View style={{ flexShrink: 1 }}><H1>{tx('Komunita')}</H1></View>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <MessagesButton />
-          <Button small kind="primary" title={tx('+ Příspěvek')} onPress={() => router.push('/post-new')} />
+          {narrow ? (
+            // malý telefon: jen „+“, ať hlavička nepřetéká
+            <Pressable onPress={() => router.push('/post-new')} accessibilityRole="button" accessibilityLabel={tx('+ Příspěvek')}
+              style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="add" size={24} color={colors.inverse} />
+            </Pressable>
+          ) : <Button small kind="primary" title={tx('+ Příspěvek')} onPress={() => router.push('/post-new')} />}
         </View>
       </Row>
       {header}

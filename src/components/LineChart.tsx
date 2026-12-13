@@ -26,6 +26,10 @@ export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: num
   const sy = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const pts = points.map((p, i) => `${sx(i).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
   const last = points[points.length - 1];
+  // hodnoty na čárkovaných linkách (osa y): zaokrouhlené podle rozpětí
+  const step = hi - lo;
+  const round = (v: number) => (step >= 20 ? Math.round(v) : Math.round(v * 10) / 10);
+  const grid = [1 / 3, 2 / 3].map(f => ({ y: T + f * (H - T - B), v: round(hi - f * step) }));
 
   // popisky měsíců: první, poslední a ty, kde se měsíc změní (nejvýš 4)
   const months: string[] = [];
@@ -35,6 +39,7 @@ export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: num
   return (
     <View onLayout={e => setWidth(Math.max(200, e.nativeEvent.layout.width))}
       accessible accessibilityLabel={tx('Graf vývoje od {p0} do {p1} {unit}', { p0: fmtNum(points[0].y), p1: fmtNum(last.y), unit: unit })}>
+      <View>
       <Svg width={W} height={H}>
         <Line x1={0} y1={T + (H - T - B) / 3} x2={W} y2={T + (H - T - B) / 3} stroke={colors.ink} strokeOpacity={0.15} strokeDasharray="4 4" />
         <Line x1={0} y1={T + (2 * (H - T - B)) / 3} x2={W} y2={T + (2 * (H - T - B)) / 3} stroke={colors.ink} strokeOpacity={0.15} strokeDasharray="4 4" />
@@ -42,6 +47,12 @@ export function LineChart({ points, unit = 'kg' }: { points: { x: string; y: num
         <Polyline points={pts} fill="none" stroke={colors.ink} strokeWidth={3} strokeLinejoin="miter" />
         <Rect x={sx(points.length - 1) - 7} y={sy(last.y) - 7} width={14} height={14} fill={colors.accent} stroke={colors.ink} strokeWidth={2} />
       </Svg>
+      {grid.map(g => (
+        <Text key={g.y} style={{ position: 'absolute', left: 0, top: g.y - 16, fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted }}>
+          {fmtNum(g.v)} {unit}
+        </Text>
+      ))}
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         {shown.map((m, i) => (
           <Text key={`${m}-${i}`} style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.9, color: colors.muted, textTransform: 'uppercase' }}>{m}</Text>

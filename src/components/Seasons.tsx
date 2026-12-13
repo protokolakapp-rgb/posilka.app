@@ -48,7 +48,7 @@ export function SeasonCard({ s, onChanged, onDismiss }: { s: Season; onChanged: 
           return (
             <View key={i}>
               <P small bold>{m.amount(g.target)}</P>
-              {s.joined && g.value != null && <>
+              {g.value != null && <>
                 <View style={{ marginTop: 3 }}><Bar ratio={g.value / g.target} dark={!s.joined} /></View>
                 <P small muted>{gcProgress(g.metric, g.value, g.target)}{g.value >= g.target ? ' ✓' : ''}</P>
               </>}
@@ -62,6 +62,9 @@ export function SeasonCard({ s, onChanged, onDismiss }: { s: Season; onChanged: 
           : ended ? tx('Sezóna skončila.') : leftText(left)}
         {' · '}{tn(s.members, '{n} účastník|{n} účastníci|{n} účastníků')}{s.finished ? ` · ${tn(s.finished, '{n} splnil|{n} splnili|{n} splnilo')}` : ''}
       </P>
+      {!s.joined && !ended && !upcoming && s.goals.some(g => g.value != null) && (
+        <P small muted style={{ marginTop: 4 }}>{tx('Počítá se od začátku sezóny – co už máš, se ti započítá.')}</P>
+      )}
       {!s.joined && !ended && (
         <Button kind="primary" title={tx('Přidat se k sezóně')} loading={busy} onPress={() => run(() => joinSeason(s.id))} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
       )}
