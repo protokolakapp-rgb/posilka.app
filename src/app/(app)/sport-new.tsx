@@ -16,6 +16,7 @@ import { errorText } from '@/lib/supabase';
 import type { Combat, Workout } from '@/lib/types';
 import { updateSportWorkout } from '@/lib/workouts';
 import { colors, fonts, radius } from '@/theme';
+import { play } from '@/lib/sound';
 
 const MINUTES = [30, 45, 60, 75, 90, 120];
 
@@ -90,6 +91,7 @@ function Form({ meId, edit, from, recent, initialSport, timer, techniques }: {
       else await createWorkout({ client_id: meId, created_by: meId, date, title: t, note: note.trim(), exercises: [], kind: 'sport', sport, duration_min: min, rpe,
         ...(dist ? { distance_km: dist } : {}), ...(combat ? { combat } : {}) });
       achievements.check();
+      play('pop');
       flashNext(edit ? tx('Trénink upraven ✓') : tx('{s} uloženo ✓', { s: t }));
       router.back();
     } catch (e) {

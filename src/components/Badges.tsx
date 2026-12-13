@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, P } from '@/components/ui';
@@ -14,6 +14,7 @@ import type { RarityRow } from '@/lib/titles';
 import { card, colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
+import { play } from '@/lib/sound';
 
 // ---------- odznak ----------
 
@@ -160,6 +161,8 @@ export function AchievementsProvider({ children }: { children: ReactNode }) {
 
   const current = queue[0];
   const rest = queue.length - 1;
+  // fanfára u každé oslavy (jednou na odznak)
+  useEffect(() => { if (current?.id) play('fanfare'); }, [current?.id]);
 
   function next() {
     if (!current) return;

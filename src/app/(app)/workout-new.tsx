@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, Vibration, View } from 'react-native';
 import { useAchievements } from '@/components/Badges';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Loading, P, Screen, s as ui } from '@/components/ui';
 import { useMe } from '@/lib/auth';
@@ -17,6 +17,7 @@ import {
   type Draft, type DraftGroup, type ExGroup,
 } from '@/lib/workouts';
 import { card, colors, fonts, radius } from '@/theme';
+import { play } from '@/lib/sound';
 
 type Mode = 'workout' | 'edit' | 'template';
 const REST = [60, 90, 120, 180];
@@ -128,6 +129,7 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
     if (!s.done && !(Number(s.reps) > 0)) { setErr(tx('Doplň počet opakování.')); return; }
     setGroup(gi, { ...g, sets: g.sets.map((o, i) => (i === si ? { ...o, done: !o.done } : o)) });
     if (!s.done && live) setRestEnd(nowMs() + d.restSec * 1000);
+    if (!s.done) play('tick');
   }
 
   /** Série k uložení: když něco odškrtáš, jen odškrtnuté; jinak všechny vyplněné */
@@ -172,6 +174,7 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
       }
       onSaved();
       const prs = groups.filter(g => { const top = Math.max(...g.sets.map(s => s.weight)); return top > 0 && (!before[g.name] || top > before[g.name].weight); }).map(g => g.name);
+      play(prs.length ? 'fanfare' : 'pop');
       flashNext(mode === 'edit' ? tx('Trénink upraven ✓') : prs.length ? tx('Trénink uložen ✓ Nový rekord: {p0}!', { p0: prs.join(', ') }) : tx('Trénink uložen ✓'));
       router.back();
     } catch (e) {
@@ -325,6 +328,7 @@ function RestBar({ end, onAdd, onSkip }: { end: number; onAdd: () => void; onSki
   const left = Math.ceil((end - now) / 1000);
   const over = left <= 0;
   useEffect(() => { if (left < -8) onSkip(); }, [left, onSkip]);
+  useEffect(() => { if (over) { play('rest'); try { Vibration.vibrate([0, 300, 120, 300]); } catch { /* bez vibrací */ } } }, [over]);
   const mm = Math.floor(Math.max(0, left) / 60); const ss = Math.max(0, left) % 60;
   return (
     <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, padding: 10, borderRadius: radius.md, backgroundColor: over ? colors.accent : colors.bar }}>

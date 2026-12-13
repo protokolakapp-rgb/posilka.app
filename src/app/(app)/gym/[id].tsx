@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -8,6 +7,7 @@ import { PersonAvatar } from '@/components/Media';
 import { PartnerCard } from '@/components/Partners';
 import { Button, Card, Chips, Empty, ErrorBox, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
+import { openInApp } from '@/lib/browser';
 import { useLoad } from '@/lib/data';
 import { fmtNum } from '@/lib/format';
 import { groupsList } from '@/lib/groups';
@@ -64,7 +64,7 @@ export default function GymScreen() {
         <H2>{tx('Informace')}</H2>
         {g.opening_hours ? <P><Text style={{ fontFamily: fonts.bodySemi }}>{tx('Otevírací doba')}: </Text>{g.opening_hours}</P> : null}
         {g.website ? (
-          <Pressable onPress={() => Linking.openURL(g.website!)} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+          <Pressable onPress={() => { openInApp(g.website!); }} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
             <Ionicons name="globe-outline" size={16} color={colors.accentInk} /><P style={{ color: colors.accentInk }}>{g.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</P>
           </Pressable>
         ) : null}

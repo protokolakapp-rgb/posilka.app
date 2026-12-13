@@ -3,7 +3,7 @@
  * Aplikace jen ukazuje produkty a otevře jejich stránku v e-shopu – nákup, platba, doprava i reklamace probíhají tam.
  * Fyzické zboží smí jít mimo platby Google Play. Železo (za XP) s obchodem nikdy nesouvisí.
  */
-import * as Linking from 'expo-linking';
+import { openInApp } from './browser';
 import { supabase } from './supabase';
 
 export type ProductKind = 'gear' | 'supplement';
@@ -27,7 +27,8 @@ export function productLink(p: Pick<Product, 'url'>, place: 'shop' | 'home' = 's
   return `${u}${sep}utm_source=posilka&utm_medium=app&utm_campaign=${place}`;
 }
 
-export const openProduct = (p: Pick<Product, 'url'>, place: 'shop' | 'home' = 'shop') => Linking.openURL(productLink(p, place));
+/** Stránka produktu v prohlížeči uvnitř aplikace (nákup proběhne v e-shopu, po zavření je člověk zpět v Obchodě) */
+export const openProduct = (p: Pick<Product, 'url'>, place: 'shop' | 'home' = 'shop') => openInApp(productLink(p, place));
 
 /** Sleva v procentech (zaokrouhleně dolů), nebo null */
 export const discount = (p: Pick<Product, 'price_czk' | 'old_price_czk'>) =>

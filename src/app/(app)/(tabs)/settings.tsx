@@ -18,6 +18,7 @@ import { DeleteAccount } from '@/components/DeleteAccount';
 import { useAdmin } from '@/lib/admin';
 import { useModules } from '@/lib/modules';
 import { ModuleToggles } from '@/components/Modules';
+import { SoundToggles } from '@/components/Sounds';
 
 export default function Settings() {
   const me = useMe();
@@ -179,6 +180,9 @@ export default function Settings() {
       <H2>{tx('Vzhled a jazyk')}</H2>
       <ThemePicker />
       <LanguagePicker />
+
+      <H2>{tx('Zvuky')}</H2>
+      <SoundToggles />
 
       <H2>{tx('Účet')}</H2>
       <Field label={tx('Jméno')} value={name} onChangeText={setName} />

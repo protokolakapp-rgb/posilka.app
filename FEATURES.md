@@ -2,7 +2,7 @@
 
 Aplikace pro osobní trenéry a jejich klienty: sledování pokroku v tréninku a domlouvání termínů.
 
-Aktuální verze: **v0.46 – modul Sporty** (**APK 0.6.0**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.47 – zvuky a prohlížeč v aplikaci** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -165,6 +165,22 @@ Modul Sociální síť. Rozhodnutí Nezmy: zakládat může kdokoli v komunitě,
 - [x] Týmové výzvy (v0.30), „Hledám parťáka“ (v0.31)
 - [ ] Oficiální skupiny Posilky
 
+### Zvuky (v0.47, **nové APK 0.6.1**)
+Rozhodnutí Nezmy (13. 12. 2026): zvuky u časovače, pauzy, oslav i drobné zvuky rozhraní; APK hned spolu s prohlížečem. Zvuky jsou vlastní syntéza (`scripts/gen-sounds.py`), žádné cizí nahrávky.
+- [x] **Kolový časovač**: gong na začátku kola, boxerský zvonec na konci kola i celého tréninku, pípnutí 3-2-1 (i v přípravě) – k vibracím
+- [x] **Živý trénink**: dvě stoupající pípnutí + vibrace, když skončí pauza mezi sériemi; jemné cvaknutí při odškrtnutí série
+- [x] **Oslavy**: fanfára u nového odznaku, nového rekordu, růstu postavy a čerstvě splněného úkolu
+- [x] **Rozhraní**: tiché „pop“ po uložení tréninku, sportu a přidání jídla
+- [x] **Nastavení → Zvuky**: zvlášť Zvuky časovačů a Zvuky oslav a rozhraní (zapnutím se přehraje ukázka); volba zůstává v telefonu
+- [x] Hudbu v telefonu nepřeruší (hraje přes ni); na iPhonu respektuje tichý režim; žádné oprávnění k mikrofonu ani přehrávání na pozadí
+- [ ] Hlasové odpočítávání, vlastní zvuky časovače
+
+### Prohlížeč v aplikaci (v0.47, **nové APK 0.6.1**)
+Rozhodnutí Nezmy (10. 12. 2026): e-shop zůstává na Shoptetu, ale otevírá se uvnitř aplikace.
+- [x] **Koupit v e-shopu** a **web posilovny** se otevřou v prohlížeči uvnitř aplikace (Chrome Custom Tab): panel přes aplikaci s ✕, tmavá lišta s oranžovými ovládacími prvky, po zavření zpět na stejném místě
+- [x] Funguje uložené přihlášení, vyplnění karty i ověření platby v bankovní aplikaci (prohlížeč přežije přepnutí do banky)
+- [x] Na webu nová karta; když by modul v APK chyběl, otevře se prohlížeč telefonu jako dřív
+
 ### Modul Sporty – bojové sporty (v0.46, bez nového APK)
 Nový modul `sports` (zapnutý; vypnout v Admin → Moduly nebo Nastavení → Části aplikace). Zápis sportu zůstává v základu (v0.45).
 - [x] **Kolový časovač** (Tréninky → Kolový časovač, Nastavení → Bojové sporty, ze zápisu boje): předvolby Box 5×3:00/1:00, Thajský box 5×3:00/2:00, MMA 3×5:00/1:00, BJJ 6×6:00/1:00, Zápas 3×2:00/0:30, Tabata 8×0:20/0:10 nebo vlastní (kola, délka kola, pauza, příprava 10 s; poslední nastavení si pamatuje)
@@ -176,7 +192,8 @@ Nový modul `sports` (zapnutý; vypnout v Admin → Moduly nebo Nastavení → �
 - [x] Po tréninku BJJ / juda / karate / taekwonda bez vyplněného pásku karta „…: jaký máš pásek?“ (✕ = už nenabízet)
 - [x] Hledám parťáka: nová aktivita **Sparing**
 - [x] Databáze: `workouts.combat` (kontrola tvaru), `martial_belts` (jen vlastní, jen se zapnutým modulem), `person_belts` (soukromí tréninků, komunita, ne zablokovaní), `update_sport_workout(…, p_combat)`; logika časovače v `src/lib/roundTimer.ts` s testy
-- [ ] Rukavice a pásky pro postavu, větev „Bojovník“ ve stromu dovedností, boxerské kluby a dojo na mapě, zvuky gongu (potřebuje nové APK), pásky i pro další umění
+- [x] Zvuky gongu a zvonce (v0.47, APK 0.6.1)
+- [ ] Rukavice a pásky pro postavu, větev „Bojovník“ ve stromu dovedností, boxerské kluby a dojo na mapě, pásky i pro další umění
 
 ### Sport a tréninková zátěž (v0.45, bez nového APK)
 Rozhodnutí Nezmy (13. 12. 2026): Posilka i pro bojové a ostatní sporty. Krok 1 = sport v základu aplikace; bojové speciality (kola, sparing, pásky) přijdou jako modul **Sporty**.

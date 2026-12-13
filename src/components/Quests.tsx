@@ -1,19 +1,25 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { thousandsL, tn, tx, u } from '@/lib/i18n';
 import { fmtNum } from '@/lib/format';
 import { QUEST_BONUS, QUEST_XP, questDef, type Quest, type RecapWeek } from '@/lib/quests';
 import { box, colors, fonts } from '@/theme';
 import { H2, P, Row } from './ui';
+import { play } from '@/lib/sound';
 
 /** Úkol splněný před chvílí (do 15 minut) se na přehledu zvýrazní */
 const FRESH_MS = 15 * 60 * 1000;
+
+const questSounded = new Set<string>();
 
 function QuestRow({ q, now }: { q: Quest; now: number }) {
   const d = questDef(q.key);
   const done = !!q.completed_at;
   const fresh = done && now - Date.parse(q.completed_at!) < FRESH_MS;
+  // čerstvě splněný úkol: krátká fanfára, jednou za spuštění aplikace
+  useEffect(() => { if (fresh && !questSounded.has(q.id)) { questSounded.add(q.id); play('fanfare'); } }, [fresh, q.id]);
   const ratio = Math.min(1, q.progress / q.target);
   const amount = d.amount ?? ((v: number) => String(v));
   const num = d.num ?? ((v: number) => String(v));

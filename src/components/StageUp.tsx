@@ -10,6 +10,7 @@ import { tx } from '@/lib/i18n';
 import { getLocal, setLocal } from '@/lib/local';
 import { useModules } from '@/lib/modules';
 import { colors, fonts, radius } from '@/theme';
+import { play } from '@/lib/sound';
 
 /**
  * Oslava, když postava postoupí na vyšší stupeň (tělo podle skutečného tréninku).
@@ -46,6 +47,7 @@ function Celebrate({ from, to, look, form, social, onClose, onShare }: {
   from: number; to: number; look: Look; form: 'fire' | 'normal' | 'rest'; social: boolean; onClose: () => void; onShare: () => void;
 }) {
   const [grow] = useState(() => new Animated.Value(0));
+  useEffect(() => { play('fanfare'); }, []);
   useEffect(() => {
     Animated.sequence([
       Animated.delay(500),
