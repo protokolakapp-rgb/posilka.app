@@ -168,7 +168,11 @@ npx tsc --noEmit               # typy
 npx expo lint                  # lint
 npm test                       # testy čisté logiky (jídlo, jídelníček, časovač, opakování požadavků)
 node scripts/i18n-check.cjs    # překlady
+PGHOST=localhost PGUSER=postgres PGPASSWORD=… bash scripts/sql-tests.sh   # všechny migrace + SQL testy (Postgres 16+)
 ```
+
+Všechno tohle spouští u každého PR workflow **Kontrola – PR** (`.github/workflows/check.yml`) – výsledek je vidět přímo v PR.
+SQL testy jsou v `supabase/tests/` (napodobené auth / storage / pg_net ze Supabase v `setup/`, testy v `sql/`).
 
 ## Sestavení do obchodů (později)
 

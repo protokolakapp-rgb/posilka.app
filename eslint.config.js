@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'supabase/functions/*'],   // Edge Functions běží v Deno, ne v aplikaci
   },
   {
     // skripty a konfigurace běží v Node, ne v aplikaci

@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.49 – účty a ochrana údajů** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.49.1 – provoz: kontroly PR, rychlé XP, úklid fotek** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,14 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Provoz (v0.49.1, databáze + GitHub) – audit kódu, dávka 4
+Podle `claude/posilka-audit-2026-12-13.md` (P2-4, P2-5, P2-6, P3-8).
+- [x] **Kontrola každého PR** (workflow *Kontrola – PR*): typy, lint, testy logiky, překlady, sestavení pro Android a **SQL testy** – všech 53 migrací na čistém Postgresu 17 a 41 testových souborů pravidel přístupu a funkcí (dřív jen na počítači Claude, teď v repu `supabase/tests/` + `scripts/sql-tests.sh`)
+- [x] **XP po dnech v mezipaměti** (`xp_daily`): žebříčky, profily, postava, strom a peněženka už nepočítají XP z celé historie; přepočítá se jen tomu, komu se změnila data (spouštěče na tréninkách, jídle, vodě, vážení, odznacích, úkolech, výzvách, sezónách, týmových odměnách a cílech). Při 577 trénincích: zjištění XP 279 ms → 2 ms; uložení záznamu u takového člověka asi o 0,1 s delší. Pojistky: každou hodinu dopočet po proběhlých termínech, každou noc přepočet všech; testy ověřují, že mezipaměť sedí s plným výpočtem
+- [x] **Úklid fotek na serveru**: každou noc se smažou fotky smazaných účtů, smazaných příspěvků a vyměněné profilové fotky (starší než den) – funkce `media-cleanup` (nasazuje ji workflow *Funkce – nasadit do Supabase*)
+- [x] Závislosti: 8 „moderate“ hlášení npm audit je jen v nástrojích Expo (minimatch ve fingerprintu) a v react-native-svg (css-what pro SvgCss, který aplikace nepoužívá – postava se kreslí přes SvgXml z vlastního SVG); oprava by znamenala starší Expo, takže počkat na další SDK
+- [ ] e2e testy (prohlížeč s napodobeným Supabase) také do repa a do kontroly PR
+
 ### Účty a ochrana údajů (v0.49, databáze + aktualizace do telefonu) – audit kódu, dávka 3
 Podle `claude/posilka-audit-2026-12-13.md` (P1-3, P2-1, P2-2, P2-3). Rozhodnutí Nezmy (13. 12. 2026): název zůstává **Posilka**.
 - [x] **Zapomenuté heslo**: na přihlášení „Zapomenuté heslo?“ → e-mail → **kód z e-mailu** + nové heslo dvakrát → rovnou přihlášený/á s „Heslo je změněné ✓“
@@ -244,7 +252,6 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-2, P3-1, P3-4, P3-5, P3-6, P3-7).
 - [x] Lint zná Node u konfigurace a skriptů; README odpovídá dnešní aplikaci
 - [ ] Zápis tréninku přes RPC `create_workout`: zatím ne – zápis do tabulky se po výpadku neopakuje a kontrolu dělá trigger z dávky 1
 - [ ] Dávka 3: obnova a změna hesla, potvrzení e-mailu, kontrola věku, zásady ochrany údajů
-- [ ] Dávka 4: CI pro PR, denní souhrn XP, úklid fotek na serveru
 
 ### Zvuky (v0.47, **nové APK 0.6.1**)
 Rozhodnutí Nezmy (13. 12. 2026): zvuky u časovače, pauzy, oslav i drobné zvuky rozhraní; APK hned spolu s prohlížečem. Zvuky jsou vlastní syntéza (`scripts/gen-sounds.py`), žádné cizí nahrávky.
