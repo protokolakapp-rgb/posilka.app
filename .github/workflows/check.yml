@@ -1,0 +1,67 @@
+# Kontrola každého PR: typy, lint, testy logiky, překlady, sestavení aplikace a SQL testy databáze.
+# Výsledek je vidět přímo v PR (zelená fajfka / červený křížek). Nic nenasazuje, nepotřebuje žádné tajné klíče.
+name: Kontrola – PR
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Aplikace
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalace
+        run: npm ci
+      - name: Typy
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+        env:
+          CI: '1'
+          EXPO_OFFLINE: '1'
+      - name: Testy logiky
+        run: npm test
+      - name: Překlady
+        run: node scripts/i18n-check.cjs
+      - name: Sestavení pro Android (bez odeslání)
+        run: npx expo export --platform android --output-dir /tmp/android-export
+        env:
+          CI: '1'
+          EXPO_OFFLINE: '1'
+
+  db:
+    name: Databáze
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: SQL testy (všechny migrace + testy pravidel a funkcí)
+        run: bash scripts/sql-tests.sh
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
