@@ -23,11 +23,11 @@ const FIRST_TRY_MS = 12_000;
  * Nová čtecí funkce, která má po výpadku spojení zkusit štěstí znovu, se musí dopsat sem.
  */
 const READS = new Set([
-  'achievement_progress', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
+  'achievement_progress', 'admin_gym_claims', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
   'badge_rarity', 'client_challenges', 'dm_messages', 'dm_thread', 'dm_threads', 'dm_unread', 'feed', 'friends_activity',
   'get_post', 'get_trainer', 'group_challenge', 'group_challenges_list', 'group_feed', 'group_get', 'group_members_list',
-  'group_ranking', 'group_requests_list', 'groups_list', 'gym_detail', 'gyms_map', 'gyms_search', 'home_summary', 'leaderboard',
-  'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_friends', 'my_quests', 'my_skills',
+  'group_ranking', 'group_requests_list', 'groups_list', 'gym_detail', 'gym_official', 'gyms_map', 'gyms_search', 'home_summary', 'leaderboard',
+  'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_friends', 'my_gyms', 'my_quests', 'my_skills',
   'my_timeline', 'my_titles', 'my_wallet', 'nick_free', 'partner_interested', 'partner_list', 'person_belts',
   'person_by_code', 'person_gym', 'person_profile', 'post_comments_list', 'ranking', 'search_people', 'search_trainers',
   'seasons_list', 'team_get', 'team_list', 'trainer_challenges', 'trainer_cities', 'user_posts', 'weekly_recap',
@@ -57,7 +57,7 @@ function changesData(input: RequestInfo | URL, init?: RequestInit) {
   const method = (init?.method ?? 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD') return false;
   const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  if (/\/auth\/v1\/|\/storage\/v1\/object\/sign\//.test(u)) return false;   // přihlášení, podepsané odkazy na fotky
+  if (/\/auth\/v1\/|\/storage\/v1\/object\/sign\/|\/functions\/v1\/ares/.test(u)) return false;   // přihlášení, podepsané odkazy na fotky, ARES
   const m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(u);
   return !m || !(READS.has(m[1]) || QUIET.has(m[1]));
 }

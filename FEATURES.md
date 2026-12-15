@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.50 – přehlednější Přehled** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.51 – účty posiloven, fáze 1** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,33 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven, fáze 1: převzetí a oficiální profil (v0.51, databáze + funkce + aktualizace do telefonu, modul **vypnutý**)
+Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér + posilovna). Posilovna se ověřuje přes IČO v ARES a schvaluje ji admin. Trenér může začít bez ověření, štítek dostane po schválení. Zatím zdarma. Plán všech fází: `docs/ucty-posiloven.md` / `claude/posilka-ucty-posiloven.md`.
+- [x] Nový modul **Účty posiloven** (`clubs`) pro celou aplikaci, zapíná ho vlastník v Admin → Moduly; teď je vypnutý. Potřebuje Komunitu, protože posilovny jsou v ní.
+- [x] **Převzetí posilovny** třemi cestami:
+  - v detailu posilovny řádek „Vlastníš nebo provozuješ ji?“,
+  - v Nastavení → Profil → **Spravuji posilovnu nebo dojo** (hledání posilovny; chybějící se dá přidat),
+  - formulář: vztah (majitel/ka, provozovatel/ka), **IČO** (hned se zkontroluje kontrolní číslice), kontakt pro ověření a poznámka.
+- [x] **ARES**: platné IČO se samo dohledá ve veřejném rejstříku a ukáže se „Našli jsme v ARES: název, sídlo“ (u zaniklého subjektu varování). Dohledává Edge Function `ares` pro přihlášené a nic neukládá.
+- [x] Žádost čeká na schválení: v detailu posilovny „Tvoje žádost čeká na schválení“ a ✕ ji zruší. Nejvýš 3 čekající žádosti.
+- [x] **Admin → Posilovny → Žádosti o převzetí**:
+  - zobrazí se posilovna, kdo žádá (vlastník vidí i e-mail), IČO, kontakt a poznámka, kdo ji už spravuje a jestli o ni žádá i někdo další;
+  - **Ověřit v ARES** jedním klepnutím, pak **Schválit** nebo **Zamítnout** s důvodem.
+  - Žadatel dostane push v jeho jazyce („Posilovna ověřena ✓“ / „Žádost zamítnuta“ s důvodem).
+- [x] Po schválení má posilovna štítek **Ověřeno** (v detailu i v seznamech) a správce může upravit **oficiální profil**:
+  - popis, otevírací doba, ceník, telefon, e-mail, web, Instagram, Facebook;
+  - kdo jinak vidí posilovny, uvidí v jejím detailu kartu s těmito údaji, klikací kontakty a „Provozuje firma · IČO“;
+  - prázdná otevírací doba a web se berou z OpenStreetMap;
+  - import z OSM oficiální údaje nepřepíše, jsou uložené zvlášť.
+- [x] **Moje posilovna** v rozcestníku na Přehledu a v Nastavení → Profil (správa, stav žádostí).
+- [x] Databáze: `gym_claims`, `gym_staff` (owner / manager / trainer), `gym_profiles` (sloupec `plan` pro budoucí placený tarif). Tabulky z aplikace číst nejdou, všechno jde přes funkce. Kontrolu IČO (`_ico_ok`) pokrývá SQL test 48 i `npm test`.
+- [ ] Fáze 2: tým (manažeři, trenéři posilovny) a novinky pro lidi z posilovny
+- [ ] Fáze 3: rozvrh lekcí s přihlašováním a náhradníky
+- [ ] Fáze 4: členové se souhlasem, permanentky, vstup přes QR
+- [ ] Fáze 5: výzvy a žebříček posilovny
+- [ ] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér), Režim Trenér / Posilovna
+- [ ] Před zapnutím pro všechny: obchodní podmínky pro posilovny, zpracovatelská smlouva (kvůli členům), doplněné zásady ochrany údajů, údaje provozovatele
 
 ### Přehlednější Přehled (v0.50, databáze + aktualizace do telefonu)
 - [x] **Karta Dnes** nahoře: tréninky tento týden (a celkem), dnešní kalorie s pruhem k cíli a „zbývá N“, voda s pruhem, poslední váha – klepnutím na Tréninky / Jídlo

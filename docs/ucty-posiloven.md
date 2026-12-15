@@ -1,0 +1,56 @@
+# Posilka – účty posiloven a trenérů (plán)
+
+Stav: plán z 15. 12. 2026. Hotové funkce: `FEATURES.md` / `claude/posilka-features.md`.
+
+## Rozhodnutí (Nezma, 15. 12. 2026)
+- **Jeden účet, víc rolí.** Každý začíná jako sportovec. V Nastavení si může zařídit roli **Trenér** a, když je majitel nebo provozovatel, roli **Posilovna / dojo**. Role se sčítají a mezi nimi se přepíná **Režim** (jako dnes Admin).
+- **Posilovna se ověřuje:** IČO se dohledá v ARES (veřejný rejstřík) a žádost schválí admin.
+- **Trenér může začít hned bez ověření.** Štítek **Ověřený trenér** dostane až po schválení adminem.
+- **V první verzi všechno:** profil, novinky a trenéři; rozvrh lekcí s přihlašováním; členové a permanentky; výzvy a žebříček posilovny.
+- **Teď zdarma, placené funkce později** (tarif Pro: rozvrh, permanentky, statistiky). Sloupec `plan` je připravený, platby zatím ne.
+
+## Modul
+Nový modul **`clubs`** („Účty posiloven“). Pro celou aplikaci ho zapíná vlastník v Admin → Moduly a na začátku je **vypnutý**. Sportovec si ho nevypíná: rozvrh, novinky a permanentky jsou věc posilovny, ve které cvičí. Když je modul vypnutý, posilovny zůstanou jen jako dnešní seznam z OSM.
+
+## Datový model
+- `gym_claims`: žádost o převzetí posilovny.
+  - Obsah: kdo, která posilovna, IČO, snímek z ARES (název, sídlo, jestli subjekt existuje), vztah k posilovně (majitel / provozovatel), poznámka, stav (čeká / schváleno / zamítnuto), kdo rozhodl.
+  - Jeden člověk smí mít nejvýš 3 čekající žádosti a k jedné posilovně jen jednu.
+- `gym_staff`: lidé, kteří posilovnu spravují.
+  - Role `owner`, `manager` a `trainer`.
+  - Owner vzniká schválením žádosti. Managera a trenéra přidá owner nebo manager, ten člověk to musí potvrdit.
+- `gym_profiles`: oficiální údaje posilovny.
+  - Údaje: popis, otevírací doba, ceník, telefon, e-mail, web, sociální sítě, fotky, IČO, `verified_at`, `plan`.
+  - Leží zvlášť od `gyms`, protože import z OSM by je jinak přepsal. `gym_detail` ukáže nejdřív oficiální údaje, chybějící doplní z OSM.
+- **Novinky:** `posts.gym_id` + viditelnost `gym`, stejně jako příspěvky skupin.
+  - Vidí je lidé s posilovnou jako „moje“ a její členové.
+  - Push „Novinka z {posilovna}“ jde vypnout v Upozornění.
+  - Nejvýš 3 novinky za den.
+- **Rozvrh:** `gym_classes` (opakovaná lekce: název, trenér, den, čas, délka, kapacita, sál, jen pro členy ano/ne) → `class_sessions` (konkrétní termíny na 4 týdny dopředu, jdou zrušit) → `class_bookings` (přihlášen / náhradník / odhlášen / přišel).
+  - Přihlášení se uzavírá podle nastavení lekce, odhlásit se jde do N hodin předem.
+  - Náhradník se posune sám, když se někdo odhlásí.
+  - Push připomínka 2 h předem.
+- **Členové:** `gym_members`.
+  - Člověk se přidá kódem nebo QR z posilovny nebo požádá a posilovna potvrdí.
+  - Při tom výslovně souhlasí, co posilovna uvidí: jméno, přezdívku, návštěvy, permanentky a přihlášky na lekce. Tréninky, váhu ani jídlo nikdy.
+  - Členství jde kdykoli ukončit.
+- **Permanentky:** `gym_passes` (vstupová N vstupů / časová do data, zapisuje personál; zaplacení na recepci, v aplikaci se neplatí) a `gym_checkins`.
+  - Člen ukáže QR v aplikaci, personál ho naskenuje v režimu Posilovna, zapíše se vstup a ubyde jeden vstup z permanentky.
+- **Výzvy a žebříček posilovny:** použije se `_metric_value` a `_rank_value` (jako u skupin), okruh tvoří členové a lidé s posilovnou jako „moje“, kteří se přidají. XP podle stejných pravidel jako týmové výzvy.
+
+## ARES
+Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/{ico}` a vrací název, sídlo a příznak, jestli subjekt zanikl. Aplikace před odesláním žádosti ukáže „Našli jsme: …“. Admin pak vidí snímek z ARES vedle údajů posilovny. Kontrolní číslice IČO se ověří ještě před dotazem.
+
+## Fáze (každá samostatný PR)
+1. **Převzetí posilovny** ✅ (v0.51): modul `clubs`, `gym_claims` + ARES, Admin → Posilovny → Žádosti o převzetí, oficiální profil (`gym_profiles`), štítek Ověřeno. Na správu je zatím obrazovka „Moje posilovna“ (rozcestník, Nastavení → Profil). Samostatný **Režim Posilovna** se svým Přehledem přijde s rozvrhem a členy, kdy bude co spravovat denně.
+2. **Tým a novinky:** manažeři a trenéři posilovny, novinky pro lidi z posilovny, push.
+3. **Rozvrh lekcí:** lekce, termíny, přihlašování, náhradníci, připomínky; trenér posilovny spravuje své lekce.
+4. **Členové a permanentky:** členství se souhlasem, permanentky, QR vstup, historie návštěv.
+5. **Výzvy a žebříček posilovny.**
+6. **Trenér jako role:** „Stát se trenérem“ v Nastavení, Režim Trenér místo samostatného trenérského účtu, Admin → ověření trenéra (štítek). Navazuje na modul Trenéři: ten se zapne až s touhle fází.
+
+## Než se modul zapne pro všechny
+- **Obchodní podmínky pro posilovny** a **zpracovatelská smlouva (DPA)**: u členů a permanentek je posilovna správce a Posilka zpracovatel.
+- Doplnit zásady ochrany údajů: IČO a ARES, údaje o členství, návštěvy, komu co posilovna vidí.
+- Údaje provozovatele (`src/lib/operator.ts`) – pořád chybí.
+- DSA: posilovna je obchodník. Když bude v aplikaci něco prodávat, je potřeba sledovatelnost obchodníka (ověřený název a IČO).

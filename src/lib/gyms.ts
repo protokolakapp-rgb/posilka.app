@@ -17,6 +17,8 @@ export type Gym = {
   id: string; name: string; city: string | null; street: string | null; lat: number | null; lon: number | null;
   source: 'osm' | 'user'; status: 'active' | 'pending';
   rating: number | null; ratings: number; friends: number; home: boolean;
+  /** ověřená posilovna (modul clubs) */
+  verified?: boolean;
 };
 export type GymFriend = { id: string; name: string; nick: string | null; avatar: string | null };
 export type GymDetail = Gym & {

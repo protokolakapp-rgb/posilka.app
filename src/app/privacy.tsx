@@ -31,6 +31,7 @@ export default function Privacy() {
         tx('Co do aplikace zapíšeš: tréninky, sporty, jídlo, vodu, váhu a míry těla, cíle, jídelníček a nákupní seznam.'),
         tx('Hra: XP, odznaky, úkoly, postava a železo.'),
         tx('Komunita (jen když do ní vstoupíš): přátelé, příspěvky, komentáře, reakce, zprávy, skupiny, výzvy a nahlášení.'),
+        tx('Správa posilovny (jen když o ni požádáš): IČO, kontakt pro ověření a údaje posilovny, které vyplníš. Údaje posilovny jsou veřejné.'),
         tx('Technické údaje: token pro upozornění v telefonu a záznamy chyb aplikace (bez obsahu tvých zápisů).'),
       ].map(item)}
 
@@ -49,6 +50,7 @@ export default function Privacy() {
         tx('Open Food Facts – hledání potravin; posílá se jen hledaný text nebo čárový kód.'),
         tx('OpenFreeMap a OpenStreetMap – mapa posiloven; poloha se nikam neukládá.'),
         tx('Shoptet – e-shop, jen když ho sám otevřeš.'),
+        tx('ARES (Ministerstvo financí) – ověření IČO u žádosti o správu posilovny; posílá se jen IČO.'),
       ].map(item)}
       <P small muted>{tx('Když služba zpracovává údaje mimo EU, děje se to se zárukami podle GDPR.')}</P>
 

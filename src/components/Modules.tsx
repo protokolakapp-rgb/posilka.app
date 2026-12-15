@@ -60,6 +60,7 @@ const LABELS: Record<ModuleKey, { title: string; hint: string }> = {
     get title() { return tx('Sporty'); },
     get hint() { return tx('kolový časovač, kola a sparing, techniky, pásky, sparing parťák'); },
   },
+  clubs: { get title() { return tx('Účty posiloven'); }, get hint() { return ''; } },
 };
 
 /** Profil → Moduly: co si uživatel může vypnout (jen moduly zapnuté pro celou aplikaci) */
