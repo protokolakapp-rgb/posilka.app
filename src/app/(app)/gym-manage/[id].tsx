@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { GymSchedule } from '@/components/Classes';
 import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge } from '@/components/Clubs';
 import { GymChallengesManage } from '@/components/GymChallenges';
+import { GymModeRow } from '@/components/GymMode';
 import { HomeRow } from '@/components/HomeRow';
 import { MembersManager } from '@/components/Members';
 import { ModuleOff } from '@/components/ModuleOff';
@@ -54,6 +55,7 @@ export default function GymManageScreen() {
         <VerifiedBadge />
         {s.official?.company ? <P small muted style={{ flexShrink: 1 }}>{s.official.company} · {tx('IČO {ico}', { ico: s.official.ico ?? '' })}</P> : null}
       </View>
+      <GymModeRow gymId={id} />
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
       {tab === 'clenove' && <MembersManager gymId={id} />}

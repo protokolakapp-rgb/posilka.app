@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { MyGymsSection } from '@/components/Clubs';
+import { GymModeRow } from '@/components/GymMode';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { NotifySettings } from '@/components/Notifications';
@@ -130,7 +131,7 @@ export default function Settings() {
         </>}
       </>}
 
-      {on.clubs && on.social && <><H2>{tx('Posilovna nebo dojo')}</H2><MyGymsSection /></>}
+      {on.clubs && on.social && <><H2>{tx('Posilovna nebo dojo')}</H2><GymModeRow /><MyGymsSection /></>}
 
       {me.role === 'client' && <>
         <H2>{tx('Tělo a cíl')}</H2>
@@ -179,16 +180,19 @@ export default function Settings() {
 
       </>}
 
-      {part === 'aplikace' && (admin.level || admin.canTrain) && <>
+      {part === 'aplikace' && (admin.level || admin.canTrain || admin.gyms.length > 0) && <>
         <H2>{tx('Režim')}</H2>
         <Chips options={[{ value: 'athlete' as const, label: tx('Sportovec') },
           ...(admin.canTrain ? [{ value: 'trainer' as const, label: tx('Trenér') }] : []),
+          ...(admin.gyms.length ? [{ value: 'gym' as const, label: tx('Posilovna') }] : []),
           ...(admin.level ? [{ value: 'admin' as const, label: admin.level === 'owner' ? tx('Hlavní admin') : tx('Admin') }] : [])]}
           value={admin.mode} onChange={admin.setMode} />
         <P small muted style={{ marginTop: -4 }}>
           {admin.mode === 'admin' ? tx('Dole přibyla záložka Admin: přehled, nahlášení, uživatelé, sezóny{owner}.', { owner: admin.level === 'owner' ? tx(' a moduly') : '' })
             : admin.mode === 'trainer' ? tx('Režim Trenér: klienti, termíny, plány a výzvy. Vlastní tréninky máš v Režimu Sportovec.')
-            : admin.level ? tx('Aplikace vypadá jako u ostatních. Přepni na Admin pro správu.') : tx('Tvoje tréninky, jídlo, odznaky a komunita. Klienty máš v Režimu Trenér.')}
+            : admin.mode === 'gym' ? tx('Režim Posilovna: přehled pro recepci, členové a rozvrh. Vlastní tréninky máš v Režimu Sportovec.')
+            : admin.level ? tx('Aplikace vypadá jako u ostatních. Přepni na Admin pro správu.') : admin.canTrain ? tx('Tvoje tréninky, jídlo, odznaky a komunita. Klienty máš v Režimu Trenér.')
+            : tx('Tvoje tréninky, jídlo, odznaky a komunita. Posilovnu spravuješ v Režimu Posilovna.')}
         </P>
       </>}
 

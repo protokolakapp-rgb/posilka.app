@@ -1,10 +1,11 @@
 /**
- * Režim aplikace: Sportovec / Trenér / Admin (přepínač jen v telefonu, `adminMode`). Admin úroveň (owner / admin) určuje databáze
+ * Režim aplikace: Sportovec / Trenér / Posilovna / Admin (přepínač jen v telefonu, `adminMode`, posilovna `gymModeId`). Admin úroveň (owner / admin) určuje databáze
  * (tabulka app_admins), roli trenéra `profiles.trainer_at`. V režimu Admin přibude záložka Admin, v Režimu Trenér trenérské záložky.
  *   owner: všechno + moduly aplikace + jmenování adminů + e-maily
  *   admin: moderování, sezóny, uživatelé a statistiky, blokování
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import type { GcMetric } from './competitions';
 import { RoleContext, useAuth } from './auth';
 import { useModules } from './modules';
@@ -12,22 +13,35 @@ import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 
 export type AdminLevel = 'owner' | 'admin';
-/** Režim aplikace: Sportovec, Trenér (kdo má roli trenéra a modul Trenéři je zapnutý), Admin */
-export type AppMode = 'athlete' | 'trainer' | 'admin';
+/** Režim aplikace: Sportovec, Trenér (role trenéra + modul Trenéři), Posilovna (tým ověřené posilovny + modul Účty posiloven), Admin */
+export type AppMode = 'athlete' | 'trainer' | 'gym' | 'admin';
+export type StaffGym = { id: string; name: string; role: 'owner' | 'manager' | 'trainer' };
 type Ctx = {
   level: AdminLevel | null; mode: AppMode; setMode: (m: AppMode) => void; active: boolean;
   /** může přepnout na Režim Trenér */
   canTrain: boolean;
+  /** ověřené posilovny, které spravuji (Režim Posilovna) */
+  gyms: StaffGym[];
+  /** posilovna v Režimu Posilovna */
+  gym: StaffGym | null;
+  setGym: (id: string) => void;
+  /** znovu načíst posilovny (po schválení převzetí, přijetí pozvánky do týmu) */
+  reloadGyms: () => void;
 };
-const AdminContext = createContext<Ctx>({ level: null, mode: 'athlete', setMode: () => {}, active: false, canTrain: false });
+const AdminContext = createContext<Ctx>({
+  level: null, mode: 'athlete', setMode: () => {}, active: false, canTrain: false, gyms: [], gym: null, setGym: () => {}, reloadGyms: () => {},
+});
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
   const { app } = useModules();
   const [level, setLevel] = useState<AdminLevel | null>(null);
   const [stored, setStored] = useState<AppMode | 'none' | null>(null);
+  const [gymsState, setGyms] = useState<StaffGym[]>([]);
+  const [gymId, setGymId] = useState<string | null>(null);
   const uid = profile?.id;
   const canTrain = !!profile?.trainer_at && app.trainers;
+  const clubsOn = app.clubs && app.social;
 
   useEffect(() => {
     let alive = true;
@@ -35,20 +49,45 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     Promise.all([
       supabase.rpc('my_admin').then(r => (r.error ? null : (r.data as AdminLevel | null))),
       getLocal('adminMode').catch(() => null),
-    ]).then(([lv, m]) => {
+      getLocal('gymModeId').catch(() => null),
+      getLocal('gymModeList').catch(() => null),
+    ]).then(([lv, m, g, list]) => {
       if (!alive) return;
       setLevel(lv);
-      setStored(m === 'admin' || m === 'trainer' || m === 'athlete' ? m : 'none');
+      // posilovny z minula, ať Režim Posilovna naskočí hned (a bez sítě); čerstvé přijdou z my_gyms
+      try { if (list) setGyms(prev => (prev.length ? prev : JSON.parse(list) as StaffGym[])); } catch { /* nic */ }
+      setStored(m === 'admin' || m === 'trainer' || m === 'athlete' || m === 'gym' ? m : 'none');
+      setGymId(g);
     }).catch(() => {});
     return () => { alive = false; };
   }, [uid]);
 
+  const reloadGyms = useCallback(() => {
+    if (!uid || !clubsOn) return;
+    supabase.rpc('my_gyms').then(r => {
+      if (r.error) return;
+      const staff = ((r.data as { staff?: (StaffGym & { verified: boolean })[] })?.staff ?? []).filter(x => x.verified);
+      const next = staff.map(({ id, name, role }) => ({ id, name, role }));
+      setGyms(next);
+      setLocal('gymModeList', JSON.stringify(next)).catch(() => {});
+    }, () => {});
+  }, [uid, clubsOn]);
+  useEffect(() => {
+    reloadGyms();
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') reloadGyms(); });
+    return () => sub.remove();
+  }, [reloadGyms]);
+
+  const gyms = useMemo(() => (uid && clubsOn ? gymsState : []), [uid, clubsOn, gymsState]);
+  const gym = gyms.find(g => g.id === gymId) ?? gyms[0] ?? null;
   // bez uložené volby: trenér začíná v Režimu Trenér (jako dřív trenérský účet), ostatní jako sportovec
   const mode: AppMode = stored === 'admin' && level ? 'admin'
+    : stored === 'gym' && gym ? 'gym'
     : stored === 'trainer' || (stored === 'none' && profile?.trainer_at) ? (canTrain ? 'trainer' : 'athlete') : 'athlete';
   const setMode = useCallback((m: AppMode) => { setStored(m); setLocal('adminMode', m).catch(() => {}); }, []);
-  const value = useMemo(() => ({ level: uid ? level : null, mode, setMode, active: !!uid && !!level && mode === 'admin', canTrain }),
-    [uid, level, mode, setMode, canTrain]);
+  const setGym = useCallback((id: string) => { setGymId(id); setLocal('gymModeId', id).catch(() => {}); }, []);
+  const value = useMemo(() => ({ level: uid ? level : null, mode, setMode, active: !!uid && !!level && mode === 'admin', canTrain,
+    gyms, gym, setGym, reloadGyms }), [uid, level, mode, setMode, canTrain, gyms, gym, setGym, reloadGyms]);
   return (
     <AdminContext.Provider value={value}>
       <RoleContext.Provider value={mode === 'trainer' ? 'trainer' : 'client'}>{children}</RoleContext.Provider>

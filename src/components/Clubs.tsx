@@ -10,6 +10,7 @@ import { passSummary } from '@/components/Members';
 import { PersonAvatar } from '@/components/Media';
 import { IconBtn } from '@/components/Social';
 import { Button, Chips, Empty, Field, Flash, H2, Loading, P } from '@/components/ui';
+import { useAdmin } from '@/lib/admin';
 import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
@@ -111,7 +112,9 @@ export function AresBox({ r }: { r: AresResult }) {
 /** Nastavení → Profil: pozvánky do týmu, posilovny, které spravuji (nebo kde trénuji), a žádosti; odkaz na převzetí další */
 export function MyGymsSection() {
   const { on } = useModules();
-  const { data, reload } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const { reloadGyms } = useAdmin();
+  // posilovny pro Režim Posilovna se načtou znovu spolu s tímhle seznamem (po schválení nebo přijetí pozvánky)
+  const { data, reload } = useLoad(() => (on.clubs && on.social ? (reloadGyms(), myGyms()) : Promise.resolve(null)), [on.clubs, on.social, reloadGyms]);
   const cards = useLoad(() => (on.clubs && on.social ? myMemberships().catch(() => []) : Promise.resolve([])), [on.clubs, on.social]);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
