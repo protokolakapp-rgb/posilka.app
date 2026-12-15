@@ -1,10 +1,10 @@
 import type { Session as AuthSession } from '@supabase/supabase-js';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clearLooks } from './avatar';
 import { getMyProfile } from './data';
 import { unregisterToken } from './notifications';
 import { errorText, supabase } from './supabase';
-import type { Profile } from './types';
+import type { Profile, Role } from './types';
 import { tx } from './i18n';
 
 type AuthState = {
@@ -101,11 +101,19 @@ export function useAuth() {
   return ctx;
 }
 
-/** Přihlášený uživatel s profilem – jen pro obrazovky za přihlášením */
+/**
+ * Role, ve které aplikace právě je (Režim Sportovec / Trenér – `src/lib/admin.tsx`). V databázi je každý sportovec
+ * (`role = 'client'`) a trenérem je navíc (`trainer_at`); obrazovky ale dál rozhodují podle `me.role`.
+ */
+export const RoleContext = createContext<Role | null>(null);
+
+/** Přihlášený uživatel s profilem – jen pro obrazovky za přihlášením; `role` = role podle zvoleného režimu */
 export function useMe(): Profile {
   const { profile } = useAuth();
-  if (!profile) throw new Error(tx('Chybí profil'));
-  return profile;
+  const role = useContext(RoleContext);
+  const me = useMemo(() => (profile && role && role !== profile.role ? { ...profile, role } : profile), [profile, role]);
+  if (!me) throw new Error(tx('Chybí profil'));
+  return me;
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {

@@ -15,7 +15,7 @@ import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 
 /** Přehled: počty uživatelů, aktivita, komunita, nahlášení */
-export function AdminOverview({ onReports }: { onReports: () => void }) {
+export function AdminOverview({ onReports, onTrainers }: { onReports: () => void; onTrainers?: () => void }) {
   const { data, error, reload } = useLoad(adminStats, []);
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!data) return <Loading />;
@@ -39,12 +39,20 @@ export function AdminOverview({ onReports }: { onReports: () => void }) {
         { value: fmtNum(data.season_members), label: tx('V sezóně') },
       ]} />
       <P small muted style={{ marginTop: 8 }}>
-        {tx('Sportovci: {c} · trenéři: {t} · zablokovaní: {b} · admini: {a}', { c: data.clients, t: data.trainers, b: data.banned, a: data.admins })}
+        {tx('Sportovci: {c} · trenéři: {t} · zablokovaní: {b} · admini: {a}', { c: data.users, t: data.trainers, b: data.banned, a: data.admins })}
       </P>
       {data.open_reports > 0 && (
         <Card panel onPress={onReports} style={{ marginTop: 12 }}>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
             {tn(data.open_reports, '{n} otevřené nahlášení|{n} otevřená nahlášení|{n} otevřených nahlášení')}
+          </Text>
+          <P small>{tx('Klepni a vyřiď je.')}</P>
+        </Card>
+      )}
+      {(data.trainer_requests ?? 0) > 0 && onTrainers && (
+        <Card panel onPress={onTrainers} style={{ marginTop: 12 }}>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
+            {tn(data.trainer_requests, '{n} žádost o ověření trenéra|{n} žádosti o ověření trenéra|{n} žádostí o ověření trenéra')}
           </Text>
           <P small>{tx('Klepni a vyřiď je.')}</P>
         </Card>
@@ -92,7 +100,7 @@ function UserRow({ u, self, owner, run }: { u: AdminUser; self: boolean; owner: 
           <View style={{ flex: 1 }}>
             <P bold numberOfLines={1}>{u.name}{u.nick ? ` · @${u.nick}` : ''}{self ? tx(' (ty)') : ''}</P>
             <P small muted numberOfLines={1}>
-              {[u.admin === 'owner' ? tx('hlavní admin') : u.admin === 'admin' ? tx('admin') : u.role === 'trainer' ? tx('trenér') : tx('sportovec'),
+              {[u.admin === 'owner' ? tx('hlavní admin') : u.admin === 'admin' ? tx('admin') : u.role === 'verified_trainer' ? tx('ověřený trenér') : u.role === 'trainer' ? tx('trenér') : tx('sportovec'),
                 tn(u.workouts, '{n} trénink|{n} tréninky|{n} tréninků'),
                 u.last_workout ? tx('naposledy {d}', { d: fmtShort(u.last_workout) }) : null,
                 u.banned ? tx('ZABLOKOVANÝ') : null].filter(Boolean).join(' · ')}

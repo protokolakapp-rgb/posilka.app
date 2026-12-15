@@ -182,7 +182,8 @@ export type Progress = {
 
 /** XP za odznak – stejné pravidlo jako v databázi (xp_events) */
 export function badgeXp(e: Pick<Earned, 'key' | 'tier'>, tiers: Partial<Record<AchKey, number[]>>) {
-  if (e.key === 'kudos') return 0;
+  if (e.key === 'kudos' || TRAINER_KEYS.includes(e.key as AchKey)) return 0;   // trenérské odznaky XP nedávají
+
   if (e.key === 'challenge' || e.key === 'goal_done') return 100;
   if (e.key === 'season') return 150;          // odznak +50 a splněná sezóna +100
   return e.tier >= (tiers[e.key as AchKey]?.length ?? 1) ? 100 : 50;
@@ -265,8 +266,9 @@ export function tierTitle(key: AnyKey, tier: number, thresholds: number[], label
 
 // ---------- databáze ----------
 
-export async function getProgress(clientId: string): Promise<Progress> {
-  const { data, error } = await supabase.rpc('achievement_progress', { p_client: clientId });
+/** `trainer` = trenérské ukazatele (Režim Trenér, vlastní odznaky) */
+export async function getProgress(clientId: string, trainer = false): Promise<Progress> {
+  const { data, error } = await supabase.rpc('achievement_progress', trainer ? { p_client: clientId, p_trainer: true } : { p_client: clientId });
   if (error) throw error;
   const p = data as Progress;
   return {

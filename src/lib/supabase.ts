@@ -29,7 +29,7 @@ const READS = new Set([
   'group_requests_list', 'groups_list', 'gym_challenge_get', 'gym_challenges_list', 'gym_classes_list', 'gym_detail', 'gym_member_get',
   'gym_members_list', 'gym_membership', 'gym_news_list', 'gym_official', 'gym_ranking', 'gym_schedule', 'gym_team', 'gym_visits_today', 'gyms_map',
   'gyms_search', 'home_summary', 'leaderboard', 'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_classes',
-  'my_friends', 'my_gym_challenge', 'my_gym_news', 'my_gyms', 'my_memberships', 'my_quests', 'my_skills', 'my_timeline', 'my_titles', 'my_wallet',
+  'my_friends', 'my_gym_challenge', 'my_gym_news', 'my_gyms', 'my_memberships', 'my_trainer_state', 'my_quests', 'my_skills', 'my_timeline', 'my_titles', 'my_wallet',
   'nick_free', 'partner_interested', 'partner_list', 'person_belts', 'person_by_code', 'person_gym', 'person_profile', 'post_comments_list',
   'ranking', 'search_people', 'search_trainers', 'seasons_list', 'team_get', 'team_list', 'trainer_challenges', 'trainer_cities', 'user_posts',
   'weekly_recap'

@@ -1,3 +1,4 @@
+import { VerifiedTrainerBadge } from '@/components/TrainerRole';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -57,6 +58,7 @@ export default function TrainerPage() {
       <Stack.Screen options={{ title: '' }} />
       <Kicker>{[t.city, t.gym].filter(Boolean).join(' · ') || tx('Trenér')}</Kicker>
       <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 44, color: colors.ink, textTransform: 'uppercase', marginTop: 4 }}>{t.name}</Text>
+      {t.verified && <View style={{ marginTop: 6 }}><VerifiedTrainerBadge /></View>}
       <P bold style={{ marginTop: 6 }}>{trainerMeta(t)}</P>
       {fmtDurations(t.session_durations) && <P small>{tx('Délka tréninku: {d}', { d: fmtDurations(t.session_durations) })}</P>}
       {t.free_spots != null && t.free_spots > 0 && t.accepting_clients && (

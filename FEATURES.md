@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.55 – účty posiloven: výzvy a žebříček** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.56 – trenér jako role jednoho účtu** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,22 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven, fáze 6: trenér jako role (v0.56, databáze + aktualizace do telefonu, modul Trenéři)
+Rozhodnutí Nezmy (15. 12. 2026): jeden účet, víc rolí. Trenér může začít hned, štítek Ověřený dostane po schválení adminem.
+- [x] **Každý je sportovec**, trenérem se stává navíc: Nastavení → Profil → **Role trenéra → Stát se trenérem** (jen se zapnutým modulem Trenéři). Dostane kód pro klienty a veřejný profil.
+- [x] **Režim Sportovec / Trenér** (Nastavení → Aplikace → Režim, nebo řádek v Roli trenéra):
+  - Sportovec: vlastní tréninky, jídlo, odznaky, komunita;
+  - Trenér: klienti, termíny, plány, výzvy pro klienty a trenérské odznaky;
+  - admin má navíc Režim Admin. Volba zůstává v telefonu; trenér bez uložené volby začíná v Režimu Trenér.
+- [x] Trenér může mít **vlastního trenéra** a sám být klientem; sám sobě trenérem být nemůže.
+- [x] Trenérovi se počítají sportovní odznaky, úkoly a XP jako všem. Trenérské odznaky (Mentor, Plný kalendář, Vizitka, Hybatel) XP nedávají, aby byly žebříčky jen za vlastní trénink.
+- [x] **Štítek Ověřený trenér**: v Roli trenéra žádost s popisem kvalifikace (licence, kurzy, praxe) → **Admin → Trenéři** → Schválit / Zamítnout s důvodem → push. Štítek je v seznamu trenérů (ověření jsou výš) a na stránce trenéra.
+- [x] **Přestat být trenérem** (dvě klepnutí): klienti zůstanou bez trenéra (data se nemažou), zmizí kód, štítek i veřejný profil.
+- [x] Dosavadní trenérské účty se samy převedly na sportovce s rolí trenéra (klienti, kód i profil zůstávají). Starší aplikace, která při registraci založí trenéra, dostane totéž.
+- [x] Obrazovka „Účty trenérů jsou dočasně vypnuté“ zmizela: s vypnutým modulem je trenér prostě v Režimu Sportovec.
+- [x] Databáze: `profiles.trainer_at`, `profiles.trainer_verified_at`, `trainer_verifications`; `trainer_become`, `my_trainer_state`, `trainer_verify_request|cancel`, `admin_trainer_requests|decide|unverify`, `switch_to_athlete` = přestat být trenérem; `leaderboard(p_as)`, `achievement_progress(p_client, p_trainer)`. SQL test 53.
+- Jak vyzkoušet (modul Trenéři zapnout v Admin → Moduly): Nastavení → Profil → Stát se trenérem → aplikace přepne na Režim Trenér. Požádat o ověření → v Režimu Admin → Trenéři → Schválit. Režim přepneš v Nastavení → Aplikace.
+
 ### Účty posiloven, fáze 5: výzvy a žebříček (v0.55, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Lidé z posilovny** = její členové a ti, kdo ji mají jako svou. Jen oni se přidávají k výzvám a do žebříčku, obojí dobrovolně.
 - [x] **Výzvy posilovny** vyhlašuje tým (majitel, správce i trenér) v Moje posilovna → **Výzvy**:
@@ -273,7 +289,8 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
 - [x] Fáze 3: rozvrh lekcí (v0.53)
 - [x] Fáze 4: členové se souhlasem, permanentky, vstup přes QR (v0.54)
 - [x] Fáze 5: výzvy a žebříček posilovny (v0.55)
-- [ ] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér), Režim Trenér / Posilovna
+- [x] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér, Režim Trenér) (v0.56)
+- [ ] Režim Posilovna (vlastní Přehled pro recepci a správu)
 - [ ] Před zapnutím pro všechny: obchodní podmínky pro posilovny, zpracovatelská smlouva (kvůli členům), doplněné zásady ochrany údajů, údaje provozovatele
 
 ### Přehlednější Přehled (v0.50, databáze + aktualizace do telefonu)

@@ -47,7 +47,8 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 3. **Rozvrh lekcí** ✅ (v0.53): týdenní lekce, termíny na 4 týdny, přihlašování s náhradníky, připomínka 2 h předem, zrušení termínu, trenér spravuje své lekce, Moje lekce.
 4. **Členové a permanentky** ✅ (v0.54): členství se souhlasem (žádost nebo kód/QR z recepce), členská karta s QR, permanentky vstupové a časové (zapisuje posilovna, bez plateb), vstup přes QR nebo ručně, historie návštěv, úklid po roce od ukončení.
 5. **Výzvy a žebříček posilovny** ✅ (v0.55): výzvy „každý sám“ a „společný cíl“ od týmu posilovny, push lidem z posilovny, +50 XP za splnění (≥ 7 dní, ≥ 2 lidé), dobrovolný žebříček posilovny pro členy a lidi s posilovnou jako „moje“.
-6. **Trenér jako role:** „Stát se trenérem“ v Nastavení, Režim Trenér místo samostatného trenérského účtu, Admin → ověření trenéra (štítek). Navazuje na modul Trenéři: ten se zapne až s touhle fází.
+6. **Trenér jako role** ✅ (v0.56): „Stát se trenérem“ v Nastavení, Režim Sportovec / Trenér místo samostatného trenérského účtu, Admin → Trenéři (štítek Ověřený trenér), přestat být trenérem. Modul Trenéři zapíná vlastník, až bude chtít.
+7. **Režim Posilovna** (další krok): vlastní Přehled pro tým posilovny – dnešní vstupy, lekce, žádosti o členství a výzvy na jednom místě.
 
 ## Než se modul zapne pro všechny
 - **Obchodní podmínky pro posilovny** a **zpracovatelská smlouva (DPA)**: u členů a permanentek je posilovna správce a Posilka zpracovatel.

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { NotifySettings } from '@/components/Notifications';
 import { TrainerQr } from '@/components/Trainers';
+import { TrainerRoleSection } from '@/components/TrainerRole';
 import { WatchPanel } from '@/components/Watch';
 import { Button, Buttons, Chips, Card, ErrorBox, Field, Flash, H1, H2, ListEnd, Loading, P, Screen, Tabs } from '@/components/ui';
 import { useAuth, useMe } from '@/lib/auth';
@@ -89,6 +90,7 @@ export default function Settings() {
       <Tabs options={PARTS.map(k => ({ value: k, label: partLabel(k) }))} value={part} onChange={v => { lastPart = v; setSel({ from: params.part, v }); }} />
 
       {part === 'profil' && <>
+      {on.trainers && <><H2>{tx('Role trenéra')}</H2><TrainerRoleSection /></>}
       {me.role === 'trainer' ? <>
         <H2>{tx('Veřejný profil')}</H2>
         <P small muted>
@@ -105,7 +107,7 @@ export default function Settings() {
           <TrainerQr code={me.trainer_code} />
         </> : null}
       </> : on.trainers && <>
-        <H2>{tx('Trenér')}</H2>
+        <H2>{tx('Můj trenér')}</H2>
         {error ? <ErrorBox error={error} onRetry={reload} /> : null}
         {loading && !data ? <Loading /> : <>
           {trainer ? (
@@ -177,13 +179,16 @@ export default function Settings() {
 
       </>}
 
-      {part === 'aplikace' && admin.level && <>
+      {part === 'aplikace' && (admin.level || admin.canTrain) && <>
         <H2>{tx('Režim')}</H2>
-        <Chips options={[{ value: 'athlete', label: tx('Sportovec') }, { value: 'admin', label: admin.level === 'owner' ? tx('Hlavní admin') : tx('Admin') }]}
+        <Chips options={[{ value: 'athlete' as const, label: tx('Sportovec') },
+          ...(admin.canTrain ? [{ value: 'trainer' as const, label: tx('Trenér') }] : []),
+          ...(admin.level ? [{ value: 'admin' as const, label: admin.level === 'owner' ? tx('Hlavní admin') : tx('Admin') }] : [])]}
           value={admin.mode} onChange={admin.setMode} />
         <P small muted style={{ marginTop: -4 }}>
           {admin.mode === 'admin' ? tx('Dole přibyla záložka Admin: přehled, nahlášení, uživatelé, sezóny{owner}.', { owner: admin.level === 'owner' ? tx(' a moduly') : '' })
-            : tx('Aplikace vypadá jako u ostatních. Přepni na Admin pro správu.')}
+            : admin.mode === 'trainer' ? tx('Režim Trenér: klienti, termíny, plány a výzvy. Vlastní tréninky máš v Režimu Sportovec.')
+            : admin.level ? tx('Aplikace vypadá jako u ostatních. Přepni na Admin pro správu.') : tx('Tvoje tréninky, jídlo, odznaky a komunita. Klienty máš v Režimu Trenér.')}
         </P>
       </>}
 

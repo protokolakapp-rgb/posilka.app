@@ -1,24 +1,33 @@
 /**
- * Admin režim. Úroveň (owner / admin) určuje databáze (tabulka app_admins);
- * přepínač Sportovec ↔ Admin je jen v telefonu (v režimu Admin přibude záložka Admin).
+ * Režim aplikace: Sportovec / Trenér / Admin (přepínač jen v telefonu, `adminMode`). Admin úroveň (owner / admin) určuje databáze
+ * (tabulka app_admins), roli trenéra `profiles.trainer_at`. V režimu Admin přibude záložka Admin, v Režimu Trenér trenérské záložky.
  *   owner: všechno + moduly aplikace + jmenování adminů + e-maily
  *   admin: moderování, sezóny, uživatelé a statistiky, blokování
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { GcMetric } from './competitions';
-import { useAuth } from './auth';
+import { RoleContext, useAuth } from './auth';
+import { useModules } from './modules';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 
 export type AdminLevel = 'owner' | 'admin';
-type Ctx = { level: AdminLevel | null; mode: 'athlete' | 'admin'; setMode: (m: 'athlete' | 'admin') => void; active: boolean };
-const AdminContext = createContext<Ctx>({ level: null, mode: 'athlete', setMode: () => {}, active: false });
+/** Režim aplikace: Sportovec, Trenér (kdo má roli trenéra a modul Trenéři je zapnutý), Admin */
+export type AppMode = 'athlete' | 'trainer' | 'admin';
+type Ctx = {
+  level: AdminLevel | null; mode: AppMode; setMode: (m: AppMode) => void; active: boolean;
+  /** může přepnout na Režim Trenér */
+  canTrain: boolean;
+};
+const AdminContext = createContext<Ctx>({ level: null, mode: 'athlete', setMode: () => {}, active: false, canTrain: false });
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
+  const { app } = useModules();
   const [level, setLevel] = useState<AdminLevel | null>(null);
-  const [mode, setModeState] = useState<'athlete' | 'admin'>('athlete');
+  const [stored, setStored] = useState<AppMode | 'none' | null>(null);
   const uid = profile?.id;
+  const canTrain = !!profile?.trainer_at && app.trainers;
 
   useEffect(() => {
     let alive = true;
@@ -29,14 +38,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     ]).then(([lv, m]) => {
       if (!alive) return;
       setLevel(lv);
-      setModeState(lv && m === 'admin' ? 'admin' : 'athlete');
+      setStored(m === 'admin' || m === 'trainer' || m === 'athlete' ? m : 'none');
     }).catch(() => {});
     return () => { alive = false; };
   }, [uid]);
 
-  const setMode = useCallback((m: 'athlete' | 'admin') => { setModeState(m); setLocal('adminMode', m).catch(() => {}); }, []);
-  const value = useMemo(() => ({ level: uid ? level : null, mode, setMode, active: !!uid && !!level && mode === 'admin' }), [uid, level, mode, setMode]);
-  return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
+  // bez uložené volby: trenér začíná v Režimu Trenér (jako dřív trenérský účet), ostatní jako sportovec
+  const mode: AppMode = stored === 'admin' && level ? 'admin'
+    : stored === 'trainer' || (stored === 'none' && profile?.trainer_at) ? (canTrain ? 'trainer' : 'athlete') : 'athlete';
+  const setMode = useCallback((m: AppMode) => { setStored(m); setLocal('adminMode', m).catch(() => {}); }, []);
+  const value = useMemo(() => ({ level: uid ? level : null, mode, setMode, active: !!uid && !!level && mode === 'admin', canTrain }),
+    [uid, level, mode, setMode, canTrain]);
+  return (
+    <AdminContext.Provider value={value}>
+      <RoleContext.Provider value={mode === 'trainer' ? 'trainer' : 'client'}>{children}</RoleContext.Provider>
+    </AdminContext.Provider>
+  );
 }
 export const useAdmin = () => useContext(AdminContext);
 
@@ -47,10 +64,10 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
-export type AdminStats = Record<'users' | 'clients' | 'trainers' | 'new_7' | 'active_7' | 'active_30' | 'workouts_7' | 'community'
+export type AdminStats = Record<'users' | 'clients' | 'trainers' | 'trainer_requests' | 'new_7' | 'active_7' | 'active_30' | 'workouts_7' | 'community'
   | 'posts_7' | 'friendships' | 'open_reports' | 'banned' | 'admins' | 'season_members', number>;
 export type AdminUser = {
-  id: string; name: string; nick: string | null; role: string; created_at: string; last_workout: string | null; workouts: number;
+  id: string; name: string; nick: string | null; role: 'client' | 'trainer' | 'verified_trainer' | string; created_at: string; last_workout: string | null; workouts: number;
   community: boolean; banned: boolean; admin: AdminLevel | null; email: string | null;
 };
 export type LangText = { cs: string; en?: string; uk?: string; ru?: string };
@@ -68,3 +85,13 @@ export const adminSeasons = async () =>
   (await rpc<AdminSeason[]>('admin_seasons')).map(s => ({ ...s, goals: s.goals.map(g => ({ ...g, target: Number(g.target) })) }));
 export const adminSaveSeason = (s: Omit<AdminSeason, 'id' | 'key' | 'members' | 'finished'> & { id?: string }) => rpc<string>('admin_save_season', { p: s });
 export const adminDeleteSeason = (id: string) => rpc<void>('admin_delete_season', { p_id: id });
+
+// ---------- ověření trenérů ----------
+export type AdminTrainerRequest = {
+  id: string; note: string; created_at: string;
+  user: { id: string; name: string; nick: string | null; city: string | null; gym: string | null; specializations: string[] | null;
+    experience_years: number | null; bio: string | null; listed: boolean; clients: number; since: string; email: string | null };
+  gyms: { name: string; role: string }[];
+};
+export const adminTrainerRequests = () => rpc<AdminTrainerRequest[]>('admin_trainer_requests');
+export const adminTrainerDecide = (id: string, ok: boolean, reason?: string) => rpc<void>('admin_trainer_decide', { p_id: id, p_ok: ok, p_reason: reason ?? null });

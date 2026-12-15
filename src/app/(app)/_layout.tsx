@@ -3,16 +3,9 @@ import { AchievementsProvider } from '@/components/Badges';
 import { NotificationsBridge } from '@/components/Notifications';
 import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
-import { TrainersOff } from '@/components/Modules';
-import { useMe } from '@/lib/auth';
-import { useModules } from '@/lib/modules';
 import { MessagesProvider } from '@/lib/messages';
 
 export default function AppLayout() {
-  const me = useMe();
-  const { on } = useModules();
-  // trenérský účet při vypnutých trenérech: jen vysvětlení a přepnutí na sportovce
-  if (me.role === 'trainer' && !on.trainers) return <TrainersOff />;
   return (
     <AchievementsProvider>
     <MessagesProvider>

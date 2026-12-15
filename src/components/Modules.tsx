@@ -1,42 +1,9 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { useAuth } from '@/lib/auth';
+import { View } from 'react-native';
 import { tx } from '@/lib/i18n';
 import { useModules, type ModuleKey } from '@/lib/modules';
-import { errorText, supabase } from '@/lib/supabase';
-import { colors, fonts } from '@/theme';
-import { Button, Flash, ListCard, P, Screen, Toggle } from './ui';
-
-/** Trenérský účet, když jsou trenéři vypnutí: vysvětlení a přepnutí na sportovce */
-export function TrainersOff() {
-  const { refreshProfile, signOut } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  async function switchRole() {
-    setBusy(true); setMsg(null);
-    const { error } = await supabase.rpc('switch_to_athlete');
-    if (error) { setMsg(errorText(error)); setBusy(false); return; }
-    await refreshProfile();
-  }
-  return (
-    <Screen>
-      <View style={{ marginTop: 40 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 36, textTransform: 'uppercase', color: colors.ink }}>
-          {tx('Účty trenérů jsou dočasně vypnuté')}
-        </Text>
-        <P style={{ marginTop: 12 }}>
-          {tx('Posilka se teď zaměřuje na sportovce: tréninky, jídlo, odznaky a brzy i přátele a komunitu. Trenéry vrátíme později.')}
-        </P>
-        <P style={{ marginTop: 8 }}>
-          {tx('Účet můžeš přepnout na sportovce a používat Posilku pro sebe. Tvoji klienti zůstanou bez trenéra, jejich data se nesmažou.')}
-        </P>
-        <Flash text={msg} kind="bad" />
-        <Button kind="primary" block title={busy ? tx('Přepínám…') : tx('Přepnout na sportovce')} onPress={switchRole} loading={busy} style={{ marginTop: 16 }} />
-        <Button block title={tx('Odhlásit se')} onPress={signOut} style={{ marginTop: 8 }} />
-      </View>
-    </Screen>
-  );
-}
+import { errorText } from '@/lib/supabase';
+import { Flash, ListCard, P, Toggle } from './ui';
 
 const LABELS: Record<ModuleKey, { title: string; hint: string }> = {
   trainers: { get title() { return tx('Trenéři'); }, get hint() { return ''; } },
