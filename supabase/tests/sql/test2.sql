@@ -42,9 +42,9 @@ select request_trainer('44444444-4444-4444-4444-444444444444', 'znovu');
 insert into trainer_requests (client_id, trainer_id, client_name) values (auth.uid(), '44444444-4444-4444-4444-444444444444', 'x');
 \echo -- Bob požádá i trenéra T:
 select status from request_trainer('11111111-1111-1111-1111-111111111111', null);
-\echo -- trenér nemůže žádat trenéra (čekáme chybu):
+\echo -- trenér nemůže žádat sám sebe (čekáme chybu; jiného trenéra si jako sportovec najít může):
 select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
-select request_trainer('44444444-4444-4444-4444-444444444444', 'x');
+select request_trainer('11111111-1111-1111-1111-111111111111', 'x');
 \echo -- T vidí jen svou žádost od Boba (1):
 select count(*) from trainer_requests;
 \echo -- T nesmí vyřídit žádost pro U (čekáme chybu):

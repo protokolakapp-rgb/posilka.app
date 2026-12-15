@@ -61,7 +61,9 @@ export const createChallenge = (c: { title: string; metric: Metric; target: numb
   });
 
 export type LeaderRow = { rank: number; name: string; xp_month: number; xp_total: number; me: boolean };
-export const leaderboard = () => rpc<LeaderRow[]>('leaderboard');
+/** `trainer` = moji klienti (Režim Trenér), jinak klienti mého trenéra */
+export const leaderboard = (as: 'trainer' | 'client' = 'client') =>
+  (as === 'trainer' ? rpc<LeaderRow[]>('leaderboard', { p_as: 'trainer' }) : rpc<LeaderRow[]>('leaderboard'));
 
 export const sendKudos = (clientId: string, title: string, message: string) =>
   rpc<Earned>('send_kudos', { p_client: clientId, p_title: title, p_message: message });

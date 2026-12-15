@@ -26,7 +26,7 @@ export default function Badges() {
   const { on } = useModules();
 
   const { data, error, loading, reload } = useLoad(async () => {
-    const [progress, client, rarity] = await Promise.all([getProgress(clientId), own ? Promise.resolve(null) : getProfile(clientId),
+    const [progress, client, rarity] = await Promise.all([getProgress(clientId, trainerView), own ? Promise.resolve(null) : getProfile(clientId),
       on.gamification && !trainerView ? getRarity().catch(() => [] as RarityRow[]) : Promise.resolve([] as RarityRow[])]);
     // vypnutí trenéři: odznaky vázané na trenéra jen když už je klient má
     const states = badgeStates(progress, trainerView ? TRAINER_KEYS : undefined)

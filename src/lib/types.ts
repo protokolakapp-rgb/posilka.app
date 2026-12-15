@@ -54,6 +54,10 @@ export type Profile = {
   avatar_path?: string | null;
   /** dobrovolný žebříček komunity: nikde / přátelé / celá Posilka */
   ranking?: 'off' | 'friends' | 'public' | null;
+  /** trenér jako role jednoho účtu (fáze 6): od kdy je trenér; null = jen sportovec */
+  trainer_at?: string | null;
+  /** štítek Ověřený trenér (schválil admin) */
+  trainer_verified_at?: string | null;
 };
 
 /** Veřejné údaje trenéra (z hledání a stránky trenéra) */
@@ -63,6 +67,8 @@ export type TrainerPublic = Pick<Profile,
   listed?: boolean;
   /** volná místa u trenéra; null = bez omezení (accepting_clients už zohledňuje plnou kapacitu) */
   free_spots?: number | null;
+  /** štítek Ověřený trenér */
+  verified?: boolean;
 };
 
 export type TrainerFilters = {

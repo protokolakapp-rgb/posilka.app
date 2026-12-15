@@ -6,6 +6,7 @@ import { errorText } from '@/lib/supabase';
 import type { TrainerPublic, TrainerRequest } from '@/lib/types';
 import { card, colors, fonts } from '@/theme';
 import { Button, Buttons, Card, P, Row, Tag } from './ui';
+import { VerifiedTrainerBadge } from './TrainerRole';
 import { tx } from '@/lib/i18n';
 
 /** Cena a forma tréninku jedním řádkem: „600 Kč / trénink · online i osobně“ */
@@ -22,6 +23,7 @@ export function TrainerRow({ t, onPress }: { t: TrainerPublic; onPress: () => vo
         <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: colors.ink }}>{t.name}</Text>
         {!t.accepting_clients && <Tag>{tx('Plno')}</Tag>}
       </Row>
+      {t.verified && <VerifiedTrainerBadge small />}
       <P small muted style={{ marginTop: 2 }}>{[t.city, t.gym].filter(Boolean).join(' · ') || tx('Místo neuvedeno')}</P>
       <P small bold>{trainerMeta(t)}</P>
       {(t.specializations.length > 0 || t.free_trial) && (

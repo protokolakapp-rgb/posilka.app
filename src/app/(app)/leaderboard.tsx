@@ -19,7 +19,7 @@ export default function Leaderboard() {
   const [optIn, setOptIn] = useState(!!me.leaderboard_opt_in);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const { data, error, loading, reload } = useLoad(leaderboard, [me.id, optIn]);
+  const { data, error, loading, reload } = useLoad(() => leaderboard(me.role), [me.id, optIn, me.role]);
 
   async function toggle(v: boolean) {
     setSaving(true); setErr(null);
