@@ -34,6 +34,7 @@ const icon = (name: IconName) => {
 /** Pořadí viditelných záložek (stejné jako na liště) – pro posouvání prstem */
 const ORDER = {
   trainer: ['index', 'clients', 'challenges', 'calendar', 'settings', 'admin'],
+  gym: ['index', 'reception', 'schedule', 'settings', 'admin'],
   client: ['index', 'workouts', 'community', 'progress', 'food', 'calendar', 'trainers', 'settings', 'admin'],
 } as const;
 
@@ -44,9 +45,12 @@ const ORDER = {
  */
 export default function TabsLayout() {
   const me = useMe();
-  const trainer = me.role === 'trainer';
-  const { on } = useModules();
   const admin = useAdmin();
+  // Režim Posilovna: vlastní sada záložek (Přehled posilovny, Členové, Rozvrh); jinak sportovec nebo trenér
+  const gym = admin.mode === 'gym';
+  const trainer = me.role === 'trainer';
+  const athlete = !trainer && !gym;
+  const { on } = useModules();
   const { unread } = useMessages();
   const insets = useSafeAreaInsets();
   // záložky vypnutých modulů: termíny a trenéři (trenéři), výzvy (gamifikace)
@@ -62,7 +66,7 @@ export default function TabsLayout() {
 
   // gesto se vytvoří znovu při změně záložky (pořadí a aktuální záložka jsou v něm „zapečené“)
   const swipe = useMemo(() => {
-    const order: readonly string[] = ORDER[trainer ? 'trainer' : 'client'].filter(n => !hidden.has(n));
+    const order: readonly string[] = ORDER[gym ? 'gym' : trainer ? 'trainer' : 'client'].filter(n => !hidden.has(n));
     const go = (dir: 1 | -1) => {
       const i = order.indexOf(current);
       const next = i < 0 ? undefined : order[i + dir];
@@ -78,7 +82,7 @@ export default function TabsLayout() {
         go(g.dx < 0 ? 1 : -1);
       },
     });
-  }, [current, trainer, hidden]);
+  }, [current, trainer, gym, hidden]);
 
   return (
     <View style={{ flex: 1 }} collapsable={false} {...swipe.panHandlers}>
@@ -99,16 +103,18 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: tx('Přehled'), tabBarAccessibilityLabel: tx('Přehled'), tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="clients" options={{ title: tx('Klienti'), tabBarAccessibilityLabel: tx('Klienti'), tabBarIcon: icon('people'), href: trainer ? undefined : null }} />
-      <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: trainer || hidden.has('community') ? null : undefined,
+      <Tabs.Screen name="clients" options={{ title: tx('Klienti'), tabBarAccessibilityLabel: tx('Klienti'), tabBarIcon: icon('people'), href: trainer && !gym ? undefined : null }} />
+      <Tabs.Screen name="reception" options={{ title: tx('Členové'), tabBarAccessibilityLabel: tx('Členové'), tabBarIcon: icon('id-card'), href: gym ? undefined : null }} />
+      <Tabs.Screen name="schedule" options={{ title: tx('Rozvrh'), tabBarAccessibilityLabel: tx('Rozvrh'), tabBarIcon: icon('calendar-number'), href: gym ? undefined : null }} />
+      <Tabs.Screen name="workouts" options={{ title: tx('Tréninky'), tabBarAccessibilityLabel: tx('Tréninky'), tabBarIcon: icon('barbell'), href: athlete ? undefined : null }} />
+      <Tabs.Screen name="community" options={{ title: tx('Komunita'), tabBarAccessibilityLabel: tx('Komunita'), tabBarIcon: icon('people'), href: !athlete || hidden.has('community') ? null : undefined,
         tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
         tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onAccent, fontFamily: fonts.bodySemi, fontSize: 11, borderWidth: 2, borderColor: colors.bar, minWidth: 18, height: 18, lineHeight: 15 } }} />
-      <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: trainer ? null : undefined }} />
-      <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: trainer ? null : undefined }} />
+      <Tabs.Screen name="progress" options={{ title: tx('Pokrok'), tabBarAccessibilityLabel: tx('Pokrok'), tabBarIcon: icon('trending-up'), href: athlete ? undefined : null }} />
+      <Tabs.Screen name="food" options={{ title: tx('Jídlo'), tabBarAccessibilityLabel: tx('Jídlo'), tabBarIcon: icon('restaurant'), href: athlete ? undefined : null }} />
       <Tabs.Screen name="challenges" options={{ title: tx('Výzvy'), tabBarAccessibilityLabel: tx('Výzvy'), tabBarIcon: icon('trophy'), href: trainer && !hidden.has('challenges') ? undefined : null }} />
-      <Tabs.Screen name="calendar" options={{ title: tx('Termíny'), tabBarAccessibilityLabel: tx('Termíny'), tabBarIcon: icon('calendar'), href: hidden.has('calendar') ? null : undefined }} />
-      <Tabs.Screen name="trainers" options={{ title: tx('Trenéři'), tabBarAccessibilityLabel: tx('Trenéři'), tabBarIcon: icon('search'), href: trainer || hidden.has('trainers') ? null : undefined }} />
+      <Tabs.Screen name="calendar" options={{ title: tx('Termíny'), tabBarAccessibilityLabel: tx('Termíny'), tabBarIcon: icon('calendar'), href: gym || hidden.has('calendar') ? null : undefined }} />
+      <Tabs.Screen name="trainers" options={{ title: tx('Trenéři'), tabBarAccessibilityLabel: tx('Trenéři'), tabBarIcon: icon('search'), href: !athlete || hidden.has('trainers') ? null : undefined }} />
       <Tabs.Screen name="settings" options={{
         title: trainer ? tx('Profil') : tx('Nastavení'),
         tabBarAccessibilityLabel: trainer ? tx('Profil') : tx('Nastavení'),

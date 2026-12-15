@@ -168,3 +168,21 @@ export const gymPassCancel = (id: string) => rpc<void>('gym_pass_cancel', { p_id
 export const gymCheckin = (gym: string, a: { token?: string; user?: string }) =>
   rpc<CheckinResult>('gym_checkin', { p_gym: gym, p_token: a.token ?? null, p_user: a.user ?? null });
 export const gymVisitsToday = (gym: string) => rpc<(PersonMini & { at: string; pass: string | null })[]>('gym_visits_today', { p_gym: gym });
+
+// ---------- Režim Posilovna (20261215230000_gym_mode.sql) ----------
+export type GymDashboard = {
+  gym: { id: string; name: string; city: string | null };
+  role: GymRole;
+  members: number; visits_today: number; visits_week: number;
+  last_visits: (PersonMini & { at: string; pass: string | null })[];
+  /** jen majitel a správce */
+  pending: PersonMini[] | null;
+  sessions_today: ClassSession[];
+  /** jen majitel a správce: časová končí do 7 dní / vstupová s posledním vstupem */
+  expiring: (PersonMini & { title: string; kind: 'entries' | 'time'; valid_until: string | null; entries_left: number | null })[] | null;
+  challenges: { id: string; title: string; kind: 'personal' | 'together'; ends_on: string; participants: number }[];
+  last_news: string | null;
+  invites: number | null;
+  join_code: string | null;
+};
+export const gymDashboard = (gym: string) => rpc<GymDashboard>('gym_dashboard', { p_gym: gym });

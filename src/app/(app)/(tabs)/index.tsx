@@ -1,3 +1,5 @@
+import { GymHome } from '@/components/GymMode';
+import { useAdmin } from '@/lib/admin';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -100,6 +102,8 @@ function newRecords(w: Workout, all: Workout[]) {
 
 export default function Home() {
   const me = useMe();
+  const { mode } = useAdmin();
+  if (mode === 'gym') return <GymHome />;
   return me.role === 'trainer' ? <TrainerHome me={me} /> : <ClientHome me={me} />;
 }
 

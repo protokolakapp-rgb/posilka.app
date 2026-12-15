@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.56 – trenér jako role jednoho účtu** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.57 – Režim Posilovna** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,22 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven: Režim Posilovna (v0.57, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Režim Posilovna** pro tým ověřené posilovny (majitel, správce, trenér):
+  - zapíná se v Nastavení → Aplikace → Režim, řádkem **Přepnout na Režim Posilovna** v Nastavení → Profil, nebo nahoře v Moje posilovna;
+  - kdo spravuje víc posiloven, přepíná je čipy nahoře;
+  - volba zůstává v telefonu a posilovny si aplikace pamatuje i bez signálu.
+- [x] Vlastní spodní lišta: **Přehled posilovny · Členové · Rozvrh · Nastavení**. Sportovní záložky jsou v Režimu Sportovec.
+- [x] **Přehled posilovny**:
+  - čísla: dnes přišlo, za 7 dní, členů;
+  - velké tlačítko **Načíst kartu u vstupu**;
+  - co čeká, jeden řádek na věc: žádosti o členství, **končící permanentky** (časová do 7 dní, vstupová s posledním vstupem; klepnutím na člena), pozvánky do týmu, chybějící QR posilovny, „Napiš novinku“ (když 14 dní žádná nebyla);
+  - **dnešní lekce** s obsazeností, náhradníky a trenérem, **běžící výzvy** s počtem účastníků, kdo dnes přišel;
+  - rozcestník správy: Profil, Členové, Rozvrh, Výzvy, Novinky, Tým, Jak nás vidí.
+- [x] Trenér posilovny vidí vstupy, lekce a výzvy; žádosti, permanentky a tým jen majitel a správce.
+- [x] Databáze: `gym_dashboard(gym)` – všechno jedním dotazem, nic nového se neukládá. SQL test 54.
+- Jak vyzkoušet: Nastavení → Profil → Přepnout na Režim Posilovna → Přehled posilovny. Zpět na sportovce v Nastavení → Aplikace → Režim.
+
 ### Účty posiloven, fáze 6: trenér jako role (v0.56, databáze + aktualizace do telefonu, modul Trenéři)
 Rozhodnutí Nezmy (15. 12. 2026): jeden účet, víc rolí. Trenér může začít hned, štítek Ověřený dostane po schválení adminem.
 - [x] **Každý je sportovec**, trenérem se stává navíc: Nastavení → Profil → **Role trenéra → Stát se trenérem** (jen se zapnutým modulem Trenéři). Dostane kód pro klienty a veřejný profil.
@@ -290,7 +306,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
 - [x] Fáze 4: členové se souhlasem, permanentky, vstup přes QR (v0.54)
 - [x] Fáze 5: výzvy a žebříček posilovny (v0.55)
 - [x] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér, Režim Trenér) (v0.56)
-- [ ] Režim Posilovna (vlastní Přehled pro recepci a správu)
+- [x] Režim Posilovna (vlastní Přehled pro recepci a správu) (v0.57)
 - [ ] Před zapnutím pro všechny: obchodní podmínky pro posilovny, zpracovatelská smlouva (kvůli členům), doplněné zásady ochrany údajů, údaje provozovatele
 
 ### Přehlednější Přehled (v0.50, databáze + aktualizace do telefonu)
