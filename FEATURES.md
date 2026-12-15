@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.51 – účty posiloven, fáze 1** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.52 – účty posiloven: tým a novinky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,21 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven, fáze 2: tým a novinky (v0.52, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna** má tři části: **Profil · Novinky · Tým**. Odkazem `?tab=novinky|tym` se otevře rovnou daná část.
+- [x] **Tým**: majitel zve **správce** i **trenéry**, správce zve jen trenéry.
+  - Pozvaný se hledá podle přezdívky v komunitě; musí v ní být a nesmí tě mít zablokovaného.
+  - Pozvaný dostane push a pozvánku přijme nebo odmítne v Nastavení → Profil. Na Přehledu se mu ukáže oranžový řádek „Pozvánka do týmu“.
+  - Majitel odebírá kohokoli, správce jen trenéry a každý může tým sám opustit (dvě klepnutí).
+  - Jediný majitel odejít nemůže, když se mění, zařídí to admin.
+- [x] **Trenéři posilovny** jsou vidět v jejím detailu (jméno, přezdívka, odkaz na profil). Správce a celý tým vidí jen vedení posilovny.
+- [x] **Novinky**: píše je majitel nebo správce **ověřené** posilovny (nadpis a text, nejvýš 3 za den).
+  - Vidí je každý v detailu posilovny.
+  - Lidé, kteří ji mají jako svou, dostanou push „{posilovna}: {nadpis}“ a na Přehledu řádek s novinkou (✕ = přečteno).
+- [x] Novinky jde **nahlásit** a moderátor je v Admin → Nahlášení může skrýt. Smazat novinku může autor i správce (dvě klepnutí).
+- [x] **Upozornění** mají dva nové přepínače: „Novinky z mé posilovny“ a „Správa posilovny“ (ověření, pozvánky).
+- [x] Databáze: `gym_staff_invites`, `gym_news`. Tabulky jdou číst jen přes funkce (`gym_team`, `gym_staff_invite`, `gym_invite_answer|cancel`, `gym_staff_remove`, `gym_news_list|create|delete`, `my_gym_news`). `report_content`, `mod_queue` a `mod_resolve` znají druh `gym_news`. SQL test 49.
+
 ### Účty posiloven, fáze 1: převzetí a oficiální profil (v0.51, databáze + funkce + aktualizace do telefonu, modul **vypnutý**)
 Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér + posilovna). Posilovna se ověřuje přes IČO v ARES a schvaluje ji admin. Trenér může začít bez ověření, štítek dostane po schválení. Zatím zdarma. Plán všech fází: `docs/ucty-posiloven.md` / `claude/posilka-ucty-posiloven.md`.
 - [x] Nový modul **Účty posiloven** (`clubs`) pro celou aplikaci, zapíná ho vlastník v Admin → Moduly; teď je vypnutý. Potřebuje Komunitu, protože posilovny jsou v ní.
@@ -193,7 +208,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
   - import z OSM oficiální údaje nepřepíše, jsou uložené zvlášť.
 - [x] **Moje posilovna** v rozcestníku na Přehledu a v Nastavení → Profil (správa, stav žádostí).
 - [x] Databáze: `gym_claims`, `gym_staff` (owner / manager / trainer), `gym_profiles` (sloupec `plan` pro budoucí placený tarif). Tabulky z aplikace číst nejdou, všechno jde přes funkce. Kontrolu IČO (`_ico_ok`) pokrývá SQL test 48 i `npm test`.
-- [ ] Fáze 2: tým (manažeři, trenéři posilovny) a novinky pro lidi z posilovny
+- [x] Fáze 2: tým a novinky (v0.52)
 - [ ] Fáze 3: rozvrh lekcí s přihlašováním a náhradníky
 - [ ] Fáze 4: členové se souhlasem, permanentky, vstup přes QR
 - [ ] Fáze 5: výzvy a žebříček posilovny

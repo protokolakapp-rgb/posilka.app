@@ -23,7 +23,18 @@ export type GymOfficialState = {
 export type MyGyms = {
   staff: { id: string; name: string; city: string | null; role: GymRole; verified: boolean }[];
   claims: { id: string; gym: { id: string; name: string; city: string | null }; status: ClaimStatus; reason: string | null; created_at: string }[];
+  /** pozvánky do týmu posilovny (fáze 2; starší databáze je nevrací) */
+  invites?: { gym: { id: string; name: string; city: string | null }; role: 'manager' | 'trainer'; by: string | null }[];
 };
+export type PersonMini = { id: string; name: string; nick: string | null; avatar: string | null };
+export type GymTeam = {
+  staff: (PersonMini & { role: GymRole })[];
+  invites: (PersonMini & { role: 'manager' | 'trainer'; created_at: string })[];
+  can_manage: boolean;
+  my_role: GymRole | null;
+};
+export type GymNews = { id: string; gym_id: string; title: string; body: string | null; created_at: string; author: PersonMini | null; can_delete: boolean };
+export type MyGymNews = { id: string; title: string; created_at: string; gym: { id: string; name: string } } | null;
 export type AresResult = { found: false; ico: string } | {
   found: true; ico: string; name: string | null; address: string | null; active: boolean; since: string | null;
 };
@@ -43,7 +54,12 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 export const gymOfficial = (id: string) => rpc<GymOfficialState>('gym_official', { p_id: id });
-export const myGyms = () => rpc<MyGyms>('my_gyms');
+// Přehled i rozcestník chtějí totéž naráz – souběžná volání sdílí jeden dotaz
+let myGymsFlight: Promise<MyGyms> | null = null;
+export function myGyms() {
+  if (!myGymsFlight) myGymsFlight = rpc<MyGyms>('my_gyms').finally(() => { myGymsFlight = null; });
+  return myGymsFlight;
+}
 export const gymClaimCreate = (c: { gym: string; relation: 'owner' | 'operator'; ico: string; company: string | null; contact: string; note: string }) =>
   rpc<string>('gym_claim_create', { p_gym: c.gym, p_relation: c.relation, p_ico: c.ico, p_company: c.company, p_contact: c.contact, p_note: c.note });
 export const gymClaimCancel = (id: string) => rpc<void>('gym_claim_cancel', { p_id: id });
@@ -63,3 +79,17 @@ export async function aresLookup(ico: string): Promise<AresResult> {
   }
   return data as AresResult;
 }
+
+// ---------- fáze 2: tým a novinky ----------
+export const gymTeam = (gym: string) => rpc<GymTeam>('gym_team', { p_gym: gym });
+export const gymStaffInvite = (gym: string, nick: string, role: 'manager' | 'trainer') =>
+  rpc<void>('gym_staff_invite', { p_gym: gym, p_nick: nick, p_role: role });
+export const gymInviteCancel = (gym: string, user: string) => rpc<void>('gym_invite_cancel', { p_gym: gym, p_user: user });
+export const gymInviteAnswer = (gym: string, ok: boolean) => rpc<void>('gym_invite_answer', { p_gym: gym, p_ok: ok });
+export const gymStaffRemove = (gym: string, user: string) => rpc<void>('gym_staff_remove', { p_gym: gym, p_user: user });
+export const gymNewsList = (gym: string) => rpc<GymNews[]>('gym_news_list', { p_gym: gym });
+export const gymNewsCreate = (gym: string, title: string, body: string) => rpc<string>('gym_news_create', { p_gym: gym, p_title: title, p_body: body });
+export const gymNewsDelete = (id: string) => rpc<void>('gym_news_delete', { p_id: id });
+export const myGymNews = () => rpc<MyGymNews>('my_gym_news');
+export const reportGymNews = (id: string, reason: string, note: string) =>
+  rpc<void>('report_content', { p_kind: 'gym_news', p_id: id, p_reason: reason, p_note: note });

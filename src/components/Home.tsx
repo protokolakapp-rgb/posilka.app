@@ -121,7 +121,7 @@ export function Shortcuts() {
   const { on } = useModules();
   const { unread } = useMessages();
   const { data: mine } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
-  const staff = mine?.staff ?? [];
+  const staff = (mine?.staff ?? []).filter(g => g.role !== 'trainer');
   const list: (Shortcut | false)[] = [
     staff.length > 0 && { key: 'mygym', icon: 'business', label: tx('Moje posilovna'),
       href: staff.length === 1 ? { pathname: '/gym-manage/[id]', params: { id: staff[0].id } } : '/settings?part=profil' },

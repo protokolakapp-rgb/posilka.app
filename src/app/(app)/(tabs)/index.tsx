@@ -7,6 +7,7 @@ import { SkillStrip } from '@/components/Skills';
 import { StageUp } from '@/components/StageUp';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutRow } from '@/components/Cards';
+import { GymHomeRows } from '@/components/Clubs';
 import { Shortcuts, TodayCard } from '@/components/Home';
 import { HomeRow } from '@/components/HomeRow';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
@@ -345,6 +346,7 @@ function ClientHome({ me }: { me: Profile }) {
               sub={tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}
               onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })} />
           )}
+          {on.clubs && on.social && <GymHomeRows />}
           {on.social && data.joined && <FriendRequestsRow friends={data.friends} />}
           {on.social && data.joined && <ShareSuggestionCard />}
           {data.recap && <RecapRow week={data.recap.week} title={data.recap.title} />}
