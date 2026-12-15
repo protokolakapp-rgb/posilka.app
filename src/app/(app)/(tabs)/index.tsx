@@ -3,12 +3,12 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarStrip } from '@/components/AvatarStrip';
-import { MyGymStrip } from '@/components/Gyms';
-import { ShopStrip } from '@/components/Shop';
 import { SkillStrip } from '@/components/Skills';
 import { StageUp } from '@/components/StageUp';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
-import { PendingPanel, SessionCard, WorkoutCard } from '@/components/Cards';
+import { PendingPanel, SessionCard, WorkoutRow } from '@/components/Cards';
+import { Shortcuts, TodayCard } from '@/components/Home';
+import { HomeRow } from '@/components/HomeRow';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
 import { NotifyPrompt } from '@/components/Notifications';
 import { ActivitySummary, ConnectWatchCard } from '@/components/Watch';
@@ -22,7 +22,7 @@ import { type AchKey, achName, badgeStates, getProgress, getTiers, isSpecial, ne
 import { clientChallenges, joinChallenge, leaveChallenge, recentBadges } from '@/lib/challenges';
 import { errorText } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
-import { getClients, getMeasurements, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, homeSummary, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
+import { getClients, getPeople, getProfile, getRequests, getSessions, getTrainer, getWorkouts, homeSummary, isPast, pendingFor, personalRecords, useLoad } from '@/lib/data';
 import { dayLabel, dayName, dayOffset, fmtDate, fmtNum, localDay } from '@/lib/format';
 import { weekStart } from '@/lib/planLogic';
 import { dataVersion } from '@/lib/dataVersion';
@@ -31,11 +31,11 @@ import type { Profile, Session, TrainerRequest, Workout } from '@/lib/types';
 import { box, colors, fonts, radius } from '@/theme';
 import { tx, u } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
-import { QuestsCard, RecapCard } from '@/components/Quests';
+import { QuestsCard, RecapRow } from '@/components/Quests';
 import { getQuests, getRecap } from '@/lib/quests';
 import { ShareSuggestionCard } from '@/components/Feed';
 import { SeasonHomeCards } from '@/components/Seasons';
-import { FriendsCard } from '@/components/Social';
+import { FriendRequestsRow, FriendsCard } from '@/components/Social';
 import { friendsActivity, myFriends } from '@/lib/social';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -45,15 +45,21 @@ function greeting() {
   return h < 10 ? tx('Dobré ráno') : h < 18 ? tx('Dobrý den') : tx('Dobrý večer');
 }
 
-/** Datum a pozdrav verzálkami (hlavička přehledu v návrhu C) */
-function Hello({ me }: { me: Profile }) {
+/** Datum a pozdrav verzálkami (hlavička přehledu v návrhu C); pod tím cíl ze začátku, ať je pořád na očích */
+function Hello({ me, goal }: { me: Profile; goal?: string | null }) {
   const today = dayOffset(0);
   return (
-    <View style={{ marginBottom: 18 }}>
+    <View style={{ marginBottom: 14 }}>
       <Kicker>{dayName(today)} · {fmtDate(today)} · {me.name.split(' ')[0]}</Kicker>
-      <Text style={{ fontFamily: fonts.display, fontSize: 42, lineHeight: 44, color: colors.ink, textTransform: 'uppercase', marginTop: 4 }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 40, color: colors.ink, textTransform: 'uppercase', marginTop: 2 }}>
         {greeting()}
       </Text>
+      {goal ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+          <Ionicons name="flag" size={14} color={colors.accentInk} />
+          <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.ink }}>{tx('Cíl: {goal}', { goal })}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -249,11 +255,11 @@ function ClientHome({ me }: { me: Profile }) {
   const { data, error, loading, reload } = useLoad(async () => {
     // trenérská data (termíny, žádosti, jména trenérů) jen se zapnutým modulem; jinak stačí vlastní profil z přihlášení
     const trainers = on.trainers;
-    const [profile, sessions, people, summary, measurements, requests, progress, activity] = await Promise.all([
+    const [profile, sessions, people, summary, requests, progress, activity] = await Promise.all([
       trainers ? getProfile(me.id) : Promise.resolve(me),
       trainers ? getSessions(me) : Promise.resolve([] as Session[]),
       trainers ? getPeople() : Promise.resolve({ [me.id]: me } as Record<string, Profile>),
-      homeSummary(mondayIso()), getMeasurements(me.id),
+      homeSummary(mondayIso(), dayOffset(0)),
       trainers ? getRequests() : Promise.resolve([] as TrainerRequest[]),
       on.gamification ? getProgress(me.id).catch(() => null) : Promise.resolve(null), // odznaky nesmí zablokovat přehled
       // hodinky: synchronizace nejvýš jednou za 15 minut, chyba nevadí
@@ -278,7 +284,7 @@ function ClientHome({ me }: { me: Profile }) {
       loadedAt: Date.now(),
       joined, friends, friendsAct,
       quests, recap: recap ? { week: dow === 0 ? recap.this : recap.last, title: dow === 0 ? tx('Tvůj týden') : tx('Minulý týden') } : null,
-      profile: profile ?? me, sessions, people, summary, measurements, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
+      profile: profile ?? me, sessions, people, summary, pendingTrainer, badge, xp: progress?.xp ?? null, challenges,
       activity, streakWeeks: Number(progress?.metrics.streak_weeks ?? 0),
     };
   }, [me.id, on.gamification, on.trainers, on.social, me.nick, me.social_ok_at]);
@@ -314,7 +320,7 @@ function ClientHome({ me }: { me: Profile }) {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Hello me={me} />
+      <Hello me={me} goal={data?.profile.goal ?? me.goal} />
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       {error ? <ErrorBox error={error} onRetry={reload} /> : null}
       {!data ? (loading ? <Loading /> : null) : (() => {
@@ -323,24 +329,33 @@ function ClientHome({ me }: { me: Profile }) {
         const pending = pendingFor(me.id, data.sessions);
         const trainerId = on.trainers ? p.trainer_id : null;   // vypnutí trenéři: vazba se jen skryje
         const trainer = trainerId ? data.people[trainerId] : null;
-        const lastWeight = data.measurements[data.measurements.length - 1];
         return <>
-          <Stats items={[
-            { value: two(data.summary.workouts), label: tx('Tréninků') },
-            { value: two(data.summary.exercises), label: tx('Cviků s rekordem') },
-            { value: lastWeight ? fmtNum(Number(lastWeight.weight)) : '–', label: tx('Váha kg') },
-          ]} />
-
-          {/* hlavní akce hned nahoře */}
+          {/* 1. dnešek a hlavní akce – co člověk dělá denně */}
+          <TodayCard s={data.summary} me={me} onChanged={(t, k) => { flash.show(t, k ?? 'ok'); if (k !== 'bad') { check(); reload(); } }} />
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
             <QuickAction icon="barbell" label={tx('Trénink')} primary onPress={() => router.push('/workout-new')} />
             <QuickAction icon="football" label={tx('Sport')} onPress={() => router.push('/sport-new')} />
             <QuickAction icon="restaurant" label={tx('Jídlo')} onPress={() => router.push({ pathname: '/food-add', params: { meal: mealByTime() } })} />
           </View>
 
-          {data.xp && <>
-            {/* hra v jedné kartě: úroveň nahoře, postava a strom vedle sebe */}
-            <View style={{ ...box, overflow: 'hidden', marginBottom: 8 }}>
+          {/* 2. co čeká na mě – každá věc jeden řádek (klepnutím tam, ✕ = teď ne) */}
+          {data.xp && <StageUp />}
+          {data.pendingTrainer && (
+            <HomeRow icon="hourglass" accent title={tx('Žádost čeká na schválení')}
+              sub={tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}
+              onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })} />
+          )}
+          {on.social && data.joined && <FriendRequestsRow friends={data.friends} />}
+          {on.social && data.joined && <ShareSuggestionCard />}
+          {data.recap && <RecapRow week={data.recap.week} title={data.recap.title} />}
+          {on.gamification && <SeasonHomeCards />}
+          {on.social && !data.joined && <FriendsCard joined={false} friends={null} />}
+          <NotifyPrompt role="client" />
+          {data.activity.length === 0 && <ConnectWatchCard clientId={me.id} onConnected={reload} />}
+
+          {/* 3. hra: úroveň, postava, strom; úkoly; další odznak */}
+          {data.xp && (
+            <View style={{ ...box, overflow: 'hidden', marginTop: 4, marginBottom: 8 }}>
               <LevelBlock xp={data.xp} onPress={() => router.push('/badges')} inline />
               <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colors.lineSoft }}>
                 <AvatarStrip inline />
@@ -348,28 +363,26 @@ function ClientHome({ me }: { me: Profile }) {
                 <SkillStrip inline />
               </View>
             </View>
-            <StageUp />
-          </>}
-          {data.recap && <RecapCard week={data.recap.week} title={data.recap.title} />}
-          <QuestsCard quests={data.quests} now={data.loadedAt} />
-          {on.gamification && <SeasonHomeCards />}
-          {on.social && data.joined && <ShareSuggestionCard />}
-          {on.social && <FriendsCard joined={data.joined} friends={data.friends} activity={data.friendsAct} />}
-          {on.social && data.joined && <MyGymStrip />}
-          {on.shop && <ShopStrip />}
-          <NotifyPrompt role="client" />
-
-          {p.goal ? <>
-            <Kicker style={{ marginTop: 16 }}>{tx('Tvůj cíl')}</Kicker>
-            <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, color: colors.ink, marginTop: 2 }}>{p.goal}</Text>
-          </> : null}
-
-          {data.pendingTrainer && (
-            <Card panel style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })}>
-              <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Žádost čeká na schválení')}</Text>
-              <P small style={{ marginTop: 4 }}>{tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}</P>
-            </Card>
           )}
+          <QuestsCard quests={data.quests} now={data.loadedAt} />
+          {data.badge && <View style={{ marginTop: 8 }}><NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} /></View>}
+
+          {/* 4. poslední trénink – jeden řádek, detail a akce po klepnutí */}
+          {data.summary.last && <>
+            <H2>{tx('Poslední trénink')}</H2>
+            <WorkoutRow workout={data.summary.last} meId={me.id}
+              onPress={() => router.push({ pathname: '/workout/[id]', params: { id: data.summary.last!.id } })} />
+          </>}
+
+          {/* 5. rozcestník – všechno, co není ve spodní liště */}
+          <H2>{tx('Všechno v Posilce')}</H2>
+          <Shortcuts />
+
+          {/* 6. přátelé a hodinky */}
+          {on.social && data.joined && <FriendsCard joined friends={data.friends} activity={data.friendsAct} hideRequests limit={3} />}
+          {data.activity.length > 0 && <ActivitySummary list={data.activity} onPress={() => router.push('/activity')} />}
+
+          {/* 7. trenér (modul trenéři) */}
           {on.trainers && !p.trainer_id && !data.pendingTrainer && (
             <Card panel style={{ marginTop: 14 }}>
               <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>{tx('Ještě nemáš trenéra')}</Text>
@@ -380,14 +393,8 @@ function ClientHome({ me }: { me: Profile }) {
               </Buttons>
             </Card>
           )}
-
-          <View style={{ height: 12 }} />
+          {on.trainers && <View style={{ height: 12 }} />}
           {on.trainers && <PendingPanel sessions={pending} me={me} people={data.people} onChanged={onChanged} />}
-
-          {data.activity.length > 0
-            ? <ActivitySummary list={data.activity} onPress={() => router.push('/activity')} />
-            : <ConnectWatchCard clientId={me.id} onConnected={reload} />}
-
           {data.challenges.length > 0 && <>
             <H2>{tx('Výzvy')}</H2>
             {data.challenges.map(c => (
@@ -396,36 +403,19 @@ function ClientHome({ me }: { me: Profile }) {
             ))}
             <ListEnd />
           </>}
-
           {on.trainers && <Upcoming sessions={upcoming} me={me} people={data.people} onChanged={onChanged} limit={3} />}
-          {on.trainers && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
-          <Buttons>
-            {trainerId && <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />}
-          </Buttons>
-
-          {data.badge && <>
-            <H2>{tx('Odznaky')}</H2>
-            <NextBadgeCard state={data.badge} onPress={() => router.push('/badges')} />
-            <ListEnd />
-          </>}
-          {on.gamification && (
+          {on.trainers && trainerId && upcoming.length === 0 && <><H2>{tx('Příští trénink')}</H2><Empty>{tx('Zatím nemáš potvrzený termín.')}</Empty></>}
+          {trainerId && (
             <Buttons>
-              <Button title={tx('Všechny odznaky')} onPress={() => router.push('/badges')} />
-              {trainerId && <Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} />}
+              <Button kind="primary" title={tx('+ Požádat o termín')} onPress={() => router.push('/session-new')} />
+              {on.gamification && <Button title={tx('Žebříček')} onPress={() => router.push('/leaderboard')} />}
             </Buttons>
           )}
-
           {trainerId && p.plan ? <>
             <H2>{tx('Plán od trenéra')}</H2>
             <Card><P>{p.plan}</P>{trainer && <P muted small style={{ marginTop: 6 }}>{trainer.name}</P>}</Card>
             <ListEnd />
           </> : null}
-
-          {data.summary.last && <>
-            <H2>{tx('Poslední trénink')}</H2>
-            <WorkoutCard workout={data.summary.last} people={data.people} onDeleted={reload} meId={me.id} />
-            <ListEnd />
-          </>}
         </>;
       })()}
     </Screen>

@@ -1,8 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { HomeRow } from '@/components/HomeRow';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { Button, Buttons, Card, Flash, ListCard, P, Toggle } from '@/components/ui';
+import { Button, Buttons, Flash, ListCard, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { updateMyProfile, useLoad } from '@/lib/data';
 import { getLocal, setLocal } from '@/lib/local';
@@ -10,7 +9,6 @@ import { addOpenListener, askPermission, notificationsSupported, openPhoneSettin
 import { KIND_MODULE, NOTIFY_KINDS, prefOn, type NotifyKind } from '@/lib/notifications.types';
 import { errorText } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import { colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 
@@ -50,21 +48,10 @@ export function NotifyPrompt({ role }: { role: 'trainer' | 'client' }) {
   }
 
   return (
-    <Card panel style={{ marginTop: 12 }}>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Ionicons name="notifications" size={26} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, flex: 1 }}>{tx('Zapni upozornění')}</Text>
-      </View>
-      <P style={{ marginTop: 6 }}>
-        {role === 'trainer'
-          ? tx('Dozvíš se hned o nových žádostech, návrzích termínů a o tom, když klient splní výzvu.')
-          : tx('Dozvíš se hned o návrzích termínů, pochvalách a nových výzvách od trenéra. V neděli ti připomeneme, když ti chybí trénink do série.')}
-      </P>
-      <Buttons>
-        <Button kind="primary" title={tx('Zapnout')} onPress={enable} loading={busy} />
-        <Button title={tx('Teď ne')} onPress={later} />
-      </Buttons>
-    </Card>
+    <HomeRow icon={busy ? 'hourglass' : 'notifications'} accent title={tx('Zapni upozornění')} onPress={busy ? undefined : enable} onDismiss={later} testID="notify-prompt"
+      sub={role === 'trainer'
+        ? tx('Dozvíš se hned o nových žádostech, návrzích termínů a o tom, když klient splní výzvu.')
+        : tx('Připomeneme ti sérii a dozvíš se o výzvách a zprávách.')} />
   );
 }
 

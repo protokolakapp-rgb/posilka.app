@@ -35,4 +35,4 @@ jobs:
         with:
           version: latest
       - name: Nasadit media-cleanup (bez přihlášení – maže jen nepoužívané fotky)
-        run: supabase functions deploy media-cleanup --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+        run: supabase functions deploy media-cleanup --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes

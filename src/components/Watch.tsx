@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { HomeRow } from '@/components/HomeRow';
 import { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { Button, Buttons, Card, Flash, P, Row } from '@/components/ui';
@@ -103,17 +104,8 @@ export function ConnectWatchCard({ clientId, onConnected }: { clientId: string; 
   }
 
   return (
-    <Card style={{ marginTop: 12 }}>
-      <Row style={{ gap: 10, justifyContent: 'flex-start' }}>
-        <Ionicons name="watch" size={24} color={colors.ink} />
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink, flex: 1 }}>{tx('Máš chytré hodinky?')}</Text>
-      </Row>
-      <P small style={{ marginTop: 4 }}>{tx('Propoj je a trenér uvidí tvoje kroky, spánek a cvičení mimo posilovnu.')}</P>
-      <Buttons>
-        <Button kind="primary" title={tx('Propojit')} onPress={connect} loading={busy} />
-        <Button title={tx('Teď ne')} onPress={async () => { await setLocal(WATCH_PROMPT, '1'); setHidden(true); }} />
-      </Buttons>
-    </Card>
+    <HomeRow icon={busy ? 'hourglass' : 'watch'} title={tx('Máš chytré hodinky?')} sub={tx('Propoj je – kroky, spánek a cvičení mimo posilovnu uvidíš tady.')}
+      onPress={busy ? undefined : connect} onDismiss={async () => { await setLocal(WATCH_PROMPT, '1'); setHidden(true); }} testID="watch-prompt" />
   );
 }
 

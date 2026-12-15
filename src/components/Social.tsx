@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { HomeRow } from '@/components/HomeRow';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { PersonAvatar } from '@/components/Media';
-import { Button, Buttons, Card, Field, Flash, ListCard, P, Toggle } from '@/components/ui';
+import { Button, Card, Field, Flash, ListCard, P, Toggle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { achName, isKnown, levelFor } from '@/lib/achievements';
 import { dayLabel, fmtNum, localDay } from '@/lib/format';
@@ -163,35 +164,21 @@ const FRIENDS_PROMPT_KEY = 'friendsPromptOff';
  * Karta na Přehledu: kdo v komunitě není → pozvánka (jde zavřít ✕);
  * kdo je → oranžově čekající žádosti, jinak jeden řádek „Přátelé · n“.
  */
-export function FriendsCard({ joined, friends, activity }: { joined: boolean; friends: Person[] | null; activity?: Activity[] | null }) {
+export function FriendsCard({ joined, friends, activity, hideRequests, limit = 5 }: {
+  joined: boolean; friends: Person[] | null; activity?: Activity[] | null; hideRequests?: boolean; limit?: number;
+}) {
   const [hidden, setHidden] = useState(false);
   const { data: off } = useLoad(async () => (await getLocal(FRIENDS_PROMPT_KEY)) === '1', []);
   if (!joined) {
     if (hidden || off !== false) return null;
     return (
-      <Card panel style={{ marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <Ionicons name="people" size={26} color={colors.ink} />
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, flex: 1 }}>{tx('Cvič s přáteli')}</Text>
-          <IconBtn icon="close" label={tx('Teď ne')} onPress={() => { setHidden(true); setLocal(FRIENDS_PROMPT_KEY, '1'); }} />
-        </View>
-        <P style={{ marginTop: 6 }}>{tx('Přidej si kamarády, koukni na jejich rekordy a odznaky. Co uvidí oni, určuješ ty.')}</P>
-        <Buttons><Button kind="primary" title={tx('Přátelé')} onPress={() => router.push('/friends')} /></Buttons>
-      </Card>
+      <HomeRow icon="people" title={tx('Cvič s přáteli')} sub={tx('Přidej si kamarády, koukni na jejich rekordy a odznaky. Co uvidí oni, určuješ ty.')}
+        onPress={() => router.push('/friends')} onDismiss={() => { setHidden(true); setLocal(FRIENDS_PROMPT_KEY, '1'); }} testID="friends-promo" />
     );
   }
   const incoming = friends?.filter(p => p.relation === 'incoming') ?? [];
+  if (incoming.length && !hideRequests) return <FriendRequestsRow friends={friends} />;
   const count = friends?.filter(p => p.relation === 'friend').length ?? 0;
-  if (incoming.length) {
-    return (
-      <Card panel onPress={() => router.push('/friends')} style={{ marginTop: 12 }}>
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
-          {tx('Žádosti o přátelství · {n}', { n: incoming.length })}
-        </Text>
-        <P small>{incoming.slice(0, 3).map(p => `${p.name} (@${p.nick})`).join(', ')}</P>
-      </Card>
-    );
-  }
   return (
     <ListCard style={{ marginTop: 8 }}>
     <Pressable onPress={() => router.push('/friends')} accessibilityRole="button"
@@ -202,11 +189,21 @@ export function FriendsCard({ joined, friends, activity }: { joined: boolean; fr
       </Text>
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
-    {activity?.slice(0, 5).map((a, i) => <ActivityRow key={`${a.kind}${a.user_id}${a.at}${i}`} a={a} />)}
+    {activity?.slice(0, limit).map((a, i) => <ActivityRow key={`${a.kind}${a.user_id}${a.at}${i}`} a={a} />)}
     {count > 0 && activity && activity.length === 0 ? (
       <P small muted style={{ paddingVertical: 10, borderTopWidth: 1, borderColor: colors.lineSoft }}>{tx('Přátelé za poslední 2 týdny nic nesdíleli.')}</P>
     ) : null}
     </ListCard>
+  );
+}
+
+/** Čekající žádosti o přátelství – oranžový řádek nahoře na Přehledu (a v Komunitě) */
+export function FriendRequestsRow({ friends }: { friends: Person[] | null }) {
+  const incoming = friends?.filter(p => p.relation === 'incoming') ?? [];
+  if (!incoming.length) return null;
+  return (
+    <HomeRow icon="person-add" accent title={tx('Žádosti o přátelství · {n}', { n: incoming.length })}
+      sub={incoming.slice(0, 3).map(p => `${p.name} (@${p.nick})`).join(', ')} onPress={() => router.push('/friends')} testID="friend-requests" />
   );
 }
 

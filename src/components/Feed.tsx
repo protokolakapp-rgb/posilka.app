@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { sportIcon, sportLine } from '@/components/Sport';
 import { router } from 'expo-router';
+import { HomeRow } from '@/components/HomeRow';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AvatarSvg } from '@/components/Avatar';
@@ -262,14 +263,9 @@ export function ShareSuggestionCard() {
   }, []);
   if (!data || gone === data.workout_id) return null;
   return (
-    <Card panel style={{ marginTop: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, flex: 1 }}>{tx('Pochlub se přátelům')}</Text>
-        <IconBtn icon="close" label={tx('Teď ne')} onPress={() => { setGone(data.workout_id); setLocal(SHARE_DISMISSED, data.workout_id); }} />
-      </View>
-      <P small>{[data.title, data.tonnage ? tons(data.tonnage) : null, data.records.length ? `🏆 ${data.records.map(r => r.name).join(', ')}` : null].filter(Boolean).join(' · ')}</P>
-      <Button kind="primary" title={tx('Připravit příspěvek')} style={{ marginTop: 10, alignSelf: 'flex-start' }}
-        onPress={() => router.push({ pathname: '/post-new', params: { workout: data.workout_id } })} />
-    </Card>
+    <HomeRow icon="megaphone" accent title={tx('Pochlub se přátelům')} testID="share-suggestion"
+      sub={[data.title, data.tonnage ? tons(data.tonnage) : null, data.records.length ? `🏆 ${data.records.map(r => r.name).join(', ')}` : null].filter(Boolean).join(' · ')}
+      onPress={() => router.push({ pathname: '/post-new', params: { workout: data.workout_id } })}
+      onDismiss={() => { setGone(data.workout_id); setLocal(SHARE_DISMISSED, data.workout_id); }} />
   );
 }

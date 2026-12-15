@@ -54,10 +54,16 @@ export const workoutTonnage = (w: Workout) =>
   w.exercises.reduce((a, e) => a + (Number(e.sets) || 0) * (Number(e.reps) || 0) * (Number(e.weight) || 0), 0);
 
 /** Souhrn pro Přehled sportovce (jedno malé jsonb místo celé historie tréninků) */
-export type HomeSummary = { workouts: number; week: number; exercises: number; last: Workout | null };
-/** weekStart = pondělí tohoto týdne (místní čas, RRRR-MM-DD) */
-export const homeSummary = (weekStart: string) =>
-  unwrap<HomeSummary>(supabase.rpc('home_summary', { p_week_start: weekStart }));
+export type HomeSummary = {
+  workouts: number; week: number; exercises: number; last: Workout | null;
+  /** dnešek podle místního data z aplikace: kcal, bílkoviny, počet položek jídla, voda v ml */
+  today?: { kcal: number; protein: number; entries: number; water: number };
+  goals?: { kcal: number | null; protein: number | null; water_ml: number | null } | null;
+  weight?: { weight: number; date: string } | null;
+};
+/** weekStart = pondělí tohoto týdne, today = dnešek (místní čas, RRRR-MM-DD) */
+export const homeSummary = (weekStart: string, today: string) =>
+  unwrap<HomeSummary>(supabase.rpc('home_summary', { p_week_start: weekStart, p_today: today }));
 
 export async function getPeople(): Promise<Record<string, Profile>> {
   const list = await unwrap<Profile[]>(supabase.from('profiles').select('*')); // RLS vrátí jen viditelné
