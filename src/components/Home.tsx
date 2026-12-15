@@ -4,7 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bar } from '@/components/Gamification';
 import { Button, Field, Flash } from '@/components/ui';
-import { createMeasurement, type HomeSummary } from '@/lib/data';
+import { myGyms } from '@/lib/clubs';
+import { createMeasurement, useLoad, type HomeSummary } from '@/lib/data';
 import { dayLabel, dayOffset, fmtNum, parseNum } from '@/lib/format';
 import { thousandsL, tn, tnWord, tx, u } from '@/lib/i18n';
 import { useMessages } from '@/lib/messages';
@@ -119,7 +120,11 @@ type Shortcut = { key: string; icon: IconName; label: string; href: Href; badge?
 export function Shortcuts() {
   const { on } = useModules();
   const { unread } = useMessages();
+  const { data: mine } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const staff = mine?.staff ?? [];
   const list: (Shortcut | false)[] = [
+    staff.length > 0 && { key: 'mygym', icon: 'business', label: tx('Moje posilovna'),
+      href: staff.length === 1 ? { pathname: '/gym-manage/[id]', params: { id: staff[0].id } } : '/settings?part=profil' },
     on.gamification && { key: 'avatar', icon: 'person-circle', label: tx('Postava'), href: '/avatar' },
     on.gamification && { key: 'skills', icon: 'git-network', label: tx('Strom'), href: '/skills' },
     on.gamification && { key: 'badges', icon: 'ribbon', label: tx('Odznaky'), href: '/badges' },

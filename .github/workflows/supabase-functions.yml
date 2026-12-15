@@ -36,3 +36,5 @@ jobs:
           version: latest
       - name: Nasadit media-cleanup (bez přihlášení – maže jen nepoužívané fotky)
         run: supabase functions deploy media-cleanup --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
+      - name: Nasadit ares (IČO v ARES – přihlášení ověřuje funkce sama)
+        run: supabase functions deploy ares --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes

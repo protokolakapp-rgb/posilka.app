@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button, Empty, Field, Flash, Loading, P } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { fmtNum, fmtShort, localDay } from '@/lib/format';
+import { VerifiedBadge } from '@/components/Clubs';
 import { adminGymReview, adminGymsPending, gymAddress, gymsSearch, personGym, type Gym } from '@/lib/gyms';
 import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
@@ -29,10 +30,10 @@ export function Stars({ value, size = 16, onChange }: { value: number | null; si
 }
 
 /** Řádek posilovny v seznamu */
-export function GymRow({ g }: { g: Gym }) {
+export function GymRow({ g, onPress }: { g: Gym; onPress?: () => void }) {
   const addr = gymAddress(g);
   return (
-    <Pressable onPress={() => openGym(g.id)} accessibilityRole="button" accessibilityLabel={g.name}
+    <Pressable onPress={onPress ?? (() => openGym(g.id))} accessibilityRole="button" accessibilityLabel={g.name}
       style={({ pressed }) => [{ ...card, padding: 12, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
         g.home && { borderColor: colors.accent, borderWidth: 1.5 }, pressed && { opacity: 0.75 }]}>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: g.home ? colors.accent : colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
@@ -46,6 +47,7 @@ export function GymRow({ g }: { g: Gym }) {
             <Stars value={g.rating} size={12} /><P small muted>{fmtNum(Number(g.rating))} ({g.ratings})</P>
           </View>}
           {g.friends > 0 && <P small style={{ color: colors.accentInk }}>{tn(g.friends, '{n} přítel tu cvičí|{n} přátelé tu cvičí|{n} přátel tu cvičí')}</P>}
+          {g.verified && <VerifiedBadge small />}
           {g.home && <P small bold>{tx('Moje posilovna')}</P>}
           {g.status === 'pending' && <P small muted>{tx('Čeká na schválení')}</P>}
         </View>

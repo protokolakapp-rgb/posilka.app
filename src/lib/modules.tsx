@@ -15,11 +15,11 @@ import { useAuth } from './auth';
 import { getLocal, setLocal } from './local';
 import { supabase } from './supabase';
 
-export type ModuleKey = 'trainers' | 'gamification' | 'social' | 'shop' | 'mealplan' | 'sports';
+export type ModuleKey = 'trainers' | 'gamification' | 'social' | 'shop' | 'mealplan' | 'sports' | 'clubs';
 export type Modules = Record<ModuleKey, boolean>;
 
 /** Výchozí stav, než se načte databáze (a když není spojení) */
-const DEFAULT: Modules = { trainers: false, gamification: true, social: false, shop: false, mealplan: true, sports: true };
+const DEFAULT: Modules = { trainers: false, gamification: true, social: false, shop: false, mealplan: true, sports: true, clubs: false };
 /** Moduly, které si uživatel může vypnout sám */
 export const USER_MODULES: ModuleKey[] = ['gamification', 'social', 'shop', 'mealplan', 'sports'];
 
@@ -70,6 +70,7 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
     shop: app.shop && !off.includes('shop'),
     mealplan: app.mealplan && !off.includes('mealplan'),
     sports: app.sports && !off.includes('sports'),
+    clubs: app.clubs,
   }), [app, off]);
 
   const setUserModule = useCallback(async (key: ModuleKey, enabled: boolean) => {

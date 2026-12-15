@@ -2,11 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { GymClaimRow, OfficialInfo, VerifiedBadge } from '@/components/Clubs';
 import { OsmNote, Stars } from '@/components/Gyms';
 import { PersonAvatar } from '@/components/Media';
 import { PartnerCard } from '@/components/Partners';
 import { Button, Card, Chips, ErrorBox, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
+import { gymOfficial } from '@/lib/clubs';
 import { openInApp } from '@/lib/browser';
 import { useLoad } from '@/lib/data';
 import { fmtNum } from '@/lib/format';
@@ -19,13 +21,16 @@ import { colors, fonts, radius } from '@/theme';
 import { ModuleOff } from '@/components/ModuleOff';
 
 export default function GymScreen() {
-  const { id, sent } = useLocalSearchParams<{ id: string; sent?: string }>();
+  const { id, sent, claimed } = useLocalSearchParams<{ id: string; sent?: string; claimed?: string }>();
   const me = useMe();
   const { on } = useModules();
   const joined = !!(me.nick && me.social_ok_at);
   const { data: g, error, reload } = useLoad(() => gymDetail(id), [id]);
+  const club = useLoad(() => (on.clubs && on.social ? gymOfficial(id) : Promise.resolve(null)), [id, on.clubs, on.social]);
   const [busy, setBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(sent ? { text: tx('Posláno ke schválení. Mezitím ji vidíš jen ty.'), kind: 'ok' } : null);
+  const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(
+    sent ? { text: tx('Posláno ke schválení. Mezitím ji vidíš jen ty.'), kind: 'ok' }
+    : claimed ? { text: tx('Žádost odeslána. Jak rozhodneme, dáme ti vědět upozorněním.'), kind: 'ok' } : null);
   const [pickGroup, setPickGroup] = useState(false);
   const groups = useLoad(() => (pickGroup ? groupsList() : Promise.resolve(null)), [pickGroup]);
 
@@ -35,15 +40,17 @@ export default function GymScreen() {
 
   async function run(key: string, fn: () => Promise<unknown>, ok?: string) {
     setBusy(key); setMsg(null);
-    try { await fn(); if (ok) setMsg({ text: ok, kind: 'ok' }); reload(); } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(null); }
+    try { await fn(); if (ok) setMsg({ text: ok, kind: 'ok' }); reload(); club.reload(); } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(null); }
   }
   const active = g.status === 'active';
   const myGroups = (groups.data ?? []).filter(x => x.role);
   const addr = gymAddress(g);
+  const official = club.data?.official ?? null;
 
   return (
-    <Screen edges={['bottom']} onRefresh={reload}>
+    <Screen edges={['bottom']} onRefresh={() => { reload(); club.reload(); }}>
       <H1>{g.name}</H1>
+      {official && <View style={{ marginBottom: 4 }}><VerifiedBadge /></View>}
       {addr ? <P muted>{addr}</P> : null}
       {g.ratings > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
@@ -60,8 +67,12 @@ export default function GymScreen() {
               onPress={() => run('home', () => setHomeGym(g.id), tx('Uloženo. Přátelé uvidí, kde cvičíš (změníš v soukromí profilu).'))} />)}
       </View>
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      {club.data && (club.data.my_role === 'owner' || club.data.my_role === 'manager' || club.data.my_claim?.status === 'pending') && (
+        <View style={{ marginTop: 12 }}><GymClaimRow gymId={g.id} s={club.data} onChanged={club.reload} /></View>
+      )}
 
-      {(g.opening_hours || g.website) && <>
+      {official && <OfficialInfo o={official} osmHours={g.opening_hours} osmWebsite={g.website} />}
+      {!official && (g.opening_hours || g.website) && <>
         <H2>{tx('Informace')}</H2>
         {g.opening_hours ? <P><Text style={{ fontFamily: fonts.bodySemi }}>{tx('Otevírací doba')}: </Text>{g.opening_hours}</P> : null}
         {g.website ? (
@@ -125,6 +136,9 @@ export default function GymScreen() {
         </>}
       </>}
 
+      {club.data && !club.data.my_role && club.data.my_claim?.status !== 'pending' && club.data.can_claim && (
+        <View style={{ marginTop: 18 }}><GymClaimRow gymId={g.id} s={club.data} onChanged={club.reload} /></View>
+      )}
       {g.source === 'osm' && <OsmNote />}
     </Screen>
   );

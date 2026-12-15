@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { AdminModules, AdminOverview, AdminSeasonsList, AdminUsers } from '@/components/Admin';
+import { AdminGymClaims } from '@/components/Clubs';
 import { AdminGyms } from '@/components/Gyms';
 import { ModerationQueue } from '@/components/Moderation';
-import { Chips, Empty, Flash, H1, Kicker, Screen } from '@/components/ui';
+import { Chips, Empty, Flash, H1, H2, Kicker, Screen } from '@/components/ui';
 import { useAdmin } from '@/lib/admin';
 import { useFlash } from '@/lib/flash';
 import { tx } from '@/lib/i18n';
+import { useModules } from '@/lib/modules';
 
 type Section = 'overview' | 'reports' | 'users' | 'seasons' | 'gyms' | 'modules';
 
@@ -14,6 +16,7 @@ export default function Admin() {
   const { level, active } = useAdmin();
   const [section, setSection] = useState<Section>('overview');
   const flash = useFlash();
+  const { app } = useModules();
   if (!level || !active) return <Screen><Empty>{tx('Admin režim zapneš v Nastavení.')}</Empty></Screen>;
   const options: { value: Section; label: string }[] = [
     { value: 'overview', label: tx('Přehled') },
@@ -33,6 +36,7 @@ export default function Admin() {
       {section === 'reports' && <ModerationQueue />}
       {section === 'users' && <AdminUsers />}
       {section === 'seasons' && <AdminSeasonsList />}
+      {section === 'gyms' && app.clubs && <><H2>{tx('Žádosti o převzetí')}</H2><AdminGymClaims /><H2>{tx('Navržené posilovny')}</H2></>}
       {section === 'gyms' && <AdminGyms />}
       {section === 'modules' && level === 'owner' && <AdminModules />}
     </Screen>

@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { MyGymsSection } from '@/components/Clubs';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { NotifySettings } from '@/components/Notifications';
@@ -126,6 +127,8 @@ export default function Settings() {
           <Button title={tx('Připojit kódem')} onPress={join} loading={busy === 'join'} block />
         </>}
       </>}
+
+      {on.clubs && on.social && <><H2>{tx('Posilovna nebo dojo')}</H2><MyGymsSection /></>}
 
       {me.role === 'client' && <>
         <H2>{tx('Tělo a cíl')}</H2>
