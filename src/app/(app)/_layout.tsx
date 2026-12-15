@@ -60,6 +60,9 @@ export default function AppLayout() {
       <Stack.Screen name="gym-map" options={{ title: tx('MAPA POSILOVEN') }} />
       <Stack.Screen name="gym-claim" options={{ title: tx('PŘEVZÍT POSILOVNU') }} />
       <Stack.Screen name="gym-manage/[id]" options={{ title: tx('MOJE POSILOVNA') }} />
+      <Stack.Screen name="class/[id]" options={{ title: tx('LEKCE') }} />
+      <Stack.Screen name="classes" options={{ title: tx('MOJE LEKCE') }} />
+      <Stack.Screen name="class-edit" options={{ title: tx('LEKCE V ROZVRHU') }} />
       <Stack.Screen name="partner-new" options={{ title: tx('HLEDÁM PARŤÁKA'), presentation: 'modal' }} />
       <Stack.Screen name="group/[id]" options={{ title: tx('SKUPINA') }} />
       <Stack.Screen name="group-edit" options={{ title: tx('SKUPINA'), presentation: 'modal' }} />

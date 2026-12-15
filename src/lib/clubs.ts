@@ -93,3 +93,36 @@ export const gymNewsDelete = (id: string) => rpc<void>('gym_news_delete', { p_id
 export const myGymNews = () => rpc<MyGymNews>('my_gym_news');
 export const reportGymNews = (id: string, reason: string, note: string) =>
   rpc<void>('report_content', { p_kind: 'gym_news', p_id: id, p_reason: reason, p_note: note });
+
+// ---------- fáze 3: rozvrh lekcí ----------
+export type BookingStatus = 'booked' | 'waitlist';
+export type ClassSession = {
+  id: string; class_id: string; gym_id: string; starts_at: string; duration_min: number; capacity: number; title: string;
+  room: string | null; cancelled: boolean; cancel_reason: string | null; trainer: PersonMini | null;
+  booked: number; waitlist: number; my_status: BookingStatus | null; my_position: number | null;
+  opens_at: string; cancel_until: string; can_manage: boolean;
+  /** jen v my_classes / class_session_get */
+  gym?: { id: string; name: string };
+};
+export type SessionDetail = ClassSession & {
+  gym: { id: string; name: string }; description: string | null;
+  attendees: (PersonMini & { status: BookingStatus })[] | null;
+};
+export type GymClass = {
+  id: string; title: string; description: string | null; weekday: number; start_time: string; duration_min: number; capacity: number;
+  room: string | null; book_days: number; cancel_hours: number; trainer: PersonMini | null; can_manage: boolean;
+};
+export type ClassInput = {
+  title: string; description: string; trainer_id: string | null; weekday: number; start_time: string; duration_min: number;
+  capacity: number; room: string; book_days: number; cancel_hours: number;
+};
+
+export const gymSchedule = (gym: string, from: string, days = 7) => rpc<ClassSession[]>('gym_schedule', { p_gym: gym, p_from: from, p_days: days });
+export const classSessionGet = (id: string) => rpc<SessionDetail>('class_session_get', { p_id: id });
+export const myClasses = () => rpc<ClassSession[]>('my_classes');
+export const classBook = (id: string) => rpc<BookingStatus>('class_book', { p_id: id });
+export const classCancel = (id: string) => rpc<void>('class_cancel', { p_id: id });
+export const gymClassesList = (gym: string) => rpc<GymClass[]>('gym_classes_list', { p_gym: gym });
+export const gymClassSave = (gym: string, id: string | null, p: ClassInput) => rpc<string>('gym_class_save', { p_gym: gym, p_id: id, p });
+export const classSessionCancel = (id: string, reason: string) => rpc<void>('class_session_cancel', { p_id: id, p_reason: reason || null });
+export const gymClassDelete = (id: string) => rpc<void>('gym_class_delete', { p_id: id });
