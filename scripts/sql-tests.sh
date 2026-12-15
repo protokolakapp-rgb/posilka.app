@@ -51,7 +51,7 @@ xp seq posilka_seq
 # ostatní každý ve vlastní databázi
 for p in test15:14 test16:4 test17:12 test18:5 test19:8 test20:3 test21:4 test22:9 test23:13 test24:5 test25:5 test26:4 \
          test27:8 test28:13 test29:6 test30:6 test31:11 test32:3 test33:2 test34:8 test35:2 test36:8 test37:14 test38:3 \
-         test39:2 test40:6 test41:8 test42:6 test43:14 test44:4 test45:2 test46:2 test47:1 test48:12 test49:13 test50:12 test51:10; do
+         test39:2 test40:6 test41:8 test42:6 test43:14 test44:4 test45:2 test46:2 test47:1 test48:12 test49:13 test50:12 test51:10 test52:12; do
   t=${p%%:*}; fresh "posilka_$t"
   check "$t" "posilka_$t" "$T/sql/$t.sql" "${p##*:}"
   xp "$t" "posilka_$t"

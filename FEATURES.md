@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.54 – účty posiloven: členové a permanentky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.55 – účty posiloven: výzvy a žebříček** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,25 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven, fáze 5: výzvy a žebříček (v0.55, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Lidé z posilovny** = její členové a ti, kdo ji mají jako svou. Jen oni se přidávají k výzvám a do žebříčku, obojí dobrovolně.
+- [x] **Výzvy posilovny** vyhlašuje tým (majitel, správce i trenér) v Moje posilovna → **Výzvy**:
+  - **Každý sám**: stejný cíl pro každého (např. 12 tréninků za měsíc), pořadí účastníků;
+  - **Společný cíl**: všichni, kdo se přidají, sbírají dohromady (např. 500 tréninků);
+  - co se počítá: tréninky, aktivní dny, jídlo, voda, bílkoviny, tuny, zátěž, minuty; délka 7 / 14 / 30 / 60 dní, začátek dnes nebo od pondělí, popis (např. odměna na baru);
+  - lidé z posilovny dostanou push „Nová výzva: …“ (přepínač Novinky z mé posilovny);
+  - najednou nejvýš 3 výzvy, za den nejvýš 3 nové; zrušit může ten, kdo výzvu vyhlásil, nebo majitel či správce.
+- [x] **Detail výzvy**: postup (můj nebo dohromady), **Přidat se** (s upozorněním, že ostatní uvidí jméno a výsledek), pořadí účastníků, Odejít z výzvy.
+  - Kdo do posilovny nepatří, uvidí, co chybí: **Tohle je moje posilovna** nebo **Stát se členem** jedním klepnutím.
+- [x] **Odměna** jako u týmových výzev: splněná výzva dá **+50 XP** (výzva aspoň na 7 dní, aspoň 2 lidé). Vyhodnocuje se každou hodinu, push „Výzva posilovny splněna 🎉“.
+- [x] **Žebříček posilovny** (s gamifikací): přepínač „Ukázat mě v žebříčku posilovny“, týden / měsíc, XP, tréninky, pravidelnost, zátěž, zlepšení. Vidí ho jen lidé z posilovny a tým. Kdo přestane být členem nebo si posilovnu změní, ze žebříčku zmizí.
+- [x] Kde to najdeš:
+  - detail posilovny → řádek **Výzvy a žebříček** (oranžový, když je nová výzva);
+  - na **Přehledu** řádek „Nová výzva: …“, dokud se nepřidáš (✕ = teď ne);
+  - dlaždice **Výzvy** v rozcestníku pro členy a tým.
+- [x] Databáze: `gym_challenges`, `gym_challenge_members`, `gym_challenge_rewards` (XP), `gym_rankers`; čte se jen přes funkce. SQL test 52.
+- Jak vyzkoušet: Moje posilovna → Výzvy → + Nová výzva → Vyhlásit. Druhým účtem (člen nebo „moje posilovna“): Přehled → Nová výzva → Přidat se. Detail posilovny → Výzvy a žebříček → Žebříček → Ano.
+
 ### Účty posiloven, fáze 4: členové a permanentky (v0.54, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Stát se členem** (detail ověřené posilovny → „Jsi tu členem?“):
   - nejdřív je vidět, **co posilovna uvidí** (jméno, přezdívka, fotka, permanentky, návštěvy, přihlášky na lekce) a co nikdy (tréninky, váha, míry, jídlo);
@@ -253,7 +272,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
 - [x] Fáze 2: tým a novinky (v0.52)
 - [x] Fáze 3: rozvrh lekcí (v0.53)
 - [x] Fáze 4: členové se souhlasem, permanentky, vstup přes QR (v0.54)
-- [ ] Fáze 5: výzvy a žebříček posilovny
+- [x] Fáze 5: výzvy a žebříček posilovny (v0.55)
 - [ ] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér), Režim Trenér / Posilovna
 - [ ] Před zapnutím pro všechny: obchodní podmínky pro posilovny, zpracovatelská smlouva (kvůli členům), doplněné zásady ochrany údajů, údaje provozovatele
 
