@@ -6,6 +6,7 @@ import { thousandsL, tn, tx, u } from '@/lib/i18n';
 import { fmtNum } from '@/lib/format';
 import { QUEST_BONUS, QUEST_XP, questDef, type Quest, type RecapWeek } from '@/lib/quests';
 import { box, colors, fonts } from '@/theme';
+import { HomeRow } from './HomeRow';
 import { H2, P, Row } from './ui';
 import { play } from '@/lib/sound';
 
@@ -94,33 +95,44 @@ export function QuestsCard({ quests, now }: { quests: Quest[]; now: number }) {
   );
 }
 
-/** Shrnutí týdne: v neděli tento týden, v pondělí a úterý ten minulý */
-export function RecapCard({ week, title }: { week: RecapWeek; title: string }) {
+const tonsText = (kg: number) => (kg >= 1000 ? `${fmtNum(kg / 1000)} ${u('t')}` : `${Math.round(kg)} ${u('kg')}`);
+
+/** Čísla týdne (mřížka 3 × 2) a srovnání s týdnem předtím */
+function RecapBody({ week }: { week: RecapWeek }) {
   const diff = week.workouts - week.workouts_prev;
   const cells: [string, string][] = [
     [String(week.workouts), tx('Tréninků')],
-    [week.tonnage >= 1000 ? `${fmtNum(week.tonnage / 1000)} ${u('t')}` : `${Math.round(week.tonnage)} ${u('kg')}`, tx('Zvednuto')],
+    [tonsText(week.tonnage), tx('Zvednuto')],
     [String(week.records), tx('Nových rekordů')],
     [String(week.food_days), tx('Dní s jídlem')],
     [`+${thousandsL(week.xp)}`, 'XP'],
     [`${week.quests_done}/${week.quests_total}`, tx('Úkolů')],
   ];
-  return (
-    <View style={{ ...box, padding: 16, marginTop: 14 }}>
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>{title}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
-        {cells.map(([v, l]) => (
-          <View key={l} style={{ width: '33.3%', paddingVertical: 6 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.ink }}>{v}</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{l}</Text>
-          </View>
-        ))}
-      </View>
-      <P small style={{ marginTop: 4 }}>
-        {diff > 0 ? tn(diff, 'O {n} trénink víc než týden předtím. Pěkně! 💪|O {n} tréninky víc než týden předtím. Pěkně! 💪|O {n} tréninků víc než týden předtím. Pěkně! 💪')
-          : diff < 0 ? tn(-diff, 'O {n} trénink míň než týden předtím – nevadí, nový týden je nová šance.|O {n} tréninky míň než týden předtím – nevadí, nový týden je nová šance.|O {n} tréninků míň než týden předtím – nevadí, nový týden je nová šance.')
-          : week.workouts > 0 ? tx('Stejně tréninků jako týden předtím – držíš tempo.') : tx('Tento týden bez tréninku. Začni třeba krátkým – počítá se každý.')}
-      </P>
+  return <>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
+      {cells.map(([v, l]) => (
+        <View key={l} style={{ width: '33.3%', paddingVertical: 6 }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.ink }}>{v}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', color: colors.muted }}>{l}</Text>
+        </View>
+      ))}
     </View>
+    <P small style={{ marginTop: 4 }}>
+      {diff > 0 ? tn(diff, 'O {n} trénink víc než týden předtím. Pěkně! 💪|O {n} tréninky víc než týden předtím. Pěkně! 💪|O {n} tréninků víc než týden předtím. Pěkně! 💪')
+        : diff < 0 ? tn(-diff, 'O {n} trénink míň než týden předtím – nevadí, nový týden je nová šance.|O {n} tréninky míň než týden předtím – nevadí, nový týden je nová šance.|O {n} tréninků míň než týden předtím – nevadí, nový týden je nová šance.')
+        : week.workouts > 0 ? tx('Stejně tréninků jako týden předtím – držíš tempo.') : tx('Tento týden bez tréninku. Začni třeba krátkým – počítá se každý.')}
+    </P>
+  </>;
+}
+
+/** Shrnutí týdne na Přehledu (v neděli tento týden, v pondělí a úterý ten minulý): jeden řádek, klepnutím celá čísla */
+export function RecapRow({ week, title }: { week: RecapWeek; title: string }) {
+  const [open, setOpen] = useState(false);
+  const sub = [tn(week.workouts, '{n} trénink|{n} tréninky|{n} tréninků'), week.tonnage > 0 ? tonsText(week.tonnage) : null, `+${thousandsL(week.xp)} XP`]
+    .filter(Boolean).join(' · ');
+  return (
+    <HomeRow icon="stats-chart" title={title} sub={sub} expanded={open} onPress={() => setOpen(o => !o)} testID="recap">
+      <RecapBody week={week} />
+    </HomeRow>
   );
 }

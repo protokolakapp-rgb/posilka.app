@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.49.1 – provoz: kontroly PR, rychlé XP, úklid fotek** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.50 – přehlednější Přehled** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,17 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Přehlednější Přehled (v0.50, databáze + aktualizace do telefonu)
+- [x] **Karta Dnes** nahoře: tréninky tento týden (a celkem), dnešní kalorie s pruhem k cíli a „zbývá N“, voda s pruhem, poslední váha – klepnutím na Tréninky / Jídlo
+- [x] **Voda jedním klepnutím**: „+“ u vody zapíše 250 ml rovnou z Přehledu
+- [x] **Vážení z Přehledu**: „+“ u váhy otevře pole s poslední váhou, „Uložit“ zapíše dnešní váhu (a přepočítá odznaky a úkoly)
+- [x] Cíl ze začátku („Cíl: Dřep 120 kg“) je pod pozdravem, už ne dole na stránce
+- [x] **Všechno, co čeká, má stejný krátký řádek** (ikona, nadpis, jeden řádek textu, ✕ = teď ne): žádosti o přátelství, Pochlub se přátelům, shrnutí týdne (klepnutím se rozbalí čísla), sezóna (klepnutím cíle a Přidat se), Cvič s přáteli, Zapni upozornění, Máš chytré hodinky?
+- [x] **Rozcestník „Všechno v Posilce“**: dlaždice na všechno, co není ve spodní liště – Postava, Strom, Odznaky, Zprávy (s počtem nepřečtených), Přátelé, Posilovny, Plán jídel, Nákup, Cíle jídla, Tělo a cíl, Časová osa, Časovač, Pásky, Obchod; vypnutý modul svoje dlaždice nemá
+- [x] Poslední trénink je jeden řádek (detail a akce po klepnutí), z aktivity přátel jen 3 nejnovější; samostatné pruhy posilovny a obchodu a tlačítko Všechny odznaky nahradil rozcestník
+- [x] Přehled je o víc než třetinu kratší a pořád jen jedním dotazem: `home_summary` vrací i dnešní jídlo, vodu, cíle a poslední váhu (celá historie měření se už nestahuje); starší verze aplikace fungují dál
+- [x] Oprava: nasazení funkce úklidu fotek (`supabase functions deploy … --yes`)
 
 ### Provoz (v0.49.1, databáze + GitHub) – audit kódu, dávka 4
 Podle `claude/posilka-audit-2026-12-13.md` (P2-4, P2-5, P2-6, P3-8).
