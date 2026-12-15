@@ -12,11 +12,12 @@ import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
   adminGymClaimDecide, adminGymClaims, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
-  gymStaffInvite, gymStaffRemove, myGymNews, myGyms, reportGymNews,
+  gymStaffInvite, gymStaffRemove, myClasses, myGymNews, myGyms, reportGymNews,
   type AdminClaim, type AresResult, type GymNews, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
 } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
-import { fmtShort, localDay } from '@/lib/format';
+import { fmtShort, fmtTime, localDay } from '@/lib/format';
+import { scheduleDay } from '@/components/Classes';
 import { getLocal, setLocal } from '@/lib/local';
 import { gymAddress } from '@/lib/gyms';
 import { tx } from '@/lib/i18n';
@@ -132,9 +133,7 @@ export function MyGymsSection() {
       {data?.staff.map(g => (
         <HomeRow key={g.id} icon={g.role === 'trainer' ? 'barbell' : 'business'} accent={g.role !== 'trainer'} title={g.name}
           sub={[roleLabel(g.role), g.verified ? tx('Ověřeno') : null, g.city].filter(Boolean).join(' · ')}
-          onPress={() => router.push(g.role === 'trainer'
-            ? { pathname: '/gym/[id]', params: { id: g.id } }
-            : { pathname: '/gym-manage/[id]', params: { id: g.id } })} />
+          onPress={() => router.push({ pathname: '/gym-manage/[id]', params: { id: g.id } })} />
       ))}
       {data?.claims.map(c => (
         <HomeRow key={c.id} icon={c.status === 'pending' ? 'hourglass' : 'close-circle'} title={c.gym.name}
@@ -295,13 +294,21 @@ export function GymHomeRows() {
   const enabled = on.clubs && on.social;
   const { data } = useLoad(async () => {
     if (!enabled) return null;
-    const [mine, news, seen] = await Promise.all([myGyms().catch(() => null), myGymNews().catch(() => null), getLocal(NEWS_SEEN)]);
-    return { invites: mine?.invites ?? [], news: news && news.id !== seen ? news : null };
+    const [mine, news, seen, classes] = await Promise.all([myGyms().catch(() => null), myGymNews().catch(() => null), getLocal(NEWS_SEEN), myClasses().catch(() => [])]);
+    const soon = new Date(Date.now() + 24 * 3600e3).toISOString();
+    const next = classes.find(c => c.my_status === 'booked' && !c.cancelled && c.starts_at > new Date().toISOString() && c.starts_at < soon) ?? null;
+    return { invites: mine?.invites ?? [], news: news && news.id !== seen ? news : null, next };
   }, [enabled]);
   const [gone, setGone] = useState<string | null>(null);
   if (!data) return null;
   const news = data.news && data.news.id !== gone ? data.news : null;
   return <>
+    {data.next && (
+      <HomeRow icon="calendar" accent testID="home-next-class"
+        title={`${scheduleDay(localDay(data.next.starts_at))} ${fmtTime(data.next.starts_at)} · ${data.next.title}`}
+        sub={[data.next.gym?.name, data.next.room].filter(Boolean).join(' · ')}
+        onPress={() => router.push({ pathname: '/class/[id]', params: { id: data.next!.id } })} />
+    )}
     {data.invites.map(i => (
       <HomeRow key={i.gym.id} icon="mail-unread" accent title={tx('Pozvánka do týmu: {gym}', { gym: i.gym.name })} sub={roleLabel(i.role)}
         onPress={() => router.push('/settings?part=profil')} testID="home-gym-invite" />

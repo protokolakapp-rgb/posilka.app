@@ -44,7 +44,7 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 ## Fáze (každá samostatný PR)
 1. **Převzetí posilovny** ✅ (v0.51): modul `clubs`, `gym_claims` + ARES, Admin → Posilovny → Žádosti o převzetí, oficiální profil (`gym_profiles`), štítek Ověřeno. Na správu je zatím obrazovka „Moje posilovna“ (rozcestník, Nastavení → Profil). Samostatný **Režim Posilovna** se svým Přehledem přijde s rozvrhem a členy, kdy bude co spravovat denně.
 2. **Tým a novinky** ✅ (v0.52): správci a trenéři posilovny (pozvánka s přijetím), trenéři v detailu, novinky s pushem lidem z posilovny, nahlášení a skrytí.
-3. **Rozvrh lekcí:** lekce, termíny, přihlašování, náhradníci, připomínky; trenér posilovny spravuje své lekce.
+3. **Rozvrh lekcí** ✅ (v0.53): týdenní lekce, termíny na 4 týdny, přihlašování s náhradníky, připomínka 2 h předem, zrušení termínu, trenér spravuje své lekce, Moje lekce.
 4. **Členové a permanentky:** členství se souhlasem, permanentky, QR vstup, historie návštěv.
 5. **Výzvy a žebříček posilovny.**
 6. **Trenér jako role:** „Stát se trenérem“ v Nastavení, Režim Trenér místo samostatného trenérského účtu, Admin → ověření trenéra (štítek). Navazuje na modul Trenéři: ten se zapne až s touhle fází.

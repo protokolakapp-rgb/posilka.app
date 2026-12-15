@@ -1,10 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { GymSchedule } from '@/components/Classes';
 import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge } from '@/components/Clubs';
+import { HomeRow } from '@/components/HomeRow';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Empty, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen, Tabs } from '@/components/ui';
-import { gymNewsList, gymOfficial, gymProfileSave, gymTeam, type GymOfficial, type ProfileFields } from '@/lib/clubs';
+import { gymClassesList, gymNewsList, gymOfficial, gymProfileSave, gymTeam, type GymClass, type GymOfficial, type ProfileFields } from '@/lib/clubs';
+import { weekdayShort } from '@/lib/format';
 import { useLoad } from '@/lib/data';
 import { gymAddress, gymDetail } from '@/lib/gyms';
 import { tx } from '@/lib/i18n';
@@ -15,26 +18,32 @@ const KEYS = ['description', 'opening_hours', 'prices', 'phone', 'email', 'websi
 const empty = (o: GymOfficial | null): ProfileFields =>
   Object.fromEntries(KEYS.map(k => [k, o?.[k] ?? null])) as ProfileFields;
 
-type Tab = 'profil' | 'novinky' | 'tym';
-const TABS: Tab[] = ['profil', 'novinky', 'tym'];
+type Tab = 'profil' | 'rozvrh' | 'novinky' | 'tym';
+const TABS: Tab[] = ['profil', 'rozvrh', 'novinky', 'tym'];
 
-/** Moje posilovna (majitel a správce): oficiální profil, novinky, tým. `?tab=novinky|tym` otevře rovnou danou část. */
+/**
+ * Moje posilovna: oficiální profil, rozvrh, novinky, tým (majitel a správce); trenér vidí jen rozvrh se svými lekcemi.
+ * `?tab=rozvrh|novinky|tym` otevře rovnou danou část.
+ */
 export default function GymManageScreen() {
   const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const { on } = useModules();
-  const [tab, setTab] = useState<Tab>(TABS.includes(tabParam as Tab) ? tabParam as Tab : 'profil');
+  const [picked, setTab] = useState<Tab>(TABS.includes(tabParam as Tab) ? tabParam as Tab : 'profil');
   const { data, error, reload } = useLoad(async () => {
-    const [g, s, team, news] = await Promise.all([gymDetail(id), gymOfficial(id), gymTeam(id), gymNewsList(id)]);
-    return { g, s, team, news };
+    const [g, s, team, news, classes] = await Promise.all([gymDetail(id), gymOfficial(id), gymTeam(id), gymNewsList(id), gymClassesList(id).catch(() => [] as GymClass[])]);
+    return { g, s, team, news, classes };
   }, [id]);
   if (!on.social || !on.clubs) return <ModuleOff text={tx('Účty posiloven teď nejsou zapnuté.')} />;
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}><Loading /></Screen>;
-  const { g, s, team, news } = data;
-  if (s.my_role !== 'owner' && s.my_role !== 'manager') {
+  const { g, s, team, news, classes } = data;
+  if (!s.my_role) {
     return <Screen edges={['bottom']}><Empty>{tx('Tuhle posilovnu nespravuješ.')}</Empty></Screen>;
   }
-  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'novinky' ? tx('Novinky') : tx('Tým');
+  const trainerOnly = s.my_role === 'trainer';
+  const tabs: Tab[] = trainerOnly ? ['rozvrh'] : TABS;
+  const tab: Tab = trainerOnly ? 'rozvrh' : picked;
+  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'rozvrh' ? tx('Rozvrh') : t === 'novinky' ? tx('Novinky') : tx('Tým');
   return (
     <Screen edges={['bottom']} onRefresh={reload}>
       <H1>{g.name}</H1>
@@ -43,8 +52,20 @@ export default function GymManageScreen() {
         <VerifiedBadge />
         {s.official?.company ? <P small muted style={{ flexShrink: 1 }}>{s.official.company} · {tx('IČO {ico}', { ico: s.official.ico ?? '' })}</P> : null}
       </View>
-      <Tabs options={TABS.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />
+      {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
+      {tab === 'rozvrh' && <>
+        <H2>{tx('Lekce v rozvrhu')}</H2>
+        {classes.filter(c => !trainerOnly || c.can_manage).map(c => (
+          <HomeRow key={c.id} icon="repeat" title={c.title} testID="class-template"
+            sub={[`${weekdayShort(c.weekday)} ${c.start_time}`, `${c.duration_min} min`, tx('kapacita {n}', { n: c.capacity }), c.trainer?.name].filter(Boolean).join(' · ')}
+            onPress={c.can_manage ? () => router.push({ pathname: '/class-edit', params: { gym: id, id: c.id } }) : undefined} />
+        ))}
+        {!classes.length && <P small muted>{tx('Rozvrh je zatím prázdný. Lekce se opakuje každý týden; termíny na 4 týdny dopředu vzniknou samy.')}</P>}
+        <Button kind="primary" title={tx('+ Nová lekce')} onPress={() => router.push({ pathname: '/class-edit', params: { gym: id } })} style={{ alignSelf: 'flex-start', marginTop: 8 }} />
+        <H2>{tx('Příštích 7 dní')}</H2>
+        <GymSchedule gymId={id} staff />
+      </>}
       {tab === 'novinky' && <>
         <H2>{tx('Nová novinka')}</H2>
         <NewsComposer gymId={id} onDone={reload} />

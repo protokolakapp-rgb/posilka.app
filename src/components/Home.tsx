@@ -121,7 +121,7 @@ export function Shortcuts() {
   const { on } = useModules();
   const { unread } = useMessages();
   const { data: mine } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
-  const staff = (mine?.staff ?? []).filter(g => g.role !== 'trainer');
+  const staff = mine?.staff ?? [];
   const list: (Shortcut | false)[] = [
     staff.length > 0 && { key: 'mygym', icon: 'business', label: tx('Moje posilovna'),
       href: staff.length === 1 ? { pathname: '/gym-manage/[id]', params: { id: staff[0].id } } : '/settings?part=profil' },
@@ -133,6 +133,7 @@ export function Shortcuts() {
     on.social && { key: 'gyms', icon: 'location', label: tx('Posilovny'), href: '/gyms' },
     on.mealplan && { key: 'plan', icon: 'calendar', label: tx('Plán jídel'), href: '/meal-plan' },
     on.mealplan && { key: 'shopping', icon: 'cart', label: tx('Nákup'), href: '/shopping' },
+    on.clubs && on.social && { key: 'classes', icon: 'calendar-number', label: tx('Lekce'), href: '/classes' },
     { key: 'goals', icon: 'flag', label: tx('Cíle jídla'), href: '/nutrition-goals' },
     { key: 'body', icon: 'scale', label: tx('Tělo a cíl'), href: '/body' },
     { key: 'timeline', icon: 'time', label: tx('Časová osa'), href: '/timeline' },

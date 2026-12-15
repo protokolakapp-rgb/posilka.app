@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.52 – účty posiloven: tým a novinky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.53 – účty posiloven: rozvrh lekcí** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,28 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven, fáze 3: rozvrh lekcí (v0.53, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna → Rozvrh**:
+  - lekce opakované každý týden: název, popis, den, začátek, délka, kapacita, sál a kdo vede;
+  - přihlašování se otevírá 1 / 2 / 7 / 14 dní předem, odhlásit se jde do začátku nebo 2 / 6 / 12 / 24 h předem;
+  - termíny na 4 týdny dopředu vzniknou samy (při uložení a každou noc);
+  - úprava lekce mění budoucí termíny bez přihlášek, termíny s přihláškami zůstanou;
+  - lekce jde odebrat z rozvrhu a přihlášení dostanou upozornění.
+- [x] Kdo lekce spravuje: majitel a správce všechny, **trenér posilovny jen svoje**. Trenér má v „Moje posilovna“ jen Rozvrh a vede své lekce.
+- [x] **Detail posilovny → Rozvrh**: čipy dnů na týden (s počtem lekcí) a lekce vybraného dne:
+  - čas, délka, název, trenér, sál a obsazenost „5/12“;
+  - podle stavu **Přihlásit se**, **Náhradník**, **Odhlásit se** nebo „Přihlašování od …“.
+- [x] **Náhradníci**: když je plno, člověk se přihlásí jako náhradník („2. v pořadí“). Jakmile se někdo odhlásí, první náhradník se posune sám a dostane push „Uvolnilo se místo ✓“.
+- [x] **Detail lekce**: kdy, kdo vede, sál, obsazenost a do kdy se jde odhlásit.
+  - Při přihlášení aplikace upozorní, že posilovna uvidí tvoje jméno.
+  - Kdo lekci spravuje, vidí seznam přihlášených a může **zrušit termín** s důvodem; přihlášení dostanou push.
+- [x] **Moje lekce** (dlaždice Lekce v rozcestníku): nadcházející přihlášky ze všech posiloven a rozvrh mé posilovny.
+- [x] Na **Přehledu** je oranžový řádek s lekcí, na kterou jsem přihlášený/á v příštích 24 h.
+- [x] **Připomínka 2 h před lekcí** (pg_cron každých 10 minut, každá jen jednou). Přepínač Upozornění → Lekce.
+- [x] Ochrana: nejvýš 100 lekcí v rozvrhu posilovny, nejvýš 20 přihlášek dopředu na člověka. Rozvrh má jen ověřená posilovna. Termíny a přihlášky starší 90 dní se mažou.
+- [x] Databáze: `gym_classes`, `class_sessions`, `class_bookings` (čtou se jen přes funkce). SQL test 50.
+- [ ] Docházka (přišel/nepřišel) a vstup přes QR přijdou s fázemi Členové a Permanentky; jednorázové lekce mimo týdenní rozvrh.
+
 ### Účty posiloven, fáze 2: tým a novinky (v0.52, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna** má tři části: **Profil · Novinky · Tým**. Odkazem `?tab=novinky|tym` se otevře rovnou daná část.
 - [x] **Tým**: majitel zve **správce** i **trenéry**, správce zve jen trenéry.
@@ -209,7 +231,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
 - [x] **Moje posilovna** v rozcestníku na Přehledu a v Nastavení → Profil (správa, stav žádostí).
 - [x] Databáze: `gym_claims`, `gym_staff` (owner / manager / trainer), `gym_profiles` (sloupec `plan` pro budoucí placený tarif). Tabulky z aplikace číst nejdou, všechno jde přes funkce. Kontrolu IČO (`_ico_ok`) pokrývá SQL test 48 i `npm test`.
 - [x] Fáze 2: tým a novinky (v0.52)
-- [ ] Fáze 3: rozvrh lekcí s přihlašováním a náhradníky
+- [x] Fáze 3: rozvrh lekcí (v0.53)
 - [ ] Fáze 4: členové se souhlasem, permanentky, vstup přes QR
 - [ ] Fáze 5: výzvy a žebříček posilovny
 - [ ] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér), Režim Trenér / Posilovna

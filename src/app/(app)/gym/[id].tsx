@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { GymSchedule } from '@/components/Classes';
 import { GymClaimRow, GymNewsList, GymTrainers, OfficialInfo, VerifiedBadge } from '@/components/Clubs';
 import { OsmNote, Stars } from '@/components/Gyms';
 import { PersonAvatar } from '@/components/Media';
@@ -77,6 +78,7 @@ export default function GymScreen() {
       )}
 
       {official && <OfficialInfo o={official} osmHours={g.opening_hours} osmWebsite={g.website} />}
+      {official && <GymSchedule gymId={g.id} title={tx('Rozvrh')} />}
       {extra.data && extra.data.news.length > 0 && <><H2>{tx('Novinky')}</H2><GymNewsList items={extra.data.news} onChanged={extra.reload} canReport={joined} /></>}
       {extra.data && <GymTrainers gymId={g.id} team={extra.data.team} onChanged={() => { extra.reload(); club.reload(); }} />}
       {!official && (g.opening_hours || g.website) && <>
