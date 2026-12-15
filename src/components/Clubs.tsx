@@ -1,19 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { ReportForm } from '@/components/Feed';
 import { HomeRow } from '@/components/HomeRow';
-import { Button, Empty, Field, Flash, Loading, P } from '@/components/ui';
+import { PersonAvatar } from '@/components/Media';
+import { IconBtn } from '@/components/Social';
+import { Button, Chips, Empty, Field, Flash, H2, Loading, P } from '@/components/ui';
+import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
-  adminGymClaimDecide, adminGymClaims, aresLookup, gymClaimCancel, myGyms,
-  type AdminClaim, type AresResult, type GymOfficial, type GymOfficialState,
+  adminGymClaimDecide, adminGymClaims, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
+  gymStaffInvite, gymStaffRemove, myGymNews, myGyms, reportGymNews,
+  type AdminClaim, type AresResult, type GymNews, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
 } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { fmtShort, localDay } from '@/lib/format';
+import { getLocal, setLocal } from '@/lib/local';
 import { gymAddress } from '@/lib/gyms';
 import { tx } from '@/lib/i18n';
+import type { ReportReason } from '@/lib/social';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
@@ -98,16 +105,36 @@ export function AresBox({ r }: { r: AresResult }) {
   );
 }
 
-/** Nastavení → Profil: posilovny, které spravuji, a žádosti; odkaz na převzetí další */
+/** Nastavení → Profil: pozvánky do týmu, posilovny, které spravuji (nebo kde trénuji), a žádosti; odkaz na převzetí další */
 export function MyGymsSection() {
   const { on } = useModules();
-  const { data } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const { data, reload } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   if (!on.clubs || !on.social) return null;
+  async function answer(gym: string, ok: boolean) {
+    setBusy(gym); setErr(null);
+    try { await gymInviteAnswer(gym, ok); reload(); } catch (e) { setErr(errorText(e)); } finally { setBusy(null); }
+  }
   return (
     <View testID="my-gyms">
+      {data?.invites?.map(i => (
+        <HomeRow key={i.gym.id} icon="mail-unread" accent expanded testID="gym-invite"
+          title={tx('Pozvánka do týmu: {gym}', { gym: i.gym.name })}
+          sub={[roleLabel(i.role), i.by ? tx('od {who}', { who: i.by }) : null].filter(Boolean).join(' · ')}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button small kind="primary" title={tx('Přijmout')} loading={busy === i.gym.id} onPress={() => answer(i.gym.id, true)} />
+            <Button small title={tx('Odmítnout')} disabled={busy === i.gym.id} onPress={() => answer(i.gym.id, false)} />
+          </View>
+        </HomeRow>
+      ))}
+      <Flash text={err} kind="bad" />
       {data?.staff.map(g => (
-        <HomeRow key={g.id} icon="business" accent title={g.name} sub={[g.verified ? tx('Ověřeno') : null, g.city].filter(Boolean).join(' · ')}
-          onPress={() => router.push({ pathname: '/gym-manage/[id]', params: { id: g.id } })} />
+        <HomeRow key={g.id} icon={g.role === 'trainer' ? 'barbell' : 'business'} accent={g.role !== 'trainer'} title={g.name}
+          sub={[roleLabel(g.role), g.verified ? tx('Ověřeno') : null, g.city].filter(Boolean).join(' · ')}
+          onPress={() => router.push(g.role === 'trainer'
+            ? { pathname: '/gym/[id]', params: { id: g.id } }
+            : { pathname: '/gym-manage/[id]', params: { id: g.id } })} />
       ))}
       {data?.claims.map(c => (
         <HomeRow key={c.id} icon={c.status === 'pending' ? 'hourglass' : 'close-circle'} title={c.gym.name}
@@ -118,6 +145,173 @@ export function MyGymsSection() {
         onPress={() => router.push('/gym-claim')} testID="claim-start" />
     </View>
   );
+}
+
+export const roleLabel = (r: GymRole) => r === 'owner' ? tx('majitel/ka') : r === 'manager' ? tx('správce') : tx('trenér/ka');
+
+function PersonLine({ p, right, sub }: { p: PersonMini; right?: ReactNode; sub?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+      <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <PersonAvatar name={p.name} path={p.avatar} id={p.id} size={38} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <P bold numberOfLines={1}>{p.name}</P>
+          <P small muted numberOfLines={1}>{[p.nick ? `@${p.nick}` : null, sub].filter(Boolean).join(' · ')}</P>
+        </View>
+      </Pressable>
+      {right}
+    </View>
+  );
+}
+
+/** Detail posilovny: trenéři (veřejně), a když v týmu jsem, odejít z něj */
+export function GymTrainers({ gymId, team, onChanged }: { gymId: string; team: GymTeam; onChanged: () => void }) {
+  const me = useMe();
+  const [sure, setSure] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const trainers = team.staff.filter(s => s.role === 'trainer');
+  const canLeave = team.my_role === 'trainer' || team.my_role === 'manager';
+  if (!trainers.length && !canLeave) return null;
+  return (
+    <View testID="gym-trainers">
+      {trainers.length > 0 && <>
+        <H2>{tx('Trenéři')}</H2>
+        {trainers.map(t => <PersonLine key={t.id} p={t} />)}
+      </>}
+      {canLeave && <>
+        <Button small kind={sure ? 'bad' : 'default'} title={sure ? tx('Opravdu opustit tým?') : tx('Opustit tým posilovny')} style={{ alignSelf: 'flex-start', marginTop: 8 }}
+          onPress={() => { if (!sure) { setSure(true); return; } setErr(null); gymStaffRemove(gymId, me.id).then(onChanged, e => setErr(errorText(e))); }} />
+        <Flash text={err} kind="bad" />
+      </>}
+    </View>
+  );
+}
+
+/** Novinky posilovny (detail i správa): smazat smí autor a správce, ostatní nahlásit */
+export function GymNewsList({ items, onChanged, canReport }: { items: GymNews[]; onChanged: () => void; canReport: boolean }) {
+  const [menu, setMenu] = useState<string | null>(null);
+  const [del, setDel] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
+  if (!items.length) return null;
+  return (
+    <View testID="gym-news">
+      {items.map(n => (
+        <View key={n.id} style={{ ...card, padding: 12, marginBottom: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{n.title}</Text>
+              <P small muted>{[fmtShort(localDay(n.created_at)), n.author?.name].filter(Boolean).join(' · ')}</P>
+            </View>
+            {n.can_delete
+              ? <IconBtn icon={del === n.id ? 'trash' : 'trash-outline'} primary={del === n.id} label={del === n.id ? tx('Opravdu smazat') : tx('Smazat novinku')}
+                  onPress={() => {
+                    if (del !== n.id) { setDel(n.id); return; }
+                    setMsg(null); gymNewsDelete(n.id).then(onChanged, e => setMsg({ text: errorText(e), kind: 'bad' }));
+                  }} />
+              : canReport ? <IconBtn icon="flag-outline" label={tx('Nahlásit')} onPress={() => setMenu(menu === n.id ? null : n.id)} /> : null}
+          </View>
+          {n.body ? <P style={{ marginTop: 6 }}>{n.body}</P> : null}
+          {del === n.id && <P small style={{ color: colors.bad, marginTop: 4 }}>{tx('Klepni na koš ještě jednou a novinka zmizí.')}</P>}
+          {menu === n.id && (
+            <ReportForm title={tx('Nahlásit novinku')}
+              onSend={async (reason: ReportReason, note: string) => { await reportGymNews(n.id, reason, note); setMenu(null); setMsg({ text: tx('Díky, nahlášení jsme dostali a podíváme se na to.'), kind: 'ok' }); }} />
+          )}
+        </View>
+      ))}
+      <Flash text={msg?.text ?? null} kind={msg?.kind} />
+    </View>
+  );
+}
+
+/** Správa: nová novinka */
+export function NewsComposer({ gymId, onDone }: { gymId: string; onDone: () => void }) {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
+  async function send() {
+    setBusy(true); setMsg(null);
+    try {
+      await gymNewsCreate(gymId, title, body);
+      setTitle(''); setBody(''); setMsg({ text: tx('Zveřejněno ✓ Lidé z posilovny dostanou upozornění.'), kind: 'ok' }); onDone();
+    } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(false); }
+  }
+  return (
+    <View>
+      <P small muted style={{ marginBottom: 8 }}>{tx('Novinku uvidí všichni v detailu posilovny. Kdo ji má jako svou, dostane upozornění. Nejvýš 3 za den.')}</P>
+      <Field label={tx('Nadpis')} value={title} onChangeText={setTitle} maxLength={80} placeholder={tx('např. Vánoční otevírací doba')} />
+      <Field label={tx('Text (nepovinné)')} value={body} onChangeText={setBody} multiline maxLength={1000} />
+      <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      <Button kind="primary" title={tx('Zveřejnit')} loading={busy} disabled={title.trim().length < 2} onPress={send} style={{ alignSelf: 'flex-start' }} />
+    </View>
+  );
+}
+
+/** Správa: tým (majitel přidává správce i trenéry, správce trenéry; pozvaný musí přijmout) */
+export function TeamManager({ gymId, team, onChanged }: { gymId: string; team: GymTeam; onChanged: () => void }) {
+  const me = useMe();
+  const owner = team.my_role === 'owner';
+  const [nick, setNick] = useState('');
+  const [role, setRole] = useState<'trainer' | 'manager'>('trainer');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
+  async function run(key: string, fn: () => Promise<unknown>, ok?: string) {
+    setBusy(key); setMsg(null);
+    try { await fn(); if (ok) setMsg({ text: ok, kind: 'ok' }); onChanged(); } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(null); }
+  }
+  const canRemove = (r: GymRole, id: string) => id !== me.id && (owner || (team.my_role === 'manager' && r === 'trainer'));
+  return (
+    <View testID="team-manager">
+      {team.staff.map(s => (
+        <PersonLine key={s.id} p={s} sub={roleLabel(s.role)}
+          right={canRemove(s.role, s.id) ? <IconBtn icon="close" label={tx('Odebrat z týmu')} onPress={() => run(`rm${s.id}`, () => gymStaffRemove(gymId, s.id))} /> : null} />
+      ))}
+      {team.invites.length > 0 && <P small muted style={{ marginTop: 8 }}>{tx('Čeká na přijetí:')}</P>}
+      {team.invites.map(i => (
+        <PersonLine key={i.id} p={i} sub={roleLabel(i.role)}
+          right={<IconBtn icon="close" label={tx('Zrušit pozvánku')} onPress={() => run(`inv${i.id}`, () => gymInviteCancel(gymId, i.id))} />} />
+      ))}
+      <View style={{ marginTop: 10 }}>
+        <Field label={tx('Přezdívka v komunitě')} value={nick} onChangeText={setNick} autoCapitalize="none" placeholder="@" />
+        {owner && <Chips<'trainer' | 'manager'> value={role} onChange={setRole}
+          options={[{ value: 'trainer', label: tx('Trenér/ka') }, { value: 'manager', label: tx('Správce') }]} />}
+        <P small muted style={{ marginTop: 4 }}>{role === 'manager' && owner
+          ? tx('Správce upravuje profil, píše novinky a zve trenéry.')
+          : tx('Trenér se ukáže v detailu posilovny a později povede lekce v rozvrhu.')}</P>
+        <Flash text={msg?.text ?? null} kind={msg?.kind} />
+        <Button title={tx('Pozvat')} loading={busy === 'invite'} disabled={nick.trim().length < 2} style={{ alignSelf: 'flex-start', marginTop: 8 }}
+          onPress={() => run('invite', async () => { await gymStaffInvite(gymId, nick, owner ? role : 'trainer'); setNick(''); }, tx('Pozvánka odeslaná. Až ji přijme, uvidíš ho v týmu.'))} />
+      </View>
+    </View>
+  );
+}
+
+const NEWS_SEEN = 'gymNewsSeen';
+
+/** Přehled: pozvánky do týmu a nová novinka z mé posilovny (✕ = přečteno) */
+export function GymHomeRows() {
+  const { on } = useModules();
+  const enabled = on.clubs && on.social;
+  const { data } = useLoad(async () => {
+    if (!enabled) return null;
+    const [mine, news, seen] = await Promise.all([myGyms().catch(() => null), myGymNews().catch(() => null), getLocal(NEWS_SEEN)]);
+    return { invites: mine?.invites ?? [], news: news && news.id !== seen ? news : null };
+  }, [enabled]);
+  const [gone, setGone] = useState<string | null>(null);
+  if (!data) return null;
+  const news = data.news && data.news.id !== gone ? data.news : null;
+  return <>
+    {data.invites.map(i => (
+      <HomeRow key={i.gym.id} icon="mail-unread" accent title={tx('Pozvánka do týmu: {gym}', { gym: i.gym.name })} sub={roleLabel(i.role)}
+        onPress={() => router.push('/settings?part=profil')} testID="home-gym-invite" />
+    ))}
+    {news && (
+      <HomeRow icon="megaphone" title={news.gym.name} sub={news.title} testID="home-gym-news"
+        onPress={() => { setLocal(NEWS_SEEN, news.id); router.push({ pathname: '/gym/[id]', params: { id: news.gym.id } }); }}
+        onDismiss={() => { setGone(news.id); setLocal(NEWS_SEEN, news.id); }} />
+    )}
+  </>;
 }
 
 /** Admin → Posilovny: žádosti o převzetí (ARES ověří admin jedním klepnutím) */
