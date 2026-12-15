@@ -126,3 +126,45 @@ export const gymClassesList = (gym: string) => rpc<GymClass[]>('gym_classes_list
 export const gymClassSave = (gym: string, id: string | null, p: ClassInput) => rpc<string>('gym_class_save', { p_gym: gym, p_id: id, p });
 export const classSessionCancel = (id: string, reason: string) => rpc<void>('class_session_cancel', { p_id: id, p_reason: reason || null });
 export const gymClassDelete = (id: string) => rpc<void>('gym_class_delete', { p_id: id });
+
+// ---------- fáze 4: členové a permanentky ----------
+export type GymPass = {
+  id: string; kind: 'entries' | 'time'; title: string; entries_total: number | null; entries_left: number | null;
+  valid_from: string; valid_until: string | null; note: string | null; created_at: string; active: boolean; cancelled: boolean;
+};
+export type Visit = { at: string; pass: string | null };
+export type Membership = { status: 'pending' | 'active' | null; joined_at?: string | null; token?: string | null; passes?: GymPass[]; visits?: Visit[] } | null;
+export type MyMembership = { gym: { id: string; name: string; city: string | null }; status: 'pending' | 'active'; passes: GymPass[] };
+export type Member = PersonMini & { status: 'pending' | 'active'; joined_at: string | null; created_at: string; last_visit: string | null; passes: GymPass[] };
+export type MembersList = { members: Member[]; pending: Member[]; count: number; today: number; join_code: string | null; can_sell: boolean };
+export type MemberDetail = Member & { visits: Visit[]; can_sell: boolean };
+export type CheckinResult = Member & { result: 'ok' | 'no_pass' | 'again'; pass: { title: string; kind: 'entries' | 'time'; entries_left: number | null; valid_until: string | null } | null };
+export type PassInput = { kind: 'entries' | 'time'; title: string; entries?: number; valid_from?: string; valid_until?: string; note?: string };
+
+/** QR členské karty a QR posilovny na recepci */
+export const memberQr = (token: string) => `posilka://clen/${token}`;
+export const gymJoinQr = (code: string) => `posilka://posilovna/${code}`;
+export const parseGymJoin = (raw: string) => {
+  const m = /^posilka:\/\/posilovna\/([A-Z2-9]{8})$/i.exec(raw.trim());
+  return m ? m[1].toUpperCase() : null;
+};
+export const parseMemberQr = (raw: string) => {
+  const m = /^posilka:\/\/clen\/([0-9a-f]{32})$/.exec(raw.trim());
+  return m ? m[1] : null;
+};
+
+export const gymMembership = (gym: string) => rpc<Membership>('gym_membership', { p_gym: gym });
+export const myMemberships = () => rpc<MyMembership[]>('my_memberships');
+export const gymMemberRequest = (gym: string) => rpc<'pending' | 'active'>('gym_member_request', { p_gym: gym });
+export const gymMemberJoinCode = (code: string) => rpc<string>('gym_member_join_code', { p_code: code });
+export const gymMemberLeave = (gym: string) => rpc<void>('gym_member_leave', { p_gym: gym });
+export const gymMembersList = (gym: string, q?: string) => rpc<MembersList>('gym_members_list', { p_gym: gym, p_q: q || null });
+export const gymMemberGet = (gym: string, user: string) => rpc<MemberDetail>('gym_member_get', { p_gym: gym, p_user: user });
+export const gymMemberDecide = (gym: string, user: string, ok: boolean) => rpc<void>('gym_member_decide', { p_gym: gym, p_user: user, p_ok: ok });
+export const gymMemberRemove = (gym: string, user: string) => rpc<void>('gym_member_remove', { p_gym: gym, p_user: user });
+export const gymJoinCode = (gym: string, fresh = false) => rpc<string>('gym_join_code', { p_gym: gym, p_new: fresh });
+export const gymPassAdd = (gym: string, user: string, p: PassInput) => rpc<string>('gym_pass_add', { p_gym: gym, p_user: user, p });
+export const gymPassCancel = (id: string) => rpc<void>('gym_pass_cancel', { p_id: id });
+export const gymCheckin = (gym: string, a: { token?: string; user?: string }) =>
+  rpc<CheckinResult>('gym_checkin', { p_gym: gym, p_token: a.token ?? null, p_user: a.user ?? null });
+export const gymVisitsToday = (gym: string) => rpc<(PersonMini & { at: string; pass: string | null })[]>('gym_visits_today', { p_gym: gym });

@@ -33,6 +33,7 @@ export default function Privacy() {
         tx('Komunita (jen když do ní vstoupíš): přátelé, příspěvky, komentáře, reakce, zprávy, skupiny, výzvy a nahlášení.'),
         tx('Správa posilovny (jen když o ni požádáš): IČO, kontakt pro ověření a údaje posilovny, které vyplníš. Údaje posilovny jsou veřejné.'),
         tx('Lekce v posilovnách (jen když se přihlásíš): přihlášky; tým posilovny u lekce vidí tvoje jméno a přezdívku.'),
+        tx('Členství v posilovně (jen s tvým souhlasem): permanentky a návštěvy. Posilovna je vidí a odpovídá za ně; Posilka je pro ni jen uchovává. Po ukončení členství je posilovna nevidí a po roce se smažou.'),
         tx('Technické údaje: token pro upozornění v telefonu a záznamy chyb aplikace (bez obsahu tvých zápisů).'),
       ].map(item)}
 

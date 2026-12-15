@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ReportForm } from '@/components/Feed';
 import { HomeRow } from '@/components/HomeRow';
+import { passSummary } from '@/components/Members';
 import { PersonAvatar } from '@/components/Media';
 import { IconBtn } from '@/components/Social';
 import { Button, Chips, Empty, Field, Flash, H2, Loading, P } from '@/components/ui';
@@ -12,7 +13,7 @@ import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
   adminGymClaimDecide, adminGymClaims, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
-  gymStaffInvite, gymStaffRemove, myClasses, myGymNews, myGyms, reportGymNews,
+  gymStaffInvite, gymStaffRemove, myClasses, myGymNews, myGyms, myMemberships, reportGymNews,
   type AdminClaim, type AresResult, type GymNews, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
 } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
@@ -110,6 +111,7 @@ export function AresBox({ r }: { r: AresResult }) {
 export function MyGymsSection() {
   const { on } = useModules();
   const { data, reload } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const cards = useLoad(() => (on.clubs && on.social ? myMemberships().catch(() => []) : Promise.resolve([])), [on.clubs, on.social]);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   if (!on.clubs || !on.social) return null;
@@ -130,6 +132,11 @@ export function MyGymsSection() {
         </HomeRow>
       ))}
       <Flash text={err} kind="bad" />
+      {cards.data?.map(c => (
+        <HomeRow key={`m${c.gym.id}`} icon="card" title={c.gym.name} testID="my-membership"
+          sub={c.status === 'pending' ? tx('Žádost o členství čeká') : [tx('Členská karta'), passSummary(c.passes)].join(' · ')}
+          onPress={() => router.push({ pathname: '/membership/[id]', params: { id: c.gym.id } })} />
+      ))}
       {data?.staff.map(g => (
         <HomeRow key={g.id} icon={g.role === 'trainer' ? 'barbell' : 'business'} accent={g.role !== 'trainer'} title={g.name}
           sub={[roleLabel(g.role), g.verified ? tx('Ověřeno') : null, g.city].filter(Boolean).join(' · ')}
