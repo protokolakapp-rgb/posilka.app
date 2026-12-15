@@ -9,7 +9,8 @@ import { HomeRow } from '@/components/HomeRow';
 import { MembersManager } from '@/components/Members';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Empty, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen, Tabs } from '@/components/ui';
-import { gymClassesList, gymNewsList, gymOfficial, gymProfileSave, gymTeam, type GymClass, type GymOfficial, type ProfileFields } from '@/lib/clubs';
+import { useAdmin } from '@/lib/admin';
+import { adminGymTestEnd, gymClassesList, gymNewsList, gymOfficial, gymProfileSave, gymTeam, type GymClass, type GymOfficial, type ProfileFields } from '@/lib/clubs';
 import { weekdayShort } from '@/lib/format';
 import { useLoad } from '@/lib/data';
 import { gymAddress, gymDetail } from '@/lib/gyms';
@@ -52,12 +53,13 @@ export default function GymManageScreen() {
       <H1>{g.name}</H1>
       {gymAddress(g) ? <P muted>{gymAddress(g)}</P> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginBottom: 10 }}>
-        <VerifiedBadge />
+        <VerifiedBadge test={s.official?.test} />
         {s.official?.company ? <P small muted style={{ flexShrink: 1 }}>{s.official.company} · {tx('IČO {ico}', { ico: s.official.ico ?? '' })}</P> : null}
       </View>
       <GymModeRow gymId={id} />
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
+      {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}
       {tab === 'clenove' && <MembersManager gymId={id} />}
       {tab === 'rozvrh' && <>
         <H2>{tx('Lekce v rozvrhu')}</H2>
@@ -128,6 +130,33 @@ function Editor({ id, o, osmHours, osmWeb, onSaved }: {
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
       <Button kind="primary" block title={tx('Uložit')} loading={busy} onPress={save} style={{ marginTop: 8 }} />
       <P small muted style={{ marginTop: 14 }}>{tx('Rozvrh lekcí, členové a permanentky přibudou v dalších verzích.')}</P>
+    </View>
+  );
+}
+
+/** Ukončit testovací režim (hlavní admin): smaže všechna data účtu posilovny */
+function EndTest({ gymId }: { gymId: string }) {
+  const { level, mode, setMode, reloadGyms } = useAdmin();
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (level !== 'owner') return null;
+  return (
+    <View style={{ marginTop: 20 }} testID="gym-test-end">
+      <H2>{tx('Testovací režim')}</H2>
+      <P small muted>{tx('Ukončením testu se smaže tým, členové, permanentky, vstupy, lekce, výzvy i novinky této posilovny a zmizí štítek TEST.')}</P>
+      <Flash text={err} kind="bad" />
+      <Button kind={armed ? 'bad' : 'default'} title={armed ? tx('Opravdu smazat testovací data?') : tx('Ukončit testovací režim')} loading={busy}
+        style={{ alignSelf: 'flex-start', marginTop: 8 }}
+        onPress={async () => {
+          if (!armed) { setArmed(true); return; }
+          setBusy(true); setErr(null);
+          try {
+            await adminGymTestEnd(gymId); reloadGyms();
+            if (mode === 'gym') setMode('athlete');
+            router.replace({ pathname: '/gym/[id]', params: { id: gymId } });
+          } catch (e) { setErr(errorText(e)); setBusy(false); }
+        }} />
     </View>
   );
 }

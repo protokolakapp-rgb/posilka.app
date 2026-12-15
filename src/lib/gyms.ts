@@ -19,6 +19,8 @@ export type Gym = {
   rating: number | null; ratings: number; friends: number; home: boolean;
   /** ověřená posilovna (modul clubs) */
   verified?: boolean;
+  /** účet posilovny v testovacím režimu (štítek TEST) */
+  test?: boolean;
 };
 export type GymFriend = { id: string; name: string; nick: string | null; avatar: string | null };
 export type GymDetail = Gym & {

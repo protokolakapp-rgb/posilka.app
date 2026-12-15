@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.57 – Režim Posilovna** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.58 – testovací režim účtů posiloven** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: testovací režim (v0.58, databáze + aktualizace do telefonu, modul `clubs`)
+Nápad Nezmy (16. 12. 2026): vyzkoušet správu posilovny bez IČO.
+- [x] **Hlavní admin** (jen `app_admins.level = owner`, nastavuje se ručně v Supabase) vidí u neověřené posilovny řádek **Testovací režim (bez IČO)**. Je v detailu posilovny i ve formuláři převzetí.
+- [x] Klepnutím je správa hned jeho, bez IČO a bez schvalování. Otevře se Moje posilovna a funguje všechno: profil, členové, permanentky, vstupy, rozvrh, výzvy, novinky, tým, Režim Posilovna.
+- [x] Posilovna má místo „Ověřeno“ štítek **TEST** (v seznamech, v detailu, v Moje posilovna i v Režimu Posilovna). V oficiálním profilu je místo IČO věta o testovacím režimu.
+- [x] **Ukončit testovací režim** (Moje posilovna → Profil, dole, dvě klepnutí) smaže všechna data účtu posilovny: tým, členy, permanentky, vstupy, lekce, výzvy i novinky. Posilovna se vrátí do seznamu jako dřív.
+- [x] Posilovnu, kterou spravuje ověřený provozovatel, do testu vzít nejde. Běžný admin testovací režim nemá.
+- [x] Databáze: `gym_profiles.test`, `admin_gym_test`, `admin_gym_test_end`; `test` v `_gym_row`, `gym_official` (+ `can_test`) a `my_gyms`. SQL test 55.
+- Jak vyzkoušet: vyber libovolnou posilovnu (třeba tu, kam chodíš) → detail → Testovací režim (bez IČO).
 
 ### Účty posiloven: Režim Posilovna (v0.57, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Režim Posilovna** pro tým ověřené posilovny (majitel, správce, trenér):

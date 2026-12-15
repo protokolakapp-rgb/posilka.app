@@ -15,7 +15,7 @@ import { supabase } from './supabase';
 export type AdminLevel = 'owner' | 'admin';
 /** Režim aplikace: Sportovec, Trenér (role trenéra + modul Trenéři), Posilovna (tým ověřené posilovny + modul Účty posiloven), Admin */
 export type AppMode = 'athlete' | 'trainer' | 'gym' | 'admin';
-export type StaffGym = { id: string; name: string; role: 'owner' | 'manager' | 'trainer' };
+export type StaffGym = { id: string; name: string; role: 'owner' | 'manager' | 'trainer'; test?: boolean };
 type Ctx = {
   level: AdminLevel | null; mode: AppMode; setMode: (m: AppMode) => void; active: boolean;
   /** může přepnout na Režim Trenér */
@@ -67,7 +67,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     supabase.rpc('my_gyms').then(r => {
       if (r.error) return;
       const staff = ((r.data as { staff?: (StaffGym & { verified: boolean })[] })?.staff ?? []).filter(x => x.verified);
-      const next = staff.map(({ id, name, role }) => ({ id, name, role }));
+      const next = staff.map(({ id, name, role, test }) => ({ id, name, role, test }));
       setGyms(next);
       setLocal('gymModeList', JSON.stringify(next)).catch(() => {});
     }, () => {});

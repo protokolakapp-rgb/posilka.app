@@ -37,7 +37,7 @@ export function GymHome() {
     <Screen onRefresh={reload} refreshing={loading}>
       <Kicker>{tx('Režim Posilovna')} · {roleLabel(data.role)}</Kicker>
       <H1>{data.gym.name}</H1>
-      <View style={{ marginBottom: 10 }}><VerifiedBadge /></View>
+      <View style={{ marginBottom: 10 }}><VerifiedBadge test={gym.test} /></View>
       <GymPicker />
       <Stats items={[
         { value: fmtNum(data.visits_today), label: tx('Dnes přišlo') },

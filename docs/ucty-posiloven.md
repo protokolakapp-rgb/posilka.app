@@ -55,3 +55,6 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 - Doplnit zásady ochrany údajů: IČO a ARES, údaje o členství, návštěvy, komu co posilovna vidí.
 - Údaje provozovatele (`src/lib/operator.ts`) – pořád chybí.
 - DSA: posilovna je obchodník. Když bude v aplikaci něco prodávat, je potřeba sledovatelnost obchodníka (ověřený název a IČO).
+
+## Testovací režim (v0.58)
+Hlavní admin si může vzít libovolnou neověřenou posilovnu do správy bez IČO a bez schvalování (`admin_gym_test`). Posilovna má štítek **TEST** místo Ověřeno. Ukončení testu (`admin_gym_test_end`, Moje posilovna → Profil) smaže všechna data účtu posilovny. Posilovnu ověřeného provozovatele do testu vzít nejde.
