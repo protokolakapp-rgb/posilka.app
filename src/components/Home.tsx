@@ -124,6 +124,7 @@ export function Shortcuts() {
   const { data: cards } = useLoad(() => (on.clubs && on.social ? myMemberships().catch(() => []) : Promise.resolve([])), [on.clubs, on.social]);
   const active = (cards ?? []).filter(c => c.status === 'active');
   const staff = mine?.staff ?? [];
+  const competeGym = active[0]?.gym.id ?? staff.find(x => x.verified)?.id ?? null;
   const list: (Shortcut | false)[] = [
     staff.length > 0 && { key: 'mygym', icon: 'business', label: tx('Moje posilovna'),
       href: staff.length === 1 ? { pathname: '/gym-manage/[id]', params: { id: staff[0].id } } : '/settings?part=profil' },
@@ -138,6 +139,8 @@ export function Shortcuts() {
     active.length > 0 && { key: 'card', icon: 'card', label: tx('Karta'),
       href: active.length === 1 ? { pathname: '/membership/[id]', params: { id: active[0].gym.id } } : '/settings?part=profil' },
     on.clubs && on.social && { key: 'classes', icon: 'calendar-number', label: tx('Lekce'), href: '/classes' },
+    on.clubs && on.social && !!competeGym && { key: 'compete', icon: 'trophy', label: tx('Výzvy'),
+      href: { pathname: '/gym-compete/[id]', params: { id: competeGym } } },
     { key: 'goals', icon: 'flag', label: tx('Cíle jídla'), href: '/nutrition-goals' },
     { key: 'body', icon: 'scale', label: tx('Tělo a cíl'), href: '/body' },
     { key: 'timeline', icon: 'time', label: tx('Časová osa'), href: '/timeline' },

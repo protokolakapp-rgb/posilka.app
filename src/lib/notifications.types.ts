@@ -27,7 +27,7 @@ export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles
   { key: 'messages', get label() { return tx('Zprávy'); }, get hint() { return tx('nová zpráva od přítele'); }, roles: ['client'] },
   { key: 'social', get label() { return tx('Reakce a komentáře'); }, get hint() { return tx('na tvoje příspěvky; i když moderátor něco skryje'); }, roles: ['client'] },
   { key: 'classes', get label() { return tx('Lekce'); }, get hint() { return tx('připomínka 2 h předem, uvolněné místo, zrušená lekce'); }, roles: ['trainer', 'client'] },
-  { key: 'gym_news', get label() { return tx('Novinky z mé posilovny'); }, get hint() { return tx('když tvoje posilovna napíše novinku'); }, roles: ['trainer', 'client'] },
+  { key: 'gym_news', get label() { return tx('Novinky z mé posilovny'); }, get hint() { return tx('když tvoje posilovna napíše novinku nebo vyhlásí výzvu'); }, roles: ['trainer', 'client'] },
   { key: 'clubs', get label() { return tx('Správa posilovny'); }, get hint() { return tx('ověření posilovny a pozvánky do jejího týmu'); }, roles: ['trainer', 'client'] },
   { key: 'activity', get label() { return tx('Aktivita klientů'); }, get hint() { return tx('klient splnil výzvu nebo získal zlatý odznak'); }, roles: ['trainer'] },
 ];
