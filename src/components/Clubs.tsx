@@ -14,7 +14,7 @@ import { useAdmin } from '@/lib/admin';
 import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
-  adminGymClaimDecide, adminGymClaims, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
+  adminGymClaimDecide, adminGymClaims, adminGymTest, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
   gymStaffInvite, gymStaffRemove, myClasses, myGymNews, myGyms, myMemberships, reportGymNews,
   type AdminClaim, type AresResult, type GymNews, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
 } from '@/lib/clubs';
@@ -30,7 +30,16 @@ import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
 
 /** Štítek „Ověřeno“ – posilovnu převzal ověřený majitel nebo provozovatel */
-export function VerifiedBadge({ small }: { small?: boolean }) {
+export function VerifiedBadge({ small, test }: { small?: boolean; test?: boolean }) {
+  if (test) {
+    return (
+      <View accessibilityLabel={tx('Testovací režim')} testID="test-badge" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
+        paddingHorizontal: small ? 0 : 8, paddingVertical: small ? 0 : 3, borderRadius: radius.pill, backgroundColor: small ? undefined : colors.surface2 }}>
+        <Ionicons name="flask" size={small ? 13 : 15} color={colors.muted} />
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: small ? 12 : 13, color: colors.muted }}>{tx('TEST')}</Text>
+      </View>
+    );
+  }
   return (
     <View accessibilityLabel={tx('Ověřená posilovna')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
       paddingHorizontal: small ? 0 : 8, paddingVertical: small ? 0 : 3, borderRadius: radius.pill, backgroundColor: small ? undefined : colors.accentSoft }}>
@@ -68,6 +77,7 @@ export function OfficialInfo({ o, osmHours, osmWebsite }: { o: GymOfficial; osmH
       {web ? <LinkRow icon="globe-outline" text={web.replace(/^https?:\/\//, '').replace(/\/$/, '')} onPress={() => { openInApp(web); }} /> : null}
       {o.instagram ? <LinkRow icon="logo-instagram" text={`@${o.instagram}`} onPress={() => { openInApp(`https://www.instagram.com/${o.instagram}/`); }} /> : null}
       {o.facebook ? <LinkRow icon="logo-facebook" text={o.facebook.replace(/^https:\/\/(www\.|m\.)?/, '')} onPress={() => { openInApp(o.facebook!); }} /> : null}
+      {o.test ? <P small muted style={{ marginTop: 10 }}>{tx('Testovací režim: posilovnu spravuje tým Posilky bez IČO a bez ověření.')}</P> : null}
       {o.company ? <P small muted style={{ marginTop: 10 }}>{tx('Provozuje {company} · IČO {ico}', { company: o.company, ico: o.ico ?? '' })}</P> : null}
     </View>
   );
@@ -82,6 +92,7 @@ export function GymClaimRow({ gymId, s, onChanged }: { gymId: string; s: GymOffi
   }
   if (s.my_claim?.status === 'pending') {
     return <>
+      {s.can_test && <GymTestRow gymId={gymId} onChanged={onChanged} />}
       <HomeRow icon="hourglass" title={tx('Tvoje žádost čeká na schválení')} sub={tx('Dáme ti vědět upozorněním. ✕ = žádost zrušit.')} testID="gym-claim-pending"
         onDismiss={() => { setErr(null); gymClaimCancel(s.my_claim!.id).then(onChanged, e => setErr(errorText(e))); }} />
       <Flash text={err} kind="bad" />
@@ -89,11 +100,34 @@ export function GymClaimRow({ gymId, s, onChanged }: { gymId: string; s: GymOffi
   }
   if (!s.can_claim) return null;
   const rejected = s.my_claim?.status === 'rejected';
-  return (
+  return <>
+    {s.can_test && <GymTestRow gymId={gymId} onChanged={onChanged} />}
     <HomeRow icon="business" title={rejected ? tx('Žádost byla zamítnutá') : tx('Vlastníš nebo provozuješ ji?')} testID="gym-claim"
       sub={rejected ? (s.my_claim?.reason || tx('Klepnutím pošleš novou.')) : tx('Převezmi ji a spravuj oficiální profil – zdarma.')}
       onPress={() => router.push({ pathname: '/gym-claim', params: { gym: gymId } })} />
-  );
+  </>;
+}
+
+/**
+ * Testovací režim (jen hlavní admin): vzít posilovnu do správy hned, bez IČO a schvalování. Štítek TEST, ukončení
+ * v Moje posilovna → Profil smaže všechna data účtu posilovny.
+ */
+export function GymTestRow({ gymId, onChanged }: { gymId: string; onChanged?: () => void }) {
+  const { reloadGyms } = useAdmin();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return <>
+    <HomeRow icon="flask" testID="gym-test" title={busy ? tx('Zapínám testovací režim…') : tx('Testovací režim (bez IČO)')}
+      sub={tx('Jen pro hlavního admina: správu máš hned, posilovna dostane štítek TEST.')}
+      onPress={busy ? undefined : async () => {
+        setBusy(true); setErr(null);
+        try {
+          await adminGymTest(gymId); reloadGyms(); onChanged?.();
+          router.push({ pathname: '/gym-manage/[id]', params: { id: gymId } });
+        } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+      }} />
+    <Flash text={err} kind="bad" />
+  </>;
 }
 
 /** Výsledek ARES: „Našli jsme …“ / nenalezeno / zaniklý subjekt */

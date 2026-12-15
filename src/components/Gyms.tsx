@@ -47,7 +47,7 @@ export function GymRow({ g, onPress }: { g: Gym; onPress?: () => void }) {
             <Stars value={g.rating} size={12} /><P small muted>{fmtNum(Number(g.rating))} ({g.ratings})</P>
           </View>}
           {g.friends > 0 && <P small style={{ color: colors.accentInk }}>{tn(g.friends, '{n} přítel tu cvičí|{n} přátelé tu cvičí|{n} přátel tu cvičí')}</P>}
-          {g.verified && <VerifiedBadge small />}
+          {g.verified && <VerifiedBadge small test={g.test} />}
           {g.home && <P small bold>{tx('Moje posilovna')}</P>}
           {g.status === 'pending' && <P small muted>{tx('Čeká na schválení')}</P>}
         </View>

@@ -13,15 +13,19 @@ export type GymOfficial = {
   description: string | null; opening_hours: string | null; prices: string | null; phone: string | null; email: string | null;
   website: string | null; instagram: string | null; facebook: string | null; company: string | null; ico: string | null;
   verified_at: string; updated_at: string;
+  /** testovací režim (hlavní admin, bez IČO) – štítek TEST */
+  test?: boolean;
 };
 export type GymOfficialState = {
   official: GymOfficial | null;
   my_role: GymRole | null;
   my_claim: { id: string; status: ClaimStatus; reason: string | null; created_at: string } | null;
   can_claim: boolean;
+  /** hlavní admin může posilovnu vzít do testovacího režimu */
+  can_test?: boolean;
 };
 export type MyGyms = {
-  staff: { id: string; name: string; city: string | null; role: GymRole; verified: boolean }[];
+  staff: { id: string; name: string; city: string | null; role: GymRole; verified: boolean; test?: boolean }[];
   claims: { id: string; gym: { id: string; name: string; city: string | null }; status: ClaimStatus; reason: string | null; created_at: string }[];
   /** pozvánky do týmu posilovny (fáze 2; starší databáze je nevrací) */
   invites?: { gym: { id: string; name: string; city: string | null }; role: 'manager' | 'trainer'; by: string | null }[];
@@ -186,3 +190,9 @@ export type GymDashboard = {
   join_code: string | null;
 };
 export const gymDashboard = (gym: string) => rpc<GymDashboard>('gym_dashboard', { p_gym: gym });
+
+// ---------- testovací režim (hlavní admin, 20261216090000_gym_test_mode.sql) ----------
+/** vzít posilovnu do správy bez IČO a schvalování (štítek TEST) */
+export const adminGymTest = (gym: string) => rpc<void>('admin_gym_test', { p_gym: gym });
+/** ukončit test: smaže tým, členy, permanentky, vstupy, lekce, výzvy a novinky posilovny */
+export const adminGymTestEnd = (gym: string) => rpc<void>('admin_gym_test_end', { p_gym: gym });

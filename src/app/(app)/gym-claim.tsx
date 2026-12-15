@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { AresBox } from '@/components/Clubs';
+import { AresBox, GymTestRow } from '@/components/Clubs';
 import { GymRow } from '@/components/Gyms';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
+import { useAdmin } from '@/lib/admin';
 import { aresLookup, gymClaimCreate, icoValid, type AresResult } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { gymAddress, gymDetail, gymsSearch } from '@/lib/gyms';
@@ -49,6 +50,7 @@ function PickGym() {
 
 function ClaimForm({ gymId }: { gymId: string }) {
   const { data: g, error, reload } = useLoad(() => gymDetail(gymId), [gymId]);
+  const { level } = useAdmin();
   const [relation, setRelation] = useState<'owner' | 'operator' | ''>('');
   const [ico, setIco] = useState('');
   const [ares, setAres] = useState<{ ico: string; r: AresResult | null; err: string | null } | null>(null);
@@ -86,6 +88,7 @@ function ClaimForm({ gymId }: { gymId: string }) {
     <Screen edges={['bottom']}>
       <H2>{g.name}</H2>
       {gymAddress(g) ? <P muted>{gymAddress(g)}</P> : null}
+      {level === 'owner' && <View style={{ marginTop: 10 }}><GymTestRow gymId={gymId} /></View>}
       <P small style={{ marginTop: 8 }}>{tx('Po schválení dostane posilovna štítek Ověřeno a ty budeš spravovat její profil: popis, otevírací dobu, ceník a kontakty. Zdarma.')}</P>
       <View style={{ marginTop: 14 }}>
         <Chips<'owner' | 'operator'> label={tx('Tvůj vztah k posilovně')} value={relation || null} onChange={v => setRelation(v)}

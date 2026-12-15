@@ -58,7 +58,7 @@ export default function GymScreen() {
   return (
     <Screen edges={['bottom']} onRefresh={() => { reload(); club.reload(); extra.reload(); }}>
       <H1>{g.name}</H1>
-      {official && <View style={{ marginBottom: 4 }}><VerifiedBadge /></View>}
+      {official && <View style={{ marginBottom: 4 }}><VerifiedBadge test={official.test} /></View>}
       {addr ? <P muted>{addr}</P> : null}
       {g.ratings > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
