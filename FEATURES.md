@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.53 – účty posiloven: rozvrh lekcí** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.54 – účty posiloven: členové a permanentky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,26 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven, fáze 4: členové a permanentky (v0.54, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Stát se členem** (detail ověřené posilovny → „Jsi tu členem?“):
+  - nejdřív je vidět, **co posilovna uvidí** (jméno, přezdívka, fotka, permanentky, návštěvy, přihlášky na lekce) a co nikdy (tréninky, váha, míry, jídlo);
+  - **Požádat o členství** → posilovna žádost schválí (push majiteli a správcům, členovi „Jsi členem ✓“);
+  - **kód nebo QR z recepce** (Naskenovat QR nebo opsat kód) → člen hned, bez čekání.
+- [x] **Členská karta** v telefonu: QR pro vstup, platné permanentky („zbývá 7 z 10“, „platí do …“) a historie návštěv. Dlaždice **Karta** v Rychlých akcích na Přehledu. Členství jde kdykoli ukončit.
+- [x] **Moje posilovna → Členové** (majitel, správce; trenér jen prohlíží a zapisuje vstupy):
+  - počet členů a kolik jich dnes přišlo, žádosti o členství (Přijmout / Odmítnout), hledání;
+  - **QR posilovny pro nové členy**: vytvořit, sdílet, vytisknout na recepci, vyměnit za nový;
+  - **detail člena**: permanentky, návštěvy, **Zapsat vstup** ručně, ukončit členství.
+- [x] **Permanentky** zapisuje majitel nebo správce (posilovna je prodává po svém, platby v aplikaci nejsou):
+  - **vstupová** (počet vstupů 1–500) nebo **časová** (30 / 90 / 180 / 365 dní nebo vlastní datum), název a poznámka;
+  - člen dostane push „Nová permanentka“; zapsanou jde zrušit.
+- [x] **Vstup u recepce** (Členové → Načíst kartu u vstupu): fotoaparát načte QR z karty člena (nebo opsaný kód):
+  - zelená „Vstup OK ✓“ se zbývajícími vstupy nebo datem konce, oranžová „Už je dnes zapsaný“ (stejný člen do 10 minut), červená „Bez platné permanentky“;
+  - nejdřív se použije časová permanentka, jinak se odečte jeden vstup; u posledního vstupu dostane člen push „Zbývá poslední vstup“;
+  - seznam „Dnes přišli“.
+- [x] Po ukončení členství posilovna údaje nevidí; po roce je smaže noční úklid (`posilka-members-purge`). Zásady ochrany soukromí doplněné.
+- Jak vyzkoušet (modul `clubs` zapnutý jen pro tebe, posilovna ověřená): Moje posilovna → Členové → QR posilovny → Vytvořit kód. Druhým účtem: detail posilovny → Jsi tu členem? → kód → Souhlasím → karta. Prvním účtem: člen → Zapsat permanentku → Načíst kartu u vstupu a namířit na kartu ve druhém telefonu.
+
 ### Účty posiloven, fáze 3: rozvrh lekcí (v0.53, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna → Rozvrh**:
   - lekce opakované každý týden: název, popis, den, začátek, délka, kapacita, sál a kdo vede;
@@ -232,7 +252,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet a víc rolí (sportovec + trenér
 - [x] Databáze: `gym_claims`, `gym_staff` (owner / manager / trainer), `gym_profiles` (sloupec `plan` pro budoucí placený tarif). Tabulky z aplikace číst nejdou, všechno jde přes funkce. Kontrolu IČO (`_ico_ok`) pokrývá SQL test 48 i `npm test`.
 - [x] Fáze 2: tým a novinky (v0.52)
 - [x] Fáze 3: rozvrh lekcí (v0.53)
-- [ ] Fáze 4: členové se souhlasem, permanentky, vstup přes QR
+- [x] Fáze 4: členové se souhlasem, permanentky, vstup přes QR (v0.54)
 - [ ] Fáze 5: výzvy a žebříček posilovny
 - [ ] Fáze 6: trenér jako role (Stát se trenérem, štítek Ověřený trenér), Režim Trenér / Posilovna
 - [ ] Před zapnutím pro všechny: obchodní podmínky pro posilovny, zpracovatelská smlouva (kvůli členům), doplněné zásady ochrany údajů, údaje provozovatele

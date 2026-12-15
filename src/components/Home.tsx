@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Bar } from '@/components/Gamification';
 import { Button, Field, Flash } from '@/components/ui';
-import { myGyms } from '@/lib/clubs';
+import { myGyms, myMemberships } from '@/lib/clubs';
 import { createMeasurement, useLoad, type HomeSummary } from '@/lib/data';
 import { dayLabel, dayOffset, fmtNum, parseNum } from '@/lib/format';
 import { thousandsL, tn, tnWord, tx, u } from '@/lib/i18n';
@@ -121,6 +121,8 @@ export function Shortcuts() {
   const { on } = useModules();
   const { unread } = useMessages();
   const { data: mine } = useLoad(() => (on.clubs && on.social ? myGyms() : Promise.resolve(null)), [on.clubs, on.social]);
+  const { data: cards } = useLoad(() => (on.clubs && on.social ? myMemberships().catch(() => []) : Promise.resolve([])), [on.clubs, on.social]);
+  const active = (cards ?? []).filter(c => c.status === 'active');
   const staff = mine?.staff ?? [];
   const list: (Shortcut | false)[] = [
     staff.length > 0 && { key: 'mygym', icon: 'business', label: tx('Moje posilovna'),
@@ -133,6 +135,8 @@ export function Shortcuts() {
     on.social && { key: 'gyms', icon: 'location', label: tx('Posilovny'), href: '/gyms' },
     on.mealplan && { key: 'plan', icon: 'calendar', label: tx('Plán jídel'), href: '/meal-plan' },
     on.mealplan && { key: 'shopping', icon: 'cart', label: tx('Nákup'), href: '/shopping' },
+    active.length > 0 && { key: 'card', icon: 'card', label: tx('Karta'),
+      href: active.length === 1 ? { pathname: '/membership/[id]', params: { id: active[0].gym.id } } : '/settings?part=profil' },
     on.clubs && on.social && { key: 'classes', icon: 'calendar-number', label: tx('Lekce'), href: '/classes' },
     { key: 'goals', icon: 'flag', label: tx('Cíle jídla'), href: '/nutrition-goals' },
     { key: 'body', icon: 'scale', label: tx('Tělo a cíl'), href: '/body' },

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { GymSchedule } from '@/components/Classes';
 import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge } from '@/components/Clubs';
 import { HomeRow } from '@/components/HomeRow';
+import { MembersManager } from '@/components/Members';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Empty, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen, Tabs } from '@/components/ui';
 import { gymClassesList, gymNewsList, gymOfficial, gymProfileSave, gymTeam, type GymClass, type GymOfficial, type ProfileFields } from '@/lib/clubs';
@@ -18,12 +19,12 @@ const KEYS = ['description', 'opening_hours', 'prices', 'phone', 'email', 'websi
 const empty = (o: GymOfficial | null): ProfileFields =>
   Object.fromEntries(KEYS.map(k => [k, o?.[k] ?? null])) as ProfileFields;
 
-type Tab = 'profil' | 'rozvrh' | 'novinky' | 'tym';
-const TABS: Tab[] = ['profil', 'rozvrh', 'novinky', 'tym'];
+type Tab = 'profil' | 'clenove' | 'rozvrh' | 'novinky' | 'tym';
+const TABS: Tab[] = ['profil', 'clenove', 'rozvrh', 'novinky', 'tym'];
 
 /**
- * Moje posilovna: oficiální profil, rozvrh, novinky, tým (majitel a správce); trenér vidí jen rozvrh se svými lekcemi.
- * `?tab=rozvrh|novinky|tym` otevře rovnou danou část.
+ * Moje posilovna: oficiální profil, členové, rozvrh, novinky, tým (majitel a správce); trenér vidí členy (vstup) a rozvrh se svými lekcemi.
+ * `?tab=clenove|rozvrh|novinky|tym` otevře rovnou danou část.
  */
 export default function GymManageScreen() {
   const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
@@ -41,9 +42,9 @@ export default function GymManageScreen() {
     return <Screen edges={['bottom']}><Empty>{tx('Tuhle posilovnu nespravuješ.')}</Empty></Screen>;
   }
   const trainerOnly = s.my_role === 'trainer';
-  const tabs: Tab[] = trainerOnly ? ['rozvrh'] : TABS;
-  const tab: Tab = trainerOnly ? 'rozvrh' : picked;
-  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'rozvrh' ? tx('Rozvrh') : t === 'novinky' ? tx('Novinky') : tx('Tým');
+  const tabs: Tab[] = trainerOnly ? ['clenove', 'rozvrh'] : TABS;
+  const tab: Tab = trainerOnly && !tabs.includes(picked) ? 'rozvrh' : picked;
+  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'clenove' ? tx('Členové') : t === 'rozvrh' ? tx('Rozvrh') : t === 'novinky' ? tx('Novinky') : tx('Tým');
   return (
     <Screen edges={['bottom']} onRefresh={reload}>
       <H1>{g.name}</H1>
@@ -54,6 +55,7 @@ export default function GymManageScreen() {
       </View>
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
+      {tab === 'clenove' && <MembersManager gymId={id} />}
       {tab === 'rozvrh' && <>
         <H2>{tx('Lekce v rozvrhu')}</H2>
         {classes.filter(c => !trainerOnly || c.can_manage).map(c => (
