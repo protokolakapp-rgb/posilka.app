@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { GymSchedule } from '@/components/Classes';
-import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge } from '@/components/Clubs';
+import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge, NEWS_AUDIENCES } from '@/components/Clubs';
 import { GymChallengesManage } from '@/components/GymChallenges';
 import { GymModeRow } from '@/components/GymMode';
 import { HomeRow } from '@/components/HomeRow';
@@ -30,7 +30,7 @@ const TABS: Tab[] = ['profil', 'clenove', 'rozvrh', 'vyzvy', 'novinky', 'tym'];
  * `?tab=clenove|rozvrh|vyzvy|novinky|tym` otevře rovnou danou část.
  */
 export default function GymManageScreen() {
-  const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
+  const { id, tab: tabParam, audience } = useLocalSearchParams<{ id: string; tab?: string; audience?: string }>();
   const { on } = useModules();
   const [picked, setTab] = useState<Tab>(TABS.includes(tabParam as Tab) ? tabParam as Tab : 'profil');
   const { data, error, reload } = useLoad(async () => {
@@ -80,7 +80,7 @@ export default function GymManageScreen() {
       {tab === 'vyzvy' && <GymChallengesManage gymId={id} />}
       {tab === 'novinky' && <>
         <H2>{tx('Nová novinka')}</H2>
-        <NewsComposer gymId={id} onDone={reload} />
+        <NewsComposer gymId={id} onDone={reload} audience={NEWS_AUDIENCES.find(a => a === audience)} />
         {news.length > 0 && <><H2>{tx('Zveřejněné')}</H2><GymNewsList items={news} onChanged={reload} canReport={false} /></>}
       </>}
       {tab === 'tym' && <>

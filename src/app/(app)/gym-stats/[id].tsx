@@ -12,7 +12,7 @@ import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { colors, fonts } from '@/theme';
 
-const manage = (id: string, tab: string): Href => ({ pathname: '/gym-manage/[id]', params: { id, tab } });
+const manage = (id: string, tab: string, audience?: string): Href => ({ pathname: '/gym-manage/[id]', params: audience ? { id, tab, audience } : { id, tab } });
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((100 * n) / of)} %` : '–');
 /** hodiny v tabulce „Kdy je plno“ (dřív a později se ukáže jen, když tam někdo přišel) */
 const H_FROM = 6, H_TO = 22;
@@ -141,12 +141,12 @@ function Members({ s, id }: { s: GymStats; id: string }) {
           <Bar label={tx('4–7')} n={m.freq.mid} of={m.active} />
           <Bar label={tx('1–3')} n={m.freq.low} of={m.active} />
           <Bar label={tx('Nepřišli')} n={m.freq.none} of={m.active}
-            hint={m.freq.none > 0 && s.role !== 'trainer' ? tx('Připomeň se jim novinkou, dostanou upozornění.') : undefined} />
+            hint={m.freq.none > 0 && s.role !== 'trainer' ? tx('Pošli novinku jen jim, nebo zapni připomínku „Chybíš nám“ v Členové.') : undefined} />
         </View>
       </Card>
       {m.freq.none > 0 && s.role !== 'trainer' && (
         <HomeRow icon="megaphone" title={tx('Napiš novinku')} sub={tn(m.freq.none, '{n} člen 30 dní nepřišel|{n} členové 30 dní nepřišli|{n} členů 30 dní nepřišlo')}
-          onPress={() => router.push(manage(id, 'novinky'))} />
+          onPress={() => router.push(manage(id, 'novinky', 'inactive'))} />
       )}
       <Card style={{ marginTop: 8 }}>
         <P small bold style={{ marginBottom: 6 }}>{tx('Příchody a odchody po týdnech')}</P>

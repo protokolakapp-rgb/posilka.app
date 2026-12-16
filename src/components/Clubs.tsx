@@ -14,16 +14,16 @@ import { useAdmin } from '@/lib/admin';
 import { useMe } from '@/lib/auth';
 import { openInApp } from '@/lib/browser';
 import {
-  adminGymClaimDecide, adminGymClaims, adminGymTest, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsCreate, gymNewsDelete,
+  adminGymClaimDecide, adminGymClaims, adminGymTest, aresLookup, gymClaimCancel, gymInviteAnswer, gymInviteCancel, gymNewsAudience, gymNewsCreate, gymNewsDelete,
   gymStaffInvite, gymStaffRemove, myClasses, myGymNews, myGyms, myMemberships, reportGymNews,
-  type AdminClaim, type AresResult, type GymNews, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
+  type AdminClaim, type AresResult, type GymNews, type NewsAudience, type GymOfficial, type GymOfficialState, type GymRole, type GymTeam, type PersonMini,
 } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { fmtShort, fmtTime, localDay } from '@/lib/format';
 import { scheduleDay } from '@/components/Classes';
 import { getLocal, setLocal } from '@/lib/local';
 import { gymAddress } from '@/lib/gyms';
-import { tx } from '@/lib/i18n';
+import { tn, tx } from '@/lib/i18n';
 import type { ReportReason } from '@/lib/social';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
@@ -245,7 +245,10 @@ export function GymNewsList({ items, onChanged, canReport }: { items: GymNews[];
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{n.title}</Text>
-              <P small muted>{[fmtShort(localDay(n.created_at)), n.author?.name].filter(Boolean).join(' · ')}</P>
+              <P small muted>{[fmtShort(localDay(n.created_at)), n.author?.name,
+                n.audience && n.audience !== 'all' ? audienceLabel(n.audience) : null,
+                n.recipients != null ? tn(n.recipients, 'upozornění dostal {n} člověk|upozornění dostali {n} lidé|upozornění dostalo {n} lidí') : null,
+              ].filter(Boolean).join(' · ')}</P>
             </View>
             {n.can_delete
               ? <IconBtn icon={del === n.id ? 'trash' : 'trash-outline'} primary={del === n.id} label={del === n.id ? tx('Opravdu smazat') : tx('Smazat novinku')}
@@ -268,26 +271,43 @@ export function GymNewsList({ items, onChanged, canReport }: { items: GymNews[];
   );
 }
 
-/** Správa: nová novinka */
-export function NewsComposer({ gymId, onDone }: { gymId: string; onDone: () => void }) {
+export const NEWS_AUDIENCES: NewsAudience[] = ['all', 'members', 'no_pass', 'inactive'];
+export const audienceLabel = (a: NewsAudience) => ({
+  all: tx('Všichni'), members: tx('Jen členové'), no_pass: tx('Bez permanentky'), inactive: tx('Nechodí 30 dní'),
+} as Record<NewsAudience, string>)[a];
+
+/** Správa: nová novinka; komu (všichni / členové / bez permanentky / nechodí) s počtem příjemců */
+export function NewsComposer({ gymId, onDone, audience: initial = 'all' }: { gymId: string; onDone: () => void; audience?: NewsAudience }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [audience, setAudience] = useState<NewsAudience>(initial);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'bad' } | null>(null);
+  const { data: counts, reload } = useLoad(() => gymNewsAudience(gymId), [gymId]);
+  const n = counts?.[audience];
   async function send() {
     setBusy(true); setMsg(null);
     try {
-      await gymNewsCreate(gymId, title, body);
-      setTitle(''); setBody(''); setMsg({ text: tx('Zveřejněno ✓ Lidé z posilovny dostanou upozornění.'), kind: 'ok' }); onDone();
+      await gymNewsCreate(gymId, title, body, audience);
+      setTitle(''); setBody(''); reload();
+      setMsg({ text: tx('Odesláno ✓ Počet příjemců: {n}.', { n: n ?? 0 }), kind: 'ok' }); onDone();
     } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(false); }
   }
   return (
-    <View>
-      <P small muted style={{ marginBottom: 8 }}>{tx('Novinku uvidí všichni v detailu posilovny. Kdo ji má jako svou, dostane upozornění. Nejvýš 3 za den.')}</P>
+    <View testID="news-composer">
+      <P small bold style={{ marginBottom: 4 }}>{tx('Komu')}</P>
+      <Chips<NewsAudience> value={audience} onChange={setAudience}
+        options={NEWS_AUDIENCES.map(a => ({ value: a, label: counts ? `${audienceLabel(a)} · ${counts[a]}` : audienceLabel(a) }))} />
+      <P small muted style={{ marginTop: 6, marginBottom: 8 }}>
+        {audience === 'all'
+          ? tx('Novinku uvidí všichni v detailu posilovny. Upozornění dostanou členové a lidé, kteří ji mají jako svou. Nejvýš 3 za den.')
+          : tx('Novinku uvidí jen vybraní lidé a tým posilovny, v detailu posilovny ji ostatní neuvidí. Nejvýš 3 za den.')}
+      </P>
+      {n === 0 && <P small style={{ color: colors.bad, marginBottom: 6 }}>{tx('Teď to nedostane nikdo.')}</P>}
       <Field label={tx('Nadpis')} value={title} onChangeText={setTitle} maxLength={80} placeholder={tx('např. Vánoční otevírací doba')} />
       <Field label={tx('Text (nepovinné)')} value={body} onChangeText={setBody} multiline maxLength={1000} />
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
-      <Button kind="primary" title={tx('Zveřejnit')} loading={busy} disabled={title.trim().length < 2} onPress={send} style={{ alignSelf: 'flex-start' }} />
+      <Button kind="primary" title={audience === 'all' ? tx('Zveřejnit') : tx('Poslat')} loading={busy} disabled={title.trim().length < 2 || n === 0} onPress={send} style={{ alignSelf: 'flex-start' }} />
     </View>
   );
 }

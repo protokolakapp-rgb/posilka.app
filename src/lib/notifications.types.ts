@@ -4,14 +4,14 @@ export type PermState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 export type StreakInput = { enabled: boolean; workoutsThisWeek: number; streakWeeks: number };
 
 /** Druhy upozornění (klíče v profiles.notify_prefs; chybějící = zapnuto) */
-export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'recap' | 'friends' | 'social' | 'messages' | 'activity' | 'clubs' | 'gym_news' | 'classes';
+export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'recap' | 'friends' | 'social' | 'messages' | 'activity' | 'clubs' | 'gym_news' | 'gym_reminders' | 'classes';
 
 /** Druh upozornění → modul, ke kterému patří (vypnutý modul = upozornění se nenabízí ani nechodí) */
 export const KIND_MODULE: Partial<Record<NotifyKind, 'trainers' | 'gamification' | 'social' | 'clubs'>> = {
   sessions: 'trainers', reminders: 'trainers', requests: 'trainers', activity: 'trainers',
   badges: 'gamification', challenges: 'gamification', streak: 'gamification', recap: 'gamification',
   friends: 'social', social: 'social', messages: 'social',
-  clubs: 'clubs', gym_news: 'clubs', classes: 'clubs',
+  clubs: 'clubs', gym_news: 'clubs', gym_reminders: 'clubs', classes: 'clubs',
 };
 
 export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles: ('trainer' | 'client')[] }[] = [
@@ -28,6 +28,7 @@ export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles
   { key: 'social', get label() { return tx('Reakce a komentáře'); }, get hint() { return tx('na tvoje příspěvky; i když moderátor něco skryje'); }, roles: ['client'] },
   { key: 'classes', get label() { return tx('Lekce'); }, get hint() { return tx('připomínka 2 h předem, uvolněné místo, zrušená lekce'); }, roles: ['trainer', 'client'] },
   { key: 'gym_news', get label() { return tx('Novinky z mé posilovny'); }, get hint() { return tx('když tvoje posilovna napíše novinku nebo vyhlásí výzvu'); }, roles: ['trainer', 'client'] },
+  { key: 'gym_reminders', get label() { return tx('Připomínky z posilovny'); }, get hint() { return tx('permanentka brzy končí, dlouho jsi nebyl/a (když je posilovna zapne)'); }, roles: ['trainer', 'client'] },
   { key: 'clubs', get label() { return tx('Správa posilovny'); }, get hint() { return tx('ověření posilovny a pozvánky do jejího týmu'); }, roles: ['trainer', 'client'] },
   { key: 'activity', get label() { return tx('Aktivita klientů'); }, get hint() { return tx('klient splnil výzvu nebo získal zlatý odznak'); }, roles: ['trainer'] },
 ];

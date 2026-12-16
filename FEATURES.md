@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.60 – statistiky posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.61 – připomínky členům a cílené novinky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,22 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: připomínky členům a cílené novinky (v0.61, databáze + aktualizace do telefonu, modul `clubs`)
+Nápad Nezmy (16. 12. 2026): víc funkcí pro majitele posiloven, které udrží členy.
+- [x] **Automatické připomínky** (Moje posilovna → Členové, nebo Režim Posilovna → Členové; jen majitel a správce):
+  - **Permanentka končí**: 3 dny před koncem permanentky (časové i vstupové s datem), jen když člen nemá další, která platí déle. Výchozí zapnuto.
+  - **Chybíš nám**: po 3 týdnech bez návštěvy, s nejbližší lekcí v příštích 4 dnech, kde je volné místo. Výchozí vypnuto.
+  - Posílá databáze jednou denně v 10:00, každou připomínku jen jednou; v kartě je vidět, kolik jich za 30 dní odešlo.
+  - Člen je vypne v Upozornění → **Připomínky z posilovny**.
+- [x] **Novinka jen pro část lidí** (Moje posilovna → Novinky → **Komu**): Všichni · Jen členové · Bez permanentky · Nechodí 30 dní, u každé volby počet příjemců.
+  - „Všichni“ teď dostanou i aktivní členové (dřív jen lidé s posilovnou jako svou).
+  - Cílenou novinku vidí jen příjemci (v detailu posilovny a na Přehledu) a tým; ostatní ji v detailu nevidí.
+  - U zveřejněných novinek tým vidí, komu šly a kolik lidí dostalo upozornění; posilovna nevidí, kdo konkrétně.
+  - Ze Statistik vede řádek „N členů 30 dní nepřišlo → Napiš novinku“ rovnou na novinku pro nechodící.
+- [x] Databáze: `gym_profiles.reminders`, `gym_reminder_log`, `gym_news.audience` + `recipients`, `gym_news_to`; `gym_reminders`, `gym_reminders_save`, `gym_reminders_run` (pg_cron `posilka-gym-reminders`), `gym_news_audience`, `gym_news_create(…, p_audience)`. SQL test 58.
+- [x] Zásady ochrany údajů: odstavec o připomínkách a novinkách z posilovny.
+- Jak vyzkoušet: Moje posilovna → Členové → Automatické připomínky; Novinky → Komu → Bez permanentky → Poslat.
 
 ### Účty posiloven: statistiky posilovny (v0.60, databáze + aktualizace do telefonu, modul `clubs`)
 Nápad Nezmy (16. 12. 2026): statistiky pro majitele posiloven. Zatím zdarma pro všechny ověřené posilovny, později součást tarifu Pro.
@@ -917,6 +933,11 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Statistiky: technické údaje (verze aplikace a APK, chyby podle verze) – z dat, která už máme
 - [x] Statistiky posilovny pro majitele (v0.60, zatím zdarma)
 - [ ] Statistiky posilovny: export do CSV, porovnání měsíců, tržby (až budou platby)
+- [x] Posilovny: automatické připomínky členům a novinky jen pro část lidí (v0.61)
+- [ ] Posilovny: živá obsazenost pro členy („teď je tu asi 12 lidí“)
+- [ ] Posilovny: docházka na lekcích a pravidlo proti absencím
+- [ ] Posilovny: osobní tréninky s trenéry posilovny (volné časy), jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
+- [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány
