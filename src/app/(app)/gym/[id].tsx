@@ -6,6 +6,7 @@ import { GymSchedule } from '@/components/Classes';
 import { GymEvents } from '@/components/Events';
 import { GymCompeteRow } from '@/components/GymChallenges';
 import { GymLiveCard } from '@/components/GymLive';
+import { IssueGymRow } from '@/components/Issues';
 import { MembershipRow } from '@/components/Members';
 import { GymClaimRow, GymNewsList, GymTrainers, OfficialInfo, VerifiedBadge } from '@/components/Clubs';
 import { OsmNote, Stars } from '@/components/Gyms';
@@ -84,7 +85,7 @@ export default function GymScreen() {
       )}
 
       {official && <OfficialInfo o={official} osmHours={g.opening_hours} osmWebsite={g.website} />}
-      {official && <View style={{ marginTop: 12 }}><MembershipRow gymId={g.id} /><PtGymRow gymId={g.id} staff={!!club.data?.my_role} /><GymCompeteRow gymId={g.id} /></View>}
+      {official && <View style={{ marginTop: 12 }}><MembershipRow gymId={g.id} /><PtGymRow gymId={g.id} staff={!!club.data?.my_role} /><GymCompeteRow gymId={g.id} /><IssueGymRow gymId={g.id} /></View>}
       {official && on.clubs && <GymEvents gymId={g.id} />}
       {official && <GymSchedule gymId={g.id} title={tx('Rozvrh')} />}
       {extra.data && extra.data.news.length > 0 && <><H2>{tx('Novinky')}</H2><GymNewsList items={extra.data.news} onChanged={extra.reload} canReport={joined} /></>}

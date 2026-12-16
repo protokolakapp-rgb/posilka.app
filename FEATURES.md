@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.66 – jednorázové akce posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.67 – nahlášení závady v posilovně** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: nahlášení závady (v0.67, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Detail posilovny → Nahlásit závadu** (členové, lidé s posilovnou jako svou a tým; řádek ukazuje počet otevřených hlášení): nahoře **Už nahlášené** (bez jmen) s tlačítkem **Taky mi to vadí**, pod tím formulář – druh (Stroj a vybavení, Šatna a sprchy, Úklid, Teplota a vzduch, Jiné), co nefunguje, podrobnosti. Nejvýš 5 hlášení za den, bez odkazů.
+- [x] Majitel a správce dostanou upozornění „Nahlášená závada“.
+- [x] **Moje posilovna → Závady** (celý tým, i trenér): otevřená hlášení se jménem nahlašovatele a počtem „+N lidí“, poznámka pro nahlašovatele, **Řešíme / Opraveno ✓ / Zamítnout**; vyřízená za 30 dní. V Režimu Posilovna řádek „N nahlášených závad“.
+- [x] Nahlašovatel i ti, kdo klepli „Taky mi to vadí“, dostanou upozornění „Posilovna závadu řeší“ / „Opraveno ✓“ / „Hlášení uzavřené“ s poznámkou; nový přepínač v Upozornění **Nahlášené závady**. Svoje vyřízená hlášení člověk vidí 60 dní.
+- [x] Vyřízená hlášení se po 180 dnech mažou (pg_cron `posilka-gym-issues-purge`). Zásady ochrany údajů: odstavec o hlášeních.
+- [x] Databáze: `gym_issues`, `gym_issue_followers`; `gym_issues_public`, `gym_issue_create`, `gym_issue_follow`, `gym_issues_staff`, `gym_issue_update`. SQL test 64.
+- [ ] Fotka k hlášení, závada u konkrétního stroje (QR na stroji).
+- Jak vyzkoušet: detail své posilovny → Nahlásit závadu → Nahlásit. Moje posilovna → Závady → Opraveno ✓.
 
 ### Účty posiloven: jednorázové akce (v0.66, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna → Rozvrh → Jednorázové akce → + Nová akce** (majitel, správce, trenér jen svoje): název, popis, den (14 dní čipy nebo jiné datum do 90 dní), začátek, délka (1–4 h), kapacita (až 500), místo, **cena** (text), kdo vede, do kdy se jde odhlásit.
@@ -991,7 +1001,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: docházka ve statistikách (v0.64)
 - [x] Posilovny: osobní tréninky s trenéry posilovny (v0.65)
 - [x] Posilovny: jednorázové akce (v0.66)
-- [ ] Posilovny: plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
+- [x] Posilovny: nahlášení závady (v0.67)
+- [ ] Posilovny: plány od posilovny, věrnostní odměny, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

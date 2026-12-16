@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { HomeRow } from '@/components/HomeRow';
 import { PersonAvatar } from '@/components/Media';
+import { IssuesWaitingRow } from '@/components/Issues';
 import { PtWaitingRow } from '@/components/PersonalTraining';
 import { roleLabel, VerifiedBadge } from '@/components/Clubs';
 import { Button, Chips, ErrorBox, H1, H2, Kicker, Loading, P, Screen, Stats } from '@/components/ui';
@@ -92,6 +93,7 @@ function Waiting({ d }: { d: GymDashboard }) {
         onPress={() => router.push(manage(id, 'novinky'))} />
     )}
     <PtWaitingRow gymId={id} />
+    <IssuesWaitingRow gymId={id} />
   </>;
 }
 

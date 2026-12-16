@@ -155,6 +155,24 @@ export type EventInput = {
   title: string; description: string; trainer_id: string | null; day: string; time: string; duration_min: number;
   capacity: number; room: string; price: string; cancel_hours: number;
 };
+// ---------- nahlášení závady ----------
+export type IssueCategory = 'equipment' | 'locker' | 'cleaning' | 'climate' | 'other';
+export type IssueStatus = 'open' | 'progress' | 'resolved' | 'rejected';
+export type GymIssue = {
+  id: string; category: IssueCategory; what: string; note: string | null; status: IssueStatus; staff_note: string | null;
+  created_at: string; updated_at: string; mine: boolean; followers: number; following: boolean;
+  /** jen pro tým posilovny */
+  user: PersonMini | null; handled_by: PersonMini | null;
+};
+export type GymIssuesPublic = { can_report: boolean; staff: boolean; open: GymIssue[]; mine: GymIssue[] };
+export const gymIssuesPublic = (gym: string) => rpc<GymIssuesPublic>('gym_issues_public', { p_gym: gym });
+export const gymIssueCreate = (gym: string, category: IssueCategory, what: string, note: string) =>
+  rpc<string>('gym_issue_create', { p_gym: gym, p_category: category, p_what: what.trim(), p_note: note.trim() || null });
+export const gymIssueFollow = (id: string) => rpc<boolean>('gym_issue_follow', { p_id: id });
+export const gymIssuesStaff = (gym: string) => rpc<GymIssue[]>('gym_issues_staff', { p_gym: gym });
+export const gymIssueUpdate = (id: string, status: IssueStatus, note?: string) =>
+  rpc<void>('gym_issue_update', { p_id: id, p_status: status, p_note: note?.trim() || null });
+
 export const gymEvents = (gym: string) => rpc<GymEvent[]>('gym_events', { p_gym: gym });
 export const myGymEvents = () => rpc<(ClassSession & { gym: { id: string; name: string } })[]>('my_gym_events');
 export const gymEventSave = (gym: string, id: string | null, p: EventInput) => rpc<string>('gym_event_save', { p_gym: gym, p_id: id, p });
