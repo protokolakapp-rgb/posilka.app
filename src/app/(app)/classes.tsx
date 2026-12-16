@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { SessionRow } from '@/components/Classes';
 import { ModuleOff } from '@/components/ModuleOff';
+import { MyPtList } from '@/components/PersonalTraining';
 import { Button, Empty, ErrorBox, H2, Loading, P, Screen } from '@/components/ui';
 import { myClasses } from '@/lib/clubs';
 import { personGym } from '@/lib/gyms';
@@ -9,7 +10,7 @@ import { useMe } from '@/lib/auth';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 
-/** Moje lekce: nadcházející přihlášky ze všech posiloven + rozvrh mé posilovny */
+/** Moje lekce: nadcházející přihlášky ze všech posiloven + rozvrh mé posilovny + osobní tréninky s trenéry */
 export default function ClassesScreen() {
   const me = useMe();
   const { on } = useModules();
@@ -26,6 +27,7 @@ export default function ClassesScreen() {
       {home.data
         ? <Button kind="primary" title={tx('Rozvrh: {gym}', { gym: home.data.name })} onPress={() => router.push({ pathname: '/gym/[id]', params: { id: home.data!.id } })} style={{ alignSelf: 'flex-start', marginTop: 8 }} />
         : <Button title={tx('Najít posilovnu')} onPress={() => router.push('/gyms')} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
+      <MyPtList />
     </Screen>
   );
 }

@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.64 – docházka ve statistikách** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.65 – osobní tréninky s trenéry posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,19 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: osobní tréninky s trenéry posilovny (v0.65, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna → Tréninky** (každý z týmu ověřené posilovny, i trenér): **Moje nabídka** – přepínač Nabízím osobní tréninky, délky (30–120 min, víc najednou), cena (text), pár slov o sobě, **volné časy po dnech v týdnu** (např. po 16:00–20:00, po čtvrthodinách, bez překryvu), žádost nejpozději 2 / 12 / 24 / 48 h předem, zrušení potvrzeného tréninku nejpozději 0 / 6 / 12 / 24 h předem.
+- [x] **Detail posilovny → Osobní trénink** (řádek s trenéry a dny) → vyber trenéra, délku, den a volný začátek (po 30 min na 14 dní dopředu), poznámka „Co chceš trénovat?“ → **Požádat o trénink**. Před odesláním je vidět, co trenér a posilovna uvidí, a že se platí na místě.
+- [x] Volné časy odečítají jiné tréninky trenéra (i čekající žádosti) a lekce, které vede. Zabraný čas zmizí hned; dva lidé stejný čas nedostanou.
+- [x] Trenér dostane upozornění, na **Přehledu** řádek „N žádostí o osobní trénink“ (i v Režimu Posilovna) → **✓ Potvrdit / ✕ Odmítnout** (s nepovinným důvodem). Majitel a správce vidí a vyřizují tréninky všech trenérů, svoje vlastní žádosti potvrdit nemůžou.
+- [x] Člověk dostane upozornění o potvrzení nebo odmítnutí; tréninky vidí v **Lekce a tréninky** (dlaždice Lekce) a v detailu posilovny, potvrzený trénink v příštích 24 h na Přehledu. Žádost může stáhnout kdykoli, potvrzený trénink zrušit do limitu trenéra; trenér ruší kdykoli před začátkem. Druhá strana dostane upozornění.
+- [x] Připomínka oběma 2 h předem, nevyřízená žádost po začátku termínu vyprší („Bez odpovědi“). Po tréninku trenér zapíše docházku ✓ / ✕ (do 14 dní).
+- [x] Kdo odejde z týmu, jeho nabídka zmizí a budoucí tréninky se zruší s upozorněním. Ukončení testovacího režimu smaže i tréninky. Tréninky starší 180 dní se mažou.
+- [x] Upozornění → nový přepínač **Osobní tréninky**. Zásady ochrany údajů: odstavec o osobních trénincích.
+- [x] Databáze: `gym_pt_offers`, `gym_pt_bookings`; `gym_pt_trainers`, `gym_pt_free`, `gym_pt_book`, `my_pt`, `gym_pt_staff`, `gym_pt_offer_save`, `gym_pt_answer`, `gym_pt_cancel`, `gym_pt_attend`, pg_cron `posilka-gym-pt` (`gym_pt_tick` každých 10 min). SQL test 62.
+- [ ] Jednorázové volno a dovolená trenéra, opakovaný trénink (každý týden), permanentka na osobní tréninky, platba v aplikaci.
+- Jak vyzkoušet: Moje posilovna → Tréninky → nastav délku a volný čas → Uložit nabídku. Druhým účtem: detail posilovny → Osobní trénink → čas → Požádat. Prvním účtem: Přehled → žádost → ✓.
 
 ### Účty posiloven: docházka ve statistikách (v0.64, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Statistiky posilovny → Lekce → Docházka** (za 7 / 30 / 90 dní, proběhlé lekce): kolik procent přihlášených přišlo, počet absencí a přihlášek bez zapsané docházky.
@@ -965,8 +978,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: živá obsazenost pro členy (v0.62)
 - [x] Posilovny: docházka na lekcích a pravidlo proti absencím (v0.63)
 - [x] Posilovny: docházka ve statistikách (v0.64)
-- [ ] Posilovny: docházka ve statistikách (podíl absencí podle lekce)
-- [ ] Posilovny: osobní tréninky s trenéry posilovny (volné časy), jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
+- [x] Posilovny: osobní tréninky s trenéry posilovny (v0.65)
+- [ ] Posilovny: jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
