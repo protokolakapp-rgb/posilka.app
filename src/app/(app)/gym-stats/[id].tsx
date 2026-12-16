@@ -5,7 +5,7 @@ import { Bar } from '@/components/AdminAnalytics';
 import { HomeRow } from '@/components/HomeRow';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Card, Chips, ErrorBox, H1, H2, Kicker, Loading, P, Row, Screen, Stats } from '@/components/ui';
-import { gymStats, type GymStats, type GymStatsDays } from '@/lib/clubs';
+import { gymAttendanceStats, gymStats, type GymStats, type GymStatsDays } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { fmtNum, fmtShort, weekdayShort } from '@/lib/format';
 import { tn, tx } from '@/lib/i18n';
@@ -42,6 +42,7 @@ export default function GymStatsScreen() {
           <Members s={data} id={id} />
           {data.passes && <Passes s={data} id={id} />}
           <Classes s={data} id={id} />
+          <Attendance id={id} days={days} />
           <Challenges s={data} id={id} />
         </View>
       )}
@@ -228,6 +229,35 @@ function Classes({ s, id }: { s: GymStats; id: string }) {
         )}
       </>}
     </>
+  );
+}
+
+/** Docházka na proběhlých lekcích: přišli, absence, nezapsáno; po lekcích; rada zapnout pravidlo nebo dopsat docházku */
+function Attendance({ id, days }: { id: string; days: GymStatsDays }) {
+  const { data: a } = useLoad(() => gymAttendanceStats(id, days), [id, days]);
+  if (!a || a.came + a.noshow + a.unmarked === 0) return null;
+  const marked = a.came + a.noshow;
+  return (
+    <Card style={{ marginTop: 8 }}>
+      <View testID="gym-attendance">
+        <P small bold style={{ marginBottom: 6 }}>{tx('Docházka')}</P>
+        <Stats items={[
+          { value: a.rate == null ? '–' : `${a.rate} %`, label: tx('Přišlo') },
+          { value: fmtNum(a.noshow), label: tx('Absencí') },
+          { value: fmtNum(a.unmarked), label: tx('Nezapsáno') },
+        ]} />
+        {a.list.filter(l => l.came + l.noshow > 0).map(l => (
+          <Bar key={l.class_id} label={l.title} n={l.noshow} of={l.came + l.noshow}
+            hint={l.unmarked ? tn(l.unmarked, '{n} přihláška bez docházky|{n} přihlášky bez docházky|{n} přihlášek bez docházky') : undefined} />
+        ))}
+        {marked > 0 && <P small muted>{tx('Pruh = podíl absencí ze zapsané docházky.')}</P>}
+        {a.unmarked > 0 && <P small muted style={{ marginTop: 4 }}>{tx('Docházku doplníš v detailu lekce, kdo načte kartu u vstupu, má ji zapsanou sám.')}</P>}
+      </View>
+      {a.can_edit && a.rule == null && a.noshow >= 3 && (
+        <HomeRow icon="alert-circle" title={tx('Zapni pravidlo proti absencím')} sub={tx('Kdo se často přihlásí a nepřijde, na chvíli se nebude moct přihlašovat.')}
+          onPress={() => router.push(manage(id, 'rozvrh'))} />
+      )}
+    </Card>
   );
 }
 

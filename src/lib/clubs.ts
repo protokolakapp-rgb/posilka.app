@@ -239,6 +239,12 @@ export type GymStats = {
   challenges: { count: number; people: number; completed: number };
 };
 export const gymStats = (gym: string, days: GymStatsDays) => rpc<GymStats>('gym_stats', { p_gym: gym, p_days: days });
+/** Docházka za období (proběhlé lekce, přihlášení): přišli / absence / nezapsáno; trenér jen svoje lekce */
+export type AttendanceStats = {
+  came: number; noshow: number; unmarked: number; rate: number | null; rule: number | null; can_edit: boolean;
+  list: { class_id: string; title: string; came: number; noshow: number; unmarked: number }[];
+};
+export const gymAttendanceStats = (gym: string, days: GymStatsDays) => rpc<AttendanceStats>('gym_attendance_stats', { p_gym: gym, p_days: days });
 
 // ---------- testovací režim (hlavní admin, 20261216090000_gym_test_mode.sql) ----------
 /** vzít posilovnu do správy bez IČO a schvalování (štítek TEST) */

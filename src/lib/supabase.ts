@@ -26,7 +26,7 @@ const READS = new Set([
   'achievement_progress', 'admin_analytics', 'admin_gym_claims', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
   'badge_rarity', 'class_session_get', 'client_challenges', 'dm_messages', 'dm_thread', 'dm_threads', 'dm_unread', 'feed', 'friends_activity',
   'get_post', 'get_trainer', 'group_challenge', 'group_challenges_list', 'group_feed', 'group_get', 'group_members_list', 'group_ranking',
-  'group_requests_list', 'groups_list', 'gym_challenge_get', 'gym_challenges_list', 'gym_class_rules', 'gym_classes_list', 'gym_dashboard', 'gym_detail', 'gym_live', 'gym_stats', 'gym_member_get',
+  'group_requests_list', 'groups_list', 'gym_challenge_get', 'gym_challenges_list', 'gym_class_rules', 'gym_attendance_stats', 'gym_classes_list', 'gym_dashboard', 'gym_detail', 'gym_live', 'gym_stats', 'gym_member_get',
   'gym_members_list', 'gym_membership', 'gym_news_audience', 'gym_news_list', 'gym_reminders', 'gym_official', 'gym_ranking', 'gym_schedule', 'gym_team', 'gym_visits_today', 'gyms_map',
   'gyms_search', 'home_summary', 'leaderboard', 'mod_message_context', 'mod_post_photos', 'mod_queue', 'my_admin', 'my_blocks', 'my_class_standing', 'my_classes',
   'my_friends', 'my_gym_challenge', 'my_gym_news', 'my_gyms', 'my_memberships', 'my_trainer_state', 'my_quests', 'my_skills', 'my_timeline', 'my_titles', 'my_wallet',

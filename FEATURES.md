@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.63 – docházka na lekcích** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.64 – docházka ve statistikách** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,14 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: docházka ve statistikách (v0.64, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Statistiky posilovny → Lekce → Docházka** (za 7 / 30 / 90 dní, proběhlé lekce): kolik procent přihlášených přišlo, počet absencí a přihlášek bez zapsané docházky.
+- [x] Po lekcích pruh s podílem absencí („3 · 38 %“), u lekce s nezapsanou docházkou „2 přihlášky bez docházky“ a rada, kde ji doplnit.
+- [x] Majitel nebo správce bez zapnutého pravidla a se 3+ absencemi vidí řádek **Zapni pravidlo proti absencím**, který vede do Rozvrhu.
+- [x] Trenér vidí docházku jen ze svých lekcí; karta se ukáže, až je nějaká proběhlá lekce s přihlášenými.
+- [x] Databáze: `gym_attendance_stats(p_gym, p_days)`. SQL test 61.
+- Jak vyzkoušet: Moje posilovna → Statistiky → sjeď k Lekcím (potřebuješ proběhlou lekci s přihlášenými, ideálně se zapsaným ✓ / ✕).
 
 ### Účty posiloven: docházka na lekcích a pravidlo proti absencím (v0.63, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Docházka sama ze vstupu**: kdo načte kartu u vstupu od hodiny před začátkem do konce lekce, na kterou je přihlášený, má zapsáno „přišel“.
@@ -956,6 +964,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: automatické připomínky členům a novinky jen pro část lidí (v0.61)
 - [x] Posilovny: živá obsazenost pro členy (v0.62)
 - [x] Posilovny: docházka na lekcích a pravidlo proti absencím (v0.63)
+- [x] Posilovny: docházka ve statistikách (v0.64)
 - [ ] Posilovny: docházka ve statistikách (podíl absencí podle lekce)
 - [ ] Posilovny: osobní tréninky s trenéry posilovny (volné časy), jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
