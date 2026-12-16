@@ -57,6 +57,10 @@ export default function GymManageScreen() {
         {s.official?.company ? <P small muted style={{ flexShrink: 1 }}>{s.official.company} · {tx('IČO {ico}', { ico: s.official.ico ?? '' })}</P> : null}
       </View>
       <GymModeRow gymId={id} />
+      {s.official?.verified_at ? (
+        <HomeRow icon="stats-chart" testID="gm-stats-row" title={tx('Statistiky')} sub={tx('Kdy je plno, jak často členové chodí, obsazenost lekcí.')}
+          onPress={() => router.push({ pathname: '/gym-stats/[id]', params: { id } })} />
+      ) : null}
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
       {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}

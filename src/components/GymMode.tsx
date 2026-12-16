@@ -142,6 +142,7 @@ function ManageTiles({ d }: { d: GymDashboard }) {
       { key: 'novinky', icon: 'megaphone' as IconName, label: tx('Novinky'), href: manage(id, 'novinky') },
       { key: 'tym', icon: 'id-card' as IconName, label: tx('Tým'), href: manage(id, 'tym') },
     ]),
+    { key: 'statistiky', icon: 'stats-chart', label: tx('Statistiky'), href: { pathname: '/gym-stats/[id]', params: { id } } },
     { key: 'verejne', icon: 'eye', label: tx('Jak nás vidí'), href: { pathname: '/gym/[id]', params: { id } } },
   ];
   return <>

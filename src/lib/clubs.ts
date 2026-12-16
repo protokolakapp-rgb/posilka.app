@@ -191,6 +191,22 @@ export type GymDashboard = {
 };
 export const gymDashboard = (gym: string) => rpc<GymDashboard>('gym_dashboard', { p_gym: gym });
 
+/** Statistiky posilovny (souhrnná čísla, bez jmen členů). `passes` jen majitel a správce, trenér vidí jen svoje lekce. */
+export type GymStatsDays = 7 | 30 | 90;
+export type GymStats = {
+  days: GymStatsDays; since: string; gym: string; role: GymRole;
+  visits: { total: number; prev: number; people: number; daily: { day: string; n: number }[];
+    heat: { wd: number; h: number; n: number }[]; by_hour: number[]; by_weekday: number[] };
+  members: { active: number; pending: number; joined: number; ended: number;
+    freq: { none: number; low: number; mid: number; high: number };
+    weeks: { week: string; joined: number; ended: number }[] };
+  passes: { active_time: number; active_entries: number; expiring: number; sold: number; no_pass: number; visits_with_pass: number } | null;
+  classes: { held: number; cancelled: number; booked: number; occupancy: number | null; full: number; waitlist: number;
+    list: { class_id: string; title: string; trainer: string | null; held: number; booked: number; occupancy: number | null; full: number; waitlist: number }[] };
+  challenges: { count: number; people: number; completed: number };
+};
+export const gymStats = (gym: string, days: GymStatsDays) => rpc<GymStats>('gym_stats', { p_gym: gym, p_days: days });
+
 // ---------- testovací režim (hlavní admin, 20261216090000_gym_test_mode.sql) ----------
 /** vzít posilovnu do správy bez IČO a schvalování (štítek TEST) */
 export const adminGymTest = (gym: string) => rpc<void>('admin_gym_test', { p_gym: gym });

@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.59 – statistiky pro adminy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.60 – statistiky posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,19 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: statistiky posilovny (v0.60, databáze + aktualizace do telefonu, modul `clubs`)
+Nápad Nezmy (16. 12. 2026): statistiky pro majitele posiloven. Zatím zdarma pro všechny ověřené posilovny, později součást tarifu Pro.
+- [x] Kde: Režim Posilovna → rozcestník **Statistiky**, nebo Moje posilovna → řádek **Statistiky** (jen ověřená posilovna). Období **7 / 30 / 90 dní**.
+- [x] **Návštěvnost**: vstupy, různí lidé, změna proti předchozímu období, sloupce po dnech a tabulka **Kdy je plno** (den v týdnu × hodina; „Nejvíc plno: po kolem 18:00 · nejklidnější den: ne“).
+- [x] **Členové**: aktivní, noví, odešlí, žádosti čekající na schválení; **jak často chodí** (vstupy za 30 dní: 8+, 4–7, 1–3, nepřišli) a příchody a odchody po týdnech (12 týdnů).
+  - Když někdo 30 dní nepřišel, řádek **Napiš novinku** (novinka pošle upozornění lidem z posilovny).
+- [x] **Permanentky** (jen majitel a správce): platné časové a vstupové, končí do 14 dní, zapsané za období, kolik vstupů šlo na permanentku; řádek „N členů bez permanentky“ vede do Členové.
+- [x] **Lekce**: proběhlé termíny, obsazenost, plné termíny, náhradníci, zrušené; po lekcích obsazenost s trenérem a rada, že lekce s náhradníky by unesly víc míst. Trenér posilovny vidí **jen svoje lekce**.
+- [x] **Výzvy**: kolik jich bylo, kolik lidí se zapojilo a splnilo.
+- [x] Jen souhrnná čísla ze vstupů, členství, permanentek a rezervací, **žádná jména členů**, nic nového se neukládá.
+- [x] Databáze: `gym_stats(gym, days)` (jedno čtení, tým posilovny). SQL test 57.
+- Jak vyzkoušet: Režim Posilovna → Přehled posilovny → dole Statistiky (s testovací posilovnou jsou čísla z tvých vlastních vstupů a lekcí).
 
 ### Statistiky pro adminy (v0.59, databáze + aktualizace do telefonu)
 - [x] Admin → **Statistiky**: jen souhrnná čísla z dat, která už v aplikaci jsou – žádné sledování navíc, žádné analytické služby třetích stran, žádná jména
@@ -902,7 +915,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Ikona a úvodní obrazovka (splash) Posilky
 - [ ] Odebrání klienta trenérem
 - [ ] Statistiky: technické údaje (verze aplikace a APK, chyby podle verze) – z dat, která už máme
-- [ ] Statistiky posilovny pro majitele (návštěvnost podle hodin, obsazenost lekcí) – placený Pro
+- [x] Statistiky posilovny pro majitele (v0.60, zatím zdarma)
+- [ ] Statistiky posilovny: export do CSV, porovnání měsíců, tržby (až budou platby)
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány

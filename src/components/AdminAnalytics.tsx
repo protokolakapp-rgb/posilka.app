@@ -63,7 +63,7 @@ function Activity({ data }: { data: Data }) {
   );
 }
 
-function Bar({ label, n, of, hint }: { label: string; n: number; of: number; hint?: string }) {
+export function Bar({ label, n, of, hint }: { label: string; n: number; of: number; hint?: string }) {
   const w = of > 0 ? Math.min(100, (100 * n) / of) : 0;
   return (
     <View style={{ marginBottom: 10 }}>
