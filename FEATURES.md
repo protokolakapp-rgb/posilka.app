@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.65 – osobní tréninky s trenéry posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.66 – jednorázové akce posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,17 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: jednorázové akce (v0.66, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna → Rozvrh → Jednorázové akce → + Nová akce** (majitel, správce, trenér jen svoje): název, popis, den (14 dní čipy nebo jiné datum do 90 dní), začátek, délka (1–4 h), kapacita (až 500), místo, **cena** (text), kdo vede, do kdy se jde odhlásit.
+- [x] Po zveřejnění dostanou lidé z posilovny (členové a ti, kdo ji mají jako svou) upozornění „{posilovna}: nová akce“. Přihlásit se jde hned.
+- [x] **Detail posilovny → Akce**: karta s datem jako kalendářní lístek, cena, volná místa, Přihlásit se / Odhlásit se; náhradníci, připomínka 2 h předem, docházka a Moje lekce fungují jako u lekcí. Akce je i v rozvrhu dne (s poznámkou „akce“).
+- [x] **Přehled**: řádek „Akce: …“ pro akci z mé posilovny v příštích 14 dnech, kam ještě nejdu (✕ = tuhle už neukazovat).
+- [x] Úprava akce: změna času přesune termín i s přihláškami a přihlášení dostanou upozornění „Akce se přesunula“; zvýšená kapacita posune náhradníky. **Zrušit akci** pošle upozornění přihlášeným.
+- [x] Detail akce: štítek Akce, cena, nadpis AKCE.
+- [x] Oprava: trenér posilovny už nemůže upravit ani odebrat lekci bez trenéra (dřív kontrola s prázdným trenérem prošla).
+- [x] Databáze: `gym_classes.once_at` + `price` (akce = lekce s jedním termínem), `gym_events`, `my_gym_events`, `gym_event_save`, `_class_generate` a `_session_row` (+ `event`, `price`), `gym_classes_list` bez akcí. SQL test 63.
+- Jak vyzkoušet: Moje posilovna → Rozvrh → + Nová akce → Zveřejnit. Detail posilovny → Akce → Přihlásit se.
 
 ### Účty posiloven: osobní tréninky s trenéry posilovny (v0.65, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna → Tréninky** (každý z týmu ověřené posilovny, i trenér): **Moje nabídka** – přepínač Nabízím osobní tréninky, délky (30–120 min, víc najednou), cena (text), pár slov o sobě, **volné časy po dnech v týdnu** (např. po 16:00–20:00, po čtvrthodinách, bez překryvu), žádost nejpozději 2 / 12 / 24 / 48 h předem, zrušení potvrzeného tréninku nejpozději 0 / 6 / 12 / 24 h předem.
@@ -353,7 +364,7 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet, víc rolí. Trenér může zač�
 - [x] Ochrana: nejvýš 100 lekcí v rozvrhu posilovny, nejvýš 20 přihlášek dopředu na člověka. Rozvrh má jen ověřená posilovna. Termíny a přihlášky starší 90 dní se mažou.
 - [x] Databáze: `gym_classes`, `class_sessions`, `class_bookings` (čtou se jen přes funkce). SQL test 50.
 - [x] Docházka (přišel/nepřišel) a vstup přes QR (v0.54, v0.63)
-- [ ] Jednorázové lekce mimo týdenní rozvrh.
+- [x] Jednorázové akce mimo týdenní rozvrh (v0.66)
 
 ### Účty posiloven, fáze 2: tým a novinky (v0.52, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna** má tři části: **Profil · Novinky · Tým**. Odkazem `?tab=novinky|tym` se otevře rovnou daná část.
@@ -979,7 +990,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: docházka na lekcích a pravidlo proti absencím (v0.63)
 - [x] Posilovny: docházka ve statistikách (v0.64)
 - [x] Posilovny: osobní tréninky s trenéry posilovny (v0.65)
-- [ ] Posilovny: jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
+- [x] Posilovny: jednorázové akce (v0.66)
+- [ ] Posilovny: plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

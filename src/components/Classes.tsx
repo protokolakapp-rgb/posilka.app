@@ -56,7 +56,7 @@ export function SessionRow({ s, onChanged, showDay, showGym }: { s: ClassSession
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, fontSize: 17, color: colors.ink, textDecorationLine: s.cancelled ? 'line-through' : 'none' }}>{s.title}</Text>
-          <P small muted numberOfLines={1}>{[showGym ? s.gym?.name : null, s.trainer?.name, s.room].filter(Boolean).join(' · ') || ' '}</P>
+          <P small muted numberOfLines={1}>{[s.event ? tx('akce') : null, showGym ? s.gym?.name : null, s.trainer?.name, s.room].filter(Boolean).join(' · ') || ' '}</P>
           <P small numberOfLines={1} style={{ color: status ? colors.accentInk : full ? colors.bad : colors.muted }}>
             {status ?? `${s.booked}/${s.capacity}${s.waitlist ? ` · ${tx('náhradníci {n}', { n: s.waitlist })}` : ''}`}
           </P>

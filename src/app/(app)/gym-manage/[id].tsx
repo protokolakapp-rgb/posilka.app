@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { GymSchedule, ClassRulesCard } from '@/components/Classes';
 import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge, NEWS_AUDIENCES } from '@/components/Clubs';
+import { EventsManage } from '@/components/Events';
 import { GymChallengesManage } from '@/components/GymChallenges';
 import { GymModeRow } from '@/components/GymMode';
 import { HomeRow } from '@/components/HomeRow';
@@ -76,6 +77,7 @@ export default function GymManageScreen() {
         ))}
         {!classes.length && <P small muted>{tx('Rozvrh je zatím prázdný. Lekce se opakuje každý týden; termíny na 4 týdny dopředu vzniknou samy.')}</P>}
         <Button kind="primary" title={tx('+ Nová lekce')} onPress={() => router.push({ pathname: '/class-edit', params: { gym: id } })} style={{ alignSelf: 'flex-start', marginTop: 8 }} />
+        <EventsManage gymId={id} />
         <H2>{tx('Příštích 7 dní')}</H2>
         <GymSchedule gymId={id} staff />
       </>}
