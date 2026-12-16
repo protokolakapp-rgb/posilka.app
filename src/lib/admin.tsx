@@ -116,6 +116,20 @@ export type AdminSeason = {
 };
 
 export const adminStats = () => rpc<AdminStats>('admin_stats');
+
+/** Souhrnné statistiky z dat, která aplikace už má (žádné sledování navíc, žádná jména) */
+export type AnalyticsFeature = 'strength' | 'sport' | 'food' | 'water' | 'body' | 'community' | 'messages' | 'groups' | 'mealplan' | 'templates' | 'classes';
+export type AdminAnalytics = {
+  dau: number; wau: number; mau: number; profiles: number;
+  daily: { day: string; n: number }[];
+  signups: { week: string; n: number; profile: number }[];
+  funnel: { registered: number; profile: number; first_entry: number; week2_base: number; week2: number };
+  retention: { week: string; n: number; w: Record<'1' | '2' | '4' | '8', number | null> }[];
+  features: Record<AnalyticsFeature, number>;
+  modules_off: Record<string, number>;
+  gyms: { verified: number; test: number; members: number; checkins_30: number; bookings_30: number; occupancy_30: number | null };
+};
+export const adminAnalytics = () => rpc<AdminAnalytics>('admin_analytics');
 export const adminUsers = (q: string) => rpc<AdminUser[]>('admin_users', { p_q: q });
 export const adminSetBan = (id: string, banned: boolean) => rpc<void>('admin_set_ban', { p_user: id, p_banned: banned });
 export const adminSetAdmin = (id: string, admin: boolean) => rpc<void>('admin_set_admin', { p_user: id, p_admin: admin });

@@ -23,7 +23,7 @@ const FIRST_TRY_MS = 12_000;
  * Nová čtecí funkce, která má po výpadku spojení zkusit štěstí znovu, se musí dopsat sem.
  */
 const READS = new Set([
-  'achievement_progress', 'admin_gym_claims', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
+  'achievement_progress', 'admin_analytics', 'admin_gym_claims', 'admin_gyms_pending', 'admin_seasons', 'admin_stats', 'admin_users', 'am_i_admin', 'avatar_looks',
   'badge_rarity', 'class_session_get', 'client_challenges', 'dm_messages', 'dm_thread', 'dm_threads', 'dm_unread', 'feed', 'friends_activity',
   'get_post', 'get_trainer', 'group_challenge', 'group_challenges_list', 'group_feed', 'group_get', 'group_members_list', 'group_ranking',
   'group_requests_list', 'groups_list', 'gym_challenge_get', 'gym_challenges_list', 'gym_classes_list', 'gym_dashboard', 'gym_detail', 'gym_member_get',

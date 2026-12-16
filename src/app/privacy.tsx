@@ -42,6 +42,7 @@ export default function Privacy() {
       <H2>{tx('Proč je zpracováváme')}</H2>
       <P>{tx('Hlavně proto, aby ti aplikace fungovala – to je smlouva mezi námi, když si vytvoříš účet (čl. 6 odst. 1 písm. b GDPR). Váhu, míry a jídlo zapisuješ sám a používáme je jen pro tvoje přehledy a výpočty.')}</P>
       <P>{tx('Záznamy chyb a ochranu proti zneužití (limity, moderování komunity) děláme z oprávněného zájmu na bezpečném provozu (čl. 6 odst. 1 písm. f GDPR).')}</P>
+      <P>{tx('Abychom věděli, co v aplikaci funguje, počítáme z toho, co už v ní je, souhrnná čísla (kolik lidí je aktivních, kolik se jich vrací, které části používají). Admini vidí jen počty, nikdy jména ani obsah zápisů. Nic navíc nesledujeme a nepoužíváme analytické služby třetích stran (oprávněný zájem, čl. 6 odst. 1 písm. f GDPR).')}</P>
       <P>{tx('Údaje neprodáváme a nepoužíváme je k reklamě.')}</P>
 
       <H2>{tx('Kdo je uvidí')}</H2>
