@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -5,10 +6,10 @@ import { BookButton, InfoLine, scheduleDay } from '@/components/Classes';
 import { PersonAvatar } from '@/components/Media';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
-import { classSessionCancel, classSessionGet } from '@/lib/clubs';
+import { classAttendanceRestAbsent, classAttendanceSet, classSessionCancel, classSessionGet } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { fmtTime, localDay } from '@/lib/format';
-import { tx } from '@/lib/i18n';
+import { tn, tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { colors } from '@/theme';
@@ -27,6 +28,20 @@ export default function ClassScreen() {
   if (!s) return <Screen edges={['bottom']}><Loading /></Screen>;
   const end = new Date(new Date(s.starts_at).getTime() + s.duration_min * 60000).toISOString();
   const future = s.starts_at > new Date().toISOString();
+
+  async function mark(user: string, v: boolean | null) {
+    setMsg(null);
+    try { await classAttendanceSet(s!.id, user, v); reload(); } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); }
+  }
+  async function restAbsent() {
+    setBusy(true); setMsg(null);
+    try {
+      const n = await classAttendanceRestAbsent(s!.id);
+      setMsg({ text: tn(n, 'Zapsána {n} absence, upozornění odešlo.|Zapsány {n} absence, upozornění odešla.|Zapsáno {n} absencí, upozornění odešla.'), kind: 'ok' }); reload();
+    } catch (e) { setMsg({ text: errorText(e), kind: 'bad' }); } finally { setBusy(false); }
+  }
+  const booked = (s.attendees ?? []).filter(a => a.status === 'booked');
+  const unmarked = booked.filter(a => a.attended == null).length;
 
   async function cancelSession() {
     setBusy(true); setMsg(null);
@@ -63,18 +78,43 @@ export default function ClassScreen() {
         </View>
         <BookButton s={s} onChanged={reload} />
       </View>
+      {s.my_attended === true && <P small style={{ marginTop: 8, color: colors.accentInk }}>{tx('Docházka: byl/a jsi tu ✓')}</P>}
+      {s.my_attended === false && (
+        <Card panel style={{ marginTop: 10 }}>
+          <P bold>{tx('Zapsaná neomluvená absence')}</P>
+          <P small>{tx('Když nemůžeš přijít, odhlas se předem. Jestli je to omyl, napiš posilovně.')}</P>
+        </Card>
+      )}
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
 
       {s.attendees && <>
-        <H2>{tx('Přihlášení')}</H2>
+        <H2>{s.attendance_open ? tx('Přihlášení a docházka') : tx('Přihlášení')}</H2>
+        {s.attendance_open && booked.length > 0 && (
+          <P small muted style={{ marginBottom: 4 }}>
+            {tx('Přišel ✓ / nepřišel ✕. Kdo načetl kartu u vstupu, má to zapsané sám. Za absenci dostane člověk upozornění.')}
+          </P>
+        )}
         {!s.attendees.length && <P small muted>{tx('Zatím nikdo.')}</P>}
         {s.attendees.map(a => (
           <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 5 }} testID="attendee">
             <PersonAvatar name={a.name} path={a.avatar} id={a.id} size={34} />
             <P style={{ flex: 1 }}>{a.name}{a.nick ? ` · @${a.nick}` : ''}</P>
             {a.status === 'waitlist' && <P small muted>{tx('náhradník')}</P>}
+            {a.status === 'booked' && (a.noshows ?? 0) > 0 && (
+              <P small style={{ color: colors.bad }}>{tn(a.noshows ?? 0, '{n} absence|{n} absence|{n} absencí')}</P>
+            )}
+            {a.status === 'booked' && s.attendance_open && <>
+              <AttendIcon on={a.attended === true} icon="checkmark" label={tx('Přišel/přišla: {name}', { name: a.name })}
+                onPress={() => mark(a.id, a.attended === true ? null : true)} />
+              <AttendIcon on={a.attended === false} bad icon="close" label={tx('Nepřišel/nepřišla: {name}', { name: a.name })}
+                onPress={() => mark(a.id, a.attended === false ? null : false)} />
+            </>}
           </View>
         ))}
+        {s.attendance_open && s.ended && unmarked > 0 && (
+          <Button title={tx('Ostatní nepřišli ({n})', { n: unmarked })} loading={busy} onPress={restAbsent}
+            style={{ alignSelf: 'flex-start', marginTop: 8 }} />
+        )}
         {s.can_manage && future && !s.cancelled && (cancelling ? <>
           <Field label={tx('Důvod (uvidí ho přihlášení, nepovinné)')} value={reason} onChangeText={setReason} maxLength={200} style={{ marginTop: 12 }} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -84,5 +124,17 @@ export default function ClassScreen() {
         </> : <Button kind="bad" title={tx('Zrušit tuto lekci')} onPress={() => setCancelling(true)} style={{ alignSelf: 'flex-start', marginTop: 12 }} />)}
       </>}
     </Screen>
+  );
+}
+
+/** ✓ / ✕ u přihlášeného: plný kroužek = zapsáno, klepnutím znovu se záznam zruší */
+function AttendIcon({ on, bad, icon, label, onPress }: { on: boolean; bad?: boolean; icon: 'checkmark' | 'close'; label: string; onPress: () => void }) {
+  const fill = on ? (bad ? colors.bad : colors.accent) : 'transparent';
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} hitSlop={6}
+      style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5,
+        borderColor: on ? fill : colors.line, backgroundColor: fill }}>
+      <Ionicons name={icon} size={18} color={on ? colors.onAccent : colors.muted} />
+    </Pressable>
   );
 }

@@ -130,7 +130,9 @@ export type ClassSession = {
 };
 export type SessionDetail = ClassSession & {
   gym: { id: string; name: string }; description: string | null;
-  attendees: (PersonMini & { status: BookingStatus })[] | null;
+  /** moje docházka (null = nezapsáno), jde zapsat (od začátku do 14 dní), lekce skončila */
+  my_attended?: boolean | null; attendance_open?: boolean; ended?: boolean;
+  attendees: (PersonMini & { status: BookingStatus; attended?: boolean | null; noshows?: number })[] | null;
 };
 export type GymClass = {
   id: string; title: string; description: string | null; weekday: number; start_time: string; duration_min: number; capacity: number;
@@ -150,6 +152,17 @@ export const gymClassesList = (gym: string) => rpc<GymClass[]>('gym_classes_list
 export const gymClassSave = (gym: string, id: string | null, p: ClassInput) => rpc<string>('gym_class_save', { p_gym: gym, p_id: id, p });
 export const classSessionCancel = (id: string, reason: string) => rpc<void>('class_session_cancel', { p_id: id, p_reason: reason || null });
 export const gymClassDelete = (id: string) => rpc<void>('gym_class_delete', { p_id: id });
+
+// ---------- docházka a pravidlo proti absencím ----------
+export const classAttendanceSet = (session: string, user: string, attended: boolean | null) =>
+  rpc<void>('class_attendance_set', { p_session: session, p_user: user, p_attended: attended });
+export const classAttendanceRestAbsent = (session: string) => rpc<number>('class_attendance_rest_absent', { p_session: session });
+export type ClassStanding = { noshows: number; limit: number | null; days: number; blocked_until: string | null } | null;
+export const myClassStanding = (gym: string) => rpc<ClassStanding>('my_class_standing', { p_gym: gym });
+export type ClassRules = { noshow_limit: number | null; noshow_days: number; can_edit: boolean; blocked: number };
+export const gymClassRules = (gym: string) => rpc<ClassRules>('gym_class_rules', { p_gym: gym });
+export const gymClassRulesSave = (gym: string, limit: number | null, days: number) =>
+  rpc<void>('gym_class_rules_save', { p_gym: gym, p_limit: limit, p_days: days });
 
 // ---------- fáze 4: členové a permanentky ----------
 export type GymPass = {

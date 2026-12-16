@@ -33,6 +33,7 @@ export default function Privacy() {
         tx('Komunita (jen když do ní vstoupíš): přátelé, příspěvky, komentáře, reakce, zprávy, skupiny, výzvy a nahlášení.'),
         tx('Správa posilovny (jen když o ni požádáš): IČO, kontakt pro ověření a údaje posilovny, které vyplníš. Údaje posilovny jsou veřejné.'),
         tx('Lekce v posilovnách (jen když se přihlásíš): přihlášky; tým posilovny u lekce vidí tvoje jméno a přezdívku.'),
+        tx('Docházka na lekcích: tým posilovny zapíše, jestli jsi na lekci přišel/přišla (sama se zapíše při vstupu přes kartu). Neomluvené absence se počítají 30 dní; když to posilovna zapne, po několika absencích se nějakou dobu nepůjde přihlašovat.'),
         tx('Členství v posilovně (jen s tvým souhlasem): permanentky a návštěvy. Posilovna je vidí a odpovídá za ně; Posilka je pro ni jen uchovává. Po ukončení členství je posilovna nevidí a po roce se smažou.'),
         tx('Výzvy a žebříček posilovny (jen když se přidáš): lidé z posilovny vidí tvoje jméno, přezdívku a výsledek ve výzvě nebo v pořadí.'),
         tx('Připomínky a novinky z posilovny: když je posilovna zapne, pošleme ti upozornění, že ti končí permanentka nebo že jsi dlouho nepřišel/la, a novinky jen pro některé členy (třeba bez permanentky). Posilovna vidí jen počet příjemců, ne kdo to je. Vypneš je v Upozornění.'),
