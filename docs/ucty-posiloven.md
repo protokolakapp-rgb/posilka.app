@@ -49,6 +49,7 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 5. **Výzvy a žebříček posilovny** ✅ (v0.55): výzvy „každý sám“ a „společný cíl“ od týmu posilovny, push lidem z posilovny, +50 XP za splnění (≥ 7 dní, ≥ 2 lidé), dobrovolný žebříček posilovny pro členy a lidi s posilovnou jako „moje“.
 6. **Trenér jako role** ✅ (v0.56): „Stát se trenérem“ v Nastavení, Režim Sportovec / Trenér místo samostatného trenérského účtu, Admin → Trenéři (štítek Ověřený trenér), přestat být trenérem. Modul Trenéři zapíná vlastník, až bude chtít.
 7. **Režim Posilovna** ✅ (v0.57): vlastní lišta (Přehled posilovny, Členové, Rozvrh) a Přehled pro recepci – dnešní vstupy, žádosti o členství, končící permanentky, dnešní lekce, běžící výzvy a rozcestník správy.
+8. **Statistiky posilovny** ✅ (v0.60): `gym_stats(gym, days)` – návštěvnost (po dnech, kdy je plno: den × hodina), členové (noví, odešlí, jak často chodí), permanentky (jen majitel a správce), obsazenost lekcí (trenér jen svoje), výzvy. Jen souhrnná čísla, bez jmen. Zatím zdarma; až přijde tarif Pro, rozhodne `gym_profiles.plan`.
 
 ## Než se modul zapne pro všechny
 - **Obchodní podmínky pro posilovny** a **zpracovatelská smlouva (DPA)**: u členů a permanentek je posilovna správce a Posilka zpracovatel.
