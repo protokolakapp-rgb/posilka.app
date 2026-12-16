@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { HomeRow } from '@/components/HomeRow';
 import { PersonAvatar } from '@/components/Media';
+import { PtWaitingRow } from '@/components/PersonalTraining';
 import { roleLabel, VerifiedBadge } from '@/components/Clubs';
 import { Button, Chips, ErrorBox, H1, H2, Kicker, Loading, P, Screen, Stats } from '@/components/ui';
 import { useAdmin } from '@/lib/admin';
@@ -90,6 +91,7 @@ function Waiting({ d }: { d: GymDashboard }) {
         sub={d.last_news ? tx('Poslední novinka {d}.', { d: fmtDate(d.last_news) }) : tx('Lidé z posilovny dostanou upozornění.')}
         onPress={() => router.push(manage(id, 'novinky'))} />
     )}
+    <PtWaitingRow gymId={id} />
   </>;
 }
 
@@ -137,6 +139,7 @@ function ManageTiles({ d }: { d: GymDashboard }) {
     ...(trainer ? [] : [{ key: 'profil', icon: 'business' as IconName, label: tx('Profil'), href: manage(id, 'profil') }]),
     { key: 'clenove', icon: 'people', label: tx('Členové'), href: manage(id, 'clenove') },
     { key: 'rozvrh', icon: 'calendar', label: tx('Rozvrh'), href: manage(id, 'rozvrh') },
+    { key: 'treninky', icon: 'person', label: tx('Tréninky'), href: manage(id, 'treninky') },
     { key: 'vyzvy', icon: 'trophy', label: tx('Výzvy'), href: manage(id, 'vyzvy') },
     ...(trainer ? [] : [
       { key: 'novinky', icon: 'megaphone' as IconName, label: tx('Novinky'), href: manage(id, 'novinky') },

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ReportForm } from '@/components/Feed';
 import { GymChallengeHomeRow } from '@/components/GymChallenges';
+import { PtHomeRows } from '@/components/PersonalTraining';
 import { HomeRow } from '@/components/HomeRow';
 import { passSummary } from '@/components/Members';
 import { PersonAvatar } from '@/components/Media';
@@ -369,6 +370,7 @@ export function GymHomeRows() {
   const news = data.news && data.news.id !== gone ? data.news : null;
   return <>
     <GymChallengeHomeRow />
+    <PtHomeRows />
     {data.next && (
       <HomeRow icon="calendar" accent testID="home-next-class"
         title={`${scheduleDay(localDay(data.next.starts_at))} ${fmtTime(data.next.starts_at)} · ${data.next.title}`}
