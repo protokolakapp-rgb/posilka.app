@@ -61,6 +61,15 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 export const gymOfficial = (id: string) => rpc<GymOfficialState>('gym_official', { p_id: id });
+
+/** Živá obsazenost: `now`/`usual` zaokrouhleně na 5 (null = méně než 3 lidé), `hours` = obvykle po hodinách v tento den v týdnu */
+export type GymLive = {
+  enough: boolean; show: boolean; staff: boolean; can_edit: boolean; recent?: number;
+  weekday?: number; now?: number | null; usual?: number | null; level?: 'quiet' | 'normal' | 'busy';
+  quieter_at?: number | null; hours?: { h: number; n: number }[]; hour?: number;
+} | null;
+export const gymLive = (gym: string) => rpc<GymLive>('gym_live', { p_gym: gym });
+export const gymLiveSet = (gym: string, on: boolean) => rpc<void>('gym_live_set', { p_gym: gym, p_on: on });
 // Přehled i rozcestník chtějí totéž naráz – souběžná volání sdílí jeden dotaz
 let myGymsFlight: Promise<MyGyms> | null = null;
 export function myGyms() {
