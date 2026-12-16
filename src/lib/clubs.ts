@@ -37,7 +37,10 @@ export type GymTeam = {
   can_manage: boolean;
   my_role: GymRole | null;
 };
-export type GymNews = { id: string; gym_id: string; title: string; body: string | null; created_at: string; author: PersonMini | null; can_delete: boolean };
+/** Komu novinka jde: všichni (lidé s posilovnou jako svou + členové), členové, členové bez platné permanentky, členové, kteří 30 dní nepřišli */
+export type NewsAudience = 'all' | 'members' | 'no_pass' | 'inactive';
+export type GymNews = { id: string; gym_id: string; title: string; body: string | null; created_at: string; author: PersonMini | null; can_delete: boolean;
+  audience?: NewsAudience; recipients?: number | null };
 export type MyGymNews = { id: string; title: string; created_at: string; gym: { id: string; name: string } } | null;
 export type AresResult = { found: false; ico: string } | {
   found: true; ico: string; name: string | null; address: string | null; active: boolean; since: string | null;
@@ -92,7 +95,15 @@ export const gymInviteCancel = (gym: string, user: string) => rpc<void>('gym_inv
 export const gymInviteAnswer = (gym: string, ok: boolean) => rpc<void>('gym_invite_answer', { p_gym: gym, p_ok: ok });
 export const gymStaffRemove = (gym: string, user: string) => rpc<void>('gym_staff_remove', { p_gym: gym, p_user: user });
 export const gymNewsList = (gym: string) => rpc<GymNews[]>('gym_news_list', { p_gym: gym });
-export const gymNewsCreate = (gym: string, title: string, body: string) => rpc<string>('gym_news_create', { p_gym: gym, p_title: title, p_body: body });
+export const gymNewsCreate = (gym: string, title: string, body: string, audience: NewsAudience = 'all') =>
+  rpc<string>('gym_news_create', { p_gym: gym, p_title: title, p_body: body, p_audience: audience });
+export const gymNewsAudience = (gym: string) => rpc<Record<NewsAudience, number>>('gym_news_audience', { p_gym: gym });
+
+/** Automatické připomínky členům (nastavuje majitel nebo správce) */
+export type GymReminders = { pass_end: boolean; comeback: boolean; sent_30: { pass_end: number; comeback: number } };
+export const gymReminders = (gym: string) => rpc<GymReminders>('gym_reminders', { p_gym: gym });
+export const gymRemindersSave = (gym: string, passEnd: boolean, comeback: boolean) =>
+  rpc<void>('gym_reminders_save', { p_gym: gym, p_pass_end: passEnd, p_comeback: comeback });
 export const gymNewsDelete = (id: string) => rpc<void>('gym_news_delete', { p_id: id });
 export const myGymNews = () => rpc<MyGymNews>('my_gym_news');
 export const reportGymNews = (id: string, reason: string, note: string) =>

@@ -5,14 +5,14 @@ import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { HomeRow } from '@/components/HomeRow';
 import { PersonAvatar } from '@/components/Media';
-import { Button, Card, Empty, ErrorBox, Field, Flash, H2, Loading, P } from '@/components/ui';
+import { Button, Card, Empty, ErrorBox, Field, Flash, H2, Loading, P, Toggle } from '@/components/ui';
 import {
-  gymJoinCode, gymJoinQr, gymMemberDecide, gymMembersList, gymMembership,
-  type GymPass, type Visit,
+  gymJoinCode, gymJoinQr, gymMemberDecide, gymMembersList, gymMembership, gymReminders, gymRemindersSave,
+  type GymPass, type GymReminders, type Visit,
 } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { fmtDate, fmtShort, fmtTime, localDay } from '@/lib/format';
-import { tx } from '@/lib/i18n';
+import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts } from '@/theme';
 
@@ -106,6 +106,7 @@ export function MembersManager({ gymId }: { gymId: string }) {
       <Button kind="primary" block title={tx('Načíst kartu u vstupu')} onPress={() => router.push({ pathname: '/gym-checkin/[id]', params: { id: gymId } })} style={{ marginTop: 10 }} />
 
       {data.can_sell && <JoinCode gymId={gymId} code={data.join_code} onChanged={reload} />}
+      {data.can_sell && <RemindersCard gymId={gymId} />}
 
       {data.pending.length > 0 && <>
         <H2>{tx('Žádosti o členství')}</H2>
@@ -131,6 +132,34 @@ export function MembersManager({ gymId }: { gymId: string }) {
       ))}
       {!data.members.length && <Empty>{q ? tx('Nikoho jsme nenašli.') : tx('Zatím žádní členové. Ukaž na recepci QR posilovny.')}</Empty>}
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+    </View>
+  );
+}
+
+/** Automatické připomínky členům (majitel a správce): konec permanentky 3 dny předem, „chybíš nám“ po 3 týdnech */
+function RemindersCard({ gymId }: { gymId: string }) {
+  const { data, reload } = useLoad(() => gymReminders(gymId), [gymId]);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!data) return null;
+  async function save(next: Pick<GymReminders, 'pass_end' | 'comeback'>) {
+    setMsg(null);
+    try { await gymRemindersSave(gymId, next.pass_end, next.comeback); reload(); } catch (e) { setMsg(errorText(e)); }
+  }
+  const sent = data.sent_30.pass_end + data.sent_30.comeback;
+  return (
+    <View testID="gym-reminders">
+      <H2>{tx('Automatické připomínky')}</H2>
+      <Card>
+        <P small muted>{tx('Posíláme je členům sami, jednou denně v 10:00. Každý si je může vypnout v Upozornění.')}</P>
+        <Toggle label={tx('Permanentka končí')} hint={tx('3 dny před koncem, když člen nemá další permanentku')}
+          value={data.pass_end} onChange={v => save({ pass_end: v, comeback: data.comeback })} />
+        <Toggle label={tx('Chybíš nám')} hint={tx('po 3 týdnech bez návštěvy, s nejbližší lekcí, kde je volno')}
+          value={data.comeback} onChange={v => save({ pass_end: data.pass_end, comeback: v })} />
+        <P small muted style={{ marginTop: 6 }}>
+          {sent ? tn(sent, 'Za 30 dní odeslána {n} připomínka.|Za 30 dní odeslány {n} připomínky.|Za 30 dní odesláno {n} připomínek.') : tx('Za 30 dní zatím žádná připomínka.')}
+        </P>
+        {msg ? <Flash text={msg} kind="bad" /> : null}
+      </Card>
     </View>
   );
 }
