@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.58 – testovací režim účtů posiloven** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.59 – statistiky pro adminy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Statistiky pro adminy (v0.59, databáze + aktualizace do telefonu)
+- [x] Admin → **Statistiky**: jen souhrnná čísla z dat, která už v aplikaci jsou – žádné sledování navíc, žádné analytické služby třetích stran, žádná jména
+- [x] **Aktivita**: aktivní dnes / 7 / 30 dní (aktivní = ten den něco zapsal: trénink, jídlo, voda, váha a míry, příspěvek, komentář, reakce, zpráva, jídelníček, lekce), sloupce po dnech za 30 dní, poměr DAU/MAU
+- [x] **Cesta nováčka** (registrace za 30 dní): zaregistrovali se → vyplnili profil → zapsali první věc → vrátili se ve 2. týdnu
+- [x] **Návratnost**: kohorty podle týdne registrace (lidé s profilem), kolik z nich bylo aktivních v 1., 2., 4. a 8. týdnu; neskončený týden = tečka
+- [x] **Registrace po týdnech** (12 týdnů, kolik z nich vyplnilo profil), **části aplikace** (kolik aktivních lidí za 30 dní použilo silový / sportovní trénink, jídlo, vodu, míry, komunitu, zprávy, skupiny, jídelníček, šablony, lekce), **vypnuté moduly** a **posilovny** (ověřené, členové, příchody, rezervace a obsazenost lekcí; testovací se nepočítají)
+- [x] Databáze: `admin_analytics()` (jen moderátoři, jedno čtení) a `_activity_days(od)` (nedostupné z aplikace); test `test56`
+- [x] Zásady ochrany údajů: odstavec o souhrnných statistikách (oprávněný zájem), platné od 16. 12. 2026
 
 ### Účty posiloven: testovací režim (v0.58, databáze + aktualizace do telefonu, modul `clubs`)
 Nápad Nezmy (16. 12. 2026): vyzkoušet správu posilovny bez IČO.
@@ -892,6 +901,9 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Obnova zapomenutého hesla
 - [ ] Ikona a úvodní obrazovka (splash) Posilky
 - [ ] Odebrání klienta trenérem
+- [ ] Statistiky: technické údaje (verze aplikace a APK, chyby podle verze) – z dat, která už máme
+- [ ] Statistiky posilovny pro majitele (návštěvnost podle hodin, obsazenost lekcí) – placený Pro
+- [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány
 - [x] Šablony tréninků (v0.36)
