@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -74,6 +75,8 @@ async function registerTokenRaw(): Promise<string | null> {
     if ((await permissionState()) !== 'granted') return null;
     const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
     if (!projectId) return null;
+    // Expo Go bez nativního ExpoApplication (getExpoPushTokenAsync ho potřebuje): bez push, ať aplikace nespadne
+    if (!requireOptionalNativeModule('ExpoApplication')) return null;
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     const { error } = await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS });
     if (error) throw error;
