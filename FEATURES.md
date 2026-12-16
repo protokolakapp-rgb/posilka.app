@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.62 – živá obsazenost posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.63 – docházka na lekcích** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Účty posiloven: docházka na lekcích a pravidlo proti absencím (v0.63, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Docházka sama ze vstupu**: kdo načte kartu u vstupu od hodiny před začátkem do konce lekce, na kterou je přihlášený, má zapsáno „přišel“.
+- [x] **Detail lekce → Přihlášení a docházka** (trenér lekce, majitel, správce; od začátku lekce do 14 dní zpět): u každého ✓ přišel / ✕ nepřišel (klepnutím znovu se zruší), u člověka počet absencí za 30 dní; po konci lekce tlačítko **Ostatní nepřišli (N)**.
+- [x] Člen dostane upozornění u každé zapsané absence („1 z 3 absencí za 30 dní…“ nebo „Na lekce se můžeš znovu přihlásit od …“), v detailu lekce vidí „Zapsaná neomluvená absence“ nebo „byl/a jsi tu ✓“.
+- [x] **Pravidlo proti absencím** (Moje posilovna → Rozvrh → Docházka a absence; majitel a správce, výchozí vypnuto): po 2 / 3 / 5 neomluvených absencích za 30 dní se 3 / 7 / 14 dní od poslední absence nejde přihlašovat na lekce té posilovny. Trenér pravidlo vidí, počet zablokovaných lidí taky.
+- [x] Člen s absencemi vidí nad rozvrhem posilovny „Neomluvené absence: 1 z 3“ s vysvětlením, nebo „Přihlašovat se můžeš od …“.
+- [x] Databáze: `class_bookings.attended|attended_at|marked_by`, `gym_profiles.noshow_limit|noshow_days`, trigger `gym_checkins_attend`, `class_attendance_set`, `class_attendance_rest_absent`, `my_class_standing`, `gym_class_rules(_save)`, `class_book` s kontrolou blokace, `class_session_get` s docházkou. SQL test 60.
+- [x] Zásady ochrany údajů: odstavec o docházce.
+- Jak vyzkoušet: vytvoř lekci, která právě začala (nebo počkej na začátek), přihlas se, otevři ji → ✓ / ✕; Moje posilovna → Rozvrh → Docházka a absence → 3.
+
 ### Účty posiloven: živá obsazenost (v0.62, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] Detail ověřené posilovny → karta **Teď v posilovně**: „Asi 15 lidí“ (lidé, kteří přišli za 90 minut), štítek **Klid / Běžně / Plno** proti obvyklému stavu, „obvykle v tuhle dobu asi 10 · klidněji od 20:00“ a sloupce obvyklé obsazenosti po hodinách pro dnešní den v týdnu (průměr 8 týdnů).
 - [x] Soukromí: čísla zaokrouhlená na 5, pod 3 lidi jen **Skoro prázdno**, nikdo není vidět jménem.
@@ -321,7 +331,8 @@ Rozhodnutí Nezmy (15. 12. 2026): jeden účet, víc rolí. Trenér může zač�
 - [x] **Připomínka 2 h před lekcí** (pg_cron každých 10 minut, každá jen jednou). Přepínač Upozornění → Lekce.
 - [x] Ochrana: nejvýš 100 lekcí v rozvrhu posilovny, nejvýš 20 přihlášek dopředu na člověka. Rozvrh má jen ověřená posilovna. Termíny a přihlášky starší 90 dní se mažou.
 - [x] Databáze: `gym_classes`, `class_sessions`, `class_bookings` (čtou se jen přes funkce). SQL test 50.
-- [ ] Docházka (přišel/nepřišel) a vstup přes QR přijdou s fázemi Členové a Permanentky; jednorázové lekce mimo týdenní rozvrh.
+- [x] Docházka (přišel/nepřišel) a vstup přes QR (v0.54, v0.63)
+- [ ] Jednorázové lekce mimo týdenní rozvrh.
 
 ### Účty posiloven, fáze 2: tým a novinky (v0.52, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna** má tři části: **Profil · Novinky · Tým**. Odkazem `?tab=novinky|tym` se otevře rovnou daná část.
@@ -944,7 +955,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Statistiky posilovny: export do CSV, porovnání měsíců, tržby (až budou platby)
 - [x] Posilovny: automatické připomínky členům a novinky jen pro část lidí (v0.61)
 - [x] Posilovny: živá obsazenost pro členy (v0.62)
-- [ ] Posilovny: docházka na lekcích a pravidlo proti absencím
+- [x] Posilovny: docházka na lekcích a pravidlo proti absencím (v0.63)
+- [ ] Posilovny: docházka ve statistikách (podíl absencí podle lekce)
 - [ ] Posilovny: osobní tréninky s trenéry posilovny (volné časy), jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { GymSchedule } from '@/components/Classes';
+import { GymSchedule, ClassRulesCard } from '@/components/Classes';
 import { GymNewsList, NewsComposer, TeamManager, VerifiedBadge, NEWS_AUDIENCES } from '@/components/Clubs';
 import { GymChallengesManage } from '@/components/GymChallenges';
 import { GymModeRow } from '@/components/GymMode';
@@ -66,6 +66,7 @@ export default function GymManageScreen() {
       {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}
       {tab === 'clenove' && <MembersManager gymId={id} />}
       {tab === 'rozvrh' && <>
+        <ClassRulesCard gymId={id} />
         <H2>{tx('Lekce v rozvrhu')}</H2>
         {classes.filter(c => !trainerOnly || c.can_manage).map(c => (
           <HomeRow key={c.id} icon="repeat" title={c.title} testID="class-template"

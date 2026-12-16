@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Empty, Flash, H2, Loading, P } from '@/components/ui';
-import { classBook, classCancel, gymSchedule, type ClassSession } from '@/lib/clubs';
+import { HomeRow } from '@/components/HomeRow';
+import { Button, Card, Chips, Empty, Flash, H2, Loading, P } from '@/components/ui';
+import { classBook, classCancel, gymClassRules, gymClassRulesSave, gymSchedule, myClassStanding, type ClassSession } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { dayName, dayOffset, fmtShort, fmtTime, localDay } from '@/lib/format';
-import { tx } from '@/lib/i18n';
+import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
 import { noTabSwipe } from '@/lib/swipeGuard';
 import { card, colors, fonts, radius } from '@/theme';
@@ -80,6 +81,7 @@ export function GymSchedule({ gymId, staff, title }: { gymId: string; staff?: bo
   return (
     <View testID="gym-schedule">
       {title ? <H2>{title}</H2> : null}
+      {!staff && <MyStanding gymId={gymId} />}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} {...noTabSwipe} contentContainerStyle={{ gap: 6, paddingBottom: 8 }}>
         {days.map(d => {
           const sel = d === day; const n = count(d);
@@ -104,6 +106,61 @@ export function InfoLine({ icon, text }: { icon: keyof typeof Ionicons.glyphMap;
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3 }}>
       <Ionicons name={icon} size={17} color={colors.muted} />
       <P style={{ flexShrink: 1 }}>{text}</P>
+    </View>
+  );
+}
+
+/** Člen: neomluvené absence v posilovně a blokace přihlašování (jen když nějaká je) */
+function MyStanding({ gymId }: { gymId: string }) {
+  const { data } = useLoad(() => myClassStanding(gymId), [gymId]);
+  if (!data || (!data.noshows && !data.blocked_until)) return null;
+  return (
+    <View style={{ marginBottom: 8 }} testID="class-standing">
+      {data.blocked_until ? (
+        <HomeRow icon="alert-circle" accent title={tx('Přihlašovat se můžeš od {d}', { d: fmtShort(data.blocked_until) })}
+          sub={tx('Kvůli neomluveným absencím na lekcích. Když nemůžeš přijít, odhlas se předem.')} />
+      ) : (
+        <HomeRow icon="alert-circle" title={data.limit
+          ? tx('Neomluvené absence: {n} z {limit}', { n: data.noshows, limit: data.limit })
+          : tn(data.noshows, '{n} neomluvená absence|{n} neomluvené absence|{n} neomluvených absencí')}
+          sub={data.limit ? tx('Při {limit} za 30 dní se {days} dní nepůjde přihlašovat. Když nemůžeš přijít, odhlas se předem.', { limit: data.limit, days: data.days })
+            : tx('Když nemůžeš přijít, odhlas se předem.')} />
+      )}
+    </View>
+  );
+}
+
+/** Moje posilovna → Rozvrh: pravidlo proti absencím (majitel a správce mění, trenér vidí) */
+export function ClassRulesCard({ gymId }: { gymId: string }) {
+  const { data, reload } = useLoad(() => gymClassRules(gymId), [gymId]);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!data) return null;
+  async function save(limit: number | null, days: number) {
+    setMsg(null);
+    try { await gymClassRulesSave(gymId, limit, days); reload(); } catch (e) { setMsg(errorText(e)); }
+  }
+  const lim = data.noshow_limit;
+  return (
+    <View testID="class-rules">
+      <H2>{tx('Docházka a absence')}</H2>
+      <Card>
+        <P small muted>{tx('Kdo načte kartu u vstupu v čase lekce, má docházku zapsanou sám. Ostatní odškrtneš v detailu lekce.')}</P>
+        {data.can_edit ? <>
+          <P small bold style={{ marginTop: 10, marginBottom: 4 }}>{tx('Neomluvené absence za 30 dní, po kterých se nejde přihlašovat')}</P>
+          <Chips value={lim == null ? 'off' : String(lim)} onChange={v => save(v === 'off' ? null : Number(v), data.noshow_days)}
+            options={[{ value: 'off', label: tx('Vypnuto') }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '5', label: '5' }]} />
+          {lim != null && <>
+            <P small bold style={{ marginTop: 10, marginBottom: 4 }}>{tx('Jak dlouho se nejde přihlašovat')}</P>
+            <Chips value={String(data.noshow_days)} onChange={v => save(lim, Number(v))}
+              options={[3, 7, 14].map(d => ({ value: String(d), label: tn(d, '{n} den|{n} dny|{n} dní') }))} />
+          </>}
+        </> : (
+          <P small style={{ marginTop: 6 }}>{lim == null ? tx('Pravidlo proti absencím je vypnuté.')
+            : tx('Po {limit} absencích za 30 dní se {days} dní nejde přihlašovat.', { limit: lim, days: data.noshow_days })}</P>
+        )}
+        {data.blocked > 0 && <P small muted style={{ marginTop: 6 }}>{tn(data.blocked, 'Teď se nemůže přihlašovat {n} člověk.|Teď se nemůžou přihlašovat {n} lidé.|Teď se nemůže přihlašovat {n} lidí.')}</P>}
+        {msg ? <Flash text={msg} kind="bad" /> : null}
+      </Card>
     </View>
   );
 }
