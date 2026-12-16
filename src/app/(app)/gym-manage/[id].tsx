@@ -7,6 +7,7 @@ import { EventsManage } from '@/components/Events';
 import { GymChallengesManage } from '@/components/GymChallenges';
 import { GymModeRow } from '@/components/GymMode';
 import { HomeRow } from '@/components/HomeRow';
+import { IssuesManager } from '@/components/Issues';
 import { MembersManager } from '@/components/Members';
 import { PtManager } from '@/components/PersonalTraining';
 import { ModuleOff } from '@/components/ModuleOff';
@@ -24,12 +25,12 @@ const KEYS = ['description', 'opening_hours', 'prices', 'phone', 'email', 'websi
 const empty = (o: GymOfficial | null): ProfileFields =>
   Object.fromEntries(KEYS.map(k => [k, o?.[k] ?? null])) as ProfileFields;
 
-type Tab = 'profil' | 'clenove' | 'rozvrh' | 'treninky' | 'vyzvy' | 'novinky' | 'tym';
-const TABS: Tab[] = ['profil', 'clenove', 'rozvrh', 'treninky', 'vyzvy', 'novinky', 'tym'];
+type Tab = 'profil' | 'clenove' | 'rozvrh' | 'treninky' | 'vyzvy' | 'novinky' | 'zavady' | 'tym';
+const TABS: Tab[] = ['profil', 'clenove', 'rozvrh', 'treninky', 'vyzvy', 'novinky', 'zavady', 'tym'];
 
 /**
  * Moje posilovna: oficiální profil, členové, rozvrh, osobní tréninky, výzvy, novinky, tým (majitel a správce); trenér vidí členy (vstup), rozvrh se svými lekcemi, svoje tréninky a výzvy.
- * `?tab=clenove|rozvrh|treninky|vyzvy|novinky|tym` otevře rovnou danou část.
+ * `?tab=clenove|rozvrh|treninky|vyzvy|novinky|zavady|tym` otevře rovnou danou část.
  */
 export default function GymManageScreen() {
   const { id, tab: tabParam, audience } = useLocalSearchParams<{ id: string; tab?: string; audience?: string }>();
@@ -47,9 +48,9 @@ export default function GymManageScreen() {
     return <Screen edges={['bottom']}><Empty>{tx('Tuhle posilovnu nespravuješ.')}</Empty></Screen>;
   }
   const trainerOnly = s.my_role === 'trainer';
-  const tabs: Tab[] = trainerOnly ? ['clenove', 'rozvrh', 'treninky', 'vyzvy'] : TABS;
+  const tabs: Tab[] = trainerOnly ? ['clenove', 'rozvrh', 'treninky', 'vyzvy', 'zavady'] : TABS;
   const tab: Tab = trainerOnly && !tabs.includes(picked) ? 'rozvrh' : picked;
-  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'clenove' ? tx('Členové') : t === 'rozvrh' ? tx('Rozvrh') : t === 'treninky' ? tx('Tréninky') : t === 'vyzvy' ? tx('Výzvy') : t === 'novinky' ? tx('Novinky') : tx('Tým');
+  const label = (t: Tab) => t === 'profil' ? tx('Profil') : t === 'clenove' ? tx('Členové') : t === 'rozvrh' ? tx('Rozvrh') : t === 'treninky' ? tx('Tréninky') : t === 'vyzvy' ? tx('Výzvy') : t === 'novinky' ? tx('Novinky') : t === 'zavady' ? tx('Závady') : tx('Tým');
   return (
     <Screen edges={['bottom']} onRefresh={reload}>
       <H1>{g.name}</H1>
@@ -83,6 +84,7 @@ export default function GymManageScreen() {
       </>}
       {tab === 'treninky' && <PtManager gymId={id} />}
       {tab === 'vyzvy' && <GymChallengesManage gymId={id} />}
+      {tab === 'zavady' && <IssuesManager gymId={id} />}
       {tab === 'novinky' && <>
         <H2>{tx('Nová novinka')}</H2>
         <NewsComposer gymId={id} onDone={reload} audience={NEWS_AUDIENCES.find(a => a === audience)} />
