@@ -11,6 +11,7 @@ import { gymDetail } from '@/lib/gyms';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
+import { MyRewards } from '@/components/Rewards';
 
 /** Členství v posilovně: přidat se (žádost / kód), čekající žádost, nebo členská karta s permanentkami a návštěvami */
 export default function MembershipScreen() {
@@ -43,6 +44,7 @@ export default function MembershipScreen() {
         <H2>{tx('Permanentky')}</H2>
         <PassList passes={m.passes ?? []} />
         <P small muted>{tx('Permanentky prodává a zapisuje recepce posilovny.')}</P>
+        <MyRewards gymId={id} />
         <H2>{tx('Návštěvy')}</H2>
         <VisitList visits={m.visits ?? []} />
         <Flash text={msg?.text ?? null} kind={msg?.kind} />
