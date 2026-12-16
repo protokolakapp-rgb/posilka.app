@@ -125,6 +125,8 @@ export type ClassSession = {
   room: string | null; cancelled: boolean; cancel_reason: string | null; trainer: PersonMini | null;
   booked: number; waitlist: number; my_status: BookingStatus | null; my_position: number | null;
   opens_at: string; cancel_until: string; can_manage: boolean;
+  /** jednorázová akce (ne týdenní lekce) a její cena (text) */
+  event?: boolean; price?: string | null;
   /** jen v my_classes / class_session_get */
   gym?: { id: string; name: string };
 };
@@ -146,6 +148,16 @@ export type ClassInput = {
 export const gymSchedule = (gym: string, from: string, days = 7) => rpc<ClassSession[]>('gym_schedule', { p_gym: gym, p_from: from, p_days: days });
 export const classSessionGet = (id: string) => rpc<SessionDetail>('class_session_get', { p_id: id });
 export const myClasses = () => rpc<ClassSession[]>('my_classes');
+
+// ---------- jednorázové akce ----------
+export type GymEvent = ClassSession & { description: string | null; cancel_hours: number };
+export type EventInput = {
+  title: string; description: string; trainer_id: string | null; day: string; time: string; duration_min: number;
+  capacity: number; room: string; price: string; cancel_hours: number;
+};
+export const gymEvents = (gym: string) => rpc<GymEvent[]>('gym_events', { p_gym: gym });
+export const myGymEvents = () => rpc<(ClassSession & { gym: { id: string; name: string } })[]>('my_gym_events');
+export const gymEventSave = (gym: string, id: string | null, p: EventInput) => rpc<string>('gym_event_save', { p_gym: gym, p_id: id, p });
 export const classBook = (id: string) => rpc<BookingStatus>('class_book', { p_id: id });
 export const classCancel = (id: string) => rpc<void>('class_cancel', { p_id: id });
 export const gymClassesList = (gym: string) => rpc<GymClass[]>('gym_classes_list', { p_gym: gym });

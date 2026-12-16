@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BookButton, InfoLine, scheduleDay } from '@/components/Classes';
 import { PersonAvatar } from '@/components/Media';
 import { ModuleOff } from '@/components/ModuleOff';
+import { EventTag } from '@/components/Events';
 import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { classAttendanceRestAbsent, classAttendanceSet, classSessionCancel, classSessionGet } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
@@ -51,13 +52,15 @@ export default function ClassScreen() {
 
   return (
     <Screen edges={['bottom']} onRefresh={reload}>
+      <Stack.Screen options={{ title: s.event ? tx('AKCE') : tx('LEKCE') }} />
+      {s.event && <EventTag />}
       <H1>{s.title}</H1>
       <Pressable onPress={() => router.push({ pathname: '/gym/[id]', params: { id: s.gym.id } })} accessibilityRole="link">
         <P style={{ color: colors.accentInk }}>{s.gym.name}</P>
       </Pressable>
       {s.cancelled && (
         <Card panel style={{ marginTop: 10 }}>
-          <P bold>{tx('Lekce je zrušená.')}</P>
+          <P bold>{s.event ? tx('Akce je zrušená.') : tx('Lekce je zrušená.')}</P>
           {s.cancel_reason ? <P small>{s.cancel_reason}</P> : null}
         </Card>
       )}
@@ -65,6 +68,7 @@ export default function ClassScreen() {
         <InfoLine icon="calendar" text={`${scheduleDay(localDay(s.starts_at))} · ${fmtTime(s.starts_at)}–${fmtTime(end)}`} />
         {s.trainer ? <InfoLine icon="person" text={tx('Vede {name}', { name: s.trainer.name })} /> : null}
         {s.room ? <InfoLine icon="location" text={s.room} /> : null}
+        {s.price ? <InfoLine icon="pricetag" text={s.price} /> : null}
         <InfoLine icon="people" text={tx('Obsazeno {n} z {cap}', { n: s.booked, cap: s.capacity }) + (s.waitlist ? ` · ${tx('náhradníci {n}', { n: s.waitlist })}` : '')} />
         {future && !s.cancelled ? <InfoLine icon="time" text={tx('Odhlásit se jde do {d}', { d: `${scheduleDay(localDay(s.cancel_until))} ${fmtTime(s.cancel_until)}` })} /> : null}
       </View>

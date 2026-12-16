@@ -55,9 +55,10 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 11. **Docházka a absence** ✅ (v0.63): `class_bookings.attended` (sama ze vstupu v čase lekce, jinak ✓ / ✕ od trenéra, „Ostatní nepřišli“), upozornění členovi u každé absence, pravidlo posilovny (`noshow_limit` za 30 dní → `noshow_days` bez přihlašování, výchozí vypnuto).
 12. **Docházka ve statistikách** ✅ (v0.64): `gym_attendance_stats` – přišli / absence / nezapsáno za 7 / 30 / 90 dní, po lekcích, trenér jen svoje; rada zapnout pravidlo.
 13. **Osobní tréninky s trenéry** ✅ (v0.65): `gym_pt_offers` (délky, cena, týdenní volná okna, limity žádosti a zrušení) a `gym_pt_bookings` (čeká / potvrzeno / odmítnuto / zrušeno / vypršelo). Volné začátky po 30 min na 14 dní (`_pt_slots`) bez jiných tréninků a lekcí trenéra, žádost drží termín, trenér (nebo majitel/správce) potvrdí, připomínka 2 h předem, docházka. Platí se na místě.
+14. **Jednorázové akce** ✅ (v0.66): `gym_classes.once_at` (+ `price`) – akce je lekce s jedním termínem, takže přihlašování, náhradníci, připomínky a docházka zůstávají. `gym_event_save` (do 90 dní, ≤ 10 naplánovaných, ≤ 3 za den, upozornění lidem z posilovny), přesun času přenese přihlášky a upozorní je, `gym_events`, `my_gym_events` (Přehled).
 
 ## Další nápady pro posilovny (16. 12. 2026)
-- Střední: jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup (tablet).
+- Střední: plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup (tablet).
 - Velké (tarif Pro): online platby (Comgate / GoPay / Stripe, až budou podmínky a DPA), víc poboček, rozvrh na webu posilovny, export a měsíční souhrn.
 
 ## Než se modul zapne pro všechny
