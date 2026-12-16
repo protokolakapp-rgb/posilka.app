@@ -36,6 +36,7 @@ export default function Privacy() {
         tx('Členství v posilovně (jen s tvým souhlasem): permanentky a návštěvy. Posilovna je vidí a odpovídá za ně; Posilka je pro ni jen uchovává. Po ukončení členství je posilovna nevidí a po roce se smažou.'),
         tx('Výzvy a žebříček posilovny (jen když se přidáš): lidé z posilovny vidí tvoje jméno, přezdívku a výsledek ve výzvě nebo v pořadí.'),
         tx('Připomínky a novinky z posilovny: když je posilovna zapne, pošleme ti upozornění, že ti končí permanentka nebo že jsi dlouho nepřišel/la, a novinky jen pro některé členy (třeba bez permanentky). Posilovna vidí jen počet příjemců, ne kdo to je. Vypneš je v Upozornění.'),
+        tx('Obsazenost posilovny: z návštěv počítáme, kolik lidí je teď v posilovně a kdy tam bývá plno. Ukazujeme jen zaokrouhlená čísla bez jmen a pod 3 lidi jen „skoro prázdno“.'),
         tx('Role trenéra (jen když si ji zapneš): veřejný profil trenéra, který vidí všichni přihlášení, a žádost o štítek Ověřený trenér s popisem kvalifikace – ten vidí jen admini Posilky.'),
         tx('Technické údaje: token pro upozornění v telefonu a záznamy chyb aplikace (bez obsahu tvých zápisů).'),
       ].map(item)}

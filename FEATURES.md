@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.61 – připomínky členům a cílené novinky** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.62 – živá obsazenost posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: živá obsazenost (v0.62, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] Detail ověřené posilovny → karta **Teď v posilovně**: „Asi 15 lidí“ (lidé, kteří přišli za 90 minut), štítek **Klid / Běžně / Plno** proti obvyklému stavu, „obvykle v tuhle dobu asi 10 · klidněji od 20:00“ a sloupce obvyklé obsazenosti po hodinách pro dnešní den v týdnu (průměr 8 týdnů).
+- [x] Soukromí: čísla zaokrouhlená na 5, pod 3 lidi jen **Skoro prázdno**, nikdo není vidět jménem.
+- [x] Ukazuje se jen posilovně, která zapisuje vstupy (aspoň 20 za 4 týdny). Tým do té doby vidí řádek, proč karta chybí, a vede ke čtení karet u vstupu.
+- [x] Majitel nebo správce může kartu skrýt přepínačem **Ukazovat ostatním** (tým ji pak vidí dál).
+- [x] Databáze: `gym_live(gym)`, `gym_live_set(gym, on)`, `gym_profiles.show_live`. SQL test 59.
+- [x] Zásady ochrany údajů: odstavec o obsazenosti.
+- Jak vyzkoušet: detail své posilovny → Teď v posilovně (s testovací posilovnou se karta ukáže až po 20 vstupech za 4 týdny).
 
 ### Účty posiloven: připomínky členům a cílené novinky (v0.61, databáze + aktualizace do telefonu, modul `clubs`)
 Nápad Nezmy (16. 12. 2026): víc funkcí pro majitele posiloven, které udrží členy.
@@ -934,7 +943,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Statistiky posilovny pro majitele (v0.60, zatím zdarma)
 - [ ] Statistiky posilovny: export do CSV, porovnání měsíců, tržby (až budou platby)
 - [x] Posilovny: automatické připomínky členům a novinky jen pro část lidí (v0.61)
-- [ ] Posilovny: živá obsazenost pro členy („teď je tu asi 12 lidí“)
+- [x] Posilovny: živá obsazenost pro členy (v0.62)
 - [ ] Posilovny: docházka na lekcích a pravidlo proti absencím
 - [ ] Posilovny: osobní tréninky s trenéry posilovny (volné časy), jednorázové akce, plány od posilovny, věrnostní odměny, nahlášení závady, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny

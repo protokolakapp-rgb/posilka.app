@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GymSchedule } from '@/components/Classes';
 import { GymCompeteRow } from '@/components/GymChallenges';
+import { GymLiveCard } from '@/components/GymLive';
 import { MembershipRow } from '@/components/Members';
 import { GymClaimRow, GymNewsList, GymTrainers, OfficialInfo, VerifiedBadge } from '@/components/Clubs';
 import { OsmNote, Stars } from '@/components/Gyms';
@@ -75,6 +76,7 @@ export default function GymScreen() {
               onPress={() => run('home', () => setHomeGym(g.id), tx('Uloženo. Přátelé uvidí, kde cvičíš (změníš v soukromí profilu).'))} />)}
       </View>
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      {official && on.clubs && <GymLiveCard gymId={g.id} />}
       {club.data && (club.data.my_role === 'owner' || club.data.my_role === 'manager' || club.data.my_claim?.status === 'pending') && (
         <View style={{ marginTop: 12 }}><GymClaimRow gymId={g.id} s={club.data} onChanged={club.reload} /></View>
       )}
