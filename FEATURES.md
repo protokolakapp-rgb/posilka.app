@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.70 – samoobslužný vstup do posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.71 – měsíční souhrn a export posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,20 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: měsíční souhrn a export do CSV (v0.71, databáze + funkce + aktualizace do telefonu, modul `clubs`)
+- [x] **Měsíční souhrn** (majitel a správce): Moje posilovna → **Měsíční souhrn a export**, dlaždice **Souhrn** v Režimu Posilovna nebo řádek dole ve Statistikách. Čipy měsíců (od ověření, nejvýš 12).
+  - **Návštěvnost**: vstupy a různí lidé se změnou proti minulému měsíci, průměr za den, kdy chodí nejvíc lidí, nejsilnější den, kolik vstupů šlo na permanentku a samoobsluhu, kolik lidí přišlo 8× a víc.
+  - **Členové**: noví, odešlí, aktivní na konci měsíce; zapsané permanentky (časové / vstupové).
+  - **Lekce**: proběhlé, obsazenost, absence, přihlášky, kdo přišel, zrušené termíny, lekce s nejvíc přihláškami.
+  - **Ostatní** (jen co se dělo): akce, osobní tréninky, závady, odměny za věrnost, výzvy.
+  - Běžící měsíc se ukazuje „zatím“. **Sdílet souhrn** pošle čísla textem (bez jmen), třeba společníkovi.
+- [x] **1. den v měsíci v 9:00** se souhrn za minulý měsíc uloží a majitel se správcem dostanou upozornění „{posilovna}: souhrn za listopad – Vstupy: 320 (+12 %) · noví členové: 4“ (přepínač Správa posilovny). Uložený souhrn drží čísla, i když se staré termíny lekcí po 90 dnech smažou. Na Přehledu je 1.–7. den řádek „Souhrn za listopad“ (✕ = tenhle měsíc už ne).
+- [x] **Export do CSV** (majitel a správce): **Vstupy** (vybraný měsíc, 90 dní nebo rok: datum, čas, jméno, permanentka, recepce / sám u vstupu), **Členové** (od kdy, poslední návštěva, návštěvy za 30 dní a celkem, platná permanentka, zbývá vstupů, platí do), **Permanentky** (druh, platnost, vstupy, stav, poznámka). Středník jako oddělovač a UTF-8 pro Excel, hodnoty začínající „=“ dostanou apostrof (ochrana proti vzorcům).
+  - Tlačítko **Stáhnout CSV** vytvoří odkaz platný 10 minut (nejvýš 5 stažení) a soubor stáhne prohlížeč. Ukončená členství v exportu nejsou. Nejvýš 30 exportů za den.
+- [x] Databáze: `gym_monthly_reports`, `gym_export_links`; `_gym_month_data`, `gym_month_summary`, `gym_monthly_run` (pg_cron `posilka-gym-monthly` každou hodinu, posílá jen 1. den v 9:00 a uklízí odkazy), `gym_export_link`, `gym_export_take` (jen service_role). Edge Function `gym-export`. SQL test 68. Zásady ochrany údajů: odstavec o exportu.
+- [ ] E-mail se souhrnem (až bude vlastní SMTP), porovnání víc měsíců v grafu, tržby (až budou platby), export lekcí a docházky.
+- Jak vyzkoušet: Moje posilovna → Měsíční souhrn a export → čipy měsíců → Stáhnout CSV (Členové) → soubor otevřít v Excelu nebo Tabulkách Google.
 
 ### Účty posiloven: samoobslužný vstup (v0.70, databáze + aktualizace do telefonu, modul `clubs`)
 Rozhodnutí Nezmy (17. 12. 2026): obojí – kiosk s čtečkou karet i kód u dveří.
@@ -1022,7 +1036,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Odebrání klienta trenérem
 - [ ] Statistiky: technické údaje (verze aplikace a APK, chyby podle verze) – z dat, která už máme
 - [x] Statistiky posilovny pro majitele (v0.60, zatím zdarma)
-- [ ] Statistiky posilovny: export do CSV, porovnání měsíců, tržby (až budou platby)
+- [x] Statistiky posilovny: měsíční souhrn s porovnáním a export do CSV (v0.71)
+- [ ] Statistiky posilovny: tržby (až budou platby)
 - [x] Posilovny: automatické připomínky členům a novinky jen pro část lidí (v0.61)
 - [x] Posilovny: živá obsazenost pro členy (v0.62)
 - [x] Posilovny: docházka na lekcích a pravidlo proti absencím (v0.63)
@@ -1033,7 +1048,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: věrnostní odměny (v0.68)
 - [x] Posilovny: tréninkové plány od posilovny (v0.69)
 - [x] Posilovny: samoobslužný vstup – kiosk i kód u dveří (v0.70)
-- [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
+- [x] Posilovny: měsíční souhrn a export do CSV (v0.71)
+- [ ] Posilovny: víc poboček, rozvrh na webu posilovny, online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány

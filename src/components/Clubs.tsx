@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ReportForm } from '@/components/Feed';
 import { GymChallengeHomeRow } from '@/components/GymChallenges';
+import { ReportHomeRow } from '@/components/GymReport';
 import { PtHomeRows } from '@/components/PersonalTraining';
 import { EventHomeRow } from '@/components/Events';
 import { HomeRow } from '@/components/HomeRow';
@@ -371,6 +372,7 @@ export function GymHomeRows() {
   if (!data) return null;
   const news = data.news && data.news.id !== gone ? data.news : null;
   return <>
+    <ReportHomeRow />
     <GymChallengeHomeRow />
     <PtHomeRows />
     <EventHomeRow />
