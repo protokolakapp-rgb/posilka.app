@@ -7,6 +7,7 @@ import { EventsManage } from '@/components/Events';
 import { GymChallengesManage } from '@/components/GymChallenges';
 import { GymModeRow } from '@/components/GymMode';
 import { HomeRow } from '@/components/HomeRow';
+import { PlansManageRow } from '@/components/GymPlans';
 import { IssuesManager } from '@/components/Issues';
 import { MembersManager } from '@/components/Members';
 import { PtManager } from '@/components/PersonalTraining';
@@ -82,7 +83,7 @@ export default function GymManageScreen() {
         <H2>{tx('Příštích 7 dní')}</H2>
         <GymSchedule gymId={id} staff />
       </>}
-      {tab === 'treninky' && <PtManager gymId={id} />}
+      {tab === 'treninky' && <><PlansManageRow gymId={id} /><PtManager gymId={id} /></>}
       {tab === 'vyzvy' && <GymChallengesManage gymId={id} />}
       {tab === 'zavady' && <IssuesManager gymId={id} />}
       {tab === 'novinky' && <>
