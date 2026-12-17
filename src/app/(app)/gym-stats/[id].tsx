@@ -44,6 +44,10 @@ export default function GymStatsScreen() {
           <Classes s={data} id={id} />
           <Attendance id={id} days={days} />
           <Challenges s={data} id={id} />
+          {data.role !== 'trainer' && (
+            <HomeRow icon="document-text" title={tx('Měsíční souhrn a export do CSV')} sub={tx('Celý měsíc proti předchozímu, sdílení a soubor pro Excel.')}
+              onPress={() => router.push({ pathname: '/gym-report/[id]', params: { id } })} />
+          )}
         </View>
       )}
     </Screen>

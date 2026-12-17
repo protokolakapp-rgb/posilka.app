@@ -65,6 +65,10 @@ export default function GymManageScreen() {
         <HomeRow icon="stats-chart" testID="gm-stats-row" title={tx('Statistiky')} sub={tx('Kdy je plno, jak často členové chodí, obsazenost lekcí.')}
           onPress={() => router.push({ pathname: '/gym-stats/[id]', params: { id } })} />
       ) : null}
+      {s.official?.verified_at && !trainerOnly ? (
+        <HomeRow icon="document-text" testID="gm-report-row" title={tx('Měsíční souhrn a export')} sub={tx('Čísla za měsíc proti předchozímu a CSV se členy, vstupy a permanentkami.')}
+          onPress={() => router.push({ pathname: '/gym-report/[id]', params: { id } })} />
+      ) : null}
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
       {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}

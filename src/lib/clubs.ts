@@ -2,7 +2,7 @@
  * Účty posiloven (modul `clubs`, plán `docs/ucty-posiloven.md`): převzetí posilovny s IČO, oficiální profil, štítek Ověřeno.
  * Všechno přes RPC v `20261215100000_clubs.sql`; IČO dohledá Edge Function `ares` (veřejný rejstřík ARES).
  */
-import { supabase } from './supabase';
+import { functionUrl, supabase } from './supabase';
 
 export { icoValid } from './ico';
 
@@ -321,3 +321,29 @@ export const gymAttendanceStats = (gym: string, days: GymStatsDays) => rpc<Atten
 export const adminGymTest = (gym: string) => rpc<void>('admin_gym_test', { p_gym: gym });
 /** ukončit test: smaže tým, členy, permanentky, vstupy, lekce, výzvy a novinky posilovny */
 export const adminGymTestEnd = (gym: string) => rpc<void>('admin_gym_test_end', { p_gym: gym });
+
+// ---------- měsíční souhrn a export do CSV (20261217170000_gym_monthly_export.sql) ----------
+/** čísla za jeden kalendářní měsíc (běžící měsíc = `partial`) */
+export type MonthData = {
+  month: string; partial: boolean; days: number;
+  visits: { total: number; people: number; regular: number; self: number; with_pass: number; per_day: number;
+    best_day: { day: string; n: number } | null; wd: number | null; h: number | null };
+  members: { joined: number; ended: number; active: number };
+  passes: { sold: number; time: number; entries: number };
+  classes: { held: number; cancelled: number; booked: number; occupancy: number | null; came: number; noshow: number; top: string | null };
+  events: { held: number; booked: number };
+  pt: number;
+  issues: { reported: number; resolved: number };
+  rewards: { earned: number; used: number };
+  challenges: { count: number; completed: number };
+};
+export type MonthSummary = { gym: string; month: string; months: string[]; data: MonthData; prev: MonthData | null };
+/** měsíc (YYYY-MM-01, bez = běžící) + předchozí k porovnání; jen majitel a správce */
+export const gymMonthSummary = (gym: string, month?: string | null) =>
+  rpc<MonthSummary>('gym_month_summary', { p_gym: gym, p_month: month ?? null });
+export type ExportKind = 'members' | 'checkins' | 'passes';
+/** jednorázový odkaz na CSV (platí 10 minut) – otevře se v prohlížeči a ten soubor stáhne */
+export async function gymExportUrl(gym: string, kind: ExportKind, from?: string, to?: string) {
+  const token = await rpc<string>('gym_export_link', { p_gym: gym, p_kind: kind, p_from: from ?? null, p_to: to ?? null });
+  return `${functionUrl('gym-export')}?t=${token}`;
+}

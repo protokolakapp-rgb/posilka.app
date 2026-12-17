@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { HomeRow } from '@/components/HomeRow';
 import { PersonAvatar } from '@/components/Media';
+import { ReportHomeRow } from '@/components/GymReport';
 import { IssuesWaitingRow } from '@/components/Issues';
 import { PtWaitingRow } from '@/components/PersonalTraining';
 import { roleLabel, VerifiedBadge } from '@/components/Clubs';
@@ -94,6 +95,7 @@ function Waiting({ d }: { d: GymDashboard }) {
     )}
     <PtWaitingRow gymId={id} />
     <IssuesWaitingRow gymId={id} />
+    <ReportHomeRow gymId={id} />
   </>;
 }
 
@@ -148,6 +150,7 @@ function ManageTiles({ d }: { d: GymDashboard }) {
       { key: 'tym', icon: 'id-card' as IconName, label: tx('Tým'), href: manage(id, 'tym') },
     ]),
     { key: 'statistiky', icon: 'stats-chart', label: tx('Statistiky'), href: { pathname: '/gym-stats/[id]', params: { id } } },
+    ...(trainer ? [] : [{ key: 'souhrn', icon: 'document-text' as IconName, label: tx('Souhrn'), href: { pathname: '/gym-report/[id]', params: { id } } as Href }]),
     { key: 'verejne', icon: 'eye', label: tx('Jak nás vidí'), href: { pathname: '/gym/[id]', params: { id } } },
   ];
   return <>
