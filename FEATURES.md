@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.68 – věrnostní odměny posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.69 – tréninkové plány od posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: tréninkové plány od posilovny (v0.69, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Detail posilovny → Tréninkové plány** (počet a úrovně) → seznam plánů: název, úroveň (Začátečník / Pokročilý / Zkušený), kolikrát týdně, počet tréninků, autor; rozbalením dny s cviky („3 × 10 · 40 kg“) a kolik lidí si ho uložilo.
+- [x] **Uložit do mých šablon**: každý den plánu = jedna šablona „Plán – Den A“ v Tréninky → Šablony (spustí se jako každá šablona, váhy z minula). Kopie je tvoje, pozdější úpravy plánu ji nemění. Hlídá se limit 50 šablon.
+- [x] **Tým posilovny (i trenér)**: + Nový plán – název, popis, úroveň, kolikrát týdně, 1–7 tréninků po 1–20 cvicích (série, opakování, kg nepovinně); úprava tužkou, smazání (uložené kopie lidem zůstanou). Trenér upravuje svoje plány, majitel a správce všechny. Nejvýš 20 plánů.
+- [x] Tým bez plánů vidí v detailu posilovny „Zveřejni tréninkový plán“, v Moje posilovna → Tréninky řádek s plány.
+- [x] Databáze: `gym_plans` (dny jako jsonb, kontrola `_valid_plan_days`); `gym_plans_list`, `gym_plan_save`, `gym_plan_delete`, `gym_plan_copy`. SQL test 66.
+- [ ] Přiřadit plán konkrétnímu členovi, plán na více týdnů s progresí, video cviků.
+- Jak vyzkoušet: detail své posilovny → Zveřejni tréninkový plán → + Nový plán → Zveřejnit → Uložit do mých šablon → Tréninky → Šablony.
 
 ### Účty posiloven: věrnostní odměny (v0.68, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna → Členové → Věrnostní odměny** (vyhlašuje majitel a správce, nejvýš 5 najednou): název odměny (např. vstup zdarma, protein shake) a po kolika návštěvách (5 / 10 / 15 / 20 / 30); u odměny kolik poukazů vzniklo a kolik se uplatnilo; **Ukončit** (koš → Ukončit) – získané poukazy platí dál.
@@ -1012,7 +1021,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: jednorázové akce (v0.66)
 - [x] Posilovny: nahlášení závady (v0.67)
 - [x] Posilovny: věrnostní odměny (v0.68)
-- [ ] Posilovny: plány od posilovny, samoobslužný vstup
+- [x] Posilovny: tréninkové plány od posilovny (v0.69)
+- [ ] Posilovny: samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

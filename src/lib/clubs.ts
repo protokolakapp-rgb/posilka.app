@@ -155,6 +155,20 @@ export type EventInput = {
   title: string; description: string; trainer_id: string | null; day: string; time: string; duration_min: number;
   capacity: number; room: string; price: string; cancel_hours: number;
 };
+// ---------- tréninkové plány od posilovny ----------
+export type PlanLevel = 'beginner' | 'intermediate' | 'advanced';
+export type PlanExercise = { name: string; sets: number; reps: number; weight: number };
+export type PlanDay = { name: string; exercises: PlanExercise[] };
+export type GymPlan = {
+  id: string; gym_id: string; title: string; description: string | null; level: PlanLevel; per_week: number; days: PlanDay[];
+  copies: number; updated_at: string; author: PersonMini | null; can_edit: boolean;
+};
+export type PlanInput = { title: string; description: string; level: PlanLevel; per_week: number; days: PlanDay[] };
+export const gymPlansList = (gym: string) => rpc<{ can_add: boolean; list: GymPlan[] }>('gym_plans_list', { p_gym: gym });
+export const gymPlanSave = (gym: string, id: string | null, p: PlanInput) => rpc<string>('gym_plan_save', { p_gym: gym, p_id: id, p });
+export const gymPlanDelete = (id: string) => rpc<void>('gym_plan_delete', { p_id: id });
+export const gymPlanCopy = (id: string) => rpc<number>('gym_plan_copy', { p_id: id });
+
 // ---------- věrnostní odměny ----------
 export type RewardProgram = { id: string; title: string; every: number; have: number };
 export type Voucher = { id: string; title: string; earned_at: string };
