@@ -155,6 +155,19 @@ export type EventInput = {
   title: string; description: string; trainer_id: string | null; day: string; time: string; duration_min: number;
   capacity: number; room: string; price: string; cancel_hours: number;
 };
+// ---------- věrnostní odměny ----------
+export type RewardProgram = { id: string; title: string; every: number; have: number };
+export type Voucher = { id: string; title: string; earned_at: string };
+export type Rewards = { programs: RewardProgram[]; vouchers: Voucher[]; used: number };
+export type GymReward = { id: string; title: string; every: number; created_at: string; earned: number; used: number };
+export const myGymRewards = (gym: string) => rpc<Rewards>('my_gym_rewards', { p_gym: gym });
+export const myVouchers = () => rpc<(Voucher & { gym: { id: string; name: string } })[]>('my_vouchers');
+export const gymMemberRewards = (gym: string, user: string) => rpc<Rewards>('gym_member_rewards', { p_gym: gym, p_user: user });
+export const gymVoucherUse = (id: string) => rpc<void>('gym_voucher_use', { p_id: id });
+export const gymRewardsList = (gym: string) => rpc<{ can_edit: boolean; list: GymReward[] }>('gym_rewards_list', { p_gym: gym });
+export const gymRewardSave = (gym: string, title: string, every: number) => rpc<string>('gym_reward_save', { p_gym: gym, p_title: title.trim(), p_every: every });
+export const gymRewardEnd = (id: string) => rpc<void>('gym_reward_end', { p_id: id });
+
 // ---------- nahlášení závady ----------
 export type IssueCategory = 'equipment' | 'locker' | 'cleaning' | 'climate' | 'other';
 export type IssueStatus = 'open' | 'progress' | 'resolved' | 'rejected';

@@ -30,6 +30,7 @@ import type { ReportReason } from '@/lib/social';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts, radius } from '@/theme';
+import { VoucherHomeRow } from '@/components/Rewards';
 
 /** Štítek „Ověřeno“ – posilovnu převzal ověřený majitel nebo provozovatel */
 export function VerifiedBadge({ small, test }: { small?: boolean; test?: boolean }) {
@@ -373,6 +374,7 @@ export function GymHomeRows() {
     <GymChallengeHomeRow />
     <PtHomeRows />
     <EventHomeRow />
+    <VoucherHomeRow />
     {data.next && (
       <HomeRow icon="calendar" accent testID="home-next-class"
         title={`${scheduleDay(localDay(data.next.starts_at))} ${fmtTime(data.next.starts_at)} · ${data.next.title}`}

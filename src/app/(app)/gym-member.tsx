@@ -10,6 +10,7 @@ import { dayOffset, fmtDate, isValidDate } from '@/lib/format';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
+import { MemberRewardsBox } from '@/components/Rewards';
 
 /** Člen posilovny (tým): permanentky (prodat / zrušit), ruční vstup, návštěvy, ukončení členství */
 export default function GymMemberScreen() {
@@ -36,6 +37,7 @@ export default function GymMemberScreen() {
             text: r.result === 'again' ? tx('Vstup už je zapsaný (před chvílí).') : r.result === 'no_pass' ? tx('Vstup zapsaný – bez platné permanentky.') : tx('Vstup zapsaný ✓') });
         })} />
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
+      <MemberRewardsBox key={m.last_visit ?? ''} gymId={gym} userId={user} />
 
       <H2>{tx('Permanentky')}</H2>
       <PassList passes={m.passes} onCancel={m.can_sell ? p => run(`c${p.id}`, () => gymPassCancel(p.id), tx('Permanentka zrušená.')) : undefined} />

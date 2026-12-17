@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.67 – nahlášení závady v posilovně** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.68 – věrnostní odměny posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: věrnostní odměny (v0.68, databáze + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna → Členové → Věrnostní odměny** (vyhlašuje majitel a správce, nejvýš 5 najednou): název odměny (např. vstup zdarma, protein shake) a po kolika návštěvách (5 / 10 / 15 / 20 / 30); u odměny kolik poukazů vzniklo a kolik se uplatnilo; **Ukončit** (koš → Ukončit) – získané poukazy platí dál.
+- [x] **Návštěva = den se zapsaným vstupem** (dva vstupy za den se počítají jednou), počítá se od vyhlášení odměny. Po N návštěvách vznikne poukaz a člen dostane upozornění „Odměna za věrnost 🎁“ (přepínač **Odměny z posilovny**).
+- [x] **Členská karta → Odměny za věrnost**: poukazy („Ukaž na recepci“) a postup s dílky („3 / 5 · Ještě 2 návštěvy“). Na **Přehledu** řádek „Máš odměnu: …“ → členská karta.
+- [x] **Recepce**: po načtení karty i v detailu člena jsou vidět jeho poukazy s tlačítkem **Uplatnit** (celý tým, i trenér) a postup k odměnám.
+- [x] Databáze: `gym_rewards`, `gym_reward_vouchers`, trigger `gym_checkins_rewards`; `my_gym_rewards`, `my_vouchers`, `gym_member_rewards`, `gym_voucher_use`, `gym_rewards_list`, `gym_reward_save`, `gym_reward_end`. SQL test 65. Zásady ochrany údajů: odstavec o odměnách.
+- [ ] Odměny za lekce (docházka) a za výzvy, platnost poukazu, odměna k narozeninám.
+- Jak vyzkoušet: Moje posilovna → Členové → Věrnostní odměny → Vyhlásit (5 návštěv). Pak 5 dní po sobě zapsat vstup sobě nebo druhému účtu (Členové → člen → Zapsat vstup) → poukaz → Uplatnit.
 
 ### Účty posiloven: nahlášení závady (v0.67, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Detail posilovny → Nahlásit závadu** (členové, lidé s posilovnou jako svou a tým; řádek ukazuje počet otevřených hlášení): nahoře **Už nahlášené** (bez jmen) s tlačítkem **Taky mi to vadí**, pod tím formulář – druh (Stroj a vybavení, Šatna a sprchy, Úklid, Teplota a vzduch, Jiné), co nefunguje, podrobnosti. Nejvýš 5 hlášení za den, bez odkazů.
@@ -1002,7 +1011,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: osobní tréninky s trenéry posilovny (v0.65)
 - [x] Posilovny: jednorázové akce (v0.66)
 - [x] Posilovny: nahlášení závady (v0.67)
-- [ ] Posilovny: plány od posilovny, věrnostní odměny, samoobslužný vstup
+- [x] Posilovny: věrnostní odměny (v0.68)
+- [ ] Posilovny: plány od posilovny, samoobslužný vstup
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

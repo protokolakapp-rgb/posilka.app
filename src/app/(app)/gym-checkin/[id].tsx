@@ -12,6 +12,7 @@ import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts } from '@/theme';
+import { MemberRewardsBox } from '@/components/Rewards';
 
 /** Recepce: načtení členské karty fotoaparátem → kdo to je a jakou má permanentku (vstup se zapíše a odečte) */
 export default function GymCheckinScreen() {
@@ -61,6 +62,7 @@ export default function GymCheckinScreen() {
               {res.result === 'ok' ? tx('Vstup OK ✓') : res.result === 'again' ? tx('Už je dnes zapsaný (před chvílí)') : tx('Bez platné permanentky')}
             </Text>
             <PersonLine m={res} />
+            <MemberRewardsBox key={`${res.id}${res.last_visit ?? ''}`} gymId={id} userId={res.id} />
             {res.pass && <P style={{ marginTop: 8 }}>
               {res.pass.title} · {res.pass.kind === 'entries' ? tx('zbývá {n} vstupů', { n: res.pass.entries_left ?? 0 }) : tx('platí do {d}', { d: fmtDate(res.pass.valid_until!) })}
             </P>}
