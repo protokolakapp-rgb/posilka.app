@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { PassList, PersonLine, VisitList, passSummary } from '@/components/Members';
 import { ModuleOff } from '@/components/ModuleOff';
-import { Button, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } from '@/components/ui';
+import { useBranchCount } from '@/components/Network';
+import { Button, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen, Toggle } from '@/components/ui';
 import { gymCheckin, gymMemberGet, gymMemberRemove, gymPassAdd, gymPassCancel, type PassInput } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
 import { dayOffset, fmtDate, isValidDate } from '@/lib/format';
@@ -41,7 +42,7 @@ export default function GymMemberScreen() {
 
       <H2>{tx('Permanentky')}</H2>
       <PassList passes={m.passes} onCancel={m.can_sell ? p => run(`c${p.id}`, () => gymPassCancel(p.id), tx('Permanentka zrušená.')) : undefined} />
-      {m.can_sell && <NewPass onSave={p => run('pass', () => gymPassAdd(gym, user, p), tx('Permanentka zapsaná. Člen dostal upozornění.'))} busy={busy === 'pass'} />}
+      {m.can_sell && <NewPass gymId={gym} onSave={p => run('pass', () => gymPassAdd(gym, user, p), tx('Permanentka zapsaná. Člen dostal upozornění.'))} busy={busy === 'pass'} />}
 
       <H2>{tx('Návštěvy')}</H2>
       <VisitList visits={m.visits} />
@@ -53,7 +54,9 @@ export default function GymMemberScreen() {
   );
 }
 
-function NewPass({ onSave, busy }: { onSave: (p: PassInput) => void; busy: boolean }) {
+function NewPass({ gymId, onSave, busy }: { gymId: string; onSave: (p: PassInput) => void; busy: boolean }) {
+  const branches = useBranchCount(gymId);
+  const [network, setNetwork] = useState(false);
   const [kind, setKind] = useState<'entries' | 'time'>('entries');
   const [title, setTitle] = useState(tx('10 vstupů'));
   const [entries, setEntries] = useState('10');
@@ -73,9 +76,14 @@ function NewPass({ onSave, busy }: { onSave: (p: PassInput) => void; busy: boole
           <Field label={tx('Nebo datum (RRRR-MM-DD)')} value={until} onChangeText={setUntil} maxLength={10} />
         </>}
       <Field label={tx('Poznámka (nepovinné)')} value={note} onChangeText={setNote} maxLength={200} placeholder={tx('např. zaplaceno hotově')} />
+      {branches > 0 && (
+        <Toggle label={tx('Platí ve všech pobočkách')} value={network} onChange={setNetwork}
+          hint={tx('Člen s ní může přijít do kterékoli pobočky sítě ({n} další), tam se stane i jejím členem.', { n: branches })} />
+      )}
       <Button title={tx('Zapsat permanentku')} loading={busy} style={{ alignSelf: 'flex-start' }}
         disabled={title.trim().length < 2 || (kind === 'entries' ? !Number(entries) : !isValidDate(until))}
-        onPress={() => onSave(kind === 'entries' ? { kind, title, entries: Number(entries), note } : { kind, title, valid_until: until, note })} />
+        onPress={() => onSave(kind === 'entries' ? { kind, title, entries: Number(entries), note, network: branches > 0 && network }
+          : { kind, title, valid_until: until, note, network: branches > 0 && network })} />
     </View>
   );
 }

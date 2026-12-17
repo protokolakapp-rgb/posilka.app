@@ -225,6 +225,10 @@ export const gymClassRulesSave = (gym: string, limit: number | null, days: numbe
 export type GymPass = {
   id: string; kind: 'entries' | 'time'; title: string; entries_total: number | null; entries_left: number | null;
   valid_from: string; valid_until: string | null; note: string | null; created_at: string; active: boolean; cancelled: boolean;
+  /** platí ve všech pobočkách sítě */
+  network?: boolean;
+  /** permanentka z jiné pobočky sítě (název té pobočky) */
+  from_gym?: string | null;
 };
 export type Visit = { at: string; pass: string | null };
 export type Membership = { status: 'pending' | 'active' | null; joined_at?: string | null; token?: string | null; passes?: GymPass[]; visits?: Visit[] } | null;
@@ -232,8 +236,8 @@ export type MyMembership = { gym: { id: string; name: string; city: string | nul
 export type Member = PersonMini & { status: 'pending' | 'active'; joined_at: string | null; created_at: string; last_visit: string | null; passes: GymPass[] };
 export type MembersList = { members: Member[]; pending: Member[]; count: number; today: number; join_code: string | null; can_sell: boolean };
 export type MemberDetail = Member & { visits: Visit[]; can_sell: boolean };
-export type CheckinResult = Member & { result: 'ok' | 'no_pass' | 'again'; saved?: boolean; pass: { title: string; kind: 'entries' | 'time'; entries_left: number | null; valid_until: string | null } | null };
-export type PassInput = { kind: 'entries' | 'time'; title: string; entries?: number; valid_from?: string; valid_until?: string; note?: string };
+export type CheckinResult = Member & { result: 'ok' | 'no_pass' | 'again'; saved?: boolean; pass: { title: string; kind: 'entries' | 'time'; entries_left: number | null; valid_until: string | null; from_gym?: string | null } | null };
+export type PassInput = { kind: 'entries' | 'time'; title: string; entries?: number; valid_from?: string; valid_until?: string; note?: string; network?: boolean };
 
 /** QR členské karty a QR posilovny na recepci */
 export const memberQr = (token: string) => `posilka://clen/${token}`;
@@ -298,6 +302,8 @@ export const gymDashboard = (gym: string) => rpc<GymDashboard>('gym_dashboard', 
 export type GymStatsDays = 7 | 30 | 90;
 export type GymStats = {
   days: GymStatsDays; since: string; gym: string; role: GymRole;
+  /** čísla za celou síť (`gym` = název sítě, `branches` = počet poboček) */
+  network?: boolean; branches?: number;
   visits: { total: number; prev: number; people: number; daily: { day: string; n: number }[];
     heat: { wd: number; h: number; n: number }[]; by_hour: number[]; by_weekday: number[] };
   members: { active: number; pending: number; joined: number; ended: number;
@@ -308,13 +314,15 @@ export type GymStats = {
     list: { class_id: string; title: string; trainer: string | null; held: number; booked: number; occupancy: number | null; full: number; waitlist: number }[] };
   challenges: { count: number; people: number; completed: number };
 };
-export const gymStats = (gym: string, days: GymStatsDays) => rpc<GymStats>('gym_stats', { p_gym: gym, p_days: days });
+export const gymStats = (gym: string, days: GymStatsDays, network = false) =>
+  rpc<GymStats>('gym_stats', { p_gym: gym, p_days: days, p_network: network });
 /** Docházka za období (proběhlé lekce, přihlášení): přišli / absence / nezapsáno; trenér jen svoje lekce */
 export type AttendanceStats = {
   came: number; noshow: number; unmarked: number; rate: number | null; rule: number | null; can_edit: boolean;
   list: { class_id: string; title: string; came: number; noshow: number; unmarked: number }[];
 };
-export const gymAttendanceStats = (gym: string, days: GymStatsDays) => rpc<AttendanceStats>('gym_attendance_stats', { p_gym: gym, p_days: days });
+export const gymAttendanceStats = (gym: string, days: GymStatsDays, network = false) =>
+  rpc<AttendanceStats>('gym_attendance_stats', { p_gym: gym, p_days: days, p_network: network });
 
 // ---------- testovací režim (hlavní admin, 20261216090000_gym_test_mode.sql) ----------
 /** vzít posilovnu do správy bez IČO a schvalování (štítek TEST) */
@@ -337,13 +345,37 @@ export type MonthData = {
   rewards: { earned: number; used: number };
   challenges: { count: number; completed: number };
 };
-export type MonthSummary = { gym: string; month: string; months: string[]; data: MonthData; prev: MonthData | null };
+export type MonthSummary = {
+  gym: string; month: string; months: string[]; data: MonthData; prev: MonthData | null;
+  /** souhrn za celou síť: rozpad po pobočkách */
+  network?: boolean; branches?: { id: string; name: string; visits: number; people: number; joined: number; occupancy: number | null }[];
+};
 /** měsíc (YYYY-MM-01, bez = běžící) + předchozí k porovnání; jen majitel a správce */
-export const gymMonthSummary = (gym: string, month?: string | null) =>
-  rpc<MonthSummary>('gym_month_summary', { p_gym: gym, p_month: month ?? null });
+export const gymMonthSummary = (gym: string, month?: string | null, network = false) =>
+  rpc<MonthSummary>('gym_month_summary', { p_gym: gym, p_month: month ?? null, p_network: network });
 export type ExportKind = 'members' | 'checkins' | 'passes';
 /** jednorázový odkaz na CSV (platí 10 minut) – otevře se v prohlížeči a ten soubor stáhne */
-export async function gymExportUrl(gym: string, kind: ExportKind, from?: string, to?: string) {
-  const token = await rpc<string>('gym_export_link', { p_gym: gym, p_kind: kind, p_from: from ?? null, p_to: to ?? null });
+export async function gymExportUrl(gym: string, kind: ExportKind, from?: string, to?: string, network = false) {
+  const token = await rpc<string>('gym_export_link', { p_gym: gym, p_kind: kind, p_from: from ?? null, p_to: to ?? null, p_network: network });
   return `${functionUrl('gym-export')}?t=${token}`;
 }
+
+// ---------- víc poboček (20261218090000_gym_networks.sql) ----------
+export type Branch = { id: string; name: string; city: string | null };
+export type GymNetwork = {
+  id: string | null; name: string | null;
+  branches: (Branch & { test: boolean; manager: boolean; here: boolean })[];
+  /** spravuji všechny pobočky → vidím čísla za celou síť */
+  all_mine: boolean;
+  /** majitel: propojit, odpojit, přejmenovat */
+  can_edit: boolean;
+  /** moje další ověřené posilovny, které jde připojit */
+  candidates: (Branch & { network: string | null })[] | null;
+};
+/** síť poboček (majitel a správce) */
+export const gymNetwork = (gym: string) => rpc<GymNetwork>('gym_network', { p_gym: gym });
+export const gymNetworkLink = (gym: string, other: string) => rpc<string>('gym_network_link', { p_gym: gym, p_other: other });
+export const gymNetworkLeave = (gym: string) => rpc<void>('gym_network_leave', { p_gym: gym });
+export const gymNetworkRename = (gym: string, name: string) => rpc<void>('gym_network_rename', { p_gym: gym, p_name: name });
+/** další pobočky (veřejně, bez této) */
+export const gymBranches = (gym: string) => rpc<Branch[]>('gym_branches', { p_gym: gym });

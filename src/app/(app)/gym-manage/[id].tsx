@@ -10,6 +10,7 @@ import { HomeRow } from '@/components/HomeRow';
 import { PlansManageRow } from '@/components/GymPlans';
 import { IssuesManager } from '@/components/Issues';
 import { MembersManager } from '@/components/Members';
+import { NetworkCard } from '@/components/Network';
 import { PtManager } from '@/components/PersonalTraining';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Empty, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen, Tabs } from '@/components/ui';
@@ -71,6 +72,7 @@ export default function GymManageScreen() {
       ) : null}
       {tabs.length > 1 && <Tabs options={tabs.map(t => ({ value: t, label: label(t) }))} value={tab} onChange={setTab} />}
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
+      {tab === 'profil' && s.official?.verified_at && <NetworkCard gymId={id} />}
       {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}
       {tab === 'clenove' && <MembersManager gymId={id} />}
       {tab === 'rozvrh' && <>
@@ -145,7 +147,6 @@ function Editor({ id, o, osmHours, osmWeb, onSaved }: {
 
       <Flash text={msg?.text ?? null} kind={msg?.kind} />
       <Button kind="primary" block title={tx('Uložit')} loading={busy} onPress={save} style={{ marginTop: 8 }} />
-      <P small muted style={{ marginTop: 14 }}>{tx('Rozvrh lekcí, členové a permanentky přibudou v dalších verzích.')}</P>
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Bar } from '@/components/AdminAnalytics';
 import { HomeRow } from '@/components/HomeRow';
 import { ModuleOff } from '@/components/ModuleOff';
+import { NetworkScope } from '@/components/Network';
 import { Card, Chips, ErrorBox, H1, H2, Kicker, Loading, P, Row, Screen, Stats } from '@/components/ui';
 import { gymAttendanceStats, gymStats, type GymStats, type GymStatsDays } from '@/lib/clubs';
 import { useLoad } from '@/lib/data';
@@ -25,24 +26,27 @@ export default function GymStatsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { on } = useModules();
   const [days, setDays] = useState<GymStatsDays>(30);
-  const { data, error, loading, reload } = useLoad(() => gymStats(id, days), [id, days]);
+  const [network, setNetwork] = useState(false);
+  const { data, error, loading, reload } = useLoad(() => gymStats(id, days, network), [id, days, network]);
   if (!on.social || !on.clubs) return <ModuleOff text={tx('Účty posiloven teď nejsou zapnuté.')} />;
   return (
     <Screen edges={['bottom']} onRefresh={reload} refreshing={loading}>
       <Kicker>{tx('Statistiky')}</Kicker>
       <H1>{data?.gym ?? ' '}</H1>
+      <NetworkScope gymId={id} value={network} onChange={setNetwork} />
       <Chips options={[{ value: '7', label: tx('7 dní') }, { value: '30', label: tx('30 dní') }, { value: '90', label: tx('90 dní') }]}
         value={String(days)} onChange={v => setDays(Number(v) as GymStatsDays)} />
       {error ? <ErrorBox error={error} onRetry={reload} /> : !data ? <Loading /> : (
         <View testID="gym-stats">
           <P small muted style={{ marginTop: 6 }}>
             {tx('Od {d} · jen souhrnná čísla ze vstupů, členství a rezervací, bez jmen.', { d: fmtShort(data.since) })}
+            {data.network ? ` ${tx('Celá síť: {b}, každý člověk se počítá jednou.', { b: tn(data.branches ?? 0, '{n} pobočka|{n} pobočky|{n} poboček') })}` : ''}
           </P>
           <Visits s={data} />
           <Members s={data} id={id} />
           {data.passes && <Passes s={data} id={id} />}
           <Classes s={data} id={id} />
-          <Attendance id={id} days={days} />
+          <Attendance id={id} days={days} network={network} />
           <Challenges s={data} id={id} />
           {data.role !== 'trainer' && (
             <HomeRow icon="document-text" title={tx('Měsíční souhrn a export do CSV')} sub={tx('Celý měsíc proti předchozímu, sdílení a soubor pro Excel.')}
@@ -237,8 +241,8 @@ function Classes({ s, id }: { s: GymStats; id: string }) {
 }
 
 /** Docházka na proběhlých lekcích: přišli, absence, nezapsáno; po lekcích; rada zapnout pravidlo nebo dopsat docházku */
-function Attendance({ id, days }: { id: string; days: GymStatsDays }) {
-  const { data: a } = useLoad(() => gymAttendanceStats(id, days), [id, days]);
+function Attendance({ id, days, network }: { id: string; days: GymStatsDays; network: boolean }) {
+  const { data: a } = useLoad(() => gymAttendanceStats(id, days, network), [id, days, network]);
   if (!a || a.came + a.noshow + a.unmarked === 0) return null;
   const marked = a.came + a.noshow;
   return (

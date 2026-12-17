@@ -62,9 +62,11 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 18. **Samoobslužný vstup** ✅ (v0.70): kiosk (`gym_kiosk_checkin`, zařízení týmu čte karty) a kód u dveří (`gym_door_code` / `gym_self_checkin`, kód z `door_secret` po 30 s); samoobsluha zapíše vstup jen s platnou permanentkou; společné jádro `_checkin_do`.
 
 19. **Měsíční souhrn a export** ✅ (v0.71): `_gym_month_data` (kalendářní měsíc, bez jmen), snímek `gym_monthly_reports` 1. den v 9:00 s upozorněním majiteli a správci, `gym_month_summary` (měsíc + předchozí). Export členů, vstupů a permanentek do CSV přes jednorázový odkaz (`gym_export_link` → Edge Function `gym-export` → `gym_export_take`, 10 minut, jen majitel a správce, bez ukončených členství).
+20. **Víc poboček** ✅ (v0.72): `gym_networks` + `gym_profiles.network_id` – propojí majitel obou ověřených posiloven (`gym_network_link`, ≤ 20, testovací zvlášť). `gym_passes.network` = permanentka do všech poboček: `_checkin_do` ji vezme v kterékoli pobočce, první vstup jinde udělá člověka členem té pobočky (`_network_member`, upozornění). Statistiky, docházka, měsíční souhrn a export s `p_network` jen pro toho, kdo spravuje všechny pobočky (`_stats_gyms`); lidé se v síti počítají jednou. Tým, rozvrh a novinky zůstávají po pobočkách.
 
 ## Další nápady pro posilovny (16. 12. 2026)
-- Velké (tarif Pro): víc poboček (další na řadě), rozvrh na webu posilovny, online platby (Comgate / GoPay / Stripe, až budou podmínky a DPA).
+- Velké (tarif Pro): rozvrh na webu posilovny (další na řadě), online platby (Comgate / GoPay / Stripe, až budou podmínky a DPA).
+- K pobočkám později: společný tým sítě, novinka a výzva do všech poboček.
 
 ## Než se modul zapne pro všechny
 - **Obchodní podmínky pro posilovny** a **zpracovatelská smlouva (DPA)**: u členů a permanentek je posilovna správce a Posilka zpracovatel.

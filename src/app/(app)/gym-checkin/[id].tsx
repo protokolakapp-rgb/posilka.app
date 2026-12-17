@@ -67,6 +67,7 @@ export default function GymCheckinScreen() {
             <MemberRewardsBox key={`${res.id}${res.last_visit ?? ''}`} gymId={id} userId={res.id} />
             {res.pass && <P style={{ marginTop: 8 }}>
               {res.pass.title} · {res.pass.kind === 'entries' ? tx('zbývá {n} vstupů', { n: res.pass.entries_left ?? 0 }) : tx('platí do {d}', { d: fmtDate(res.pass.valid_until!) })}
+              {res.pass.from_gym ? ` · ${tx('z pobočky {name}', { name: res.pass.from_gym })}` : ''}
             </P>}
           </> : <P bold style={{ color: colors.bad }}>{err}</P>}
         </View>
