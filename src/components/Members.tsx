@@ -41,9 +41,12 @@ export function PassList({ passes, onCancel }: { passes: GymPass[]; onCancel?: (
         <View style={{ flex: 1, minWidth: 0 }}>
           <P bold>{p.title}</P>
           <P small muted>{p.cancelled ? tx('zrušená') : passText(p) || tx('platí od {d}', { d: fmtDate(p.valid_from) })}</P>
+          {p.network || p.from_gym ? (
+            <P small muted>{[p.network ? tx('ve všech pobočkách') : null, p.from_gym ? tx('z pobočky {name}', { name: p.from_gym }) : null].filter(Boolean).join(' · ')}</P>
+          ) : null}
           {p.note ? <P small muted>{p.note}</P> : null}
         </View>
-        {onCancel && !p.cancelled && <Button small title={tx('Zrušit')} onPress={() => onCancel(p)} />}
+        {onCancel && !p.cancelled && !p.from_gym && <Button small title={tx('Zrušit')} onPress={() => onCancel(p)} />}
       </View>
     ))}
   </>;

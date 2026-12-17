@@ -13,6 +13,7 @@ import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { MyRewards } from '@/components/Rewards';
 import { DoorScanButton } from '@/components/Door';
+import { BranchesRow } from '@/components/Network';
 
 /** Členství v posilovně: přidat se (žádost / kód), čekající žádost, nebo členská karta s permanentkami a návštěvami */
 export default function MembershipScreen() {
@@ -46,6 +47,7 @@ export default function MembershipScreen() {
         <H2>{tx('Permanentky')}</H2>
         <PassList passes={m.passes ?? []} />
         <P small muted>{tx('Permanentky prodává a zapisuje recepce posilovny.')}</P>
+        {(m.passes ?? []).some(p => p.network && p.active) && <BranchesRow gymId={id} note={tx('Permanentka do všech poboček platí i tam.')} />}
         <MyRewards gymId={id} />
         <H2>{tx('Návštěvy')}</H2>
         <VisitList visits={m.visits ?? []} />

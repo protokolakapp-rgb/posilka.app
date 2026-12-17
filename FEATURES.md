@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.71 – měsíční souhrn a export posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.72 – víc poboček jedné posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,18 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: víc poboček (v0.72, databáze + aktualizace do telefonu, modul `clubs`)
+Rozhodnutí Nezmy (17. 12. 2026): pobočky propojí majitel sám; společná je permanentka do všech poboček a čísla za celou síť. Tým, rozvrh, novinky, výzvy a odměny zůstávají u každé pobočky zvlášť.
+- [x] **Moje posilovna → Profil → Pobočky**: majitel, který vlastní víc ověřených posiloven, je jedním klepnutím **propojí do sítě** (testovací jen s testovacími, nejvýš 20 poboček). Síť jde přejmenovat (tužka), pobočku **odpojit** (dvě klepnutí; síť s jednou pobočkou zanikne). Bez druhé posilovny řádek **Převzít další posilovnu**. Správce síť jen vidí.
+- [x] **Permanentka do všech poboček**: při zápisu permanentky přepínač **Platí ve všech pobočkách**. S ní projde člověk recepcí, kioskem i kódem u dveří v kterékoli pobočce; vstup se odečte z té jedné permanentky. Při prvním vstupu v jiné pobočce se stane i jejím členem a dostane upozornění „jsi členem i této pobočky“. Bez ní recepce jiné pobočky hlásí „Člen jiné pobočky nemá permanentku do všech poboček“.
+  - Na členské kartě i u člena na recepci je u permanentky „ve všech pobočkách“ / „z pobočky …“; permanentku jiné pobočky zruší jen ta pobočka. Na kartě s takovou permanentkou je řádek s dalšími pobočkami.
+- [x] **Čísla za celou síť** (jen kdo spravuje všechny pobočky): ve **Statistikách** a **Měsíčním souhrnu** čipy **Tato pobočka · Celá síť (N)**. Každý člověk se počítá jednou (nový = první členství v síti, odešlý = už v žádné pobočce). Souhrn ukáže i **rozpad po pobočkách** (vstupy, lidé, noví, obsazenost lekcí). **Export za celou síť** má navíc sloupec Pobočka.
+- [x] **Detail posilovny**: řádek **Další pobočky** (rozbalí se odkazy).
+- [x] Oprava: v profilu posilovny už není věta „Rozvrh lekcí, členové a permanentky přibudou v dalších verzích“.
+- [x] Databáze: `gym_networks`, `gym_profiles.network_id`, `gym_passes.network`, `gym_export_links.network`; `gym_network`, `gym_network_link`, `gym_network_leave`, `gym_network_rename`, `gym_branches`; `_checkin_do` s permanentkou z jiné pobočky, `_network_member`, `_member_for_token`; `gym_stats`, `gym_attendance_stats`, `gym_month_summary` a `gym_export_link` s `p_network`, `_gyms_month_data`. SQL test 69. Zásady ochrany údajů: odstavec o pobočkách.
+- [ ] Společný tým a rozvrh sítě, novinka do všech poboček najednou, výzva za celou síť, převod člena mezi pobočkami.
+- Jak vyzkoušet: v Admin → Posilovny vezmi do testovacího režimu dvě posilovny → Moje posilovna → Profil → Pobočky → Propojit. Členovi jedné pobočky zapiš permanentku s „Platí ve všech pobočkách“ a v druhé pobočce mu načti kartu u vstupu.
 
 ### Účty posiloven: měsíční souhrn a export do CSV (v0.71, databáze + funkce + aktualizace do telefonu, modul `clubs`)
 - [x] **Měsíční souhrn** (majitel a správce): Moje posilovna → **Měsíční souhrn a export**, dlaždice **Souhrn** v Režimu Posilovna nebo řádek dole ve Statistikách. Čipy měsíců (od ověření, nejvýš 12).
@@ -1049,7 +1061,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: tréninkové plány od posilovny (v0.69)
 - [x] Posilovny: samoobslužný vstup – kiosk i kód u dveří (v0.70)
 - [x] Posilovny: měsíční souhrn a export do CSV (v0.71)
-- [ ] Posilovny: víc poboček, rozvrh na webu posilovny, online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
+- [x] Posilovny: víc poboček – síť, permanentka do všech poboček, čísla za síť (v0.72)
+- [ ] Posilovny: rozvrh na webu posilovny, online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány

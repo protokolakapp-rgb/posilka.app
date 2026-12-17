@@ -79,6 +79,21 @@ export function MonthReport({ s }: { s: MonthSummary }) {
             d.classes.top ? tx('nejvíc přihlášek: {t}', { t: d.classes.top }) : null].filter(Boolean).join(' · ')}
         </P>
       </>}
+      {s.branches && s.branches.length > 0 && <>
+        <H2>{tx('Pobočky')}</H2>
+        <Card>
+          <View testID="report-branches">
+            {s.branches.map(b => (
+              <View key={b.id} style={{ marginBottom: 6 }}>
+                <P small bold>{b.name}</P>
+                <P small muted>{[tx('vstupů {n}', { n: fmtNum(b.visits) }), tx('lidí {n}', { n: fmtNum(b.people) }), tx('nových {n}', { n: b.joined }),
+                  b.occupancy == null ? null : tx('obsazenost lekcí {o} %', { o: b.occupancy })].filter(Boolean).join(' · ')}</P>
+              </View>
+            ))}
+            <P small muted>{tx('Za celou síť se každý člověk počítá jednou, i když chodí do víc poboček.')}</P>
+          </View>
+        </Card>
+      </>}
       {other.length > 0 && <>
         <H2>{tx('Ostatní')}</H2>
         <Card>{other.map(o => <P key={o} small style={{ marginBottom: 4 }}>{o}</P>)}</Card>
@@ -101,7 +116,7 @@ export function shareReport(s: MonthSummary) {
 }
 
 /** Export do CSV: členové, vstupy (měsíc / 90 dní / rok), permanentky. Soubor stáhne prohlížeč. */
-export function ExportCard({ gymId, month }: { gymId: string; month: string }) {
+export function ExportCard({ gymId, month, network = false }: { gymId: string; month: string; network?: boolean }) {
   const [kind, setKind] = useState<ExportKind>('checkins');
   const [range, setRange] = useState<'month' | '90' | '365'>('month');
   const [busy, setBusy] = useState(false);
@@ -118,7 +133,7 @@ export function ExportCard({ gymId, month }: { gymId: string; month: string }) {
           from = dayOffset(-(Number(range) - 1)); to = dayOffset(0);
         }
       }
-      const url = await gymExportUrl(gymId, kind, from, to);
+      const url = await gymExportUrl(gymId, kind, from, to, network);
       // web: stažení ve stejné kartě (soubor je příloha, stránka zůstane; nové okno po čekání by zablokoval prohlížeč)
       if (Platform.OS === 'web') (globalThis as unknown as { location: { assign(u: string): void } }).location.assign(url);
       else await Linking.openURL(url);
@@ -129,7 +144,7 @@ export function ExportCard({ gymId, month }: { gymId: string; month: string }) {
   };
   return (
     <>
-      <H2>{tx('Export do CSV')}</H2>
+      <H2>{network ? tx('Export za celou síť') : tx('Export do CSV')}</H2>
       <Card>
         <View testID="gym-export">
           <Chips options={[{ value: 'checkins', label: tx('Vstupy') }, { value: 'members', label: tx('Členové') }, { value: 'passes', label: tx('Permanentky') }]}
