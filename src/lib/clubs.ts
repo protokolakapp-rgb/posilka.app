@@ -379,3 +379,12 @@ export const gymNetworkLeave = (gym: string) => rpc<void>('gym_network_leave', {
 export const gymNetworkRename = (gym: string, name: string) => rpc<void>('gym_network_rename', { p_gym: gym, p_name: name });
 /** další pobočky (veřejně, bez této) */
 export const gymBranches = (gym: string) => rpc<Branch[]>('gym_branches', { p_gym: gym });
+
+// ---------- rozvrh na webu posilovny (20261218110000_gym_web_schedule.sql) ----------
+export type WebSettings = { on: boolean; key: string | null; can_edit: boolean };
+export const gymWebSettings = (gym: string) => rpc<WebSettings>('gym_web_settings', { p_gym: gym });
+/** zapnout / vypnout; `newKey` = nový klíč (starý kód na webu přestane fungovat). Vrací klíč, nebo null. */
+export const gymWebSet = (gym: string, on: boolean, newKey = false) => rpc<string | null>('gym_web_set', { p_gym: gym, p_on: on, p_new_key: newKey });
+/** kód k vložení na web posilovny */
+export const webSnippet = (key: string, days: 7 | 14 = 7) =>
+  `<script src="${functionUrl('gym-widget')}?k=${key}${days === 14 ? '&days=14' : ''}" async></script>`;
