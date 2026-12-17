@@ -11,7 +11,7 @@ import { card, colors, fonts } from '@/theme';
 import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { parseFriendCode, personByCode } from '@/lib/social';
-import { parseGymJoin } from '@/lib/clubs';
+import { parseDoorQr, parseGymJoin } from '@/lib/clubs';
 
 /** QR kód: přítel (posilka://pritel/…) → jeho profil; trenér (posilka://trener/…) → připojení. Kód jde i opsat. */
 export default function Scan() {
@@ -24,6 +24,8 @@ export default function Scan() {
   const { on } = useModules();
 
   async function join(raw: string) {
+    const door = on.clubs && on.social ? parseDoorQr(raw) : null;
+    if (door) { router.replace({ pathname: '/gym-door-checkin', params: door }); return true; }
     const gc = on.clubs && on.social ? parseGymJoin(raw) : null;
     if (gc) { router.replace({ pathname: '/gym-join', params: { code: gc } }); return true; }
     const fc = on.social ? parseFriendCode(raw) : null;

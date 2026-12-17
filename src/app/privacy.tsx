@@ -35,6 +35,7 @@ export default function Privacy() {
         tx('Lekce v posilovnách (jen když se přihlásíš): přihlášky; tým posilovny u lekce vidí tvoje jméno a přezdívku.'),
         tx('Docházka na lekcích: tým posilovny zapíše, jestli jsi na lekci přišel/přišla (sama se zapíše při vstupu přes kartu). Neomluvené absence se počítají 30 dní; když to posilovna zapne, po několika absencích se nějakou dobu nepůjde přihlašovat.'),
         tx('Osobní tréninky s trenéry posilovny (jen když o trénink požádáš): termín, délka a poznámka; trenér a vedení posilovny vidí tvoje jméno a přezdívku, potvrzení, zrušení a docházku. Po 180 dnech se smažou.'),
+        tx('Samoobslužný vstup: když se odbavíš sám (kiosk u vstupu nebo kód u dveří), zapíše se vstup stejně jako na recepci; obrazovka u vstupu ukáže jen tvoje křestní jméno a stav permanentky.'),
         tx('Věrnostní odměny posilovny: z tvých zapsaných vstupů se počítá postup a vznikají poukazy; tým posilovny vidí tvoje poukazy, když je uplatňuje.'),
         tx('Nahlášené závady v posilovně (jen když nějakou nahlásíš): co nefunguje a podrobnosti; tým posilovny vidí tvoje jméno, ostatní jen hlášení. Vyřízená hlášení se po 180 dnech smažou.'),
         tx('Členství v posilovně (jen s tvým souhlasem): permanentky a návštěvy. Posilovna je vidí a odpovídá za ně; Posilka je pro ni jen uchovává. Po ukončení členství je posilovna nevidí a po roce se smažou.'),

@@ -16,6 +16,7 @@ import { tn, tx } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
 import { card, colors, fonts } from '@/theme';
 import { RewardsCard } from '@/components/Rewards';
+import { DoorCard } from '@/components/Door';
 
 /** „10 vstupů · zbývá 7“ / „do 15. 1. 2027“ */
 export function passText(p: GymPass) {
@@ -109,6 +110,7 @@ export function MembersManager({ gymId }: { gymId: string }) {
       {data.can_sell && <JoinCode gymId={gymId} code={data.join_code} onChanged={reload} />}
       {data.can_sell && <RemindersCard gymId={gymId} />}
       <RewardsCard gymId={gymId} />
+      <DoorCard gymId={gymId} />
 
       {data.pending.length > 0 && <>
         <H2>{tx('Žádosti o členství')}</H2>

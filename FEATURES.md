@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.69 – tréninkové plány od posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.70 – samoobslužný vstup do posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: samoobslužný vstup (v0.70, databáze + aktualizace do telefonu, modul `clubs`)
+Rozhodnutí Nezmy (17. 12. 2026): obojí – kiosk s čtečkou karet i kód u dveří.
+- [x] **Kiosk** (Moje posilovna → Členové → Samoobslužný vstup → Kiosk, nebo z Načíst kartu u vstupu): tablet nebo starý telefon u vstupu přihlášený někým z týmu trvale čte QR z členských karet (přední kamera, ruční kód jako záloha). Velký výsledek „Vítej, Cyrile!“ / „Už jsi zapsaný/á ✓“ / „Zastav se na recepci“ na 4 s, pak zase čeká. Displej nezhasne, ukončení dvojím klepnutím na ✕.
+- [x] **Kód u dveří** (zapíná majitel nebo správce): tablet ukazuje QR `posilka://vstup/…`, který se každých 30 s mění (platí aktuální a předchozí, vyfocený kód odjinud nepomůže). Člen ho naskenuje v Posilce (Karta → **Naskenovat kód u vstupu**, nebo Skenovat) a vidí výsledek i postup k odměnám.
+- [x] Samoobsluha zapíše vstup **jen s platnou permanentkou** (časová, jinak se odečte vstup); bez ní nic nezapíše a ukáže „Zastav se na recepci“. Recepce funguje jako dřív. Dvakrát do 10 minut se nepočítá.
+- [x] Vypnutí kódu vymění tajemství, staré kódy přestanou platit. V kartě je vidět, kolik lidí se dnes odbavilo samo.
+- [x] Databáze: `gym_profiles.self_checkin` + `door_secret`, společné jádro vstupu `_checkin_do` (recepce, kiosk, samoobsluha), `gym_kiosk_checkin`, `gym_door_code`, `gym_self_checkin`, `gym_door_settings`, `gym_door_set`, `gym_self_checkin_on`. SQL test 67. Zásady ochrany údajů: odstavec o samoobsluze.
+- [ ] Turniket / elektrický zámek (otevření dveří po úspěšném vstupu), NFC karty.
+- Jak vyzkoušet: Moje posilovna → Členové → Samoobslužný vstup → zapni Vstup kódem u dveří → Ukázat kód na tabletu (na jednom telefonu) → druhým účtem s permanentkou: Karta → Naskenovat kód u vstupu.
 
 ### Účty posiloven: tréninkové plány od posilovny (v0.69, databáze + aktualizace do telefonu, modul `clubs`)
 - [x] **Detail posilovny → Tréninkové plány** (počet a úrovně) → seznam plánů: název, úroveň (Začátečník / Pokročilý / Zkušený), kolikrát týdně, počet tréninků, autor; rozbalením dny s cviky („3 × 10 · 40 kg“) a kolik lidí si ho uložilo.
@@ -1022,7 +1032,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: nahlášení závady (v0.67)
 - [x] Posilovny: věrnostní odměny (v0.68)
 - [x] Posilovny: tréninkové plány od posilovny (v0.69)
-- [ ] Posilovny: samoobslužný vstup
+- [x] Posilovny: samoobslužný vstup – kiosk i kód u dveří (v0.70)
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA), víc poboček, rozvrh na webu posilovny
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

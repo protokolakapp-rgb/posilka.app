@@ -232,7 +232,7 @@ export type MyMembership = { gym: { id: string; name: string; city: string | nul
 export type Member = PersonMini & { status: 'pending' | 'active'; joined_at: string | null; created_at: string; last_visit: string | null; passes: GymPass[] };
 export type MembersList = { members: Member[]; pending: Member[]; count: number; today: number; join_code: string | null; can_sell: boolean };
 export type MemberDetail = Member & { visits: Visit[]; can_sell: boolean };
-export type CheckinResult = Member & { result: 'ok' | 'no_pass' | 'again'; pass: { title: string; kind: 'entries' | 'time'; entries_left: number | null; valid_until: string | null } | null };
+export type CheckinResult = Member & { result: 'ok' | 'no_pass' | 'again'; saved?: boolean; pass: { title: string; kind: 'entries' | 'time'; entries_left: number | null; valid_until: string | null } | null };
 export type PassInput = { kind: 'entries' | 'time'; title: string; entries?: number; valid_from?: string; valid_until?: string; note?: string };
 
 /** QR členské karty a QR posilovny na recepci */
@@ -261,6 +261,19 @@ export const gymPassAdd = (gym: string, user: string, p: PassInput) => rpc<strin
 export const gymPassCancel = (id: string) => rpc<void>('gym_pass_cancel', { p_id: id });
 export const gymCheckin = (gym: string, a: { token?: string; user?: string }) =>
   rpc<CheckinResult>('gym_checkin', { p_gym: gym, p_token: a.token ?? null, p_user: a.user ?? null });
+// ---------- samoobslužný vstup ----------
+/** QR u dveří posilka://vstup/<posilovna>/<kód> (kód se mění každých 30 s) */
+export const parseDoorQr = (raw: string) => {
+  const m = /^posilka:\/\/vstup\/([0-9a-f-]{36})\/([0-9a-f]{10})$/.exec(raw.trim());
+  return m ? { gym: m[1], code: m[2] } : null;
+};
+export const gymKioskCheckin = (gym: string, token: string) => rpc<CheckinResult>('gym_kiosk_checkin', { p_gym: gym, p_token: token });
+export const gymDoorCode = (gym: string) => rpc<{ code: string; url: string; valid_s: number }>('gym_door_code', { p_gym: gym });
+export const gymSelfCheckin = (gym: string, code: string) => rpc<CheckinResult>('gym_self_checkin', { p_gym: gym, p_code: code });
+export const gymDoorSettings = (gym: string) => rpc<{ self_checkin: boolean; can_edit: boolean; today_self: number }>('gym_door_settings', { p_gym: gym });
+export const gymDoorSet = (gym: string, on: boolean) => rpc<void>('gym_door_set', { p_gym: gym, p_on: on });
+export const gymSelfCheckinOn = (gym: string) => rpc<boolean>('gym_self_checkin_on', { p_gym: gym });
+
 export const gymVisitsToday = (gym: string) => rpc<(PersonMini & { at: string; pass: string | null })[]>('gym_visits_today', { p_gym: gym });
 
 // ---------- Režim Posilovna (20261215230000_gym_mode.sql) ----------
