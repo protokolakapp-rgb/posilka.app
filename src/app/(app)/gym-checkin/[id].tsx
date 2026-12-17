@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { PersonLine } from '@/components/Members';
@@ -44,6 +44,8 @@ export default function GymCheckinScreen() {
 
   return (
     <Screen edges={['bottom']} onRefresh={visits.reload}>
+      <Button small title={tx('Kiosk u vstupu (čtečka bez obsluhy)')} style={{ alignSelf: 'flex-start', marginBottom: 10 }}
+        onPress={() => router.push({ pathname: '/gym-kiosk/[id]', params: { id } })} />
       {!permission ? <Loading /> : !permission.granted ? (
         <View style={{ ...card, padding: 16, gap: 10 }}>
           <P bold>{tx('Posilka potřebuje přístup k fotoaparátu.')}</P>

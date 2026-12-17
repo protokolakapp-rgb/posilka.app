@@ -59,9 +59,9 @@ Edge Function `ares` (jen pro přihlášené) volá `GET https://ares.gov.cz/eko
 15. **Nahlášení závady** ✅ (v0.67): `gym_issues` + `gym_issue_followers` („taky mi to vadí“); hlásí okruh posilovny a tým, tým vidí jména a mění stav (řešíme / opraveno / zamítnuto) s poznámkou, nahlašovatel a přidaní dostanou upozornění `gym_issues`.
 16. **Věrnostní odměny** ✅ (v0.68): `gym_rewards` („každých N návštěv“, ≤ 5, vyhlašuje majitel/správce) a `gym_reward_vouchers` (trigger po vstupu, návštěva = den se vstupem od vyhlášení); poukaz s upozorněním `gym_rewards`, ukáže se na členské kartě a na recepci (Uplatnit).
 17. **Tréninkové plány od posilovny** ✅ (v0.69): `gym_plans` (1–7 dnů s cviky, úroveň, kolikrát týdně; tým, trenér svoje), veřejně v detailu posilovny, `gym_plan_copy` uloží dny jako šablony tréninků (kopie).
+18. **Samoobslužný vstup** ✅ (v0.70): kiosk (`gym_kiosk_checkin`, zařízení týmu čte karty) a kód u dveří (`gym_door_code` / `gym_self_checkin`, kód z `door_secret` po 30 s); samoobsluha zapíše vstup jen s platnou permanentkou; společné jádro `_checkin_do`.
 
 ## Další nápady pro posilovny (16. 12. 2026)
-- Střední: samoobslužný vstup (tablet).
 - Velké (tarif Pro): online platby (Comgate / GoPay / Stripe, až budou podmínky a DPA), víc poboček, rozvrh na webu posilovny, export a měsíční souhrn.
 
 ## Než se modul zapne pro všechny

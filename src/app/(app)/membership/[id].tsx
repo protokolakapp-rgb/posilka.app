@@ -12,6 +12,7 @@ import { tx } from '@/lib/i18n';
 import { useModules } from '@/lib/modules';
 import { errorText } from '@/lib/supabase';
 import { MyRewards } from '@/components/Rewards';
+import { DoorScanButton } from '@/components/Door';
 
 /** Členství v posilovně: přidat se (žádost / kód), čekající žádost, nebo členská karta s permanentkami a návštěvami */
 export default function MembershipScreen() {
@@ -41,6 +42,7 @@ export default function MembershipScreen() {
     return (
       <Screen edges={['bottom']} onRefresh={reload}>
         <MemberCard value={memberQr(m.token!)} name={me.name} gym={g.name} />
+        <DoorScanButton gymId={id} />
         <H2>{tx('Permanentky')}</H2>
         <PassList passes={m.passes ?? []} />
         <P small muted>{tx('Permanentky prodává a zapisuje recepce posilovny.')}</P>
