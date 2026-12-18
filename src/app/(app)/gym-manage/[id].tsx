@@ -10,6 +10,7 @@ import { HomeRow } from '@/components/HomeRow';
 import { PlansManageRow } from '@/components/GymPlans';
 import { IssuesManager } from '@/components/Issues';
 import { MembersManager } from '@/components/Members';
+import { AtRiskCard, TrialCard } from '@/components/Trial';
 import { NetworkCard } from '@/components/Network';
 import { WebScheduleCard } from '@/components/WebSchedule';
 import { PtManager } from '@/components/PersonalTraining';
@@ -75,7 +76,7 @@ export default function GymManageScreen() {
       {tab === 'profil' && <Editor key={id} id={id} o={s.official} osmHours={g.opening_hours} osmWeb={g.website} onSaved={reload} />}
       {tab === 'profil' && s.official?.verified_at && <NetworkCard gymId={id} />}
       {tab === 'profil' && s.official?.test && <EndTest gymId={id} />}
-      {tab === 'clenove' && <MembersManager gymId={id} />}
+      {tab === 'clenove' && <MembersManager gymId={id} extra={<><AtRiskCard gymId={id} /><TrialCard gymId={id} /></>} />}
       {tab === 'rozvrh' && <>
         <ClassRulesCard gymId={id} />
         <H2>{tx('Lekce v rozvrhu')}</H2>

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { MemberCard, MemberConsent, PassList, VisitList } from '@/components/Members';
+import { TrialGymRow } from '@/components/Trial';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Card, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
@@ -69,6 +70,7 @@ export default function MembershipScreen() {
         </Card>
         <Button title={tx('Zrušit žádost')} loading={busy === 'leave'} onPress={() => run('leave', () => gymMemberLeave(id))} style={{ alignSelf: 'flex-start', marginTop: 10 }} />
       </> : <>
+        <View style={{ marginTop: 8 }}><TrialGymRow gymId={id} /></View>
         <P>{tx('S členstvím máš v telefonu členskou kartu pro vstup, přehled permanentek a návštěv.')}</P>
         <MemberConsent />
         <Button kind="primary" block title={tx('Požádat o členství')} loading={busy === 'req'} style={{ marginTop: 12 }}

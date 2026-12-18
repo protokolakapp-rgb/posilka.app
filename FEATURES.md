@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.76 – program na víc týdnů s přidáváním váhy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.77 – posilovny: zkušební vstup a členové, kteří přestávají chodit** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,19 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: zkušební vstup a členové, kteří přestávají chodit (v0.77, databáze + aktualizace do telefonu, modul `clubs`)
+Rozhodnutí Nezmy (18. 12. 2026): přidat hodnotu jednotlivým režimům – pro posilovny zkušební vstup pro nováčky a seznam členů, kteří přestávají chodit.
+- [x] **Moje posilovna → Členové → Zkušební vstup** (majitel a správce): přepínač **Nabízet zkušební vstup zdarma**, počet vstupů 1 / 2 / 3, platnost 7 / 14 / 30 dní, „Co vzít s sebou“ (nepovinné). Čísla za 90 dní: kolik lidí si zkoušku vzalo, kolik přišlo a kolik si pak koupilo permanentku.
+- [x] **Nováček v detailu posilovny** vidí oranžový řádek **Vyzkoušej zdarma** („2 vstupy zdarma · platí 14 dní“) → co posilovna uvidí → **Chci zkušební vstup** → je hned členem s kartou v telefonu a permanentkou **Zkušební vstup**. Řádek je i na obrazovce Členství. Vedení dostane upozornění „Nový zájemce: zkušební vstup“.
+  - Jen pro nováčky: kdo tu už měl permanentku nebo zkoušku (za poslední rok), řádek nevidí. Tým posilovny taky ne. Nejvýš 30 zkoušek za den na posilovnu.
+- [x] **Seznam zkoušek** (celý tým): ještě nepřišel/a · byl/a tu, permanentku zatím nemá · koupil/a permanentku ✓ · nepřišel/a, vypršelo. Klepnutím na člena.
+- [x] **Přestávají chodit** (Moje posilovna → Členové, celý tým): členové, kteří chodili pravidelně (aspoň 4 dny za 8 týdnů) a teď nepřišli 3× déle než obvykle (nejméně 14 dní): „chodil/a 2,3× týdně · naposledy před 20 dny · má platnou permanentku“. Majitel a správce pošle jedním klepnutím **Chybíš nám** (push s nejbližší lekcí, kde je volno; nejvýš jednou za 14 dní na člena; člen ho vypne v Upozornění → Připomínky z posilovny).
+- [x] **Režim Posilovna → co čeká**: „2 lidé byli na zkoušku – Nabídni permanentku: …“ a „3 členové přestávají chodit“.
+- [x] Zásady ochrany údajů: odstavec o zkušebním vstupu a „Přestávají chodit“.
+- [x] Databáze: `gym_profiles.trial`, `gym_trials`; `gym_trial`, `gym_trial_set`, `gym_trial_claim`, `gym_trials_list`, `gym_members_at_risk`, `gym_member_nudge`, pg_cron `posilka-gym-trials-purge` (zkoušky starší než rok). SQL test 74.
+- [ ] Zkouška i do celé sítě poboček, zkouška na lekci, zkoušky a odchody v měsíčním souhrnu.
+- Jak vyzkoušet: Moje posilovna → Členové → Zkušební vstup → zapnout. Druhým účtem (kdo tu ještě neměl permanentku): detail posilovny → Vyzkoušej zdarma → Chci zkušební vstup. Prvním účtem: Členové → seznam zkoušek; „Přestávají chodit“ se ukáže u člena, který chodil pravidelně a pak přestal.
 
 ### Program na víc týdnů s přidáváním váhy (v0.76, databáze + aktualizace do telefonu)
 Rozhodnutí Nezmy (18. 12. 2026): přidat hodnotu jednotlivým režimům – pro sportovce program na víc týdnů.
@@ -1113,6 +1126,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: měsíční souhrn a export do CSV (v0.71)
 - [x] Posilovny: víc poboček – síť, permanentka do všech poboček, čísla za síť (v0.72)
 - [x] Posilovny: rozvrh na webu posilovny (v0.73)
+- [x] Posilovny: zkušební vstup pro nováčky a členové, kteří přestávají chodit (v0.77)
 - [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 

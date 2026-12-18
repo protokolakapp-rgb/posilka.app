@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { HomeRow } from '@/components/HomeRow';
@@ -19,6 +19,9 @@ import { RewardsCard } from '@/components/Rewards';
 import { DoorCard } from '@/components/Door';
 
 /** „10 vstupů · zbývá 7“ / „do 15. 1. 2027“ */
+/** zkušební vstup ukládá databáze česky (`gym_trial_claim`) – v aplikaci se přeloží */
+export const passTitle = (t: string) => (t === 'Zkušební vstup' ? tx('Zkušební vstup') : t);
+
 export function passText(p: GymPass) {
   const left = p.kind === 'entries' ? tx('zbývá {n} z {total}', { n: p.entries_left ?? 0, total: p.entries_total ?? 0 }) : null;
   const until = p.valid_until ? tx('platí do {d}', { d: fmtDate(p.valid_until) }) : null;
@@ -28,7 +31,7 @@ export function passText(p: GymPass) {
 /** Souhrn platných permanentek do jednoho řádku (nebo „bez platné permanentky“) */
 export function passSummary(passes: GymPass[]) {
   const act = passes.filter(p => p.active);
-  return act.length ? act.map(p => `${p.title} (${passText(p)})`).join(', ') : tx('bez platné permanentky');
+  return act.length ? act.map(p => `${passTitle(p.title)} (${passText(p)})`).join(', ') : tx('bez platné permanentky');
 }
 
 export function PassList({ passes, onCancel }: { passes: GymPass[]; onCancel?: (p: GymPass) => void }) {
@@ -39,7 +42,7 @@ export function PassList({ passes, onCancel }: { passes: GymPass[]; onCancel?: (
         ...(p.active ? { borderColor: colors.accent, borderWidth: 1.5 } : null) }}>
         <Ionicons name={p.kind === 'entries' ? 'ticket' : 'calendar'} size={22} color={p.active ? colors.accentInk : colors.muted} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <P bold>{p.title}</P>
+          <P bold>{passTitle(p.title)}</P>
           <P small muted>{p.cancelled ? tx('zrušená') : passText(p) || tx('platí od {d}', { d: fmtDate(p.valid_from) })}</P>
           {p.network || p.from_gym ? (
             <P small muted>{[p.network ? tx('ve všech pobočkách') : null, p.from_gym ? tx('z pobočky {name}', { name: p.from_gym }) : null].filter(Boolean).join(' · ')}</P>
@@ -91,7 +94,7 @@ export function MembershipRow({ gymId }: { gymId: string }) {
 }
 
 /** Moje posilovna → Členové: kód posilovny, žádosti, seznam členů s permanentkami */
-export function MembersManager({ gymId }: { gymId: string }) {
+export function MembersManager({ gymId, extra }: { gymId: string; extra?: ReactNode }) {
   const [q, setQ] = useState('');
   const { data, error, reload } = useLoad(() => gymMembersList(gymId, q.trim()), [gymId, q]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -114,6 +117,7 @@ export function MembersManager({ gymId }: { gymId: string }) {
       {data.can_sell && <RemindersCard gymId={gymId} />}
       <RewardsCard gymId={gymId} />
       <DoorCard gymId={gymId} />
+      {extra}
 
       {data.pending.length > 0 && <>
         <H2>{tx('Žádosti o členství')}</H2>

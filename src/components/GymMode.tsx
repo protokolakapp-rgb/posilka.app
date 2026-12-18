@@ -7,6 +7,7 @@ import { PersonAvatar } from '@/components/Media';
 import { ReportHomeRow } from '@/components/GymReport';
 import { IssuesWaitingRow } from '@/components/Issues';
 import { PtWaitingRow } from '@/components/PersonalTraining';
+import { TrialRiskWaitingRows } from '@/components/Trial';
 import { roleLabel, VerifiedBadge } from '@/components/Clubs';
 import { Button, Chips, ErrorBox, H1, H2, Kicker, Loading, P, Screen, Stats } from '@/components/ui';
 import { useAdmin } from '@/lib/admin';
@@ -93,6 +94,7 @@ function Waiting({ d }: { d: GymDashboard }) {
         sub={d.last_news ? tx('Poslední novinka {d}.', { d: fmtDate(d.last_news) }) : tx('Lidé z posilovny dostanou upozornění.')}
         onPress={() => router.push(manage(id, 'novinky'))} />
     )}
+    <TrialRiskWaitingRows gymId={id} />
     <PtWaitingRow gymId={id} />
     <IssuesWaitingRow gymId={id} />
     <ReportHomeRow gymId={id} />
