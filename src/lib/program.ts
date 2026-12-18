@@ -17,8 +17,10 @@ export type ProgState = {
   next?: number;
   /** počet odcvičených dní */
   done?: number;
-  log?: { at: string; day: string; deload: boolean; changes: ProgChange[] }[];
+  /** nejnovější první, nejvýš 60; `week` = týden programu, `vol` = objem tréninku (kg × opakování) */
+  log?: ProgLog[];
 };
+export type ProgLog = { at: string; day: string; deload: boolean; changes: ProgChange[]; week?: number; vol?: number };
 export type Program = {
   id: string; name: string; days: ProgDay[]; increment: number; deload_every: number; deload_pct: number;
   state: ProgState; active: boolean; created_at: string; updated_at: string;
@@ -27,6 +29,7 @@ export type Program = {
 };
 
 export const exKey = (name: string) => name.trim().toLowerCase();
+export const LOG_MAX = 60;
 /** zaokrouhlení na krok kotoučů (1,25 kg; pod 10 kg na 0,5 kg) */
 export const roundKg = (kg: number) => {
   const step = kg < 10 ? 0.5 : 1.25;
@@ -81,11 +84,12 @@ export function advance(p: Program, plan: ProgEx[], deload: boolean, done: Recor
     if (weights[k] !== base) changes.push({ name: ex.name, from: base, to: weights[k] });
   }
   const day = nextDay(p);
+  const vol = Math.round(Object.values(done).flat().reduce((a, x) => a + x.reps * x.weight, 0));
   const state: ProgState = {
     weights, fails,
     next: (nextIndex(p) + 1) % p.days.length,
     done: (p.state.done ?? 0) + 1,
-    log: [{ at, day: day.name, deload, changes }, ...(p.state.log ?? [])].slice(0, 20),
+    log: [{ at, day: day.name, deload, changes, week: weekOf(p), vol }, ...(p.state.log ?? [])].slice(0, LOG_MAX),
   };
   return { state, changes };
 }
@@ -115,3 +119,34 @@ export function mergedState(prev: ProgState, days: ProgDay[]): ProgState {
 export const initialState = (days: ProgDay[]): ProgState => ({
   weights: Object.fromEntries(days.flatMap(d => d.exercises).map(ex => [exKey(ex.name), ex.weight])), fails: {}, next: 0, done: 0, log: [],
 });
+
+/** cviky programu s váhou (pro graf), v pořadí dnů, bez opakování */
+export const weightedExercises = (p: Pick<Program, 'days' | 'state'>) =>
+  [...new Map(p.days.flatMap(d => d.exercises).filter(e => baseWeight(p, e) > 0).map(e => [exKey(e.name), e.name])).values()];
+
+/**
+ * Vývoj váhy cviku v programu: od aktuální váhy zpět přes historii (každý trénink = bod s vahou pro příště).
+ * První bod = začátek programu, když historie není useknutá (víc tréninků než LOG_MAX).
+ */
+export function weightHistory(p: Pick<Program, 'days' | 'state' | 'created_at'>, name: string): { x: string; y: number }[] {
+  const k = exKey(name);
+  const ex = p.days.flatMap(d => d.exercises).find(e => exKey(e.name) === k);
+  if (!ex) return [];
+  let w = baseWeight(p, ex);
+  const log = p.state.log ?? [];
+  const out: { x: string; y: number }[] = [];
+  for (const l of log) {
+    out.push({ x: l.at.slice(0, 10), y: w });
+    const c = l.changes.find(ch => exKey(ch.name) === k);
+    if (c) w = c.from;
+  }
+  if ((p.state.done ?? 0) <= log.length) out.push({ x: p.created_at.slice(0, 10), y: w });
+  return out.reverse();
+}
+
+/** objem programu po týdnech (jen tréninky s uloženým objemem), posledních 12 týdnů */
+export function programVolume(p: Pick<Program, 'state'>): { week: number; vol: number }[] {
+  const by = new Map<number, number>();
+  for (const l of p.state.log ?? []) if (l.week && l.vol != null) by.set(l.week, (by.get(l.week) ?? 0) + l.vol);
+  return [...by.entries()].sort((a, b) => a[0] - b[0]).slice(-12).map(([week, vol]) => ({ week, vol }));
+}

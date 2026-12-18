@@ -6,15 +6,18 @@ import { bestE1rm } from '@/lib/workouts';
 import { createMeasurement, exerciseSeries, getMeasurements, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { dayOffset, fmtNum, fmtShort, isValidDate, parseNum } from '@/lib/format';
 import { errorText } from '@/lib/supabase';
-import type { Profile } from '@/lib/types';
 import { useAchievements } from './Badges';
 import { DayChips } from './DayChips';
 import { LineChart } from './LineChart';
+import { WeekBars } from './WeekBars';
+import { weeklyTonnage } from '@/lib/volume';
+import type { Profile, Workout } from '@/lib/types';
 import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Kicker, ListCard, Loading, P, Row, Tabs } from './ui';
 import { tx, u } from '@/lib/i18n';
 
 const BODY = '__vaha'; // záložka tělesné váhy (nemůže se srazit s názvem cviku)
 const MEASURES = '__miry'; // záložka měr těla
+const VOLUME = '__objem'; // záložka objemu po týdnech
 
 /** Pokrok klienta (návrh C): záložky cviků + Váha + Míry, obří číslo, graf, rekordy, nové měření. */
 export function ProgressView({ clientId, me }: { clientId: string; me: Profile }) {
@@ -41,7 +44,8 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
   const prs = personalRecords(data.workouts);
   const e1 = bestE1rm(data.workouts);
   const names = Object.keys(prs).filter(n => prs[n].weight > 0).sort((a, b) => a.localeCompare(b, 'cs'));
-  const tabs = [...names.map(n => ({ value: n, label: n })), { value: BODY, label: tx('Váha') }, { value: MEASURES, label: tx('Míry') }];
+  const tabs = [...names.map(n => ({ value: n, label: n })), ...(names.length ? [{ value: VOLUME, label: tx('Objem') }] : []),
+    { value: BODY, label: tx('Váha') }, { value: MEASURES, label: tx('Míry') }];
   const sel = picked && tabs.some(t => t.value === picked) ? picked : tabs[0].value;
   const body = sel === BODY;
   const measures = sel === MEASURES;
@@ -97,6 +101,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
     <View>
       <Tabs options={tabs} value={sel} onChange={setPicked} />
 
+      {sel === VOLUME ? <VolumeView workouts={data.workouts} /> : <>
       {measures && kinds.length > 1 && (
         <Chips options={kinds.map(k => ({ value: k, label: measureName(k) }))} value={mk} onChange={setKind} />
       )}
@@ -120,6 +125,7 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
           : body ? tx('Zatím žádné měření. Přidej první níže.') : tx('Zatím žádné cviky se zátěží.')}</Empty>
       )}
       {series.length > 0 && <LineChart points={series} unit={unit} />}
+      </>}
 
       {measures && data.measures.length > 0 && (
         <View style={{ marginTop: 8 }}>
@@ -188,6 +194,30 @@ export function ProgressView({ clientId, me }: { clientId: string; me: Profile }
         </P>
       </>}
       <Button kind="primary" title={tx('Uložit měření')} onPress={addMeasurement} loading={saving} block />
+    </View>
+  );
+}
+
+/** Pokrok → Objem: kg × opakování po týdnech (12 týdnů), tento týden proti průměru předchozích týdnů s tréninkem */
+function VolumeView({ workouts }: { workouts: Workout[] }) {
+  const weeks = weeklyTonnage(workouts, dayOffset(0), 12);
+  const now = weeks[weeks.length - 1].kg;
+  const prev = weeks.slice(0, -1).filter(w => w.kg > 0);
+  const avg = prev.length ? prev.reduce((a, w) => a + w.kg, 0) / prev.length : 0;
+  const t = (kg: number) => fmtNum(Math.round(kg / 100) / 10);
+  const label = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.`;
+  return (
+    <View testID="volume-view">
+      <Kicker>{tx('Objem tento týden')}</Kicker>
+      <Text style={{ fontFamily: fonts.display, fontSize: 88, lineHeight: 88, color: colors.ink, letterSpacing: -1.5 }}>
+        {t(now)}<Text style={{ fontSize: 30 }}> T</Text>
+      </Text>
+      <P small muted style={{ marginBottom: 10 }}>
+        {avg > 0 ? tx('Průměr týdne s tréninkem za 11 týdnů: {avg} t. Objem = kg × opakování ze všech sérií.', { avg: t(avg) })
+          : tx('Objem = kg × opakování ze všech sérií. Po pár týdnech tu uvidíš, jestli roste.')}
+      </P>
+      <WeekBars bars={weeks.map(w => ({ label: label(w.week), value: w.kg }))}
+        label={tx('Objem po týdnech: {list}', { list: weeks.map(w => `${label(w.week)} ${t(w.kg)} t`).join(', ') })} />
     </View>
   );
 }
