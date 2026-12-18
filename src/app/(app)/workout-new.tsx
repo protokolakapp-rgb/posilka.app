@@ -8,6 +8,8 @@ import { Button, Chips, Empty, ErrorBox, Field, Flash, H2, Loading, P, Screen, s
 import { useMe } from '@/lib/auth';
 import { createWorkout, defaultExercises, getClients, getWorkouts, personalRecords, useLoad } from '@/lib/data';
 import { flashNext } from '@/lib/flash';
+import { advance, exKey, plannedSession } from '@/lib/program';
+import { getProgram, updateProgram } from '@/lib/programs';
 import { dayOffset, fmtNum, parseNum } from '@/lib/format';
 import { getLang, tn, tx, u } from '@/lib/i18n';
 import { errorText } from '@/lib/supabase';
@@ -29,12 +31,12 @@ const toDraft = (g: ExGroup[], done = false): DraftGroup[] => g.map(x => ({ name
 
 /**
  * Trénink: živě (série odškrtáváš, běží pauza), zpětný zápis, úprava uloženého tréninku i šablona.
- * Parametry: ?template=<id> spustit šablonu · ?repeat=<id> zopakovat trénink · ?edit=<id> upravit · ?tpl=new|<id> upravit šablonu
+ * Parametry: ?template=<id> spustit šablonu · ?program=<id> další den programu · ?repeat=<id> zopakovat trénink · ?edit=<id> upravit · ?tpl=new|<id> upravit šablonu
  */
 export default function WorkoutEditor() {
   const me = useMe();
   const achievements = useAchievements();
-  const p = useLocalSearchParams<{ client?: string; template?: string; repeat?: string; edit?: string; tpl?: string }>();
+  const p = useLocalSearchParams<{ client?: string; template?: string; repeat?: string; edit?: string; tpl?: string; program?: string }>();
   const mode: Mode = p.tpl ? 'template' : p.edit ? 'edit' : 'workout';
   const trainer = me.role === 'trainer';
 
@@ -43,9 +45,11 @@ export default function WorkoutEditor() {
     const ids = trainer ? clients.map(c => c.id) : [me.id];
     const workouts = ids.length ? await getWorkouts(ids) : [];
     const template = p.template ? await getTemplate(p.template) : p.tpl && p.tpl !== 'new' ? await getTemplate(p.tpl) : null;
+    const program = mode === 'workout' && !trainer && p.program ? await getProgram(p.program) : null;
+    // rozdělaný trénink má přednost i před programem (nic se nepřepíše)
     const draft = mode === 'workout' && !p.template && !p.repeat ? await loadDraft(me.id) : null;
-    return { clients, workouts, template, draft };
-  }, [me.id, p.template, p.repeat, p.edit, p.tpl]);
+    return { clients, workouts, template, draft, program };
+  }, [me.id, p.template, p.repeat, p.edit, p.tpl, p.program]);
 
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : null}</Screen>;
@@ -57,7 +61,14 @@ export default function WorkoutEditor() {
 
   // výchozí stav: rozdělaný trénink, šablona, opakování, úprava, nebo prázdný
   const repeat = p.repeat ? data.workouts.find(w => w.id === p.repeat) : undefined;
-  const initial: Draft = data.draft ?? {
+  const prog = data.program ? plannedSession(data.program) : null;
+  const initial: Draft = data.draft ?? (data.program && prog ? {
+    // další den programu s dnešními vahami (v lehkém týdnu snížené)
+    v: 1, clientId: me.id, date: dayOffset(0), title: `${data.program.name} – ${prog.day.name}`, note: '',
+    groups: toDraft(prog.plan.map(e => ({ name: e.name, sets: Array.from({ length: e.sets }, () => ({ reps: e.reps, weight: e.weight })) }))),
+    startedAt: 0, restSec: 120, templateId: null, rpe: null,
+    program: { id: data.program.id, plan: prog.plan, deload: prog.deload },
+  } : {
     v: 1,
     clientId: editing?.client_id ?? repeat?.client_id ?? (trainer ? p.client ?? data.clients[0]?.id ?? '' : me.id),
     date: editing?.date ?? dayOffset(0),
@@ -74,8 +85,8 @@ export default function WorkoutEditor() {
     restSec: data.template?.rest_sec ?? 90,
     templateId: data.template && mode === 'workout' ? data.template.id : null,
     rpe: editing?.rpe ?? null,
-  };
-  return <Editor key={`${mode}:${p.edit ?? p.tpl ?? p.template ?? p.repeat ?? ''}`} mode={mode} initial={initial} resumed={!!data.draft}
+  });
+  return <Editor key={`${mode}:${p.edit ?? p.tpl ?? p.template ?? p.repeat ?? p.program ?? ''}`} mode={mode} initial={initial} resumed={!!data.draft}
     workouts={data.workouts} clients={data.clients} editId={editing?.id} templateId={mode === 'template' && p.tpl !== 'new' ? p.tpl! : null}
     meId={me.id} trainer={trainer} onSaved={() => achievements.check()} />;
 }
@@ -166,17 +177,20 @@ function Editor({ mode, initial, resumed, workouts, clients, editId, templateId,
       const minutes = Math.round((nowMs() - d.startedAt) / 60000);
       const duration = live && d.groups.some(g => g.sets.some(s => s.done)) && minutes >= 1 && minutes <= 600 ? minutes : null;
       const before = personalRecords(mine.filter(w => w.id !== editId));
+      let next: string | null = null;
       if (mode === 'edit' && editId) {
         await updateWorkout(editId, { date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, duration, rpe: d.rpe ?? null });
       } else {
         await createWorkout({ client_id: d.clientId, created_by: meId, date: d.date, title: d.title.trim() || tx('Trénink'), note: d.note.trim(), exercises, ...(duration ? { duration_min: duration } : {}), ...(d.rpe ? { rpe: d.rpe } : {}) });
         if (d.templateId) touchTemplate(d.templateId).catch(() => {});
         await clearDraft(meId);
+        if (d.program) next = await advanceProgram(d.program, groups);
       }
       onSaved();
       const prs = groups.filter(g => { const top = Math.max(...g.sets.map(s => s.weight)); return top > 0 && (!before[g.name] || top > before[g.name].weight); }).map(g => g.name);
       play(prs.length ? 'fanfare' : 'pop');
-      flashNext(mode === 'edit' ? tx('Trénink upraven ✓') : prs.length ? tx('Trénink uložen ✓ Nový rekord: {p0}!', { p0: prs.join(', ') }) : tx('Trénink uložen ✓'));
+      const msg = mode === 'edit' ? tx('Trénink upraven ✓') : prs.length ? tx('Trénink uložen ✓ Nový rekord: {p0}!', { p0: prs.join(', ') }) : tx('Trénink uložen ✓');
+      flashNext(next ? `${msg} ${next}` : msg);
       router.back();
     } catch (e) {
       setErr(tx('Neuloženo: {p0}', { p0: errorText(e) }));
@@ -356,4 +370,23 @@ function Elapsed({ since, show }: { since: number; show: boolean }) {
       <P small muted>{tx('Trénuješ {n} min', { n: m })}</P>
     </View>
   );
+}
+
+/**
+ * Po uloženém tréninku podle programu: posun na další den a nové váhy. Program se načte znovu
+ * (mohl se mezitím změnit); když už neexistuje nebo se nepovede uložit, trénink zůstává uložený.
+ * Vrací text pro hlášku („Příště: Dřep 102,5 kg“) nebo null.
+ */
+async function advanceProgram(dp: NonNullable<Draft['program']>, groups: ExGroup[]): Promise<string | null> {
+  try {
+    const prog = await getProgram(dp.id);
+    if (!prog) return null;
+    const done: Record<string, { reps: number; weight: number }[]> = {};
+    for (const g of groups) (done[exKey(g.name)] ??= []).push(...g.sets);
+    const { state, changes } = advance(prog, dp.plan, dp.deload, done, new Date().toISOString());
+    await updateProgram(prog.id, { state });
+    return changes.length
+      ? tx('Příště: {list}', { list: changes.map(c => `${c.name} ${fmtNum(c.to)} ${u('kg')}`).join(', ') })
+      : tx('Program pokračuje dalším dnem.');
+  } catch { return null; }
 }

@@ -128,6 +128,8 @@ export type Draft = {
   startedAt: number; restSec: number; templateId: string | null;
   /** náročnost 1–10 (nepovinná) */
   rpe?: number | null;
+  /** trénink podle programu: id, plán (cviky s vahami) a lehký týden – po uložení se program posune */
+  program?: { id: string; plan: { name: string; sets: number; reps: number; weight: number }[]; deload: boolean } | null;
 };
 const draftKey = (uid: string) => `liveWorkout:${uid}`;
 export async function loadDraft(uid: string): Promise<Draft | null> {

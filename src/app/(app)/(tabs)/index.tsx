@@ -12,6 +12,7 @@ import { PendingPanel, SessionCard, WorkoutRow } from '@/components/Cards';
 import { GymHomeRows } from '@/components/Clubs';
 import { AttentionSection, CoachTemplateRow, CoachUnseenRow, MyPackageRow } from '@/components/Coach';
 import { Shortcuts, TodayCard } from '@/components/Home';
+import { ProgramHomeRow } from '@/components/Programs';
 import { HomeRow } from '@/components/HomeRow';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
 import { NotifyPrompt } from '@/components/Notifications';
@@ -347,6 +348,7 @@ function ClientHome({ me }: { me: Profile }) {
 
           {/* 2. co čeká na mě – každá věc jeden řádek (klepnutím tam, ✕ = teď ne) */}
           {data.xp && <StageUp />}
+          <ProgramHomeRow />
           {data.pendingTrainer && (
             <HomeRow icon="hourglass" accent title={tx('Žádost čeká na schválení')}
               sub={tx('Trenér {name} tvou žádost o trénink ještě neschválil.', { name: data.pendingTrainer.name })}
