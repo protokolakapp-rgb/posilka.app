@@ -22,6 +22,8 @@ export type ProgState = {
 export type Program = {
   id: string; name: string; days: ProgDay[]; increment: number; deload_every: number; deload_pct: number;
   state: ProgState; active: boolean; created_at: string; updated_at: string;
+  /** program poslal trenér (`coach_program_save`); `mine` = poslal ho přihlášený trenér (jen z `coach_client_programs`) */
+  from_trainer?: string | null; trainer_note?: string | null; mine?: boolean;
 };
 
 export const exKey = (name: string) => name.trim().toLowerCase();
@@ -97,6 +99,16 @@ export function dayFromGroups(name: string, groups: { name: string; sets: { reps
       weight: Math.max(0, ...g.sets.map(s => s.weight)),
     })),
   };
+}
+
+/**
+ * Stav po úpravě dnů (editor sportovce i trenéra): nové cviky dostanou váhu z programu,
+ * u cviků, které zůstaly, se drží dosažená váha; další den se vejde do nového počtu dnů.
+ */
+export function mergedState(prev: ProgState, days: ProgDay[]): ProgState {
+  const keys = new Set(days.flatMap(d => d.exercises.map(e => exKey(e.name))));
+  const kept = Object.fromEntries(Object.entries(prev.weights ?? {}).filter(([k]) => keys.has(k)));
+  return { ...prev, weights: { ...initialState(days).weights, ...kept }, next: (prev.next ?? 0) % days.length };
 }
 
 /** výchozí stav: váhy z programu */

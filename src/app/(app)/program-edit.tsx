@@ -6,30 +6,38 @@ import { Button, Card, Chips, ErrorBox, Field, Flash, H2, Loading, P, Screen } f
 import { useLoad } from '@/lib/data';
 import { fmtNum } from '@/lib/format';
 import { tx, u } from '@/lib/i18n';
-import { dayFromGroups, exKey, initialState, type ProgDay, type Program } from '@/lib/program';
-import { createProgram, getProgram, updateProgram } from '@/lib/programs';
+import { flashNext } from '@/lib/flash';
+import { dayFromGroups, initialState, mergedState, type ProgDay, type Program } from '@/lib/program';
+import { coachClientPrograms, coachProgramSave, createProgram, getProgram, updateProgram } from '@/lib/programs';
 import { errorText } from '@/lib/supabase';
 import { groupRows, listTemplates, type Template } from '@/lib/workouts';
 import { colors, fonts } from '@/theme';
 
 const dayLabel = (i: number) => tx('Den {x}', { x: 'ABCDEFG'[i] });
 
-/** Nový program ze šablon, nebo úprava (`id`): název, dny v pořadí, přírůstek, lehký týden */
+/**
+ * Nový program ze šablon, nebo úprava (`id`): název, dny v pořadí, přírůstek, lehký týden.
+ * `client` = trenér skládá program klientovi ze svých šablon (`coach_program_save`), se vzkazem.
+ */
 export default function ProgramEditScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, client } = useLocalSearchParams<{ id?: string; client?: string }>();
   const { data, error, reload } = useLoad(async () => {
-    const [templates, program] = await Promise.all([listTemplates(), id ? getProgram(id) : Promise.resolve(null)]);
+    const [templates, program] = await Promise.all([
+      listTemplates().then(ts => ts.filter(t => !t.from_trainer)),
+      !id ? Promise.resolve(null) : client ? coachClientPrograms(client).then(ps => ps.find(x => x.id === id) ?? null) : getProgram(id),
+    ]);
     return { templates, program };
-  }, [id]);
+  }, [id, client]);
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}><Loading /></Screen>;
-  return <Form key={id ?? 'new'} templates={data.templates} program={data.program} />;
+  return <Form key={id ?? 'new'} templates={data.templates} program={data.program} client={client ?? null} />;
 }
 
 type DaySrc = { day: ProgDay; template: string | null };
 
-function Form({ templates, program }: { templates: Template[]; program: Program | null }) {
+function Form({ templates, program, client }: { templates: Template[]; program: Program | null; client: string | null }) {
   const [name, setName] = useState(program?.name ?? '');
+  const [note, setNote] = useState(program?.trainer_note ?? '');
   const [days, setDays] = useState<DaySrc[]>(() => program?.days.map(d => ({ day: d, template: null })) ?? []);
   const [increment, setIncrement] = useState(program?.increment ?? 2.5);
   const [deload, setDeload] = useState(program?.deload_every ?? 4);
@@ -46,12 +54,14 @@ function Form({ templates, program }: { templates: Template[]; program: Program 
     setBusy(true); setErr(null);
     const ds = days.map(d => d.day);
     try {
-      if (program) {
+      if (client) {
+        const input = { name, days: ds, increment, deload_every: deload, state: program ? mergedState(program.state, ds) : initialState(ds) };
+        await coachProgramSave(client, program?.id ?? null, input, note);
+        flashNext(program ? tx('Program upraven ✓ Klient dostal upozornění.') : tx('Program odeslán ✓ Klient ho najde v Tréninky → Programy.'));
+        router.back();
+      } else if (program) {
         // nové cviky dostanou váhu z šablony, u známých zůstává dosažená váha
-        const known = program.state.weights ?? {};
-        const weights = { ...initialState(ds).weights, ...Object.fromEntries(Object.entries(known).filter(([k]) => ds.some(d => d.exercises.some(e => exKey(e.name) === k)))) };
-        await updateProgram(program.id, { name, days: ds, increment, deload_every: deload,
-          state: { ...program.state, weights, next: (program.state.next ?? 0) % ds.length } });
+        await updateProgram(program.id, { name, days: ds, increment, deload_every: deload, state: mergedState(program.state, ds) });
         router.back();
       } else {
         const id = await createProgram({ name, days: ds, increment, deload_every: deload, state: initialState(ds) });
@@ -64,6 +74,8 @@ function Form({ templates, program }: { templates: Template[]; program: Program 
   return (
     <Screen edges={['bottom']}>
       <Field label={tx('Název programu')} value={name} onChangeText={setName} maxLength={60} placeholder={tx('např. Síla 3× týdně')} />
+
+      {client && <Field label={tx('Vzkaz pro klienta (nepovinné)')} value={note} onChangeText={setNote} maxLength={300} placeholder={tx('např. První týden lehčí, soustřeď se na techniku.')} />}
 
       <H2>{tx('Dny v pořadí')}</H2>
       {!days.length && <P small muted>{tx('Klepni níž na šablony v pořadí, jak je chceš cvičit. Po posledním dni se začne znovu od prvního – to je jeden týden.')}</P>}
@@ -85,7 +97,7 @@ function Form({ templates, program }: { templates: Template[]; program: Program 
         <>
           <P small bold style={{ marginTop: 8 }}>{tx('Přidat den ze šablony')}</P>
           {!usable.length
-            ? <P small muted>{tx('Zatím nemáš žádné šablony. Ulož si trénink jako šablonu a vrať se sem.')}</P>
+            ? <P small muted>{client ? tx('Zatím nemáš žádnou šablonu. Vytvoř ji v Režimu Sportovec → Tréninky → Šablony.') : tx('Zatím nemáš žádné šablony. Ulož si trénink jako šablonu a vrať se sem.')}</P>
             : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
                 {usable.map(t => (
@@ -105,7 +117,7 @@ function Form({ templates, program }: { templates: Template[]; program: Program 
 
       <Flash text={err} kind="bad" />
       <View testID="program-save">
-        <Button kind="primary" block title={program ? tx('Uložit program') : tx('Vytvořit program')} loading={busy}
+        <Button kind="primary" block title={client ? (program ? tx('Uložit a dát vědět klientovi') : tx('Poslat program klientovi')) : program ? tx('Uložit program') : tx('Vytvořit program')} loading={busy}
           disabled={!name.trim() || !days.length} onPress={save} style={{ marginTop: 12 }} />
       </View>
     </Screen>

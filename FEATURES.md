@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.77 – posilovny: zkušební vstup a členové, kteří přestávají chodit** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.78 – program na víc týdnů od trenéra** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,16 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Trenéři: program na víc týdnů pro klienta (v0.78, databáze + aktualizace do telefonu, modul Trenéři)
+Rozhodnutí Nezmy (18. 12. 2026): další vylepšení – program od trenéra, graf pokroku programu, volné termíny trenéra, zkoušky a odchody v souhrnu posilovny. Tohle je první.
+- [x] **Klient → Tréninky → Programy → + Program** (trenér): stejný editor jako u sportovce – název, dny ze **svých šablon**, přírůstek, lehký týden – a **vzkaz pro klienta**. **Poslat program klientovi** → klient dostane upozornění „Trenér ti poslal program“.
+- [x] Trenér vidí **všechny programy klienta** (i ty, které si klient sestavil sám): týden, další den, poslední posun vah („Dřep 80 → 82,5 kg“). V detailu jen čtení; program, který poslal, **upraví** (klient dostane upozornění, dosažené váhy zůstanou) a dokud podle něj klient necvičil, může ho **smazat**.
+- [x] **Klient**: program je jeho – v Tréninky → Programy se štítkem „od trenéra“, v detailu karta **Program od trenéra** se vzkazem, na Přehledu oranžový řádek „nový od trenéra“, dokud podle něj necvičí. Cvičí, upraví i smaže ho jako vlastní.
+- [x] Zásady ochrany údajů: odstavec o programech.
+- [x] Databáze: `training_programs.from_trainer` + `trainer_note`, `coach_client_programs`, `coach_program_save`, `coach_program_delete`; trigger pouští trenéra jen přes `posilka.prog_for`. SQL test 75.
+- [ ] Upozornění trenérovi, když klient v programu dvakrát nezvládne váhu (důvod v Kdo potřebuje pozornost).
+- Jak vyzkoušet (Režim Trenér, klient připojený): Klienti → klient → Tréninky → + Program → Nohy A → Poslat. Klientem: Přehled → řádek programu → Začít trénink.
+
 ### Účty posiloven: zkušební vstup a členové, kteří přestávají chodit (v0.77, databáze + aktualizace do telefonu, modul `clubs`)
 Rozhodnutí Nezmy (18. 12. 2026): přidat hodnotu jednotlivým režimům – pro posilovny zkušební vstup pro nováčky a seznam členů, kteří přestávají chodit.
 - [x] **Moje posilovna → Členové → Zkušební vstup** (majitel a správce): přepínač **Nabízet zkušební vstup zdarma**, počet vstupů 1 / 2 / 3, platnost 7 / 14 / 30 dní, „Co vzít s sebou“ (nepovinné). Čísla za 90 dní: kolik lidí si zkoušku vzalo, kolik přišlo a kolik si pak koupilo permanentku.
@@ -209,7 +219,8 @@ Druhá část menšího upgradu trenérů (18. 12. 2026).
 - [x] **Šablona od trenéra**: Klient → Tréninky → **Poslat šablonu tréninku** (výběr z trenérových šablon + vzkaz). Klientovi přijde kopie do Tréninky → Šablony (štítek „Od trenéra: …“), upozornění a na Přehledu řádek **Trenér ti poslal trénink: Nohy A** → klepnutím začne trénink. Kopie je klientova, trenérovy pozdější úpravy ji nemění.
 - [x] Zásady ochrany údajů: odstavec o balíčcích a platbách.
 - [x] Databáze: `coach_packages`, `coach_package_uses`, `coach_payments`; `coach_packages`, `coach_package_save`, `coach_package_use`, `coach_payment_add|delete`, `coach_package_close`, `coach_packages_tick`; `workout_templates.from_trainer` + `trainer_note`, `coach_template_send`, `my_coach_templates`; `trainer_attention` s důvody `owes` a `package`. SQL test 72.
-- [ ] Program na víc týdnů od trenéra (sportovec si program už udělá sám – v0.76), platba balíčku v aplikaci.
+- [x] Program na víc týdnů od trenéra (v0.78)
+- [ ] Platba balíčku v aplikaci.
 - Jak vyzkoušet: trenér → Klienti → klient → Balíčky → + Nový balíček → − 1 trénink → Zapsat platbu. Tréninky → Poslat šablonu tréninku. Klient: Přehled → Balíček u trenéra / Trenér ti poslal trénink.
 
 ### Trenéři: kdo potřebuje pozornost a komentáře k tréninkům (v0.74, databáze + aktualizace do telefonu, modul Trenéři)

@@ -8,22 +8,26 @@ import { useFlash } from '@/lib/flash';
 import { fmtDate, fmtNum } from '@/lib/format';
 import { tx, u } from '@/lib/i18n';
 import { baseWeight, nextIndex, plannedSession, type Program } from '@/lib/program';
-import { deleteProgram, getProgram, updateProgram } from '@/lib/programs';
+import { coachClientPrograms, coachProgramDelete, deleteProgram, getProgram, updateProgram } from '@/lib/programs';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts } from '@/theme';
 
 const kg = (w: number) => (w > 0 ? `${fmtNum(w)} ${u('kg')}` : tx('vlastní váha'));
 
-/** Detail programu: týden, další den s dnešními vahami, všechny dny, historie posunů */
+/**
+ * Detail programu: týden, další den s dnešními vahami, všechny dny, historie posunů.
+ * `client` = trenér se dívá na program klienta (jen čtení; svůj poslaný program upraví, neodcvičený smaže).
+ */
 export default function ProgramScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, error, loading, reload } = useLoad(() => getProgram(id), [id]);
+  const { id, client } = useLocalSearchParams<{ id: string; client?: string }>();
+  const { data, error, loading, reload } = useLoad(
+    () => (client ? coachClientPrograms(client).then(ps => ps.find(x => x.id === id) ?? null) : getProgram(id)), [id, client]);
   if (error) return <Screen edges={['bottom']}><ErrorBox error={error} onRetry={reload} /></Screen>;
   if (!data) return <Screen edges={['bottom']}>{loading ? <Loading /> : <Empty>{tx('Program už neexistuje.')}</Empty>}</Screen>;
-  return <ProgramView p={data} reload={reload} />;
+  return client ? <ProgramView p={data} reload={reload} client={client} /> : <ProgramView p={data} reload={reload} />;
 }
 
-function ProgramView({ p, reload }: { p: Program; reload: () => void }) {
+function ProgramView({ p, reload, client }: { p: Program; reload: () => void; client?: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [sure, setSure] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -39,10 +43,19 @@ function ProgramView({ p, reload }: { p: Program; reload: () => void }) {
   return (
     <Screen edges={['bottom']}>
       <Text style={{ fontFamily: fonts.displayBold, fontSize: 26, color: colors.ink }}>{p.name}</Text>
-      <P muted>{[tx('Týden {n}', { n: s.week }), tx('Odcvičeno: {n}', { n: p.state.done ?? 0 }), p.active ? null : tx('pozastavený')].filter(Boolean).join(' · ')}</P>
+      <P muted>{[tx('Týden {n}', { n: s.week }), tx('Odcvičeno: {n}', { n: p.state.done ?? 0 }), p.active ? (client ? tx('další: {day}', { day: s.day.name }) : null) : tx('pozastavený')].filter(Boolean).join(' · ')}</P>
       <Flash text={err ?? flash.msg?.text ?? null} kind={err ? 'bad' : flash.msg?.kind} />
+      {p.from_trainer && (
+        <Card style={{ marginTop: 12 }}>
+          <View testID="program-trainer">
+            <P small bold>{client ? (p.mine ? tx('Program jsi poslal/a ty') : tx('Program od jiného trenéra')) : tx('Program od trenéra')}</P>
+            {p.trainer_note ? <P small>{p.trainer_note}</P> : null}
+          </View>
+        </Card>
+      )}
+      {client && !p.from_trainer && <P small muted style={{ marginTop: 8 }}>{tx('Program si klient sestavil sám.')}</P>}
 
-      {p.active && (
+      {p.active && !client && (
         <Card style={{ marginTop: 12 }}>
           <View testID="program-next">
             <P small muted>{tx('Další trénink')}</P>
@@ -80,6 +93,19 @@ function ProgramView({ p, reload }: { p: Program; reload: () => void }) {
           </View>
         ))}
 
+      {client ? (
+        <View style={{ gap: 8, marginTop: 16 }}>
+          {p.mine && <Button title={tx('Upravit program')} onPress={() => router.push({ pathname: '/program-edit', params: { id: p.id, client } })} />}
+          {p.mine && !(p.state.done ?? 0) && (
+            <Button kind="bad" title={sure ? tx('Opravdu smazat? Klient ho ještě nezačal.') : tx('Smazat program')} loading={busy === 'del'}
+              onPress={() => {
+                if (!sure) { setSure(true); return; }
+                setBusy('del');
+                coachProgramDelete(p.id).then(() => router.back(), e => { setErr(errorText(e)); setBusy(null); });
+              }} />
+          )}
+        </View>
+      ) : (
       <View style={{ gap: 8, marginTop: 16 }}>
         <Button title={tx('Upravit program')} onPress={() => router.push({ pathname: '/program-edit', params: { id: p.id } })} />
         <Button title={p.active ? tx('Pozastavit') : tx('Znovu spustit')} loading={busy === 'active'}
@@ -91,6 +117,7 @@ function ProgramView({ p, reload }: { p: Program; reload: () => void }) {
             deleteProgram(p.id).then(() => router.back(), e => { setErr(errorText(e)); setBusy(null); });
           }} />
       </View>
+      )}
     </Screen>
   );
 }
