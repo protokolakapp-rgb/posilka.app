@@ -44,3 +44,24 @@ assert.equal(r.state.weights!['dřep'], 105);
 assert.equal(r.state.log![0].deload, true);
 assert.equal(r.state.log!.length, 5);
 console.log('program: OK');
+
+// graf programu: vývoj váhy a objem po týdnech
+import { programVolume, weightHistory, weightedExercises } from '../src/lib/program.ts';
+import { weeklyTonnage } from '../src/lib/volume.ts';
+const hp = { ...p, created_at: '2026-12-01T10:00:00Z' };
+assert.deepEqual(weightedExercises(hp), ['Dřep', 'Mrtvý tah']);
+const h = weightHistory(hp, 'Dřep');
+assert.equal(h[0].x, '2026-12-01'); assert.equal(h[0].y, 100);
+assert.equal(h[h.length - 1].y, 105);
+assert.deepEqual(h.map(x => x.y), [100, 102.5, 102.5, 105, 105]);
+assert.deepEqual(weightHistory(hp, 'Mrtvý tah').map(x => x.y), [120, 120, 120, 120, 107.5]);
+assert.deepEqual(programVolume({ state: r.state }).map(v => v.week), [1, 2, 3]);
+assert.equal(programVolume({ state: r.state })[2].vol, 3 * 5 * 95);
+const wt = weeklyTonnage([
+  { date: '2026-12-14', exercises: [{ name: 'Dřep', sets: 3, reps: 5, weight: 100 }] },
+  { date: '2026-12-17', exercises: [{ name: 'Bench', sets: 1, reps: 10, weight: 50 }] },
+  { date: '2026-12-02', exercises: [{ name: 'Dřep', sets: 1, reps: 1, weight: 100 }] },
+  { date: '2025-01-01', exercises: [{ name: 'Dřep', sets: 1, reps: 1, weight: 100 }] },
+], '2026-12-18', 4);
+assert.deepEqual(wt, [{ week: '2026-11-23', kg: 0 }, { week: '2026-11-30', kg: 100 }, { week: '2026-12-07', kg: 0 }, { week: '2026-12-14', kg: 2000 }]);
+console.log('program graf: OK');

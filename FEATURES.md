@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.78 – program na víc týdnů od trenéra** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.79 – graf pokroku programu a objem po týdnech** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Graf pokroku programu a objem po týdnech (v0.79, jen aktualizace do telefonu)
+Druhé ze čtyř vylepšení (18. 12. 2026).
+- [x] **Detail programu → Pokrok v programu** (od prvního tréninku, vidí i trenér u klienta): čipy cviků s váhou, „Dřep: 100 → 112,5 kg (+12,5)“ a graf, jak váha rostla po trénincích (i pokles po dvou nezvládnutých a lehký týden).
+- [x] **Objem po týdnech programu** (T1, T2…): kg × opakování odcvičených sérií, poslední týden oranžově – ukáže se od druhého týdne. Počítá se u tréninků uložených od této verze.
+- [x] **Pokrok → Objem** (nová záložka hned za cviky): objem tento týden velkým číslem, průměr týdne s tréninkem za předchozích 11 týdnů a sloupce za 12 týdnů (tento týden oranžově). Počítá se ze všech posilovacích tréninků, i bez programu.
+- [x] Historie programu si pamatuje posledních 60 tréninků (dřív 20).
+- [ ] Objem po svalových partiích, porovnání dvou programů.
+- Jak vyzkoušet: Tréninky → Programy → program, podle kterého jsi aspoň jednou cvičil/a → Pokrok v programu. Pokrok → záložka Objem.
 
 ### Trenéři: program na víc týdnů pro klienta (v0.78, databáze + aktualizace do telefonu, modul Trenéři)
 Rozhodnutí Nezmy (18. 12. 2026): další vylepšení – program od trenéra, graf pokroku programu, volné termíny trenéra, zkoušky a odchody v souhrnu posilovny. Tohle je první.
@@ -1147,7 +1156,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Různé váhy v jednotlivých sériích (v0.36)
 - [ ] Knihovna cviků s popisem a videem
 - [x] Odhad 1RM (v0.36)
-- [ ] Objem tréninku po týdnech
+- [x] Objem tréninku po týdnech (v0.79)
 - [x] Komentáře trenéra k tréninku klienta (v0.74)
 
 ### Pokrok

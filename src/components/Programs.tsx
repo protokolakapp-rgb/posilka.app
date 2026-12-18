@@ -1,12 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { HomeRow } from '@/components/HomeRow';
-import { Button, H2, P, Row } from '@/components/ui';
+import { LineChart } from '@/components/LineChart';
+import { WeekBars } from '@/components/WeekBars';
+import { Button, Chips, H2, P, Row } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { fmtDate, fmtNum } from '@/lib/format';
 import { tx, u } from '@/lib/i18n';
-import { isDeload, nextDay, weekOf, type Program } from '@/lib/program';
+import { isDeload, nextDay, programVolume, weekOf, weightedExercises, weightHistory, type Program } from '@/lib/program';
 import { coachClientPrograms, listPrograms } from '@/lib/programs';
 import { card, colors, fonts } from '@/theme';
 
@@ -98,6 +101,34 @@ export function ClientProgramsSection({ clientId }: { clientId: string }) {
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** Detail programu: vývoj váhy vybraného cviku a objem po týdnech programu */
+export function ProgramCharts({ p }: { p: Program }) {
+  const names = weightedExercises(p);
+  const [pick, setPick] = useState<string | null>(null);
+  const sel = pick && names.includes(pick) ? pick : names[0];
+  const pts = sel ? weightHistory(p, sel) : [];
+  const vol = programVolume(p);
+  if (!(p.state.done ?? 0) || (pts.length < 2 && vol.length < 2)) return null;
+  const gain = pts.length >= 2 ? pts[pts.length - 1].y - pts[0].y : 0;
+  return (
+    <View testID="program-charts">
+      <H2>{tx('Pokrok v programu')}</H2>
+      {names.length > 1 && <Chips<string> options={names.map(n => ({ value: n, label: n }))} value={sel} onChange={setPick} />}
+      {sel && pts.length >= 2 && <>
+        <P small bold style={{ marginBottom: 4 }}>
+          {`${sel}: ${fmtNum(pts[0].y)} → ${fmtNum(pts[pts.length - 1].y)} ${u('kg')}`}{gain > 0 ? ` (+${fmtNum(gain)})` : ''}
+        </P>
+        <LineChart points={pts} unit={u('kg')} />
+      </>}
+      {vol.length >= 2 && <>
+        <P small bold style={{ marginTop: 14, marginBottom: 6 }}>{tx('Objem po týdnech programu (t)')}</P>
+        <WeekBars bars={vol.map(v => ({ label: tx('T{n}', { n: v.week }), value: v.vol }))}
+          label={tx('Objem po týdnech: {list}', { list: vol.map(v => `${v.week}: ${fmtNum(Math.round(v.vol / 100) / 10)} t`).join(', ') })} />
+      </>}
     </View>
   );
 }

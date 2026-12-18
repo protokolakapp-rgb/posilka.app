@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { startProgram } from '@/components/Programs';
+import { ProgramCharts, startProgram } from '@/components/Programs';
 import { Button, Card, Empty, ErrorBox, Flash, H2, Loading, P, Screen } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { useFlash } from '@/lib/flash';
@@ -82,6 +82,8 @@ function ProgramView({ p, reload, client }: { p: Program; reload: () => void; cl
           {d.exercises.map((e, j) => <P key={j} small muted>{`${e.name}: ${e.sets}×${e.reps} · ${kg(baseWeight(p, e))}`}</P>)}
         </Card>
       ))}
+
+      <ProgramCharts p={p} />
 
       <H2>{tx('Historie')}</H2>
       {!(p.state.log ?? []).length
