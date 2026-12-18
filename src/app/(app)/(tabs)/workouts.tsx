@@ -17,6 +17,7 @@ import { workoutLoad } from '@/lib/sports';
 import { errorText } from '@/lib/supabase';
 import type { Workout } from '@/lib/types';
 import { clearDraft, deleteTemplate, groupRows, listTemplates, loadDraft, type Draft, type Template } from '@/lib/workouts';
+import { ProgramsSection } from '@/components/Programs';
 import { card, colors, fonts, radius } from '@/theme';
 
 export default function MyWorkouts() {
@@ -72,6 +73,8 @@ export default function MyWorkouts() {
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
         )}
+
+        <ProgramsSection hasTemplates={data.templates.length > 0} />
 
         <Row style={{ marginTop: 6 }}>
           <H2>{tx('Šablony')}</H2>

@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.75 – trenéři: balíčky tréninků a šablona od trenéra** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.76 – program na víc týdnů s přidáváním váhy** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,18 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Program na víc týdnů s přidáváním váhy (v0.76, databáze + aktualizace do telefonu)
+Rozhodnutí Nezmy (18. 12. 2026): přidat hodnotu jednotlivým režimům – pro sportovce program na víc týdnů.
+- [x] **Tréninky → Programy → + Nový**: název, **dny v pořadí** skládané z vlastních šablon (Den A, Den B…, 1–7 dní, posun výš, koš), **přidávání váhy** +1 / +1,25 / +2,5 / +5 kg, **lehčí týden** nikdy / každý 4. / 5. / 6. týden (90 % váhy). Po posledním dni se jede znovu od prvního = jeden týden.
+- [x] **Spuštění jedním klepnutím** (▶ u programu, tlačítko v detailu nebo řádek na Přehledu **Síla: Den B** s týdnem a vahou prvního cviku): trénink se předvyplní cviky, sériemi, opakováními a **dnešními vahami**.
+- [x] **Po uložení se program posune sám**: všechny plánované série splněné → příště **+přírůstek**; dvakrát po sobě nesplněno → váha **−10 %** a znovu nahoru; v lehkém týdnu váhy × 90 % a nic se nemění. Hláška „Trénink uložen ✓ Příště: Dřep 117,5 kg“.
+- [x] **Detail programu**: týden, počet odcvičených tréninků, další trénink s vahami, všechny dny s aktuálními vahami, historie posunů („Dřep 115 → 117,5 kg“), Přeskočit na další den, Upravit (nové cviky dostanou váhu ze šablony, u známých zůstane dosažená), Pozastavit / Znovu spustit, Smazat (odcvičené tréninky zůstanou).
+- [x] Rozdělaný trénink má přednost (nic se nepřepíše); i rozdělaný trénink podle programu si pamatuje, ke kterému programu patří.
+- [x] Nejvýš 10 programů, z toho 3 běžící. Jen vlastník (jako šablony). Logika postupu je v aplikaci s testy (`npm test`).
+- [x] Databáze: `training_programs` (RLS jen vlastník, vlastník a kontrola dnů v triggeru), v `_activity_days`. SQL test 73.
+- [ ] Program od trenéra pro klienta, program z plánu posilovny, graf vah programu.
+- Jak vyzkoušet: Tréninky → Programy → + Nový → název → klepni na šablony → Vytvořit program → Začít trénink → odškrtej všechny série → Dokončit. V detailu uvidíš Týden 2 (u jednodenního programu) a novou váhu; na Přehledu řádek programu.
+
 ### Trenéři: balíčky tréninků a šablona od trenéra (v0.75, databáze + aktualizace do telefonu, modul Trenéři)
 Druhá část menšího upgradu trenérů (18. 12. 2026).
 - [x] **Klient → Balíčky** (trenér): **+ Nový balíček** – 5 / 10 / 20 tréninků nebo jiný počet, cena celkem (nepovinné), „Už zaplaceno celé“, platnost bez omezení / 3 / 6 měsíců, poznámka. Klient dostane upozornění.
@@ -184,7 +196,7 @@ Druhá část menšího upgradu trenérů (18. 12. 2026).
 - [x] **Šablona od trenéra**: Klient → Tréninky → **Poslat šablonu tréninku** (výběr z trenérových šablon + vzkaz). Klientovi přijde kopie do Tréninky → Šablony (štítek „Od trenéra: …“), upozornění a na Přehledu řádek **Trenér ti poslal trénink: Nohy A** → klepnutím začne trénink. Kopie je klientova, trenérovy pozdější úpravy ji nemění.
 - [x] Zásady ochrany údajů: odstavec o balíčcích a platbách.
 - [x] Databáze: `coach_packages`, `coach_package_uses`, `coach_payments`; `coach_packages`, `coach_package_save`, `coach_package_use`, `coach_payment_add|delete`, `coach_package_close`, `coach_packages_tick`; `workout_templates.from_trainer` + `trainer_note`, `coach_template_send`, `my_coach_templates`; `trainer_attention` s důvody `owes` a `package`. SQL test 72.
-- [ ] Program na víc týdnů od trenéra (šablony po týdnech s přidáváním váhy), platba balíčku v aplikaci.
+- [ ] Program na víc týdnů od trenéra (sportovec si program už udělá sám – v0.76), platba balíčku v aplikaci.
 - Jak vyzkoušet: trenér → Klienti → klient → Balíčky → + Nový balíček → − 1 trénink → Zapsat platbu. Tréninky → Poslat šablonu tréninku. Klient: Přehled → Balíček u trenéra / Trenér ti poslal trénink.
 
 ### Trenéři: kdo potřebuje pozornost a komentáře k tréninkům (v0.74, databáze + aktualizace do telefonu, modul Trenéři)
