@@ -388,3 +388,26 @@ export const gymWebSet = (gym: string, on: boolean, newKey = false) => rpc<strin
 /** kód k vložení na web posilovny */
 export const webSnippet = (key: string, days: 7 | 14 = 7) =>
   `<script src="${functionUrl('gym-widget')}?k=${key}${days === 14 ? '&days=14' : ''}" async></script>`;
+
+// ---------- zkušební vstup a členové, kteří přestávají chodit (`20261218190000_gym_trial_risk.sql`) ----------
+/** `state`: staff (tým) | had_pass (už tu měl/a permanentku) | used (zkoušku už měl/a) | available */
+export type GymTrial = {
+  on: boolean; entries: number; days: number; note: string | null;
+  state: 'staff' | 'had_pass' | 'used' | 'available'; can_edit: boolean;
+  /** jen majitel / správce: zkoušky za 90 dní */
+  stats: { total: number; came: number; bought: number } | null;
+};
+export type TrialRow = PersonMini & {
+  created_at: string; visits: number; last_visit: string | null; member: boolean;
+  /** waiting = ještě nepřišel · came = přišel, nekoupil · bought = koupil permanentku · expired = nepřišel a vypršelo */
+  status: 'waiting' | 'came' | 'bought' | 'expired';
+};
+export type AtRisk = PersonMini & { last_visit: string; days: number; per_week: number; pass: boolean; nudged_at: string | null; can_nudge: boolean };
+
+export const gymTrial = (gym: string) => rpc<GymTrial | null>('gym_trial', { p_gym: gym });
+export const gymTrialSet = (gym: string, on: boolean, entries: number, days: number, note: string) =>
+  rpc<null>('gym_trial_set', { p_gym: gym, p_on: on, p_entries: entries, p_days: days, p_note: note || null });
+export const gymTrialClaim = (gym: string) => rpc<string>('gym_trial_claim', { p_gym: gym });
+export const gymTrialsList = (gym: string) => rpc<TrialRow[]>('gym_trials_list', { p_gym: gym });
+export const gymMembersAtRisk = (gym: string) => rpc<AtRisk[]>('gym_members_at_risk', { p_gym: gym });
+export const gymMemberNudge = (gym: string, user: string) => rpc<null>('gym_member_nudge', { p_gym: gym, p_user: user });
