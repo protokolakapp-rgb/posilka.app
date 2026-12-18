@@ -10,6 +10,7 @@ import { StageUp } from '@/components/StageUp';
 import { NextBadgeCard, useAchievements } from '@/components/Badges';
 import { PendingPanel, SessionCard, WorkoutRow } from '@/components/Cards';
 import { GymHomeRows } from '@/components/Clubs';
+import { AttentionSection, CoachUnseenRow } from '@/components/Coach';
 import { Shortcuts, TodayCard } from '@/components/Home';
 import { HomeRow } from '@/components/HomeRow';
 import { ClientChallengeCard, LevelBlock } from '@/components/Gamification';
@@ -147,6 +148,7 @@ function TrainerHome({ me }: { me: Profile }) {
           ]} />
 
           <NotifyPrompt role="trainer" />
+          <AttentionSection />
           <View style={{ height: 12 }} />
           {data.maxClients != null && data.clients.length >= data.maxClients && (
             <Card panel style={{ marginTop: 12 }}>
@@ -351,6 +353,7 @@ function ClientHome({ me }: { me: Profile }) {
               onPress={() => router.push({ pathname: '/trainer/[id]', params: { id: data.pendingTrainer!.id } })} />
           )}
           {on.clubs && on.social && <GymHomeRows />}
+          {on.trainers && <CoachUnseenRow />}
           {on.social && data.joined && <FriendRequestsRow friends={data.friends} />}
           {on.social && data.joined && <ShareSuggestionCard />}
           {data.recap && <RecapRow week={data.recap.week} title={data.recap.title} />}

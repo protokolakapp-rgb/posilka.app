@@ -4,11 +4,11 @@ export type PermState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 export type StreakInput = { enabled: boolean; workoutsThisWeek: number; streakWeeks: number };
 
 /** Druhy upozornění (klíče v profiles.notify_prefs; chybějící = zapnuto) */
-export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'recap' | 'friends' | 'social' | 'messages' | 'activity' | 'clubs' | 'gym_news' | 'gym_reminders' | 'classes' | 'pt' | 'gym_issues' | 'gym_rewards';
+export type NotifyKind = 'sessions' | 'reminders' | 'requests' | 'badges' | 'challenges' | 'streak' | 'recap' | 'friends' | 'social' | 'messages' | 'activity' | 'clubs' | 'gym_news' | 'gym_reminders' | 'classes' | 'pt' | 'gym_issues' | 'gym_rewards' | 'coach';
 
 /** Druh upozornění → modul, ke kterému patří (vypnutý modul = upozornění se nenabízí ani nechodí) */
 export const KIND_MODULE: Partial<Record<NotifyKind, 'trainers' | 'gamification' | 'social' | 'clubs'>> = {
-  sessions: 'trainers', reminders: 'trainers', requests: 'trainers', activity: 'trainers',
+  sessions: 'trainers', reminders: 'trainers', requests: 'trainers', activity: 'trainers', coach: 'trainers',
   badges: 'gamification', challenges: 'gamification', streak: 'gamification', recap: 'gamification',
   friends: 'social', social: 'social', messages: 'social',
   clubs: 'clubs', gym_news: 'clubs', gym_reminders: 'clubs', classes: 'clubs', pt: 'clubs', gym_issues: 'clubs', gym_rewards: 'clubs',
@@ -18,6 +18,7 @@ export const NOTIFY_KINDS: { key: NotifyKind; label: string; hint: string; roles
   { key: 'sessions', get label() { return tx('Termíny'); }, get hint() { return tx('nový návrh, potvrzení, odmítnutí, zrušení'); }, roles: ['trainer', 'client'] },
   { key: 'reminders', get label() { return tx('Připomínky termínů'); }, get hint() { return tx('den předem a hodinu před potvrzeným termínem'); }, roles: ['trainer', 'client'] },
   { key: 'requests', get label() { return tx('Žádosti o trénink'); }, get hint() { return tx('nová žádost / trenér tě přijal'); }, roles: ['trainer', 'client'] },
+  { key: 'coach', get label() { return tx('Komentáře k tréninkům'); }, get hint() { return tx('trenér okomentoval tvůj trénink / klient odpověděl'); }, roles: ['trainer', 'client'] },
   { key: 'badges', get label() { return tx('Odznaky a pochvaly'); }, get hint() { return tx('pochvala od trenéra, splněný cíl, nový odznak'); }, roles: ['client'] },
   { key: 'badges', get label() { return tx('Nové odznaky'); }, get hint() { return tx('nový trenérský odznak (Mentor, Plný kalendář…)'); }, roles: ['trainer'] },
   { key: 'challenges', get label() { return tx('Nové výzvy'); }, get hint() { return tx('trenér vyhlásil výzvu'); }, roles: ['client'] },

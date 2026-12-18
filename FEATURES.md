@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.73 – rozvrh na webu posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.74 – trenéři: kdo potřebuje pozornost, komentáře k tréninkům** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,21 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Trenéři: kdo potřebuje pozornost a komentáře k tréninkům (v0.74, databáze + aktualizace do telefonu, modul Trenéři)
+Rozhodnutí Nezmy (18. 12. 2026): trenéři dostanou menší upgrade – pozornost, komentáře, balíčky tréninků, šablona od trenéra. Tohle je první část.
+- [x] **Přehled trenéra → Kdo potřebuje pozornost**: jeden řádek na klienta s důvody, proč se mu ozvat:
+  - **odpověděl/a na komentář** (nahoře, klepnutím rovnou do vlákna),
+  - **necvičí N dní** (7 a víc) / ještě nezapsal/a žádný trénink,
+  - **3 dny nezapsal/a jídlo** (když předtím zapisoval/a),
+  - **stagnace**: nejčastější cvik posledních 4 týdnů bez zlepšení („Dřep 100 kg už 4 týdny beze změny“),
+  - **nový rekord** za posledních 7 dní (důvod pochválit).
+  - Klepnutí otevře klienta, ✕ řádek schová, dokud se důvody nezmění. Počítá se z tréninků a jídla, které trenér už vidí.
+- [x] **Komentáře k tréninkům**: v detailu tréninku soukromé vlákno klient ↔ jeho trenér (trenér má u tréninků klienta odkaz **Komentovat**). Druhá strana dostane upozornění „Trenér okomentoval trénink“ / „…: odpověď ke komentáři“ (text komentáře se do upozornění ani logu nedává). Vlastní komentář jde smazat. Klient má na Přehledu řádek **Trenér okomentoval trénink**, dokud vlákno neotevře.
+- [x] Upozornění → nový přepínač **Komentáře k tréninkům**. Zásady ochrany údajů: odstavec o komentářích.
+- [x] Databáze: `workout_comments`; `trainer_attention`, `workout_comments`, `workout_comment_add|delete`, `workout_comments_seen`, `my_coach_unseen`; komentáře v `_activity_days`. SQL test 71.
+- [ ] Část 2: balíčky tréninků a evidence plateb, šablona tréninku od trenéra.
+- Jak vyzkoušet (modul Trenéři zapnutý, druhý účet jako klient): trenér → Klienti → klient → Tréninky → Komentovat → Poslat. Klient: Přehled → Trenér okomentoval trénink → Odpovědět. Trenér: Přehled → Kdo potřebuje pozornost.
 
 ### Účty posiloven: rozvrh na webu posilovny (v0.73, databáze + funkce + aktualizace do telefonu, modul `clubs`)
 - [x] **Moje posilovna → Rozvrh → Rozvrh na webu** (majitel a správce ověřené posilovny): přepínač **Rozvrh na webu posilovny** → kód `<script …>` k vložení na web (HTML stránky nebo blok „vlastní kód“ ve WordPressu, Wixu apod.). Čipy **7 / 14 dní**, **Poslat kód** (např. správci webu), **Nový kód** (dvě klepnutí; starý kód na webu přestane fungovat), kód jde podržet a zkopírovat.
@@ -1082,7 +1097,7 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [ ] Knihovna cviků s popisem a videem
 - [x] Odhad 1RM (v0.36)
 - [ ] Objem tréninku po týdnech
-- [ ] Komentáře trenéra k tréninku klienta
+- [x] Komentáře trenéra k tréninku klienta (v0.74)
 
 ### Pokrok
 - [x] Další měření: obvody, % tuku (v0.25)
