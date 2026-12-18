@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.74 – trenéři: kdo potřebuje pozornost, komentáře k tréninkům** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.75 – trenéři: balíčky tréninků a šablona od trenéra** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -173,6 +173,20 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
 
+### Trenéři: balíčky tréninků a šablona od trenéra (v0.75, databáze + aktualizace do telefonu, modul Trenéři)
+Druhá část menšího upgradu trenérů (18. 12. 2026).
+- [x] **Klient → Balíčky** (trenér): **+ Nový balíček** – 5 / 10 / 20 tréninků nebo jiný počet, cena celkem (nepovinné), „Už zaplaceno celé“, platnost bez omezení / 3 / 6 měsíců, poznámka. Klient dostane upozornění.
+  - Karta balíčku: „9 / 10“ s pruhem, cena, zaplaceno a **zbývá doplatit** (červeně), **− 1 trénink**, **Vrátit**, **Zapsat platbu** (částka), seznam plateb (smazat košem), **Uzavřít** / Znovu otevřít. Nejvýš 5 otevřených balíčků na klienta.
+  - **Po proběhlém potvrzeném termínu se trénink odečte sám** (z nejstaršího otevřeného balíčku, jednou za termín, pg_cron `posilka-coach-packages`). U posledního tréninku klient dostane upozornění.
+  - Jen evidence – platí se mimo aplikaci.
+- [x] **Kdo potřebuje pozornost** má nové důvody **dluží 4000 Kč** a **v balíčku zbývá poslední trénink / balíček je vyčerpaný**.
+- [x] **Klient**: na Přehledu řádek **Balíček u trenéra: zbývá 3 z 10** (oranžově, když zbývá málo nebo je co doplatit; rozbalením detail s platbami).
+- [x] **Šablona od trenéra**: Klient → Tréninky → **Poslat šablonu tréninku** (výběr z trenérových šablon + vzkaz). Klientovi přijde kopie do Tréninky → Šablony (štítek „Od trenéra: …“), upozornění a na Přehledu řádek **Trenér ti poslal trénink: Nohy A** → klepnutím začne trénink. Kopie je klientova, trenérovy pozdější úpravy ji nemění.
+- [x] Zásady ochrany údajů: odstavec o balíčcích a platbách.
+- [x] Databáze: `coach_packages`, `coach_package_uses`, `coach_payments`; `coach_packages`, `coach_package_save`, `coach_package_use`, `coach_payment_add|delete`, `coach_package_close`, `coach_packages_tick`; `workout_templates.from_trainer` + `trainer_note`, `coach_template_send`, `my_coach_templates`; `trainer_attention` s důvody `owes` a `package`. SQL test 72.
+- [ ] Program na víc týdnů od trenéra (šablony po týdnech s přidáváním váhy), platba balíčku v aplikaci.
+- Jak vyzkoušet: trenér → Klienti → klient → Balíčky → + Nový balíček → − 1 trénink → Zapsat platbu. Tréninky → Poslat šablonu tréninku. Klient: Přehled → Balíček u trenéra / Trenér ti poslal trénink.
+
 ### Trenéři: kdo potřebuje pozornost a komentáře k tréninkům (v0.74, databáze + aktualizace do telefonu, modul Trenéři)
 Rozhodnutí Nezmy (18. 12. 2026): trenéři dostanou menší upgrade – pozornost, komentáře, balíčky tréninků, šablona od trenéra. Tohle je první část.
 - [x] **Přehled trenéra → Kdo potřebuje pozornost**: jeden řádek na klienta s důvody, proč se mu ozvat:
@@ -185,7 +199,7 @@ Rozhodnutí Nezmy (18. 12. 2026): trenéři dostanou menší upgrade – pozorno
 - [x] **Komentáře k tréninkům**: v detailu tréninku soukromé vlákno klient ↔ jeho trenér (trenér má u tréninků klienta odkaz **Komentovat**). Druhá strana dostane upozornění „Trenér okomentoval trénink“ / „…: odpověď ke komentáři“ (text komentáře se do upozornění ani logu nedává). Vlastní komentář jde smazat. Klient má na Přehledu řádek **Trenér okomentoval trénink**, dokud vlákno neotevře.
 - [x] Upozornění → nový přepínač **Komentáře k tréninkům**. Zásady ochrany údajů: odstavec o komentářích.
 - [x] Databáze: `workout_comments`; `trainer_attention`, `workout_comments`, `workout_comment_add|delete`, `workout_comments_seen`, `my_coach_unseen`; komentáře v `_activity_days`. SQL test 71.
-- [ ] Část 2: balíčky tréninků a evidence plateb, šablona tréninku od trenéra.
+- [x] Část 2: balíčky tréninků a evidence plateb, šablona tréninku od trenéra (v0.75)
 - Jak vyzkoušet (modul Trenéři zapnutý, druhý účet jako klient): trenér → Klienti → klient → Tréninky → Komentovat → Poslat. Klient: Přehled → Trenér okomentoval trénink → Odpovědět. Trenér: Přehled → Kdo potřebuje pozornost.
 
 ### Účty posiloven: rozvrh na webu posilovny (v0.73, databáze + funkce + aktualizace do telefonu, modul `clubs`)
@@ -1114,6 +1128,6 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 ### Ostatní
 - [ ] Přihlášení přes Google / Apple
 - [ ] Chat trenér ↔ klient
-- [ ] Permanentky a evidence zaplacených tréninků
+- [x] Permanentky a evidence zaplacených tréninků (posilovny v0.54, trenéři – balíčky v0.75)
 - [ ] Více trenérů v jednom studiu
 - [ ] Vydání do App Store a Google Play přes EAS (vlastní podpisový klíč, AAB)

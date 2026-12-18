@@ -6,7 +6,7 @@ import { KudosForm, LevelBlock } from '@/components/Gamification';
 import { ActivitySummary } from '@/components/Watch';
 import { getActivity } from '@/lib/activity';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
-import { CommentLink } from '@/components/Coach';
+import { CommentLink, PackagesTab, SendTemplateRow } from '@/components/Coach';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { ProgressView } from '@/components/ProgressView';
 import { Avatar, Button, Buttons, Empty, ErrorBox, Field, Flash, H1, H2, Kicker, ListEnd, Loading, P, Row, Screen, Stats, Tabs } from '@/components/ui';
@@ -19,7 +19,7 @@ import { useFlash } from '@/lib/flash';
 import { errorText } from '@/lib/supabase';
 import { tx } from '@/lib/i18n';
 
-type Tab = 'overview' | 'workouts' | 'progress' | 'food' | 'sessions' | 'plan';
+type Tab = 'overview' | 'workouts' | 'progress' | 'food' | 'sessions' | 'packages' | 'plan';
 
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -84,7 +84,8 @@ export default function ClientDetail() {
       <Tabs<Tab>
         options={[
           { value: 'overview', label: tx('Přehled') }, { value: 'workouts', label: tx('Tréninky') },
-          { value: 'progress', label: tx('Pokrok') }, { value: 'food', label: tx('Jídlo') }, { value: 'sessions', label: tx('Termíny') }, { value: 'plan', label: tx('Plán') },
+          { value: 'progress', label: tx('Pokrok') }, { value: 'food', label: tx('Jídlo') }, { value: 'sessions', label: tx('Termíny') },
+          { value: 'packages', label: tx('Balíčky') }, { value: 'plan', label: tx('Plán') },
         ]}
         value={tab}
         onChange={setTab}
@@ -125,12 +126,14 @@ export default function ClientDetail() {
 
       {tab === 'workouts' && <>
         <Buttons><Button kind="primary" title={tx('+ Zapsat trénink')} onPress={() => router.push({ pathname: '/workout-new', params: { client: c.id } })} /></Buttons>
+        <SendTemplateRow clientId={c.id} />
         <View style={{ height: 12 }} />
         {data.workouts.map(w => <View key={w.id}><WorkoutCard workout={w} people={data.people} onDeleted={reload} /><CommentLink workoutId={w.id} /></View>)}
         {data.workouts.length > 0 ? <ListEnd /> : <Empty>{tx('Zatím žádné tréninky.')}</Empty>}
       </>}
 
       {tab === 'progress' && <ProgressView clientId={c.id} me={me} />}
+      {tab === 'packages' && <PackagesTab clientId={c.id} />}
 
       {tab === 'food' && <>
         <DaySwitcher date={foodDate} onChange={setFoodDate} />
