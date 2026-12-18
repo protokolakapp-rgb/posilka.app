@@ -11,6 +11,7 @@ import { PlansManageRow } from '@/components/GymPlans';
 import { IssuesManager } from '@/components/Issues';
 import { MembersManager } from '@/components/Members';
 import { NetworkCard } from '@/components/Network';
+import { WebScheduleCard } from '@/components/WebSchedule';
 import { PtManager } from '@/components/PersonalTraining';
 import { ModuleOff } from '@/components/ModuleOff';
 import { Button, Empty, ErrorBox, Field, Flash, H1, H2, Loading, P, Screen, Tabs } from '@/components/ui';
@@ -88,6 +89,7 @@ export default function GymManageScreen() {
         <EventsManage gymId={id} />
         <H2>{tx('Příštích 7 dní')}</H2>
         <GymSchedule gymId={id} staff />
+        <WebScheduleCard gymId={id} />
       </>}
       {tab === 'treninky' && <><PlansManageRow gymId={id} /><PtManager gymId={id} /></>}
       {tab === 'vyzvy' && <GymChallengesManage gymId={id} />}

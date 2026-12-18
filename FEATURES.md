@@ -2,7 +2,7 @@
 
 Fitness deník s prvky hry a komunitou (trénink, sporty, jídlo, pokrok, postava, přátelé). Trenérská část je zatím vypnutá.
 
-Aktuální verze: **v0.72 – víc poboček jedné posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
+Aktuální verze: **v0.73 – rozvrh na webu posilovny** (**APK 0.6.1**) (APK 0.4.2; hodinky dočasně vypnuté) (Expo + Supabase, skutečné účty, sdílená data)
 Předchozí: v0.1 – webový prototyp s daty v prohlížeči (složka `prototype/`)
 
 ---
@@ -172,6 +172,15 @@ Podle `claude/posilka-audit-2026-12-13.md` (P1-1, P3-2, P3-3, P2-7).
 - [x] Jídlo, voda, vážení a míry: datum 2000 … zítra
 - [x] `module_on` a `_has_top` nesmí volat nepřihlášený
 - [x] Hlášení chyb z aplikace: strop 30 za hodinu na uživatele, nepřihlášení dohromady 60, celkem 600
+
+### Účty posiloven: rozvrh na webu posilovny (v0.73, databáze + funkce + aktualizace do telefonu, modul `clubs`)
+- [x] **Moje posilovna → Rozvrh → Rozvrh na webu** (majitel a správce ověřené posilovny): přepínač **Rozvrh na webu posilovny** → kód `<script …>` k vložení na web (HTML stránky nebo blok „vlastní kód“ ve WordPressu, Wixu apod.). Čipy **7 / 14 dní**, **Poslat kód** (např. správci webu), **Nový kód** (dvě klepnutí; starý kód na webu přestane fungovat), kód jde podržet a zkopírovat.
+- [x] Na webu se rozvrh vykreslí přímo do stránky ve vlastním rámečku (styly webu ho nerozbijí): po dnech (Dnes, Zítra, Sobota 19. 12.), čas, název, štítek AKCE s cenou, trenér, sál, délka a vpravo **volno N / plno / zrušeno**; dole „Přihlásit se můžeš v aplikaci Posilka“. Aktualizuje se sám (mezipaměť 5 minut).
+  - Volitelně `&lang=en|uk|ru` (texty rozvrhu), `&color=%2300AA00` (barva zvýraznění), `&format=json` (data pro vlastní web).
+- [x] Veřejně jen lekce a akce (čas, název, trenér, sál, cena akce, volná místa), **nikdy jména přihlášených**. Vypnutí nebo nový kód ho hned vypne. Zásady ochrany údajů: odstavec o rozvrhu na webu.
+- [x] Databáze: `gym_profiles.web_schedule` + `web_key`; `gym_web_settings`, `gym_web_set`, `gym_web_schedule` (jen service_role). Edge Function `gym-widget` (vykreslení v `widget.ts`, testy `npm test`). SQL test 70.
+- [ ] Přihlášení na lekci přímo z webu (odkaz do aplikace / na web s přihlášením), rozvrh všech poboček sítě v jednom, vlastní doména.
+- Jak vyzkoušet: Moje posilovna → Rozvrh → Rozvrh na webu → zapnout → Poslat kód. Kód vlož do libovolné HTML stránky (nebo do jsfiddle.net / codepen.io) a otevři ji v prohlížeči.
 
 ### Účty posiloven: víc poboček (v0.72, databáze + aktualizace do telefonu, modul `clubs`)
 Rozhodnutí Nezmy (17. 12. 2026): pobočky propojí majitel sám; společná je permanentka do všech poboček a čísla za celou síť. Tým, rozvrh, novinky, výzvy a odměny zůstávají u každé pobočky zvlášť.
@@ -1062,7 +1071,8 @@ alias aktivity, `<queries>`), a v Expo Go knihovnu nenačítat (chybí tam – M
 - [x] Posilovny: samoobslužný vstup – kiosk i kód u dveří (v0.70)
 - [x] Posilovny: měsíční souhrn a export do CSV (v0.71)
 - [x] Posilovny: víc poboček – síť, permanentka do všech poboček, čísla za síť (v0.72)
-- [ ] Posilovny: rozvrh na webu posilovny, online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
+- [x] Posilovny: rozvrh na webu posilovny (v0.73)
+- [ ] Posilovny: online platby permanentek a lekcí (až budou obchodní podmínky a DPA)
 - [ ] Statistiky: volitelné anonymní události používání jen se souhlasem (co lidé otevírají a kde odcházejí)
 
 ### Tréninky a plány

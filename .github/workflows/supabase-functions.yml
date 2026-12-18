@@ -40,3 +40,5 @@ jobs:
         run: supabase functions deploy ares --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
       - name: Nasadit gym-export (CSV posilovny – oprávnění ověří jednorázový odkaz v databázi)
         run: supabase functions deploy gym-export --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
+      - name: Nasadit gym-widget (rozvrh na webu posilovny – veřejný, data jen podle klíče)
+        run: supabase functions deploy gym-widget --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
