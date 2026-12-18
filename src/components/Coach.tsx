@@ -3,16 +3,18 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { HomeRow } from '@/components/HomeRow';
-import { Button, Field, Flash, H2, P } from '@/components/ui';
+import { Button, Chips, Field, Flash, H2, P, Toggle } from '@/components/ui';
 import {
-  myCoachUnseen, trainerAttention, workoutCommentAdd, workoutCommentDelete, workoutComments, workoutCommentsSeen,
-  type Attention, type AttentionItem,
+  coachPackageClose, coachPackages, coachPackageSave, coachPackageUse, coachPaymentAdd, coachPaymentDelete, coachTemplateSend, money,
+  myCoachTemplates, myCoachUnseen, trainerAttention, workoutCommentAdd, workoutCommentDelete, workoutComments, workoutCommentsSeen,
+  type Attention, type AttentionItem, type CoachPackage,
 } from '@/lib/coach';
 import { useLoad } from '@/lib/data';
 import { dayLabel, fmtDateTime, fmtNum } from '@/lib/format';
 import { tn, tx, u } from '@/lib/i18n';
 import { getLocal, setLocal } from '@/lib/local';
 import { useModules } from '@/lib/modules';
+import { listTemplates } from '@/lib/workouts';
 import { errorText } from '@/lib/supabase';
 import { colors, fonts, radius } from '@/theme';
 
@@ -24,10 +26,12 @@ export function attentionText(i: AttentionItem) {
     case 'food': return tx('{n} dny nezapsal/a jídlo', { n: i.days });
     case 'stall': return tx('{ex} {kg} {u} už {w} týdny beze změny', { ex: i.exercise, kg: fmtNum(i.kg), u: u('kg'), w: i.weeks });
     case 'record': return tx('nový rekord: {ex} {kg} {u}', { ex: i.exercise, kg: fmtNum(i.kg), u: u('kg') });
+    case 'owes': return tx('dluží {m}', { m: money(i.amount, fmtNum) });
+    case 'package': return i.left <= 0 ? tx('balíček je vyčerpaný') : tx('v balíčku zbývá poslední trénink');
   }
 }
-const ICON: Record<AttentionItem['kind'], 'chatbubble-ellipses' | 'hourglass' | 'restaurant' | 'trending-up' | 'trophy'> = {
-  reply: 'chatbubble-ellipses', idle: 'hourglass', food: 'restaurant', stall: 'trending-up', record: 'trophy',
+const ICON: Record<AttentionItem['kind'], 'chatbubble-ellipses' | 'hourglass' | 'restaurant' | 'trending-up' | 'trophy' | 'cash' | 'albums'> = {
+  reply: 'chatbubble-ellipses', idle: 'hourglass', food: 'restaurant', stall: 'trending-up', record: 'trophy', owes: 'cash', package: 'albums',
 };
 /** podpis důvodů – ✕ schová klienta, dokud se důvody nezmění */
 const sig = (a: Attention) => a.items.map(i => JSON.stringify(i)).join('|');
@@ -135,5 +139,184 @@ export function WorkoutComments({ workoutId }: { workoutId: string }) {
       {!data.can && <P small muted>{tx('Odpovídat jde jen svému současnému trenérovi.')}</P>}
       {err && <View style={{ marginTop: 8 }}><Flash text={err} kind="bad" /></View>}
     </View>
+  );
+}
+
+// ---------- balíčky tréninků (trenér v detailu klienta, klient na Přehledu) ----------
+const SESSIONS = [5, 10, 20] as const;
+
+/** Jeden balíček: zbývá / zaplaceno / dluh; trenér odečítá, vrací, zapisuje platby, uzavírá */
+function PackageCard({ p, coach, onChanged }: { p: CoachPackage; coach: boolean; onChanged: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [pay, setPay] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const run = async (k: string, fn: () => Promise<unknown>) => {
+    setBusy(k); setErr(null);
+    try { await fn(); onChanged(); } catch (e) { setErr(errorText(e)); } finally { setBusy(null); }
+  };
+  const pct = p.sessions_total ? Math.min(1, p.used / p.sessions_total) : 0;
+  return (
+    <View testID="package" style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 10, opacity: p.closed ? 0.6 : 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.displayBold, fontSize: 19, color: colors.ink }}>{p.title}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: p.left <= 1 && !p.closed ? colors.accentInk : colors.ink }}>
+          {tx('{n} / {t}', { n: p.left, t: p.sessions_total })}
+        </Text>
+      </View>
+      <P small muted>{p.closed ? tx('uzavřený') : p.left <= 0 ? tx('vyčerpaný') : tn(p.left, 'zbývá {n} trénink|zbývají {n} tréninky|zbývá {n} tréninků')}
+        {p.valid_until ? ` · ${p.expired ? tx('platnost skončila {d}', { d: dayLabel(p.valid_until).toLowerCase() }) : tx('platí do {d}', { d: dayLabel(p.valid_until).toLowerCase() })}` : ''}</P>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surface2, marginVertical: 8, overflow: 'hidden' }}>
+        <View style={{ width: `${pct * 100}%`, height: 6, backgroundColor: colors.accent }} />
+      </View>
+      {p.price != null && (
+        <P small style={{ color: (p.owed ?? 0) > 0 ? colors.bad : colors.ok }}>
+          {(p.owed ?? 0) > 0 ? tx('Cena {c} · zaplaceno {z} · zbývá doplatit {d}', { c: money(p.price, fmtNum), z: money(p.paid, fmtNum), d: money(p.owed, fmtNum) })
+            : tx('Cena {c} · zaplaceno ✓', { c: money(p.price, fmtNum) })}
+        </P>
+      )}
+      {p.note ? <P small muted>{p.note}</P> : null}
+      {coach && !p.closed && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          <View testID="package-use"><Button small kind="primary" title={tx('− 1 trénink')} loading={busy === 'use'} disabled={p.left <= 0} onPress={() => run('use', () => coachPackageUse(p.id, 1))} /></View>
+          {p.used > 0 && <Button small title={tx('Vrátit')} loading={busy === 'undo'} onPress={() => run('undo', () => coachPackageUse(p.id, -1))} />}
+          <Button small title={tx('Uzavřít')} loading={busy === 'close'} onPress={() => run('close', () => coachPackageClose(p.id))} />
+        </View>
+      )}
+      {coach && !p.closed && (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 10 }}>
+          <Field label={tx('Zaplaceno (Kč)')} value={pay} onChangeText={setPay} keyboardType="numeric" style={{ flex: 1, marginBottom: 0 }} />
+          <View testID="package-pay"><Button small title={tx('Zapsat platbu')} loading={busy === 'pay'} disabled={!(Number(pay.replace(',', '.')) > 0)}
+            onPress={() => run('pay', () => coachPaymentAdd(p.id, Number(pay.replace(',', '.'))).then(() => setPay('')))} /></View>
+        </View>
+      )}
+      {coach && p.closed && <Button small title={tx('Znovu otevřít')} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => run('open', () => coachPackageClose(p.id, false))} />}
+      {coach && p.payments.length > 0 && (
+        <View style={{ marginTop: 8 }}>
+          {p.payments.map(x => (
+            <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <P small muted style={{ flex: 1 }}>{`${dayLabel(x.paid_on)} · ${money(x.amount, fmtNum)}${x.note ? ` · ${x.note}` : ''}`}</P>
+              <Pressable onPress={() => run('del', () => coachPaymentDelete(x.id))} hitSlop={8} accessibilityRole="button" accessibilityLabel={tx('Smazat platbu')}>
+                <Ionicons name="trash-outline" size={15} color={colors.muted} />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      )}
+      {err && <View style={{ marginTop: 8 }}><Flash text={err} kind="bad" /></View>}
+    </View>
+  );
+}
+
+/** Detail klienta → Balíčky (trenér) */
+export function PackagesTab({ clientId }: { clientId: string }) {
+  const { data, error, reload } = useLoad(() => coachPackages(clientId), [clientId]);
+  const [open, setOpen] = useState(false);
+  const [sessions, setSessions] = useState<number>(10);
+  const [custom, setCustom] = useState('');
+  const [price, setPrice] = useState('');
+  const [paid, setPaid] = useState(false);
+  const [months, setMonths] = useState<0 | 3 | 6>(0);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  const n = sessions || Number(custom);
+  const save = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const pr = price.trim() ? Number(price.replace(',', '.')) : null;
+      const until = months ? (() => { const d = new Date(); d.setMonth(d.getMonth() + months); return d.toISOString().slice(0, 10); })() : null;
+      await coachPackageSave(clientId, { title: tn(n, '{n} trénink|{n} tréninky|{n} tréninků'), sessions: n, price: pr, paid: paid && pr ? pr : null, valid_until: until, note });
+      setOpen(false); setPrice(''); setPaid(false); setNote(''); setMsg({ text: tx('Balíček je založený. Klient dostal upozornění.') }); reload();
+    } catch (e) { setMsg({ text: errorText(e), bad: true }); } finally { setBusy(false); }
+  };
+  return (
+    <View testID="packages">
+      <P small muted style={{ marginBottom: 10 }}>{tx('Evidence předplacených tréninků a plateb – platí se mimo aplikaci. Po proběhlém potvrzeném termínu se trénink odečte sám.')}</P>
+      {error ? <Flash text={errorText(error)} kind="bad" /> : null}
+      {(data ?? []).map(p => <PackageCard key={p.id} p={p} coach onChanged={reload} />)}
+      {data && !data.length && !open && <P small muted>{tx('Klient zatím nemá žádný balíček.')}</P>}
+      {!open ? (
+        <View testID="package-new"><Button kind="primary" title={tx('+ Nový balíček')} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => setOpen(true)} /></View>
+      ) : (
+        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 8 }}>
+          <P bold style={{ marginBottom: 8 }}>{tx('Nový balíček')}</P>
+          <Chips options={[...SESSIONS.map(v => ({ value: v, label: tn(v, '{n} trénink|{n} tréninky|{n} tréninků') })), { value: 0, label: tx('Jiný počet') }]}
+            value={sessions} onChange={setSessions} />
+          {sessions === 0 && <Field label={tx('Počet tréninků')} value={custom} onChangeText={setCustom} keyboardType="number-pad" />}
+          <Field label={tx('Cena celkem (Kč, nepovinné)')} value={price} onChangeText={setPrice} keyboardType="numeric" />
+          {price.trim() ? <Toggle label={tx('Už zaplaceno celé')} value={paid} onChange={setPaid} /> : null}
+          <P small bold style={{ marginTop: 6 }}>{tx('Platnost')}</P>
+          <Chips options={[{ value: 0, label: tx('Bez omezení') }, { value: 3, label: tx('3 měsíce') }, { value: 6, label: tx('6 měsíců') }]} value={months} onChange={setMonths} />
+          <Field label={tx('Poznámka (nepovinné)')} value={note} onChangeText={setNote} maxLength={200} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View testID="package-save"><Button kind="primary" title={tx('Založit balíček')} loading={busy} disabled={!(n >= 1 && n <= 200)} onPress={save} /></View>
+            <Button title={tx('Zrušit')} onPress={() => setOpen(false)} />
+          </View>
+        </View>
+      )}
+      {msg && <View style={{ marginTop: 8 }}><Flash text={msg.text} kind={msg.bad ? 'bad' : 'ok'} /></View>}
+    </View>
+  );
+}
+
+/** Přehled klienta: balíček u trenéra (rozbalením detail) */
+export function MyPackageRow() {
+  const { on } = useModules();
+  const { data, reload } = useLoad(() => (on.trainers ? coachPackages().catch(() => []) : Promise.resolve([])), [on.trainers]);
+  const [open, setOpen] = useState(false);
+  const p = (data ?? []).find(x => !x.closed);
+  if (!p) return null;
+  const owed = (p.owed ?? 0) > 0;
+  return (
+    <HomeRow icon="albums" accent={p.left <= 1 || owed} testID="my-package" expanded={open} onPress={() => setOpen(o => !o)}
+      title={tx('Balíček u trenéra: zbývá {n} z {t}', { n: p.left, t: p.sessions_total })}
+      sub={owed ? tx('zbývá doplatit {d}', { d: money(p.owed, fmtNum) }) : p.title}>
+      <PackageCard p={p} coach={false} onChanged={reload} />
+    </HomeRow>
+  );
+}
+
+// ---------- šablona od trenéra ----------
+/** Detail klienta → Tréninky: poslat klientovi jednu z mých šablon (kopie do jeho Šablon) */
+export function SendTemplateRow({ clientId }: { clientId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data } = useLoad(() => (open ? listTemplates() : Promise.resolve(null)), [open]);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  const send = async (id: string) => {
+    setBusy(id); setMsg(null);
+    try { await coachTemplateSend(clientId, id, note); setNote(''); setMsg({ text: tx('Šablona je u klienta v Tréninky → Šablony.') }); }
+    catch (e) { setMsg({ text: errorText(e), bad: true }); } finally { setBusy(null); }
+  };
+  const mine = (data ?? []).filter(t => !t.from_trainer);
+  return (
+    <HomeRow icon="paper-plane" testID="send-template" title={tx('Poslat šablonu tréninku')} sub={tx('Klient ji uvidí na Přehledu a spustí jedním klepnutím.')}
+      expanded={open} onPress={() => setOpen(o => !o)}>
+      {data && !mine.length && (
+        <P small muted>{tx('Zatím nemáš žádnou šablonu. Vytvoř ji v Režimu Sportovec → Tréninky → Šablony.')}</P>
+      )}
+      {mine.length > 0 && <Field label={tx('Vzkaz ke šabloně (nepovinné)')} value={note} onChangeText={setNote} maxLength={300} placeholder={tx('např. Začni lehčí váhou.')} />}
+      {mine.map(t => (
+        <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }} testID="send-template-item">
+          <P style={{ flex: 1 }} numberOfLines={1}>{t.name}</P>
+          <Button small title={tx('Poslat')} loading={busy === t.id} onPress={() => send(t.id)} />
+        </View>
+      ))}
+      {msg && <View style={{ marginTop: 8 }}><Flash text={msg.text} kind={msg.bad ? 'bad' : 'ok'} /></View>}
+    </HomeRow>
+  );
+}
+
+/** Přehled klienta: „Trenér ti poslal trénink“ → spustit podle šablony */
+export function CoachTemplateRow() {
+  const { on } = useModules();
+  const { data } = useLoad(() => (on.trainers ? myCoachTemplates().catch(() => []) : Promise.resolve([])), [on.trainers]);
+  const t = data?.[0];
+  if (!t) return null;
+  return (
+    <HomeRow icon="barbell" accent testID="coach-template" title={tx('Trenér ti poslal trénink: {name}', { name: t.name })}
+      sub={t.note ?? tx('Klepni a začni podle šablony.')}
+      onPress={() => router.push({ pathname: '/workout-new', params: { template: t.id } })} />
   );
 }

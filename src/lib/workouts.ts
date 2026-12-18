@@ -75,16 +75,20 @@ export function lastSets(workouts: Workout[], name: string, skipId?: string): Se
 }
 
 // ---------- šablony ----------
-export type Template = { id: string; name: string; exercises: Exercise[]; rest_sec: number; used_at: string | null; updated_at: string };
+export type Template = {
+  id: string; name: string; exercises: Exercise[]; rest_sec: number; used_at: string | null; updated_at: string;
+  /** šablona od trenéra (`coach_template_send`) */
+  from_trainer?: string | null; trainer_note?: string | null;
+};
 
 export async function listTemplates() {
-  const { data, error } = await supabase.from('workout_templates').select('id, name, exercises, rest_sec, used_at, updated_at')
+  const { data, error } = await supabase.from('workout_templates').select('id, name, exercises, rest_sec, used_at, updated_at, from_trainer, trainer_note')
     .order('used_at', { ascending: false, nullsFirst: false }).order('updated_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Template[];
 }
 export async function getTemplate(id: string) {
-  const { data, error } = await supabase.from('workout_templates').select('id, name, exercises, rest_sec, used_at, updated_at').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('workout_templates').select('id, name, exercises, rest_sec, used_at, updated_at, from_trainer, trainer_note').eq('id', id).maybeSingle();
   if (error) throw error;
   return data as Template | null;
 }

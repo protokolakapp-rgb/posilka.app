@@ -152,6 +152,7 @@ function TemplateRow({ t, onChanged }: { t: Template; onChanged: () => void }) {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: colors.ink }}>{t.name}</Text>
           <P small muted numberOfLines={1}>{names.join(' · ')}</P>
+          {t.from_trainer ? <P small style={{ color: colors.accentInk }} numberOfLines={2}>{t.trainer_note ? tx('Od trenéra: {note}', { note: t.trainer_note }) : tx('Od trenéra')}</P> : null}
         </View>
         <Pressable onPress={() => router.push({ pathname: '/workout-new', params: { tpl: t.id } })} accessibilityRole="button" accessibilityLabel={tx('Upravit šablonu {name}', { name: t.name })}
           style={{ width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' }}>
