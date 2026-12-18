@@ -7,6 +7,7 @@ import { ActivitySummary } from '@/components/Watch';
 import { getActivity } from '@/lib/activity';
 import { SessionCard, WorkoutCard } from '@/components/Cards';
 import { CommentLink, PackagesTab, SendTemplateRow } from '@/components/Coach';
+import { ClientProgramsSection } from '@/components/Programs';
 import { DaySwitcher, NutritionDay } from '@/components/Nutrition';
 import { ProgressView } from '@/components/ProgressView';
 import { Avatar, Button, Buttons, Empty, ErrorBox, Field, Flash, H1, H2, Kicker, ListEnd, Loading, P, Row, Screen, Stats, Tabs } from '@/components/ui';
@@ -126,6 +127,7 @@ export default function ClientDetail() {
 
       {tab === 'workouts' && <>
         <Buttons><Button kind="primary" title={tx('+ Zapsat trénink')} onPress={() => router.push({ pathname: '/workout-new', params: { client: c.id } })} /></Buttons>
+        <ClientProgramsSection clientId={c.id} />
         <SendTemplateRow clientId={c.id} />
         <View style={{ height: 12 }} />
         {data.workouts.map(w => <View key={w.id}><WorkoutCard workout={w} people={data.people} onDeleted={reload} /><CommentLink workoutId={w.id} /></View>)}
