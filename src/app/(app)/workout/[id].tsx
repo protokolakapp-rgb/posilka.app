@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { WorkoutCard } from '@/components/Cards';
+import { WorkoutComments } from '@/components/Coach';
 import { Empty, ErrorBox, Flash, Loading, Screen } from '@/components/ui';
 import { useMe } from '@/lib/auth';
 import { getPeople, getWorkout, useLoad } from '@/lib/data';
@@ -28,6 +29,7 @@ export default function WorkoutDetail() {
       <Flash text={flash.msg?.text ?? null} kind={flash.msg?.kind} />
       <WorkoutCard workout={data.workout} people={data.people} meId={me.id}
         onDeleted={() => { flashNext(tx('Trénink smazán.')); router.back(); }} />
+      <WorkoutComments workoutId={data.workout.id} />
     </Screen>
   );
 }

@@ -16,7 +16,7 @@ for (const n of safeWrites) assert.ok(!reads.includes(n), `${n} je v READS i SAF
 for (const n of quiet) assert.ok(!reads.includes(n), `${n} je v READS i QUIET`);
 const IDEMPOTENT = new Set(['dm_open', 'dm_read', 'mark_achievements_seen', 'refresh_achievements', 'register_push_token',
   'unregister_push_token', 'my_quests', 'social_join', 'update_social_profile', 'set_nutrition_goals', 'set_body_profile',
-  'save_body_measures', 'set_home_gym', 'set_title', 'set_ranking', 'set_avatar_look',
+  'save_body_measures', 'set_home_gym', 'set_title', 'set_ranking', 'set_avatar_look', 'workout_comments_seen',
   // čtou a cestou dopočítají stav výzvy/sezóny (dokončení je hlídané „completed_at is null“)
   'group_challenge', 'group_challenges_list', 'seasons_list', 'team_get', 'team_list']);
 

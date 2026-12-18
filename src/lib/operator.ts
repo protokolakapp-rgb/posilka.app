@@ -8,7 +8,7 @@ export const OPERATOR = {
   address: '[MÍSTO PODNIKÁNÍ]',
   email: '[KONTAKTNÍ E-MAIL]',
   /** Od kdy zásady platí (mění se s každou úpravou textu) */
-  effective: '2026-12-17',
+  effective: '2026-12-18',
 };
 
 export const operatorFilled = () => !Object.values(OPERATOR).some(v => v.startsWith('['));
